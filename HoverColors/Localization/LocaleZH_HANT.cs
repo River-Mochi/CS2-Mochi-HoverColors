@@ -85,14 +85,6 @@ namespace HoverColors
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.RoadEngineerMatchHC)), "道路工程面板 - 原版風格" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerMatchHC)), "**關閉（預設）：** 極簡黑色面板。\n**開啟：** 原版風格藍灰色面板。" },
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.RoadEngineerPanelOpacity)), "道路工程面板不透明度" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerPanelOpacity)), "僅調整背景，文字和圖示保持不透明。" },
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.DumpNetworkSlopeLimits)), "記錄路網坡度上限" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.DumpNetworkSlopeLimits)), "開發報告：掃描一次已載入的道路、小徑及軌道預製件。將坡度上限寫入 HoverColors.log。" },
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.RoadEngineerEnabled)), "自動顯示道路工程面板" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerEnabled)), "繪製道路或小徑時自動開啟。關閉後可透過 HC 齒輪手動開啟。" },
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ 選擇深色或玻璃面板" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
                     "**暗色（原版）**使用遊戲自己的面板。\n" +
@@ -192,9 +184,6 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadAngleTooltipsActionName), "角度與滑鼠提示 開/關" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "顯示/隱藏道路測量標籤" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "繪製道路或小徑時切換測量標籤和操作提示。\n保留警告和 Anarchy 狀態。預設未綁定快捷鍵。" },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadLabelsActionName), "顯示/隱藏道路測量標籤" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "切換預設 1+2" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)),

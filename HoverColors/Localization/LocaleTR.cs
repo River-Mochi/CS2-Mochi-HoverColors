@@ -85,14 +85,6 @@ namespace HoverColors
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.RoadEngineerMatchHC)), "Yol paneli - oyun tarzı" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerMatchHC)), "**Kapalı (varsayılan):** sade siyah panel.\n**Açık:** oyun tarzı mavi-gri panel." },
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.RoadEngineerPanelOpacity)), "Yol paneli opaklığı" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerPanelOpacity)), "Yalnızca arka plan değişir; metin ve simgeler opak kalır." },
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.DumpNetworkSlopeLimits)), "Eğim sınırlarını günlüğe yaz" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.DumpNetworkSlopeLimits)), "Geliştirme raporu: yüklü yolları, patikaları ve rayları bir kez tarar. Sınırları HoverColors.log dosyasına yazar." },
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.RoadEngineerEnabled)), "Yol panelini otomatik aç" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerEnabled)), "Yol veya patika çizerken aç. Kapalıysa HC dişlisinden açılabilir." },
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Koyu veya cam panel seç" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
                     "**Koyu (Vanilla)** oyunun kendi panelini kullanır.\n" +
@@ -192,9 +184,6 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadAngleTooltipsActionName), "Yol ipucu filtresi" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "Yol etiketlerini göster/gizle" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "Yol ve patika çizerken ölçüleri ve ipuçlarını açıp kapatır.\nUyarılar ve Anarchy durumu görünür kalır. Varsayılan tuş yok." },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadLabelsActionName), "Yol etiketlerini göster/gizle" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "Preset 1+2 değiştir" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)),

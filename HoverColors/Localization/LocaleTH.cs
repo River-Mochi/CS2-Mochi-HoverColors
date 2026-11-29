@@ -85,14 +85,6 @@ namespace HoverColors
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.RoadEngineerMatchHC)), "แผงวัดถนน - สไตล์เกม" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerMatchHC)), "**ปิด (ค่าเริ่มต้น):** แผงสีดำแบบเรียบง่าย\n**เปิด:** แผงสีเทาอมฟ้าสไตล์เกม" },
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.RoadEngineerPanelOpacity)), "ความทึบของแผงถนน" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerPanelOpacity)), "ปรับเฉพาะพื้นหลัง ตัวอักษรและไอคอนยังคงทึบ" },
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.DumpNetworkSlopeLimits)), "บันทึกขีดจำกัดความลาดชัน" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.DumpNetworkSlopeLimits)), "รายงานสำหรับการพัฒนา: ตรวจสอบถนน ทางเดิน และรางที่โหลดหนึ่งครั้ง บันทึกขีดจำกัดลงใน HoverColors.log" },
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.RoadEngineerEnabled)), "เปิดแผงถนนอัตโนมัติ" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerEnabled)), "เปิดเมื่อวาดถนนหรือทางเดิน ปิดแล้วเปิดเองได้จากรูปเฟือง HC" },
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ เลือกแผงแบบมืดหรือกระจก" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
                     "**มืด (แบบเกม)** ใช้แผงของเกมโดยตรง\n" +
@@ -192,9 +184,6 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadAngleTooltipsActionName), "ตัวกรองข้อความถนน" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "แสดง/ซ่อนป้ายวัดถนน" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "สลับการแสดงค่าการวัดและคำแนะนำขณะวาดถนนหรือทางเดิน\nยังแสดงคำเตือนและสถานะ Anarchy ไม่กำหนดปุ่มเริ่มต้น" },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadLabelsActionName), "แสดง/ซ่อนป้ายวัดถนน" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "สลับพรีเซ็ต 1+2" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)),
