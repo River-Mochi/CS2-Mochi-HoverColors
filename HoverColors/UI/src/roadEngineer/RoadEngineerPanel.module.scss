@@ -381,6 +381,12 @@
     align-items: center;
     justify-content: flex-end;
 }
+.compassPlaceholder {
+    width: 16rem;
+    height: 16rem;
+    opacity: 0.85;
+    pointer-events: none;
+}
 .compass {
     color: #b9d4e1;
     font-size: var(--fontSizeS);

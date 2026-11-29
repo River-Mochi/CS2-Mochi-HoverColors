@@ -24,6 +24,7 @@ import { usePanelLocalization } from "../localization";
 import { quadrantBearing, slopeStatus } from "./RoadEngineerFormat";
 import eyeOn from "../../images/EyeOnTransparent.svg";
 import eyeOff from "../../images/EyeOffRedSlash.svg";
+import compassIcon from "../../images/compass-svgrepo-com.svg";
 
 const bold$ = bindValue<boolean>(CHANNEL, "RoadLabelBold", false);
 const quadrant$ = bindValue<boolean>(CHANNEL, "RoadQuadrantBearing", false);
@@ -139,7 +140,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
         : "—";
     const compass = valid && Number.isFinite(values[6])
         ? localize(compassPoints[((Math.round(values[6] / 45) % 8) + 8) % 8])
-        : "Compass";
+        : "";
     const gradeKnown = Number.isFinite(selectedSlopeLimit) && selectedSlopeLimit > 0;
     const gradeIcon = slopeStatus(valid ? values : []);
     const slopeHint = values[11] === 3 ? "Red: too steep for vanilla."
@@ -235,7 +236,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
                     <div className={styles.row}>
                         <span className={`${styles.label} ${label === "Direction" ? styles.compass : ""}`}>
                             {label === "Slope" && <img className={styles.gradeIcon} src={gradeIcon} alt="" />}
-                            {label === "Direction" ? compass : label}
+                            {label === "Direction" ? (compass || <img src={compassIcon} className={styles.compassPlaceholder} alt="Compass" />) : label}
                         </span>
                         <span className={styles.value}>{value}</span>
                     </div>
@@ -316,15 +317,15 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
                 </SideTooltip>
                 <div className={styles.presetHeading}>Label presets</div>
                 <div className={styles.customPresetRow}>
-                    <SideTooltip tooltip="Load your saved custom appearance." side="right">
+                    <SideTooltip tooltip="Load saved colors and format. Backs up current custom settings." side="right">
                         <Button className={`${styles.resetButton} ${styles.presetSlot}`} variant="icon" focusKey={focus}
                             disabled={!customPreset} onSelect={() => trigger(CHANNEL, "RestoreRoadCustomPreset")}>Load 1</Button>
                     </SideTooltip>
-                    <SideTooltip tooltip="Save current appearance to slot 1." side="right">
+                    <SideTooltip tooltip="Save current settings to Load 1." side="right">
                         <Button className={`${styles.resetButton} ${styles.presetSave}`} variant="icon" focusKey={focus}
                             onSelect={() => trigger(CHANNEL, "SaveRoadCustomPreset")}>Save 1</Button>
                     </SideTooltip>
-                    <SideTooltip tooltip="Undo built-in preset. Slot 1 stays saved." side="right">
+                    <SideTooltip tooltip="Restore custom settings from before loading a preset." side="right">
                         <Button className={`${styles.resetButton} ${styles.backupButton}`} variant="icon" focusKey={focus}
                             disabled={!automaticBackup} onSelect={() => trigger(CHANNEL, "RestoreRoadAutomaticPresetBackup")}>Restore last</Button>
                     </SideTooltip>

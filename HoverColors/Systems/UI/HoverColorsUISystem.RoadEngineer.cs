@@ -204,7 +204,14 @@ namespace HoverColors.UI
         private void RestoreRoadCustomPreset()
         {
             HoverColorsSettings? settings = Mod.Settings;
-            if (settings == null || !settings.RestoreRoadLabelPreset(settings.RoadCustomPreset)) return;
+            if (settings == null) return;
+            string current = settings.CaptureRoadLabelPreset();
+            if (current == settings.RoadCustomPreset
+                || !settings.RestoreRoadLabelPreset(settings.RoadCustomPreset)) return;
+            // Loading a saved appearance must not lose the player's experiment.
+            // Preserve the earlier custom backup if leaving a built-in preset.
+            if (current != settings.RoadLastBuiltinPreset)
+                settings.RoadAutomaticPresetBackup = current;
             settings.ApplyAndSave();
             SyncRoadEngineerSettings();
         }

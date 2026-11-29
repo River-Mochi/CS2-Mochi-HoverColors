@@ -685,7 +685,9 @@ namespace HoverColors.Systems
 
             Vector3 mouse = InputManager.instance.mousePosition;
             float font = GetRoadLabelFontScale();
-            float width = 132f * scale * font * (Mod.Settings?.RoadLabelBold == true ? 1.12f : 1f);
+            // Course lengths and slopes need no more width than a precise
+            // length badge, with a little spare room for the sign and unit.
+            float width = 116f * scale * font * (Mod.Settings?.RoadLabelBold == true ? 1.12f : 1f);
             float height = (64f * font + 12f) * scale;
             float2 anchor = new(mouse.x, Screen.height - mouse.y + 16f);
             // Leave a small separation from native warning rows.
@@ -699,15 +701,27 @@ namespace HoverColors.Systems
             float bestOverlap = GetOverlap(Bounds(best));
             if (bestOverlap == 0f)
             {
-                if (GetOverlap(Bounds(anchor)) == 0f && math.distancesq(anchor, desired) > 0.01f)
+                // The anchor need not be completely clear to recover part
+                // of a large offset. Ease toward it until an actual obstacle
+                // prevents the next step. Try an axis-aligned step too.
+                float2 delta = anchor - desired;
+                float distance = math.length(delta);
+                if (distance > 0.1f)
                 {
-                    m_CursorClearUpdates++;
+                    m_CursorClearUpdates = math.min(m_CursorClearUpdates + 1, kGuideReturnClearUpdates);
                     if (m_CursorClearUpdates >= kGuideReturnClearUpdates)
                     {
-                        float2 delta = anchor - desired;
-                        float distance = math.length(delta);
-                        float2 next = desired + delta * math.min(1f, kGuideReturnStep * scale / distance);
+                        float step = 7f * scale;
+                        float2 next = desired + delta * math.min(1f, step / distance);
                         if (GetOverlap(Bounds(next)) == 0f) best = next;
+                        else
+                        {
+                            float2 xStep = desired + new float2(math.sign(delta.x) * math.min(math.abs(delta.x), step), 0f);
+                            float2 yStep = desired + new float2(0f, math.sign(delta.y) * math.min(math.abs(delta.y), step));
+                            if (GetOverlap(Bounds(xStep)) == 0f) best = xStep;
+                            if (math.distancesq(yStep, anchor) < math.distancesq(best, anchor)
+                                && GetOverlap(Bounds(yStep)) == 0f) best = yStep;
+                        }
                     }
                 }
                 else m_CursorClearUpdates = 0;
@@ -715,23 +729,37 @@ namespace HoverColors.Systems
             else
             {
                 m_CursorClearUpdates = 0;
-                float bestCost = math.distancesq(best, desired);
-                // Bounded search around the cursor. Evaluate nearby clear
-                // spaces, including left/above the mouse when the PI is below.
+                float bestCost = math.distancesq(best, anchor);
+                // Prefer proximity to the cursor, not proximity to an old
+                // displaced offset. Test the exact edges of nearby boxes
+                // before the coarse grid, to avoid unnecessary extra travel.
+                void Consider(float2 point)
+                {
+                    float2 candidate = math.clamp(point, minimum, maximum);
+                    if (math.distancesq(candidate, anchor) > 168f * scale * (168f * scale)) return;
+                    float overlap = GetOverlap(Bounds(candidate));
+                    float cost = math.distancesq(candidate, anchor);
+                    if (overlap < bestOverlap || (overlap == bestOverlap && cost < bestCost))
+                    {
+                        best = candidate;
+                        bestOverlap = overlap;
+                        bestCost = cost;
+                    }
+                }
+                Consider(anchor);
+                for (int i = 0; i < m_OccupiedMeasurements.Count; i++)
+                {
+                    Rect obstacle = m_OccupiedMeasurements[i];
+                    Consider(new float2(obstacle.xMin - width - scale, anchor.y));
+                    Consider(new float2(obstacle.xMax + scale, anchor.y));
+                    Consider(new float2(anchor.x, obstacle.yMin - height - scale));
+                    Consider(new float2(anchor.x, obstacle.yMax + scale));
+                }
                 for (int y = -6; y <= 6; y++)
                 {
                     for (int x = -6; x <= 6; x++)
                     {
-                        float2 candidate = math.clamp(anchor + new float2(x, y) * 24f * scale, minimum, maximum);
-                        if (math.distancesq(candidate, anchor) > 168f * scale * (168f * scale)) continue;
-                        float overlap = GetOverlap(Bounds(candidate));
-                        float cost = math.distancesq(candidate, desired);
-                        if (overlap < bestOverlap || (overlap == bestOverlap && cost < bestCost))
-                        {
-                            best = candidate;
-                            bestOverlap = overlap;
-                            bestCost = cost;
-                        }
+                        Consider(anchor + new float2(x, y) * 24f * scale);
                     }
                 }
             }
