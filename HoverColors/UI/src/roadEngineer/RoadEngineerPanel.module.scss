@@ -289,7 +289,7 @@
     margin-right: 3rem;
 }
 .resetRow {
-    justify-content: space-between;
+    justify-content: flex-end;
     height: 27rem;
 }
 .resetButton {
@@ -301,6 +301,9 @@
     margin-left: 0;
     padding-left: 0;
     padding-right: 0;
+}
+.resetRow > .resetButton + .resetButton {
+    margin-left: 4rem;
 }
 .customPresetRow {
     display: flex;
