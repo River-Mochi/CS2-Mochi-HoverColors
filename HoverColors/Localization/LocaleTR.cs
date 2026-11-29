@@ -190,6 +190,10 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadAngleTooltipsActionName), "Yol ipucu filtresi" },
 
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "Yol etiketlerini göster/gizle" },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "Yol ve patika çizerken ölçüleri ve ipuçlarını açıp kapatır.\nUyarılar ve Anarchy durumu görünür kalır. Varsayılan tuş yok." },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadLabelsActionName), "Yol etiketlerini göster/gizle" },
+
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "Preset 1+2 değiştir" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)),
                     "Kısayol şunlar arasında geçer:\n" +

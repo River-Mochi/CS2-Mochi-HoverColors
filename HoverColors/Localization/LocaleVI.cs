@@ -190,6 +190,10 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadAngleTooltipsActionName), "Lọc gợi ý đường" },
 
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "Hiện/ẩn nhãn đo đường" },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "Bật/tắt số đo và gợi ý khi vẽ đường.\nCảnh báo và trạng thái Anarchy vẫn hiện. Mặc định chưa gán phím." },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadLabelsActionName), "Hiện/ẩn nhãn đo đường" },
+
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "Đổi preset 1+2" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)),
                     "Phím tắt để đổi giữa\n" +

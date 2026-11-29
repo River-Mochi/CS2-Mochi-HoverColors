@@ -190,6 +190,10 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadAngleTooltipsActionName), "ตัวกรองข้อความถนน" },
 
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "แสดง/ซ่อนป้ายวัดถนน" },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "สลับการแสดงค่าการวัดและคำแนะนำขณะวาดถนนหรือทางเดิน\nยังแสดงคำเตือนและสถานะ Anarchy ไม่กำหนดปุ่มเริ่มต้น" },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadLabelsActionName), "แสดง/ซ่อนป้ายวัดถนน" },
+
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "สลับพรีเซ็ต 1+2" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)),
                     "ปุ่มลัดเพื่อสลับระหว่าง\n" +
