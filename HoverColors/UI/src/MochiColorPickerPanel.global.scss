@@ -59,3 +59,8 @@ body.mochiRoadCompactPickerOpen .color-picker-container_Sj5 .hex_c98 {
 .row-item_oHU.mochiRoadMeasurementBadge.mochiRoadFont120 .value_uLz {
     font-size: 120%;
 }
+
+// Bold applies only to the floating measurement value, not its glyph.
+.row-item_oHU.mochiRoadMeasurementBadge.mochiRoadFontBold .value_uLz {
+    font-weight: 700;
+}

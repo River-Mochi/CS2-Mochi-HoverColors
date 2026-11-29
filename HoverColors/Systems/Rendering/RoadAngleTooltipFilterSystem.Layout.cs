@@ -642,7 +642,8 @@ namespace HoverColors.Systems
 
             float fontScale = GetRoadLabelFontScale();
             bounds = new Rect(cursor.x - 8f * scale, cursor.y - 8f * scale,
-                132f * scale * fontScale, (tooltipUI.mouseGroup.children.Count * 32f * fontScale + 16f) * scale);
+                132f * scale * fontScale * (Mod.Settings?.RoadLabelBold == true ? 1.12f : 1f),
+                (tooltipUI.mouseGroup.children.Count * 32f * fontScale + 16f) * scale);
             return true;
         }
 
@@ -669,7 +670,8 @@ namespace HoverColors.Systems
             float fontScale = GetRoadLabelFontScale();
             // Two 2560x1440 captures at 100% text: PI ~72-74 rem,
             // leg ~80-83 rem, height 24 rem. Keep spare room for longer values.
-            float width = ((angle ? 78f : 92f) + (decimals > 0 ? 6f * (decimals + 1) : 0f)) * scale * fontScale;
+            float boldAllowance = settings?.RoadLabelBold == true ? 1.12f : 1f;
+            float width = ((angle ? 78f : 92f) + (decimals > 0 ? 6f * (decimals + 1) : 0f)) * scale * fontScale * boldAllowance;
             float height = 29f * scale * fontScale;
             return new Rect(center.x - width * 0.5f, center.y - height * 0.5f, width, height);
         }

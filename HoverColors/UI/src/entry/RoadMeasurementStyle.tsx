@@ -9,10 +9,13 @@
 import { bindValue, useValue } from "cs2/api";
 import { ModuleRegistry } from "cs2/modding";
 import { CHANNEL, roadMeasurementStyleActive$ } from "../panel/bindings/MochiPanelBindings";
+import { slopeStatus } from "../roadEngineer/RoadEngineerFormat";
 
 const MODULE = "game-ui/common/tooltip/tooltip-renderer/tooltip-renderer.tsx";
 const NUMBER_TYPE = "Game.UI.Tooltip.NumberTooltip";
 const BADGE_CLASS = "mochiRoadMeasurementBadge";
+const bold$ = bindValue<boolean>(CHANNEL, "RoadLabelBold", false);
+const course$ = bindValue<string>(CHANNEL, "RoadEngineerCourse", "");
 const units$ = bindValue<boolean>(CHANNEL, "RoadEngineerUseUnits", false);
 const distanceDecimals$ = bindValue<number>(CHANNEL, "RoadDistanceDecimals", 2);
 const angleDecimals$ = bindValue<number>(CHANNEL, "RoadAngleDecimals", 2);
@@ -50,6 +53,8 @@ export const registerRoadMeasurementStyle = (registry: ModuleRegistry) => {
   registry.extend(MODULE, "BoundTooltipGroup", (Original) => {
     const MeasurementGroup = (props: any) => {
       const active = useValue(roadMeasurementStyleActive$);
+      const bold = useValue(bold$);
+      const course = useValue(course$);
       const units = useValue(units$);
       const preciseFloating = useValue(preciseFloating$);
       const labelFontPercent = useValue(labelFontPercent$);
@@ -67,7 +72,7 @@ export const registerRoadMeasurementStyle = (registry: ModuleRegistry) => {
         const className = child.props.className;
         const styled: NonNullable<WidgetData["props"]> = {
           ...child.props,
-          className: [className, BADGE_CLASS, nativeBackground ? "" : "mochiRoadMeasurementCustomBackground", customText ? "mochiRoadMeasurementCustomText" : "", labelFontPercent === 120 ? "mochiRoadFont120" : labelFontPercent === 110 ? "mochiRoadFont110" : ""].filter(Boolean).join(" "),
+          className: [className, BADGE_CLASS, bold ? "mochiRoadFontBold" : "", nativeBackground ? "" : "mochiRoadMeasurementCustomBackground", customText ? "mochiRoadMeasurementCustomText" : "", labelFontPercent === 120 ? "mochiRoadFont120" : labelFontPercent === 110 ? "mochiRoadFont110" : ""].filter(Boolean).join(" "),
         };
         // Only native course lengths and geometry-recovered guide values
         // can provide additional meaningful digits. Leave unverified rounded
@@ -103,6 +108,9 @@ export const registerRoadMeasurementStyle = (registry: ModuleRegistry) => {
                 id: null, value: display, args: null },
             } };
           }
+        }
+        if (styled.icon === "Media/Glyphs/Slope.svg" && props.path === "mouse" && course.length > 0) {
+          styled.icon = slopeStatus(course.split("|").map(Number));
         }
         return { ...child, props: styled };
       });
