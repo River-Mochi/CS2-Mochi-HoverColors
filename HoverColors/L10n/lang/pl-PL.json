@@ -5,7 +5,7 @@
   "HoverColors.UI.Section.Areas": "Obszary",
   "HoverColors.UI.TopLeft.Tooltip": "Kolory po najechaniu - podświetlenie + krycie",
   "HoverColors.UI.Aria.ClosePanel": "Zamknij panel",
-  "HoverColors.UI.Tooltip.Info": "Wyłącz dymki w menu Opcje.",
+  "HoverColors.UI.Tooltip.Info": "Najedź na przycisk, aby zobaczyć jego funkcję.",
   "HoverColors.UI.Tooltip.InfoDisabled": "Żółty = dymki wył.\nKliknij (i), aby włączyć.",
   "HoverColors.UI.Tooltip.Draggable": "Przeciągalne",
   "HoverColors.UI.Tooltip.CollapsePanel": "Zwiń do wiersza obrysu.\nKliknij ponownie, aby rozwinąć.",
@@ -60,5 +60,13 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Pokaż/ukryj krawędź mapy.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Grubość: 1–200 jednostek. Reset = wartość gry.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Kreski i odstępy: 0,5–2×. Skala rośnie przy grubszych liniach.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Przywróć domyślne granice mapy."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Przywróć domyślne granice mapy.",
+  "HoverColors.UI.RoadEngineer.Compass.N": "Północ",
+  "HoverColors.UI.RoadEngineer.Compass.NE": "Płn.-wsch.",
+  "HoverColors.UI.RoadEngineer.Compass.E": "Wschód",
+  "HoverColors.UI.RoadEngineer.Compass.SE": "Płd.-wsch.",
+  "HoverColors.UI.RoadEngineer.Compass.S": "Południe",
+  "HoverColors.UI.RoadEngineer.Compass.SW": "Płd.-zach.",
+  "HoverColors.UI.RoadEngineer.Compass.W": "Zachód",
+  "HoverColors.UI.RoadEngineer.Compass.NW": "Płn.-zach."
 }

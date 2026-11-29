@@ -5,7 +5,7 @@
   "HoverColors.UI.Section.Areas": "Áreas",
   "HoverColors.UI.TopLeft.Tooltip": "Colores al pasar - resaltado + opacidad",
   "HoverColors.UI.Aria.ClosePanel": "Cerrar panel",
-  "HoverColors.UI.Tooltip.Info": "Desactiva las ayudas en Opciones.",
+  "HoverColors.UI.Tooltip.Info": "Pasa el ratón por un botón para ver su función.",
   "HoverColors.UI.Tooltip.InfoDisabled": "Amarillo = ayudas apagadas.\nClic en (i) para activar.",
   "HoverColors.UI.Tooltip.Draggable": "Arrastrable",
   "HoverColors.UI.Tooltip.CollapsePanel": "Colapsa a la fila de contorno.\nClic otra vez para expandir.",
@@ -60,5 +60,13 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Mostrar u ocultar el límite del mapa.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Grosor: 1–200 unidades. Restablecer = valor del juego.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Guiones y espacios: 0,5–2×. Se ajustan a líneas anchas.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Restablecer los bordes originales."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Restablecer los bordes originales.",
+  "HoverColors.UI.RoadEngineer.Compass.N": "Norte",
+  "HoverColors.UI.RoadEngineer.Compass.NE": "Nordeste",
+  "HoverColors.UI.RoadEngineer.Compass.E": "Este",
+  "HoverColors.UI.RoadEngineer.Compass.SE": "Sudeste",
+  "HoverColors.UI.RoadEngineer.Compass.S": "Sur",
+  "HoverColors.UI.RoadEngineer.Compass.SW": "Sudoeste",
+  "HoverColors.UI.RoadEngineer.Compass.W": "Oeste",
+  "HoverColors.UI.RoadEngineer.Compass.NW": "Noroeste"
 }

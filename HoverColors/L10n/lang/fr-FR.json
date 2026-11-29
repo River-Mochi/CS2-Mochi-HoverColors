@@ -5,7 +5,7 @@
   "HoverColors.UI.Section.Areas": "Zones",
   "HoverColors.UI.TopLeft.Tooltip": "Couleurs au survol - surbrillance + opacité",
   "HoverColors.UI.Aria.ClosePanel": "Fermer le panneau",
-  "HoverColors.UI.Tooltip.Info": "Désactivez les infobulles dans Options.",
+  "HoverColors.UI.Tooltip.Info": "Survole un bouton pour voir sa fonction.",
   "HoverColors.UI.Tooltip.InfoDisabled": "Jaune = infobulles désactivées.\nCliquez (i) pour activer.",
   "HoverColors.UI.Tooltip.Draggable": "Déplaçable",
   "HoverColors.UI.Tooltip.CollapsePanel": "Réduire à la ligne contour.\nCliquez encore pour développer.",
@@ -60,5 +60,13 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Afficher/masquer le bord de la carte.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Épaisseur : 1 à 200 unités. Réinit. = jeu par défaut.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Tirets/espaces : 0,5 à 2×. Adaptés aux lignes épaisses.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Rétablir les bordures du jeu."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Rétablir les bordures du jeu.",
+  "HoverColors.UI.RoadEngineer.Compass.N": "Nord",
+  "HoverColors.UI.RoadEngineer.Compass.NE": "Nord-est",
+  "HoverColors.UI.RoadEngineer.Compass.E": "Est",
+  "HoverColors.UI.RoadEngineer.Compass.SE": "Sud-est",
+  "HoverColors.UI.RoadEngineer.Compass.S": "Sud",
+  "HoverColors.UI.RoadEngineer.Compass.SW": "Sud-ouest",
+  "HoverColors.UI.RoadEngineer.Compass.W": "Ouest",
+  "HoverColors.UI.RoadEngineer.Compass.NW": "Nord-ouest"
 }

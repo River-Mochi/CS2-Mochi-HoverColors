@@ -5,7 +5,7 @@
   "HoverColors.UI.Section.Areas": "영역",
   "HoverColors.UI.TopLeft.Tooltip": "호버 색상 - 강조 + 불투명도",
   "HoverColors.UI.Aria.ClosePanel": "패널 닫기",
-  "HoverColors.UI.Tooltip.Info": "옵션 메뉴에서 툴팁을 끌 수 있습니다.",
+  "HoverColors.UI.Tooltip.Info": "버튼에 마우스를 올리면 도움말이 표시됩니다.",
   "HoverColors.UI.Tooltip.InfoDisabled": "노랑 = 툴팁 꺼짐.\n(i) 클릭해 켜기.",
   "HoverColors.UI.Tooltip.Draggable": "드래그 가능",
   "HoverColors.UI.Tooltip.CollapsePanel": "외곽선 줄만 남기고 접기.\n다시 클릭하면 전체 표시.",
@@ -60,5 +60,13 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "맵 외곽선 표시/숨기기.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "선 두께: 1–200. 초기화하면 게임 기본값으로 복원.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "점선/간격: 0.5–2배. 두꺼운 선에 맞춰 조정.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "맵 경계선을 게임 기본으로 복원."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "맵 경계선을 게임 기본으로 복원.",
+  "HoverColors.UI.RoadEngineer.Compass.N": "북",
+  "HoverColors.UI.RoadEngineer.Compass.NE": "북동",
+  "HoverColors.UI.RoadEngineer.Compass.E": "동",
+  "HoverColors.UI.RoadEngineer.Compass.SE": "남동",
+  "HoverColors.UI.RoadEngineer.Compass.S": "남",
+  "HoverColors.UI.RoadEngineer.Compass.SW": "남서",
+  "HoverColors.UI.RoadEngineer.Compass.W": "서",
+  "HoverColors.UI.RoadEngineer.Compass.NW": "북서"
 }

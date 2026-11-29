@@ -5,7 +5,7 @@
   "HoverColors.UI.Section.Areas": "Flächen",
   "HoverColors.UI.TopLeft.Tooltip": "Hover-Farben - Highlights + Deckkraft",
   "HoverColors.UI.Aria.ClosePanel": "Panel schließen",
-  "HoverColors.UI.Tooltip.Info": "Tooltips im Optionsmenü ausschalten.",
+  "HoverColors.UI.Tooltip.Info": "Bewege die Maus über eine Schaltfläche, um ihre Funktion zu sehen.",
   "HoverColors.UI.Tooltip.InfoDisabled": "Gelb = Tooltips aus.\n(i) klicken zum Einschalten.",
   "HoverColors.UI.Tooltip.Draggable": "Ziehbar",
   "HoverColors.UI.Tooltip.CollapsePanel": "Auf Konturzeile einklappen.\nNochmal klicken zum Ausklappen.",
@@ -60,5 +60,13 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Kartenrand ein-/ausblenden.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Linienbreite: 1–200 Einheiten. Reset = Spielstandard.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Striche/Abstände: 0,5–2×. Passt sich breiten Linien an.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Kartengrenzen auf Spielstandard zurücksetzen."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Kartengrenzen auf Spielstandard zurücksetzen.",
+  "HoverColors.UI.RoadEngineer.Compass.N": "Nord",
+  "HoverColors.UI.RoadEngineer.Compass.NE": "Nordost",
+  "HoverColors.UI.RoadEngineer.Compass.E": "Ost",
+  "HoverColors.UI.RoadEngineer.Compass.SE": "Südost",
+  "HoverColors.UI.RoadEngineer.Compass.S": "Süd",
+  "HoverColors.UI.RoadEngineer.Compass.SW": "Südwest",
+  "HoverColors.UI.RoadEngineer.Compass.W": "West",
+  "HoverColors.UI.RoadEngineer.Compass.NW": "Nordwest"
 }

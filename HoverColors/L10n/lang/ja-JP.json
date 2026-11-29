@@ -5,7 +5,7 @@
   "HoverColors.UI.Section.Areas": "エリア",
   "HoverColors.UI.TopLeft.Tooltip": "ホバー色 - ハイライト + 不透明度",
   "HoverColors.UI.Aria.ClosePanel": "パネルを閉じる",
-  "HoverColors.UI.Tooltip.Info": "ツールチップOFFはオプションで。",
+  "HoverColors.UI.Tooltip.Info": "ボタンにカーソルを合わせると説明が表示されます。",
   "HoverColors.UI.Tooltip.InfoDisabled": "黄 = ツールチップOFF。\n(i)クリックでON。",
   "HoverColors.UI.Tooltip.Draggable": "ドラッグ可",
   "HoverColors.UI.Tooltip.CollapsePanel": "アウトライン行だけに折りたたみ。\n再クリックで全表示。",
@@ -60,5 +60,13 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "マップ外周を表示/非表示。",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "線幅：1～200。リセットでゲーム標準に戻す。",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "破線と間隔：0.5～2倍。線幅が広い場合はそれに合わせる。",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "マップ境界線を標準に戻す。"
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "マップ境界線を標準に戻す。",
+  "HoverColors.UI.RoadEngineer.Compass.N": "北",
+  "HoverColors.UI.RoadEngineer.Compass.NE": "北東",
+  "HoverColors.UI.RoadEngineer.Compass.E": "東",
+  "HoverColors.UI.RoadEngineer.Compass.SE": "南東",
+  "HoverColors.UI.RoadEngineer.Compass.S": "南",
+  "HoverColors.UI.RoadEngineer.Compass.SW": "南西",
+  "HoverColors.UI.RoadEngineer.Compass.W": "西",
+  "HoverColors.UI.RoadEngineer.Compass.NW": "北西"
 }
