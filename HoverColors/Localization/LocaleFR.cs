@@ -85,14 +85,6 @@ namespace HoverColors
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.RoadEngineerMatchHC)), "Panneau routier - style du jeu" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerMatchHC)), "**Non (par défaut) :** panneau noir minimaliste.\n**Oui :** panneau bleu-gris, style du jeu." },
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.RoadEngineerPanelOpacity)), "Opacité du panneau routier" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerPanelOpacity)), "Seul le fond change ; le texte et les icônes restent opaques." },
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.DumpNetworkSlopeLimits)), "Journaliser les limites de pente" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.DumpNetworkSlopeLimits)), "Rapport de développement : analyse unique des routes, chemins et voies ferrées chargés. Écrit les limites dans HoverColors.log." },
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.RoadEngineerEnabled)), "Ouvrir le panneau routier automatiquement" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerEnabled)), "Ouvrir lors du tracé de routes ou chemins. Sinon, ouvrir via la roue dentée HC." },
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Choisir panneau sombre ou vitré" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
                     "**Sombre (Vanilla)** utilise le panneau du jeu.\n" +
@@ -192,9 +184,6 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadAngleTooltipsActionName), "Filtre des infos routières" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "Afficher/masquer les mesures" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "Affiche ou masque les mesures et aides de construction.\nLes alertes et le statut Anarchy restent visibles. Aucun raccourci par défaut." },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadLabelsActionName), "Afficher/masquer les mesures" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "Basculer presets 1+2" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)),
