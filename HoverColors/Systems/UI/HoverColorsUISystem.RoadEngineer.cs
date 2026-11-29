@@ -451,7 +451,9 @@ namespace HoverColors.UI
                 ReadGroundOffset(result.End).ToString("R", CultureInfo.InvariantCulture),
                 result.Bearing.ToString("R", CultureInfo.InvariantCulture),
                 result.MaxCourseGrade.ToString("R", CultureInfo.InvariantCulture),
-                slopeLimit.ToString("R", CultureInfo.InvariantCulture));
+                slopeLimit.ToString("R", CultureInfo.InvariantCulture),
+                result.TurnAngle.ToString("R", CultureInfo.InvariantCulture),
+                result.MinSampledRadius.ToString("R", CultureInfo.InvariantCulture));
             UpdateIfChanged(m_RoadEngineerCourse, snapshot);
         }
 

@@ -122,7 +122,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
     const focus = resolver.FOCUS_DISABLED;
     const roundButton = resolver.roundHighlightButtonTheme["button"] ?? "";
     const values = course.split("|").map(Number);
-    const valid = course.length > 0 && values.length === 9 && values.slice(0, 5).every(Number.isFinite);
+    const valid = course.length > 0 && values.length === 11 && values.slice(0, 5).every(Number.isFinite);
     const distance = (v: number) => (units ? v / 8 : imperial ? v / 0.9144 : v).toFixed(distanceDecimals) + (units ? " U" : imperial ? " yd" : " m");
     const vertical = (v: number) => (imperial ? v / 0.3048 : v).toFixed(distanceDecimals) + (imperial ? " ft" : " m");
     const signed = (v: number) => (v > 0 ? "+" : "") + vertical(v);
@@ -141,6 +141,11 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
     const gradeHint = gradeKnown
         ? "Average slope. Steepest preview course: " + values[7].toFixed(2) + "%. Prefab limit: " + values[8].toFixed(2) + "%. Advisory, not final game validation."
         : "Average slope. No verified prefab grade limit.";
+    const turn = valid && Number.isFinite(values[9]) && values[9] >= 0.5
+        ? values[9].toFixed(0) + "° / " + (Number.isFinite(values[10])
+            ? (imperial ? values[10] / 0.3048 : values[10]).toFixed(0) + (imperial ? " ft" : " m")
+            : "—")
+        : "—";
     const rows = [
         ["Length", valid ? distance(values[0]) : "—", "Horizontal length along the road."],
         ["Distance", valid ? distance(values[1]) : "—", "Straight-line distance between endpoints."],
@@ -148,6 +153,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
         ["Elevation", valid ? vertical(values[2]) : "—", "Endpoint world height, not height above ground."],
         ["Height/depth", valid && Number.isFinite(values[5]) ? signed(values[5]) : "—", "Endpoint height above (+) or below (−) terrain. Uses the cached terrain surface."],
         ["Relief", valid ? (values[3] > 0 ? "+" : "") + vertical(values[3]) : "—", "End height minus start height."],
+        ["Turn / R", turn, "Approximate total horizontal change in tangent direction and tightest sampled centerline radius. Not a guaranteed minimum or native curve limit. Straight or unavailable: dash."],
         ["Direction", bearing, "Map-relative start-to-end bearing. Independent of camera rotation."],
     ];
     const setBadge = (value: Color) => {

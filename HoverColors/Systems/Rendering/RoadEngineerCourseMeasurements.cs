@@ -24,13 +24,18 @@ namespace HoverColors.Systems
         public readonly float Slope;
         public readonly float Bearing;
         public readonly float MaxCourseGrade;
+        public readonly float TurnAngle;
+        public readonly float MinSampledRadius;
         public readonly float3 Start;
         public readonly float3 End;
 
-        private RoadEngineerCourseMeasurements(float totalLength, float3 start, float3 end, float maxCourseGrade)
+        private RoadEngineerCourseMeasurements(float totalLength, float3 start, float3 end, float maxCourseGrade,
+            float turnAngle, float minSampledRadius)
         {
             TotalLength = totalLength;
             MaxCourseGrade = maxCourseGrade;
+            TurnAngle = turnAngle;
+            MinSampledRadius = minSampledRadius;
             Start = start;
             End = end;
             Distance = math.distance(start.xz, end.xz);
@@ -74,6 +79,9 @@ namespace HoverColors.Systems
             int last = -1;
             float length = 0f;
             float maxGrade = 0f;
+            float totalTurn = 0f;
+            float minRadius = float.PositiveInfinity;
+            bool curveKnown = true;
 
             for (int i = 0; i < count; i++)
             {
@@ -110,6 +118,7 @@ namespace HoverColors.Systems
                 // Advisory: preview-course average grade, not final edge/node validation.
                 float grade = 100f * math.abs(cut.d.y - cut.a.y) / math.max(0.1f, segmentLength);
                 maxGrade = math.max(maxGrade, grade);
+                if (segmentLength > 0.001f && !TryMeasureCurve(cut, ref totalTurn, ref minRadius)) curveKnown = false;
             }
 
             if (first < 0 || last < 0 || !math.isfinite(length) || length <= 0.001f)
@@ -133,7 +142,9 @@ namespace HoverColors.Systems
                     if (step != count - 1) return false;
                     result = new RoadEngineerCourseMeasurements(length,
                         courses[first].m_StartPosition.m_Position,
-                        courses[last].m_EndPosition.m_Position, maxGrade);
+                        courses[last].m_EndPosition.m_Position, maxGrade,
+                        curveKnown ? totalTurn : float.NaN,
+                        curveKnown && totalTurn >= 0.5f && math.isfinite(minRadius) ? minRadius : float.NaN);
                     return math.isfinite(result.Distance) && math.isfinite(result.Relief)
                         && math.isfinite(result.Slope);
                 }
@@ -156,6 +167,52 @@ namespace HoverColors.Systems
             }
 
             return false;
+        }
+
+        // Approximate horizontal centerline curvature using analytic derivatives
+        // at 17 evenly spaced parameters on each cut native cubic. Accumulate
+        // absolute tangent changes (S-curves do not cancel), not the PI angle.
+        // This is a sampled radius, not a guaranteed minimum or game validation.
+        private static bool TryMeasureCurve(Bezier4x3 curve, ref float totalTurn, ref float minRadius)
+        {
+            float2 ab = curve.b.xz - curve.a.xz;
+            float2 bc = curve.c.xz - curve.b.xz;
+            float2 cd = curve.d.xz - curve.c.xz;
+            float2 previous = default;
+            int validSamples = 0;
+            float turn = 0f;
+            float radius = float.PositiveInfinity;
+            for (int i = 0; i <= 16; i++)
+            {
+                float t = i / 16f;
+                float u = 1f - t;
+                float2 velocity = 3f * (u * u * ab + 2f * u * t * bc + t * t * cd);
+                float speed = math.length(velocity);
+                // Native straight courses can have coincident endpoint controls.
+                // Ignore degenerate endpoints, but reject a stationary interior.
+                if (!math.isfinite(speed) || speed <= 0.0001f)
+                {
+                    if (i == 0 || i == 16) continue;
+                    return false;
+                }
+                float2 tangent = velocity / speed;
+                if (validSamples > 0)
+                {
+                    float cross = previous.x * tangent.y - previous.y * tangent.x;
+                    turn += math.degrees(math.abs(math.atan2(cross, math.dot(previous, tangent))));
+                }
+                previous = tangent;
+                validSamples++;
+
+                float2 acceleration = 6f * (u * (bc - ab) + t * (cd - bc));
+                float curvature = math.abs(tangent.x * acceleration.y - tangent.y * acceleration.x) / (speed * speed);
+                if (!math.isfinite(curvature)) return false;
+                if (curvature > 0.000001f) radius = math.min(radius, 1f / curvature);
+            }
+            if (validSamples < 2 || !math.isfinite(turn)) return false;
+            totalTurn += turn;
+            minRadius = math.min(minRadius, radius);
+            return true;
         }
     }
 }
