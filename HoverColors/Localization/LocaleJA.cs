@@ -89,6 +89,8 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerMatchHC)), "**オフ（既定）：** シンプルな黒いパネル。\n**オン：** ゲーム風の青灰色パネル。" },
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.RoadEngineerPanelOpacity)), "道路パネルの不透明度" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerPanelOpacity)), "背景のみ変更。文字とアイコンは不透明のまま。" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.DumpNetworkSlopeLimits)), "ネットワーク勾配制限をログ出力" },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.DumpNetworkSlopeLimits)), "開発用：読み込まれた道路・歩道・線路の勾配制限を1回調べ、HoverColors.logに出力します。" },
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.RoadEngineerEnabled)), "道路パネルを自動表示" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.RoadEngineerEnabled)), "道路や小道の作成時に自動表示。オフでもHCの歯車から開けます。" },
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ ダークまたはガラスパネルを選択" },
