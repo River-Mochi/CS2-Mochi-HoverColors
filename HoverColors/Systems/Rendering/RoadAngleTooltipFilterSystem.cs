@@ -159,7 +159,7 @@ namespace HoverColors.Systems
             for (int i = tooltipUI.groups.Count - 1; i >= 0; i--)
             {
                 TooltipGroup group = tooltipUI.groups[i];
-                if (group.path != "tempNetEdgeStart" && !(group.path?.StartsWith("guideLineTooltip", StringComparison.Ordinal) ?? false)) continue;
+                if (group.path != "tempNetEdgeStart" && !(group.path.m_Key?.StartsWith("guideLineTooltip", StringComparison.Ordinal) ?? false)) continue;
                 // Native producers reuse their group and children across frames.
                 // Remove the group from this frame's list, never mutate its children.
                 bool onlyMeasurements = group.children.Count > 0;

@@ -57,6 +57,7 @@ namespace HoverColors.UI
         private ValueBinding<bool> m_RoadQuadrantBearing = null!;
         private ValueBinding<bool> m_RoadLabelsHidden = null!;
         private ValueBinding<bool> m_RoadCustomPresetAvailable = null!;
+        private ValueBinding<bool> m_RoadAutomaticPresetBackupAvailable = null!;
 
         private void RegisterRoadEngineerBindings()
         {
@@ -92,11 +93,13 @@ namespace HoverColors.UI
             m_RoadQuadrantBearing = AddValueBinding("RoadQuadrantBearing", false);
             m_RoadLabelsHidden = AddValueBinding("RoadLabelsHidden", false);
             m_RoadCustomPresetAvailable = AddValueBinding("RoadCustomPresetAvailable", false);
+            m_RoadAutomaticPresetBackupAvailable = AddValueBinding("RoadAutomaticPresetBackupAvailable", false);
             AddBinding(new TriggerBinding(Mod.ModId, "ToggleRoadLabelBold", ToggleRoadLabelBold));
             AddBinding(new TriggerBinding(Mod.ModId, "ToggleRoadQuadrantBearing", ToggleRoadQuadrantBearing));
             AddBinding(new TriggerBinding(Mod.ModId, "ToggleRoadLabels", ToggleRoadLabels));
             AddBinding(new TriggerBinding(Mod.ModId, "RestoreRoadCustomPreset", RestoreRoadCustomPreset));
             AddBinding(new TriggerBinding(Mod.ModId, "SaveRoadCustomPreset", SaveRoadCustomPreset));
+            AddBinding(new TriggerBinding(Mod.ModId, "RestoreRoadAutomaticPresetBackup", RestoreRoadAutomaticPresetBackup));
             AddBinding(new TriggerBinding(Mod.ModId, "CloseRoadEngineer", CloseRoadEngineer));
             AddBinding(new TriggerBinding<float, float, float>(Mod.ModId, "SetRoadBadgeTextColor", SetRoadBadgeTextColor));
             AddBinding(new TriggerBinding(Mod.ModId, "ResetRoadBadgeTextColor", ResetRoadBadgeTextColor));
@@ -198,6 +201,14 @@ namespace HoverColors.UI
             SyncRoadEngineerSettings();
         }
 
+        private void RestoreRoadAutomaticPresetBackup()
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || !settings.RestoreRoadLabelPreset(settings.RoadAutomaticPresetBackup)) return;
+            settings.ApplyAndSave();
+            SyncRoadEngineerSettings();
+        }
+
         private void ResetRoadAppearance(bool native)
         {
             HoverColorsSettings? settings = Mod.Settings;
@@ -205,7 +216,7 @@ namespace HoverColors.UI
             // Preserve a custom appearance before selecting either built-in.
             // Switching built-in to built-in must not overwrite the saved slot.
             string current = settings.CaptureRoadLabelPreset();
-            if (current != settings.RoadLastBuiltinPreset) settings.RoadCustomPreset = current;
+            if (current != settings.RoadLastBuiltinPreset) settings.RoadAutomaticPresetBackup = current;
             settings.RoadBadgeNativeBackground = native;
             // Native mode leaves background painting to the game's tooltip style.
             // Store a representative dark swatch for the next custom edit.
@@ -344,6 +355,7 @@ namespace HoverColors.UI
             UpdateIfChanged(m_RoadQuadrantBearing, settings?.RoadQuadrantBearing ?? false);
             UpdateIfChanged(m_RoadLabelsHidden, settings?.RoadLabelsHidden ?? false);
             UpdateIfChanged(m_RoadCustomPresetAvailable, !string.IsNullOrEmpty(settings?.RoadCustomPreset));
+            UpdateIfChanged(m_RoadAutomaticPresetBackupAvailable, !string.IsNullOrEmpty(settings?.RoadAutomaticPresetBackup));
             UpdateIfChanged(m_RoadBadgeR, settings?.RoadBadgeR ?? HoverColorsSettings.kDefaultRoadBadgeR);
             UpdateIfChanged(m_RoadBadgeG, settings?.RoadBadgeG ?? HoverColorsSettings.kDefaultRoadBadgeG);
             UpdateIfChanged(m_RoadBadgeB, settings?.RoadBadgeB ?? HoverColorsSettings.kDefaultRoadBadgeB);

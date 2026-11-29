@@ -29,6 +29,7 @@ const bold$ = bindValue<boolean>(CHANNEL, "RoadLabelBold", false);
 const quadrant$ = bindValue<boolean>(CHANNEL, "RoadQuadrantBearing", false);
 const hidden$ = bindValue<boolean>(CHANNEL, "RoadLabelsHidden", false);
 const customPreset$ = bindValue<boolean>(CHANNEL, "RoadCustomPresetAvailable", false);
+const automaticBackup$ = bindValue<boolean>(CHANNEL, "RoadAutomaticPresetBackupAvailable", false);
 const active$ = bindValue<boolean>(CHANNEL, "RoadEngineerActive", false);
 const course$ = bindValue<string>(CHANNEL, "RoadEngineerCourse", "");
 const badgeR$ = bindValue<number>(CHANNEL, "RoadBadgeR", 8 / 255);
@@ -90,6 +91,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
     const quadrant = useValue(quadrant$);
     const hidden = useValue(hidden$);
     const customPreset = useValue(customPreset$);
+    const automaticBackup = useValue(automaticBackup$);
     const customText = useValue(customText$);
     const nativeBackground = useValue(nativeBackground$);
     const expanded = useValue(settingsOpen$);
@@ -307,22 +309,30 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
                     </div>
                 </SideTooltip>
                 <div className={styles.presetHeading}>Label presets</div>
-                <SideTooltip tooltip="1 restores your saved appearance. Save replaces it with the current settings. Built-in presets automatically remember your custom appearance first." side="right">
-                    <div className={styles.settingRow}><span>Custom preset</span><div className={styles.buttons}>
+                <div className={styles.settingRow}><span>Custom preset</span><div className={styles.buttons}>
+                    <SideTooltip tooltip="Restore your custom settings from slot 1." side="right">
                         {choice("1", false, () => trigger(CHANNEL, "RestoreRoadCustomPreset"), !customPreset)}
+                    </SideTooltip>
+                    <SideTooltip tooltip="Save the current label settings into slot 1. Replaces the previous saved preset." side="right">
                         {choice("Save", false, () => trigger(CHANNEL, "SaveRoadCustomPreset"))}
-                    </div></div>
-                </SideTooltip>
+                    </SideTooltip>
+                </div></div>
                 <div className={styles.resetRow}>
-                    <SideTooltip tooltip="Restore green background, yellow text, default units, two summary decimals, compact floating labels and native text size. Keep arc color, filter, visibility and Auto show unchanged." side="right">
+                    <SideTooltip tooltip="Restore mod label colors and formatting. Automatically back up your last custom appearance without overwriting slot 1. Keep arc color, filter, visibility and Auto show unchanged." side="right">
                         <Button className={styles.resetButton} variant="icon" focusKey={focus}
                             onSelect={() => trigger(CHANNEL, "ResetRoadAppearance", false)}>Mod default</Button>
                     </SideTooltip>
-                    <SideTooltip tooltip="Use the game's background, text color and floating precision. Keep arc color and filter unchanged." side="right">
+                    <SideTooltip tooltip="Restore vanilla label colors and formatting. Automatically back up your last custom appearance without overwriting slot 1. Keep arc color, filter, visibility and Auto show unchanged." side="right">
                         <Button className={styles.resetButton} variant="icon" focusKey={focus}
                             onSelect={() => trigger(CHANNEL, "ResetRoadAppearance", true)}>Game preset</Button>
                     </SideTooltip>
                 </div>
+                {automaticBackup && <div className={styles.resetRow}>
+                    <SideTooltip tooltip="Restore the last custom appearance backed up before using Mod default or Game preset. Slot 1 is unchanged." side="right">
+                        <Button className={`${styles.resetButton} ${styles.backupButton}`} variant="icon" focusKey={focus}
+                            onSelect={() => trigger(CHANNEL, "RestoreRoadAutomaticPresetBackup")}>Restore last custom</Button>
+                    </SideTooltip>
+                </div>}
             </div>}
             <div className={styles.footer}>
                 <div className={`${styles.dragGrip} ${panelDragging ? styles.dragging : ""}`} onMouseDown={handlePanelDragStart}>

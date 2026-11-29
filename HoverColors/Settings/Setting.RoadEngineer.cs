@@ -58,6 +58,8 @@ namespace HoverColors
         public string RoadCustomPreset { get; set; } = string.Empty;
         [SettingsUIHidden]
         public string RoadLastBuiltinPreset { get; set; } = string.Empty;
+        [SettingsUIHidden]
+        public string RoadAutomaticPresetBackup { get; set; } = string.Empty;
 
         internal string CaptureRoadLabelPreset()
         {
@@ -154,6 +156,7 @@ namespace HoverColors
             RoadLabelsHidden = false;
             RoadCustomPreset = string.Empty;
             RoadLastBuiltinPreset = string.Empty;
+            RoadAutomaticPresetBackup = string.Empty;
             RoadEngineerEnabled = true;
             RoadEngineerMatchHC = false;
             RoadEngineerPanelOpacity = 100;

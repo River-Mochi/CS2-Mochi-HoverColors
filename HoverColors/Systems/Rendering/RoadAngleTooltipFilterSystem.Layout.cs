@@ -389,7 +389,7 @@ namespace HoverColors.Systems
                 m_LayoutCrowdedLogged = true;
                 // A one-time camera-to-preview distance provides useful zoom
                 // context without adding continuous log traffic or a UI control.
-                Camera camera = Camera.main;
+                // Reuse the camera already read for this layout pass.
                 float cameraDistance = float.NaN;
                 float fieldOfView = float.NaN;
                 if (camera != null)
