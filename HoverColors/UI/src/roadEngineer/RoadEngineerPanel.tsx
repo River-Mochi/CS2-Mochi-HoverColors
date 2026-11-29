@@ -20,6 +20,7 @@ import dragGripIcon from "../../images/mochi-drag-grip.svg";
 import dragGripHoverIcon from "../../images/mochi-drag-grip-hover.svg";
 import hcStyles from "../MochiColorPickerPanel.module.scss";
 import styles from "./RoadEngineerPanel.module.scss";
+import { usePanelLocalization } from "../localization";
 
 const active$ = bindValue<boolean>(CHANNEL, "RoadEngineerActive", false);
 const course$ = bindValue<string>(CHANNEL, "RoadEngineerCourse", "");
@@ -77,6 +78,7 @@ export const RoadEngineerEntry = () => {
 };
 
 const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Color }) => {
+    const localize = usePanelLocalization();
     const customText = useValue(customText$);
     const nativeBackground = useValue(nativeBackground$);
     const expanded = useValue(settingsOpen$);
@@ -113,11 +115,13 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
     const distance = (v: number) => (units ? v / 8 : imperial ? v / 0.9144 : v).toFixed(distanceDecimals) + (units ? " U" : imperial ? " yd" : " m");
     const vertical = (v: number) => (imperial ? v / 0.3048 : v).toFixed(distanceDecimals) + (imperial ? " ft" : " m");
     const signed = (v: number) => (v > 0 ? "+" : "") + vertical(v);
-    const compassPoints = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+    const compassPoints = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as const;
     const bearing = valid && Number.isFinite(values[6])
         ? (Number(values[6].toFixed(angleDecimals)) % 360).toFixed(angleDecimals) + "°"
         : "—";
-    const compass = valid && Number.isFinite(values[6]) ? compassPoints[Math.round(values[6] / 45) % 8] : "";
+    const compass = valid && Number.isFinite(values[6])
+        ? localize(`HoverColors.UI.RoadEngineer.Compass.${compassPoints[((Math.round(values[6] / 45) % 8) + 8) % 8]}`)
+        : "—";
     const gradeKnown = valid && Number.isFinite(values[7]) && Number.isFinite(values[8]) && values[8] > 0;
     const ratio = gradeKnown ? values[7] / values[8] : 0;
     const gradeColor = !gradeKnown ? "#87939b" : ratio >= 1 ? "#ef5350" : ratio >= 0.75 ? "#f5ce42" : "#55d881";
@@ -170,7 +174,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
                 <SideTooltip tooltip="Drag panel" side="above" align="center">
                     <div className={styles.dragTitle} onMouseDown={handlePanelDragStart}>Road Engineer</div>
                 </SideTooltip>
-                <SideTooltip tooltip="Settings" side="above">
+                <SideTooltip tooltip={expanded ? "Collapse settings" : "Expand settings"} side="above">
                     <Button className={`${roundButton} ${styles.iconButton} ${expanded ? styles.iconActive : ""}`}
                         variant="icon" focusKey={focus} onSelect={() => trigger(CHANNEL, "SetRoadEngineerSettingsOpen", !expanded)}
                         aria-label="Road Engineer settings" aria-pressed={expanded}>
@@ -197,19 +201,15 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
             <div className={styles.summary}>
                 {rows.map(([label, value, hint]) => <SideTooltip key={label} tooltip={hint} side="left">
                     <div className={styles.row}>
-                        <span className={styles.label}>{label}{label === "Slope" && valid && <span className={styles.gradeDot} style={{ backgroundColor: gradeColor }} />}</span>
-                        <span className={styles.value}>{label === "Direction" && compass && <><span className={styles.compass}>{compass}</span><span className={styles.bearing}>{value}</span></>}{(label !== "Direction" || !compass) && value}</span>
+                        <span className={`${styles.label} ${label === "Direction" ? styles.compass : ""}`}>
+                            {label === "Slope" && <span className={styles.gradeDot} style={{ backgroundColor: gradeKnown ? gradeColor : "transparent", borderColor: gradeKnown ? gradeColor : "#87939b" }} />}
+                            {label === "Direction" ? compass : label}
+                        </span>
+                        <span className={styles.value}>{value}</span>
                     </div>
                 </SideTooltip>)}
             </div>
             {expanded && <div className={styles.settings}>
-                <SideTooltip tooltip="Increase floating measurement text relative to vanilla. Summary text is unchanged. Requires Clutter Filter." side="right">
-                    <div className={styles.settingRow}><span>Label Font</span><div className={styles.buttons}>
-                        {choice("−", false, () => trigger(CHANNEL, "SetRoadLabelFontPercent", labelFontPercent - 10), labelFontPercent <= 100)}
-                        <span className={styles.sizeValue}>{labelFontPercent}%</span>
-                        {choice("+", false, () => trigger(CHANNEL, "SetRoadLabelFontPercent", labelFontPercent + 10), labelFontPercent >= 120)}
-                    </div></div>
-                </SideTooltip>
                 <SideTooltip tooltip="Floating label background. Alpha 0% hides the background only." side="right">
                     <div className={styles.settingRow}><span>Background</span>
                         <RoadColorField value={badge} alpha={true} onChange={setBadge} onPicker={setPicker} />
@@ -228,29 +228,37 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
                             onChange={v => trigger(CHANNEL, "SetAngleArcColor", v.r, v.g, v.b)} onPicker={setPicker} />
                     </div>
                 </SideTooltip>
+                <SideTooltip tooltip="Increase floating measurement text relative to vanilla. Summary text is unchanged. Requires Clutter Filter." side="right">
+                    <div className={styles.settingRow}><span>Label Font</span><div className={styles.buttons}>
+                        {choice("−", false, () => trigger(CHANNEL, "SetRoadLabelFontPercent", labelFontPercent - 10), labelFontPercent <= 100)}
+                        <span className={styles.sizeValue}>{labelFontPercent}%</span>
+                        {choice("+", false, () => trigger(CHANNEL, "SetRoadLabelFontPercent", labelFontPercent + 10), labelFontPercent >= 120)}
+                    </div></div>
+                </SideTooltip>
+                <SideTooltip tooltip="OFF: compact floating labels. ON: use the chosen decimals where verified geometry is available. Requires Clutter Filter. Summary precision and m/U are independent." side="right">
+                    <div className={styles.settingRow}><span>Show decimals</span>
+                        {toggle("Precise floating labels", filtered && preciseFloating, () => trigger(CHANNEL, "SetRoadPreciseFloatingLabels", !preciseFloating), !filtered)}
+                    </div>
+                </SideTooltip>
                 <SideTooltip tooltip="Preview of the floating measurement label. Its white icon is separate from the world arc color." side="right">
                     <div className={`${styles.settingRow} ${styles.previewRow}`}>{preview}<span>Label preview</span></div>
                 </SideTooltip>
+                <div className={styles.sectionDivider} />
                 <SideTooltip tooltip="Metres or 8 m construction units. Floating lengths change with Clutter Filter ON." side="right">
                     <div className={styles.settingRow}><span>Distance units</span><div className={styles.buttons}>
                         {choice(imperial ? "yd" : "m", !units, () => trigger(CHANNEL, "SetRoadEngineerUseUnits", false))}
                         {choice("U", units, () => trigger(CHANNEL, "SetRoadEngineerUseUnits", true))}
                     </div></div>
                 </SideTooltip>
-                <SideTooltip tooltip="Decimals for summary lengths, heights and slope. Also used for floating lengths when Precise labels is ON." side="right">
+                <SideTooltip tooltip="Decimals for summary lengths, heights and slope. Also used for floating lengths when Show decimals is ON." side="right">
                     <div className={styles.settingRow}><span>Length decimals</span><div className={styles.buttons}>
                         {[0,1,2].map(n => <React.Fragment key={n}>{choice(String(n), distanceDecimals === n, () => trigger(CHANNEL, "SetRoadPrecision", false, n))}</React.Fragment>)}
                     </div></div>
                 </SideTooltip>
-                <SideTooltip tooltip="Decimals for bearing and verified Point of Intersection (PI) angles when Precise labels is ON." side="right">
+                <SideTooltip tooltip="Decimals for bearing and verified Point of Intersection (PI) angles when Show decimals is ON." side="right">
                     <div className={styles.settingRow}><span>Angle decimals</span><div className={styles.buttons}>
                         {[0,1,2].map(n => <React.Fragment key={n}>{choice(String(n), angleDecimals === n, () => trigger(CHANNEL, "SetRoadPrecision", true, n))}</React.Fragment>)}
                     </div></div>
-                </SideTooltip>
-                <SideTooltip tooltip="OFF: compact floating labels. ON: use the chosen decimals where verified geometry is available. Requires Clutter Filter. Summary precision and m/U are independent." side="right">
-                    <div className={styles.settingRow}><span>Precise labels</span>
-                        {toggle("Precise floating labels", filtered && preciseFloating, () => trigger(CHANNEL, "SetRoadPreciseFloatingLabels", !preciseFloating), !filtered)}
-                    </div>
                 </SideTooltip>
                 <SideTooltip tooltip="Hide unnecessary road hints and reduce measurement overlaps. Same as the HC angle button and hotkey." side="right">
                     <div className={styles.settingRow}><span>Clutter filter</span>
@@ -265,14 +273,15 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
                         })}
                     </div>
                 </SideTooltip>
+                <div className={styles.presetHeading}>Presets</div>
                 <div className={styles.resetRow}>
                     <SideTooltip tooltip="Restore green background, yellow text, default units, two summary decimals, compact floating labels and native text size. Keep arc color and filter unchanged." side="right">
                         <Button className={styles.resetButton} variant="icon" focusKey={focus}
-                            onSelect={() => trigger(CHANNEL, "ResetRoadAppearance", false)}>Mod defaults</Button>
+                            onSelect={() => trigger(CHANNEL, "ResetRoadAppearance", false)}>Mod default</Button>
                     </SideTooltip>
                     <SideTooltip tooltip="Use the game's background, text color and floating precision. Keep arc color and filter unchanged." side="right">
                         <Button className={styles.resetButton} variant="icon" focusKey={focus}
-                            onSelect={() => trigger(CHANNEL, "ResetRoadAppearance", true)}>Vanilla</Button>
+                            onSelect={() => trigger(CHANNEL, "ResetRoadAppearance", true)}>Game preset</Button>
                     </SideTooltip>
                 </div>
             </div>}

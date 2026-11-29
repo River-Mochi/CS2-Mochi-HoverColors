@@ -615,7 +615,7 @@ namespace HoverColors
         // Actions tab — Panel readability and help
         // -----------------------------------------------------------------------
         // Options UI lists a group in declaration order, so this block is ordered the way it should
-        // read on screen: Panel style, then Panel opacity, then Tooltips.
+        // read on screen: Panel style, then Panel opacity.
 
         // Superseded by PanelStyle. Kept as persisted field so an upgrading player's existing
         // choice survives, and kept in sync by the PanelStyle setter so anything still reading it
@@ -669,10 +669,14 @@ namespace HoverColors
         public int LauncherLocation { get; set; }
 
 
-        // PanelTooltipsEnabled is player-facing now so new players do not accidentally
-        // lose tooltip help from a title-bar button. The city info icon can only turn it back ON.
-        [SettingsUISection(Actions, kPanel)]
-        public bool PanelTooltipsEnabled { get; set; }
+        // Legacy serialized preference. Old settings may still contain false.
+        // Keep the property for asset compatibility, but always show help.
+        [SettingsUIHidden]
+        public bool PanelTooltipsEnabled
+        {
+            get => true;
+            set { }
+        }
 
         // Hidden in-city preference: collapses panel to outline row only.
         // Title-bar arrow toggle (no Options UI setting for it)

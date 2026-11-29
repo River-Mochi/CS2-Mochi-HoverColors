@@ -28,12 +28,12 @@ namespace HoverColors.Systems
     public partial class RoadAngleTooltipFilterSystem
     {
         private const int kMaxMeasurements = 32;
-        private const int kGuideReturnClearUpdates = 8;
-        private const float kGuideReturnStep = 3f;
+        private const int kGuideReturnClearUpdates = 5;
+        private const float kGuideReturnStep = 4f;
         private const float kMovingGuideMaxOffset = 60f;
-        private const int kFixedGuideClearUpdates = 15;
-        private const int kFixedGuideBlockedUpdates = 12;
-        private const float kFixedGuideReturnStep = 3f;
+        private const int kFixedGuideClearUpdates = 8;
+        private const int kFixedGuideBlockedUpdates = 6;
+        private const float kFixedGuideReturnStep = 4f;
 
         private const float kFixedGuideCorrectionLimit = 48f;
         private const float kPiRadiusScale = 1.1f / 1.5f;
@@ -476,7 +476,7 @@ namespace HoverColors.Systems
             {
                 Rect bounds = MeasurementRect(position, false, scale);
                 float overlap = GetOverlap(bounds);
-                if (overlap > bounds.width * bounds.height * 0.25f)
+                if (overlap > bounds.width * bounds.height * 0.15f)
                 {
                     m_FixedGuideClearUpdates[index] = 0;
                     if (m_FixedGuideBlockedUpdates[index] < kFixedGuideBlockedUpdates)
