@@ -5,7 +5,7 @@
   "HoverColors.UI.Section.Areas": "พื้นที่",
   "HoverColors.UI.TopLeft.Tooltip": "สีเมื่อชี้เมาส์ - ไฮไลต์ + ความทึบ",
   "HoverColors.UI.Aria.ClosePanel": "ปิดแผง",
-  "HoverColors.UI.Tooltip.Info": "ปิดทูลทิปได้ในเมนูตัวเลือก",
+  "HoverColors.UI.Tooltip.Info": "วางเมาส์เหนือปุ่มเพื่อดูคำอธิบาย",
   "HoverColors.UI.Tooltip.InfoDisabled": "เหลือง = ปิดทูลทิป\nคลิก (i) เพื่อเปิด",
   "HoverColors.UI.Tooltip.Draggable": "ลากได้",
   "HoverColors.UI.Tooltip.CollapsePanel": "ย่อเหลือแถวเส้นขอบ\nคลิกอีกครั้งเพื่อขยาย",
@@ -60,5 +60,13 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "แสดง/ซ่อนขอบแผนที่",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "ความหนาเส้น: 1–200 หน่วย รีเซ็ตเพื่อคืนค่าเกม",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "เส้นประและช่องว่าง: 0.5–2 เท่า ปรับตามเส้นที่หนาขึ้น",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "คืนค่าเส้นขอบแผนที่ของเกม"
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "คืนค่าเส้นขอบแผนที่ของเกม",
+  "HoverColors.UI.RoadEngineer.Compass.N": "เหนือ",
+  "HoverColors.UI.RoadEngineer.Compass.NE": "ตอ.เฉียงเหนือ",
+  "HoverColors.UI.RoadEngineer.Compass.E": "ตะวันออก",
+  "HoverColors.UI.RoadEngineer.Compass.SE": "ตอ.เฉียงใต้",
+  "HoverColors.UI.RoadEngineer.Compass.S": "ใต้",
+  "HoverColors.UI.RoadEngineer.Compass.SW": "ตต.เฉียงใต้",
+  "HoverColors.UI.RoadEngineer.Compass.W": "ตะวันตก",
+  "HoverColors.UI.RoadEngineer.Compass.NW": "ตต.เฉียงเหนือ"
 }

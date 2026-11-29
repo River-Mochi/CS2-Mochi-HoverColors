@@ -5,7 +5,7 @@
   "HoverColors.UI.Section.Areas": "Alanlar",
   "HoverColors.UI.TopLeft.Tooltip": "Üzerine gelme renkleri - vurgu + opaklık",
   "HoverColors.UI.Aria.ClosePanel": "Paneli kapat",
-  "HoverColors.UI.Tooltip.Info": "İpuçlarını Seçenekler menüsünden kapat.",
+  "HoverColors.UI.Tooltip.Info": "İşlevini görmek için fareyi düğmenin üzerine getir.",
   "HoverColors.UI.Tooltip.InfoDisabled": "Sarı = ipuçları kapalı.\nAçmak için (i)'ye tıkla.",
   "HoverColors.UI.Tooltip.Draggable": "Sürüklenebilir",
   "HoverColors.UI.Tooltip.CollapsePanel": "Sadece dış çizgi satırına daralt.\nTekrar tıkla, tam panel açılsın.",
@@ -60,5 +60,13 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Harita kenarını göster/gizle.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Çizgi kalınlığı: 1–200 birim. Sıfırla = oyun varsayılanı.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Kesik/aralık: 0,5–2×. Geniş çizgilere göre ölçeklenir.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Harita sınırlarını varsayılana döndür."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Harita sınırlarını varsayılana döndür.",
+  "HoverColors.UI.RoadEngineer.Compass.N": "Kuzey",
+  "HoverColors.UI.RoadEngineer.Compass.NE": "Kuzeydoğu",
+  "HoverColors.UI.RoadEngineer.Compass.E": "Doğu",
+  "HoverColors.UI.RoadEngineer.Compass.SE": "Güneydoğu",
+  "HoverColors.UI.RoadEngineer.Compass.S": "Güney",
+  "HoverColors.UI.RoadEngineer.Compass.SW": "Güneybatı",
+  "HoverColors.UI.RoadEngineer.Compass.W": "Batı",
+  "HoverColors.UI.RoadEngineer.Compass.NW": "Kuzeybatı"
 }

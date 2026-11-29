@@ -5,7 +5,7 @@
   "HoverColors.UI.Section.Areas": "區域",
   "HoverColors.UI.TopLeft.Tooltip": "懸停顏色 - 高亮 + 不透明度",
   "HoverColors.UI.Aria.ClosePanel": "關閉面板",
-  "HoverColors.UI.Tooltip.Info": "可在選項選單關閉提示。",
+  "HoverColors.UI.Tooltip.Info": "將滑鼠移到按鈕上即可查看說明。",
   "HoverColors.UI.Tooltip.InfoDisabled": "黃色 = 提示已關閉。\n點 (i) 開啟。",
   "HoverColors.UI.Tooltip.Draggable": "可拖曳",
   "HoverColors.UI.Tooltip.CollapsePanel": "折疊到輪廓列。\n再點展開完整面板。",
@@ -60,5 +60,13 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "顯示/隱藏地圖外緣。",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "線寬：1–200 遊戲單位。重設還原遊戲預設值。",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "虛線及間隔：0.5–2 倍。寬線條會相應加大間距。",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "還原遊戲預設地圖邊界。"
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "還原遊戲預設地圖邊界。",
+  "HoverColors.UI.RoadEngineer.Compass.N": "北",
+  "HoverColors.UI.RoadEngineer.Compass.NE": "東北",
+  "HoverColors.UI.RoadEngineer.Compass.E": "東",
+  "HoverColors.UI.RoadEngineer.Compass.SE": "東南",
+  "HoverColors.UI.RoadEngineer.Compass.S": "南",
+  "HoverColors.UI.RoadEngineer.Compass.SW": "西南",
+  "HoverColors.UI.RoadEngineer.Compass.W": "西",
+  "HoverColors.UI.RoadEngineer.Compass.NW": "西北"
 }

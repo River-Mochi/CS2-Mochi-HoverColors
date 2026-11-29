@@ -5,7 +5,7 @@
   "HoverColors.UI.Section.Areas": "Khu vực",
   "HoverColors.UI.TopLeft.Tooltip": "Màu khi rê chuột - tô sáng + độ đục",
   "HoverColors.UI.Aria.ClosePanel": "Đóng bảng",
-  "HoverColors.UI.Tooltip.Info": "Tắt mẹo trong menu Tùy chọn.",
+  "HoverColors.UI.Tooltip.Info": "Di chuột lên nút để xem chức năng.",
   "HoverColors.UI.Tooltip.InfoDisabled": "Vàng = tắt mẹo.\nBấm (i) để bật.",
   "HoverColors.UI.Tooltip.Draggable": "Có thể kéo",
   "HoverColors.UI.Tooltip.CollapsePanel": "Thu gọn chỉ còn hàng viền.\nBấm lại để mở đầy đủ.",
@@ -60,5 +60,13 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Hiện/ẩn rìa bản đồ.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Độ dày: 1–200 đơn vị. Đặt lại để về mặc định game.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Nét đứt/khoảng cách: 0.5–2×. Tự co giãn theo nét dày.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Đặt lại ranh giới mặc định."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Đặt lại ranh giới mặc định.",
+  "HoverColors.UI.RoadEngineer.Compass.N": "Bắc",
+  "HoverColors.UI.RoadEngineer.Compass.NE": "Đông Bắc",
+  "HoverColors.UI.RoadEngineer.Compass.E": "Đông",
+  "HoverColors.UI.RoadEngineer.Compass.SE": "Đông Nam",
+  "HoverColors.UI.RoadEngineer.Compass.S": "Nam",
+  "HoverColors.UI.RoadEngineer.Compass.SW": "Tây Nam",
+  "HoverColors.UI.RoadEngineer.Compass.W": "Tây",
+  "HoverColors.UI.RoadEngineer.Compass.NW": "Tây Bắc"
 }
