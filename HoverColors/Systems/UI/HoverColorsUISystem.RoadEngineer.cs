@@ -413,7 +413,7 @@ namespace HoverColors.UI
                 if (m_RoadEngineerSettingsOpen) SetRoadEngineerSettingsOpen(false);
                 // The floating slope icon also needs verified course data when the
                 // summary is closed. Do not read previews if neither consumer is active.
-                if (Mod.Settings?.RoadAngleTooltipsHidden != true || Mod.Settings?.RoadLabelsHidden == true)
+                if (Mod.Settings?.RoadLabelsHidden == true)
                 {
                     UpdateIfChanged(m_RoadEngineerCourse, string.Empty);
                     m_RoadEngineerNextRead = 0f;

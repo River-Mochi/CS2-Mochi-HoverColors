@@ -60,6 +60,14 @@ namespace HoverColors.Systems
         private bool m_LayoutScaleLogged;
         private bool m_LayoutCrowdedLogged;
         private bool m_NativePiLogged;
+        private readonly TooltipGroup m_CursorMeasurements = new()
+        {
+            path = "mochiRoadCursorMeasurements",
+            horizontalAlignment = TooltipGroup.Alignment.Start,
+            verticalAlignment = TooltipGroup.Alignment.Start,
+        };
+        private float2 m_CursorMeasurementOffset;
+        private int m_CursorClearUpdates;
 
         private void InitializeMeasurementLayout()
         {
@@ -72,6 +80,8 @@ namespace HoverColors.Systems
             m_PreviewFrame = -1;
             m_PreviewPrefab = null;
             m_ValidOffsets = 0;
+            m_CursorMeasurementOffset = default;
+            m_CursorClearUpdates = 0;
         }
 
         private void PrepareMeasurementLayout(NetToolSystem netTool, float3 start, int pointCount,
@@ -85,6 +95,8 @@ namespace HoverColors.Systems
                 || math.distancesq(start, m_PreviewStart) > 0.0625f)
             {
                 m_ValidOffsets = 0;
+                m_CursorMeasurementOffset = default;
+                m_CursorClearUpdates = 0;
                 System.Array.Clear(m_FixedGuideClearUpdates, 0, kMaxMeasurements);
                 System.Array.Clear(m_FixedGuideBlockedUpdates, 0, kMaxMeasurements);
                 m_PreviewStart = start;
@@ -206,7 +218,8 @@ namespace HoverColors.Systems
             }
 
             m_OccupiedMeasurements.Clear();
-            if (TryGetCursorBounds(tooltipUI, scale, out Rect cursorBounds))
+            bool cursorReserved = TryGetCursorBounds(tooltipUI, scale, out Rect cursorBounds);
+            if (cursorReserved)
             {
                 m_OccupiedMeasurements.Add(cursorBounds);
             }
@@ -375,6 +388,7 @@ namespace HoverColors.Systems
                 }
             }
             m_ValidOffsets = seen;
+            if (cursorReserved) ArrangeCursorMeasurementPair(tooltipUI, scale);
 
             // Recover values only AFTER all native identity and placement checks.
             ApplyGuidePrecision(netTool, tooltipUI, points, entries, ordinary);
@@ -635,6 +649,99 @@ namespace HoverColors.Systems
             }
 
             return null;
+        }
+
+        // The game's mouseGroup position is overwritten after UITooltip. Move
+        // only the identified length/slope widgets into our own reusable group;
+        // warnings, cost and other mod status remain at the native mouse anchor.
+        private void ArrangeCursorMeasurementPair(TooltipUISystem tooltipUI, float scale)
+        {
+            FloatTooltip? slope = null;
+            FloatTooltip? length = null;
+            var children = tooltipUI.mouseGroup.children;
+            for (int i = 0; i < children.Count; i++)
+            {
+                if (children[i] is not FloatTooltip value) continue;
+                if (value.icon == "Media/Glyphs/Slope.svg")
+                {
+                    if (slope != null) return;
+                    slope = value;
+                }
+                else if (value.icon == "Media/Glyphs/Length.svg")
+                {
+                    if (length != null) return;
+                    length = value;
+                }
+            }
+            if (slope == null || length == null) return;
+
+            // The first reserved rectangle was the old complete mouse group.
+            // Replace it with a rectangle for the remaining native tooltips.
+            m_OccupiedMeasurements.RemoveAt(0);
+            children.Remove(slope);
+            children.Remove(length);
+            if (TryGetCursorBounds(tooltipUI, scale, out Rect remaining))
+                m_OccupiedMeasurements.Add(remaining);
+
+            Vector3 mouse = InputManager.instance.mousePosition;
+            float font = GetRoadLabelFontScale();
+            float width = 132f * scale * font * (Mod.Settings?.RoadLabelBold == true ? 1.12f : 1f);
+            float height = (64f * font + 12f) * scale;
+            float2 anchor = new(mouse.x, Screen.height - mouse.y + 16f);
+            // Leave a small separation from native warning rows.
+            if (children.Count > 0) anchor.y += (children.Count * 32f * font + 12f) * scale;
+            float2 minimum = new(4f, 4f);
+            float2 maximum = math.max(minimum, new float2(Screen.width - width - 4f, Screen.height - height - 4f));
+            anchor = math.clamp(anchor, minimum, maximum);
+            float2 desired = math.clamp(anchor + m_CursorMeasurementOffset * scale, minimum, maximum);
+            Rect Bounds(float2 point) => new Rect(point.x, point.y, width, height);
+            float2 best = desired;
+            float bestOverlap = GetOverlap(Bounds(best));
+            if (bestOverlap == 0f)
+            {
+                if (GetOverlap(Bounds(anchor)) == 0f && math.distancesq(anchor, desired) > 0.01f)
+                {
+                    m_CursorClearUpdates++;
+                    if (m_CursorClearUpdates >= kGuideReturnClearUpdates)
+                    {
+                        float2 delta = anchor - desired;
+                        float distance = math.length(delta);
+                        float2 next = desired + delta * math.min(1f, kGuideReturnStep * scale / distance);
+                        if (GetOverlap(Bounds(next)) == 0f) best = next;
+                    }
+                }
+                else m_CursorClearUpdates = 0;
+            }
+            else
+            {
+                m_CursorClearUpdates = 0;
+                float bestCost = math.distancesq(best, desired);
+                // Bounded search around the cursor. Evaluate nearby clear
+                // spaces, including left/above the mouse when the PI is below.
+                for (int y = -6; y <= 6; y++)
+                {
+                    for (int x = -6; x <= 6; x++)
+                    {
+                        float2 candidate = math.clamp(anchor + new float2(x, y) * 24f * scale, minimum, maximum);
+                        if (math.distancesq(candidate, anchor) > 168f * scale * (168f * scale)) continue;
+                        float overlap = GetOverlap(Bounds(candidate));
+                        float cost = math.distancesq(candidate, desired);
+                        if (overlap < bestOverlap || (overlap == bestOverlap && cost < bestCost))
+                        {
+                            best = candidate;
+                            bestOverlap = overlap;
+                            bestCost = cost;
+                        }
+                    }
+                }
+            }
+
+            m_CursorMeasurementOffset = (best - anchor) / scale;
+            m_CursorMeasurements.position = best;
+            m_CursorMeasurements.children.Clear();
+            m_CursorMeasurements.children.Add(slope);
+            m_CursorMeasurements.children.Add(length);
+            tooltipUI.groups.Add(m_CursorMeasurements);
         }
 
         private static bool TryGetCursorBounds(TooltipUISystem tooltipUI, float scale, out Rect bounds)

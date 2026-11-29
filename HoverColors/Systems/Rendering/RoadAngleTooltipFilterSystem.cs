@@ -140,7 +140,7 @@ namespace HoverColors.Systems
             return Mod.Settings?.RoadAngleTooltipsHidden == true && IsEligibleTool(toolSystem);
         }
 
-        private static bool IsEligibleTool(ToolSystem? toolSystem)
+        internal static bool IsEligibleTool(ToolSystem? toolSystem)
         {
             if (toolSystem?.activeTool is not NetToolSystem netTool
                 || netTool.actualMode == NetToolSystem.Mode.Replace)

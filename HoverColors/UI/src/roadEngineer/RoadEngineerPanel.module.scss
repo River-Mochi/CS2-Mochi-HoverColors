@@ -75,6 +75,10 @@
     opacity: 1;
     transform: scale(1.12);
 }
+.eyeIcon {
+    width: 18rem;
+    height: 18rem;
+}
 .gearIcon {
     width: 18rem;
     height: 18rem;
@@ -314,13 +318,10 @@
     font-size: 11rem;
     white-space: nowrap;
 }
-.presetSlot {
-    margin-left: 0;
-}
-.presetSave {
-    width: 33rem;
-    min-width: 33rem;
-    max-width: 33rem;
+.presetSlot, .presetSave {
+    width: 46rem;
+    min-width: 46rem;
+    max-width: 46rem;
     font-size: 11rem;
 }
 .backupButton {

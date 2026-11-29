@@ -317,7 +317,7 @@ namespace HoverColors.UI
                 settings?.GuidelineDashedThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
             UpdateIfChanged(m_RoadAngleTooltipsHiddenBinding, settings?.RoadAngleTooltipsHidden ?? false);
             UpdateIfChanged(m_RoadMeasurementStyleActiveBinding,
-                RoadAngleTooltipFilterSystem.ShouldFilter(m_RoadMeasurementToolSystem));
+                RoadAngleTooltipFilterSystem.IsEligibleTool(m_RoadMeasurementToolSystem));
             UnityEngine.Color angleIndicatorColor = GuidelineColorSystem.GetAngleIndicatorColor(settings);
             UpdateIfChanged(m_AngleArcRBinding, angleIndicatorColor.r);
             UpdateIfChanged(m_AngleArcGBinding, angleIndicatorColor.g);

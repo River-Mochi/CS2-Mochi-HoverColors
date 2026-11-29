@@ -8,7 +8,7 @@
 
 import { bindValue, useValue } from "cs2/api";
 import { ModuleRegistry } from "cs2/modding";
-import { CHANNEL, roadMeasurementStyleActive$ } from "../panel/bindings/MochiPanelBindings";
+import { CHANNEL, roadMeasurementStyleActive$, roadAngleTooltipsHidden$ } from "../panel/bindings/MochiPanelBindings";
 import { slopeStatus } from "../roadEngineer/RoadEngineerFormat";
 
 const MODULE = "game-ui/common/tooltip/tooltip-renderer/tooltip-renderer.tsx";
@@ -53,10 +53,11 @@ export const registerRoadMeasurementStyle = (registry: ModuleRegistry) => {
   registry.extend(MODULE, "BoundTooltipGroup", (Original) => {
     const MeasurementGroup = (props: any) => {
       const active = useValue(roadMeasurementStyleActive$);
+      const filtered = useValue(roadAngleTooltipsHidden$);
       const bold = useValue(bold$);
       const course = useValue(course$);
       const units = useValue(units$);
-      const preciseFloating = useValue(preciseFloating$);
+      const preciseFloating = useValue(preciseFloating$) && filtered;
       const labelFontPercent = useValue(labelFontPercent$);
       const selectedDistanceDecimals = useValue(distanceDecimals$);
       const selectedAngleDecimals = useValue(angleDecimals$);
@@ -81,7 +82,7 @@ export const registerRoadMeasurementStyle = (registry: ModuleRegistry) => {
         if (typeof value === "number" && Number.isFinite(value)) {
           let display: string | undefined;
           const guide = /^guideLineTooltip\d+$/.test(props.path);
-          const course = props.path === "tempNetEdgeStart" || props.path === "mouse";
+          const course = props.path === "tempNetEdgeStart" || props.path === "mouse" || props.path === "mochiRoadCursorMeasurements";
           if (styled.icon === "Media/Glyphs/Length.svg" && styled.unit === "length") {
             const recovered = guide && Math.abs(value * 2 - Math.round(value * 2)) > 0.00001;
             if (units || (distanceDecimals > 0 && (course || recovered))) {
@@ -109,7 +110,7 @@ export const registerRoadMeasurementStyle = (registry: ModuleRegistry) => {
             } };
           }
         }
-        if (styled.icon === "Media/Glyphs/Slope.svg" && props.path === "mouse" && course.length > 0) {
+        if (styled.icon === "Media/Glyphs/Slope.svg" && (props.path === "mouse" || props.path === "tempNetEdgeStart" || props.path === "mochiRoadCursorMeasurements") && course.length > 0) {
           styled.icon = slopeStatus(course.split("|").map(Number));
         }
         return { ...child, props: styled };
@@ -121,7 +122,7 @@ export const registerRoadMeasurementStyle = (registry: ModuleRegistry) => {
     return (props: any) => {
       const path = props.path;
       if (typeof path !== "string"
-        || !(path === "mouse" || path === "tempNetEdgeStart" || /^guideLineTooltip\d+$/.test(path))
+        || !(path === "mouse" || path === "tempNetEdgeStart" || path === "mochiRoadCursorMeasurements" || /^guideLineTooltip\d+$/.test(path))
         || !Array.isArray(props.children)) {
         return <Original {...props} />;
       }

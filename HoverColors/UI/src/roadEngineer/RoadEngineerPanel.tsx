@@ -140,13 +140,11 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
         : "Compass";
     const gradeKnown = valid && Number.isFinite(values[7]) && Number.isFinite(values[8]) && values[8] > 0;
     const gradeIcon = slopeStatus(valid ? values : []);
-    const slopeHint = values[11] === 3 ? "Red: exceeds the vanilla SteepSlope check on a preview edge."
-        : values[11] === 2 ? "Yellow: 15% or steeper; passes the checked vanilla slope limits."
-        : values[11] === 1 ? "Green: below 15%; passes the checked vanilla slope limits."
-        : "White: preview slope validation unavailable.";
-    const gradeHint = (gradeKnown
-        ? "Average slope. Prefab limit: " + values[8].toFixed(2) + "%. "
-        : "Average slope. ") + slopeHint + " Other placement errors are independent.";
+    const slopeHint = values[11] === 3 ? "Red: too steep for vanilla."
+        : values[11] === 2 ? "Yellow: steep but within slope limits."
+        : values[11] === 1 ? "Green: below 15% and within slope limits."
+        : "White: slope check unavailable.";
+    const gradeHint = (gradeKnown ? "Prefab limit: " + values[8].toFixed(1) + "%. " : "") + slopeHint;
     const turn = valid && Number.isFinite(values[9]) && values[9] >= 0.5
         ? values[9].toFixed(0) + "° / " + (Number.isFinite(values[10])
             ? (imperial ? values[10] / 0.3048 : values[10]).toFixed(0) + (imperial ? " ft" : " m")
@@ -159,7 +157,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
         ["Elevation", valid ? vertical(values[2]) : "—", "Endpoint world height, not height above ground."],
         ["Height/depth", valid && Number.isFinite(values[5]) ? signed(values[5]) : "—", "Endpoint height above (+) or below (−) terrain. Uses the cached terrain surface."],
         ["Relief", valid ? (values[3] > 0 ? "+" : "") + vertical(values[3]) : "—", "End height minus start height."],
-        ["Turn / R", turn, "Approximate total horizontal turn within the preview curves and tightest sampled centerline radius. S-curves add both turns. Not a guaranteed minimum or native curve limit. Straight or unavailable: dash."],
+        ["Turn / R", turn, "Total turn angle / tightest sampled radius. Best-effort estimate."],
         ["Direction", bearing, "Map-relative start-to-end bearing. Independent of camera rotation."],
     ];
     const setBadge = (value: Color) => {
@@ -203,7 +201,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
                     <Button className={`${roundButton} ${styles.iconButton} ${hidden ? styles.iconActive : ""}`}
                         variant="icon" focusKey={focus} aria-pressed={hidden}
                         aria-label={hidden ? "Show construction labels" : "Hide construction labels"} onSelect={() => trigger(CHANNEL, "ToggleRoadLabels")}>
-                        <img src={hidden ? eyeOff : eyeOn} className={styles.icon} alt="" />
+                        <img src={hidden ? eyeOff : eyeOn} className={`${styles.icon} ${styles.eyeIcon}`} alt="" />
                     </Button>
                 </SideTooltip>
                 <SideTooltip tooltip={expanded ? "Hide settings" : "Show settings"} side="above">
@@ -247,64 +245,66 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
                         <RoadColorField value={badge} alpha={true} onChange={setBadge} onPicker={setPicker} />
                     </div>
                 </SideTooltip>
-                <SideTooltip tooltip="Change the floating measurement text color. White restores the native text color; icons are unchanged." side="right">
+                <SideTooltip tooltip="Label text color. White restores vanilla." side="right">
                     <div className={styles.settingRow}><span>Label text</span><div className={styles.buttons}>
                         {choice("White", !customText, () => trigger(CHANNEL, "ResetRoadBadgeTextColor"))}
                         <RoadColorField value={customText ? textColor : {r:1,g:1,b:1,a:1}} alpha={false}
                             onChange={v => trigger(CHANNEL, "SetRoadBadgeTextColor", v.r, v.g, v.b)} onPicker={setPicker} />
                     </div></div>
                 </SideTooltip>
-                <SideTooltip tooltip="Color of the angle arc and right-angle guide in the world, not the white angle icon inside the label." side="right">
+                <SideTooltip tooltip="Angle arc and right-angle guide color." side="right">
                     <div className={styles.settingRow}><span>Arc color</span>
                         <RoadColorField value={{r:arcR,g:arcG,b:arcB,a:1}} alpha={false}
                             onChange={v => trigger(CHANNEL, "SetAngleArcColor", v.r, v.g, v.b)} onPicker={setPicker} />
                     </div>
                 </SideTooltip>
-                <SideTooltip tooltip="Increase floating measurement text relative to vanilla, or select B for bold. Summary text is unchanged. Requires Clutter Filter." side="right">
-                    <div className={styles.settingRow}><span>Label Font</span><div className={styles.buttons}>
+                <div className={styles.settingRow}><span>Label Font</span><div className={styles.buttons}>
+                    <SideTooltip tooltip="Floating label size." side="right"><div className={styles.buttons}>
                         {choice("−", false, () => trigger(CHANNEL, "SetRoadLabelFontPercent", labelFontPercent - 10), labelFontPercent <= 100)}
                         <span className={styles.sizeValue}>{labelFontPercent}%</span>
                         {choice("+", false, () => trigger(CHANNEL, "SetRoadLabelFontPercent", labelFontPercent + 10), labelFontPercent >= 120)}
+                    </div></SideTooltip>
+                    <SideTooltip tooltip="Bold label text." side="right">
                         <Button className={`${styles.choice} ${styles.boldChoice} ${bold ? styles.choiceOn : ""}`} variant="icon" focusKey={focus} aria-pressed={bold} aria-label="Bold floating labels" onSelect={() => trigger(CHANNEL, "ToggleRoadLabelBold")}>B</Button>
-                    </div></div>
-                </SideTooltip>
-                <SideTooltip tooltip="OFF: compact floating labels. ON: use the chosen decimals where verified geometry is available. Requires Clutter Filter. Summary precision and m/U are independent." side="right">
+                    </SideTooltip>
+                </div></div>
+                <SideTooltip tooltip="Extra decimals on verified floating labels. Requires Clutter filter." side="right">
                     <div className={styles.settingRow}><span>Show decimals</span>
                         {toggle("Precise floating labels", filtered && preciseFloating, () => trigger(CHANNEL, "SetRoadPreciseFloatingLabels", !preciseFloating), !filtered)}
                     </div>
                 </SideTooltip>
-                <SideTooltip tooltip="Preview of the floating measurement label. Its white icon is separate from the world arc color." side="right">
+                <SideTooltip tooltip="Floating label preview." side="right">
                     <div className={`${styles.settingRow} ${styles.previewRow}`}>{preview}<span>Label preview</span></div>
                 </SideTooltip>
                 <div className={styles.sectionDivider} />
-                <SideTooltip tooltip="Metres or 8 m construction units. Floating lengths change with Clutter Filter ON." side="right">
+                <SideTooltip tooltip="Metres or 8 m construction units." side="right">
                     <div className={styles.settingRow}><span>Distance units</span><div className={styles.buttons}>
                         {choice(imperial ? "yd" : "m", !units, () => trigger(CHANNEL, "SetRoadEngineerUseUnits", false))}
                         {choice("U", units, () => trigger(CHANNEL, "SetRoadEngineerUseUnits", true))}
                     </div></div>
                 </SideTooltip>
-                <SideTooltip tooltip="Decimals for summary lengths, heights and slope. Also used for floating lengths when Show decimals is ON." side="right">
+                <SideTooltip tooltip="Length, height and slope decimals." side="right">
                     <div className={styles.settingRow}><span>Length decimals</span><div className={styles.buttons}>
                         {[0,1,2].map(n => <React.Fragment key={n}>{choice(String(n), distanceDecimals === n, () => trigger(CHANNEL, "SetRoadPrecision", false, n))}</React.Fragment>)}
                     </div></div>
                 </SideTooltip>
-                <SideTooltip tooltip="Decimals for bearing and verified Point of Intersection (PI) angles when Show decimals is ON." side="right">
+                <SideTooltip tooltip="Azimuth and verified angle decimals." side="right">
                     <div className={styles.settingRow}><span>Angle decimals</span><div className={styles.buttons}>
                         {[0,1,2].map(n => <React.Fragment key={n}>{choice(String(n), angleDecimals === n, () => trigger(CHANNEL, "SetRoadPrecision", true, n))}</React.Fragment>)}
                     </div></div>
                 </SideTooltip>
-                <SideTooltip tooltip="Azimuth: clockwise degrees from north. Bearing: quadrant notation in degrees, minutes and seconds." side="right">
+                <SideTooltip tooltip="Azimuth: 0–360°. Bearing: N/S, angle, E/W." side="right">
                     <div className={styles.settingRow}><span>Compass</span><div className={styles.buttons}>
                         {choice("Azimuth", !quadrant, () => { if (quadrant) trigger(CHANNEL, "ToggleRoadQuadrantBearing"); })}
                         {choice("Bearing", quadrant, () => { if (!quadrant) trigger(CHANNEL, "ToggleRoadQuadrantBearing"); })}
                     </div></div>
                 </SideTooltip>
-                <SideTooltip tooltip="Hide unnecessary road hints and reduce measurement overlaps. Same as the HC angle button and hotkey." side="right">
+                <SideTooltip tooltip="Hide hints and reduce label overlap." side="right">
                     <div className={styles.settingRow}><span>Clutter filter</span>
                         {toggle("Clutter filter", filtered, () => trigger(CHANNEL, "ToggleRoadAngleTooltips"))}
                     </div>
                 </SideTooltip>
-                <SideTooltip tooltip="Auto-open when drawing roads. OFF disables automatic opening only. Open manually from HC gear; X closes for now." side="right">
+                <SideTooltip tooltip="Auto-open when drawing roads. HC gear opens manually." side="right">
                     <div className={styles.settingRow}><span>Auto show panel</span>
                         {toggle("Auto show panel", enabled, () => {
                             if (enabled) setConfirmOff(true);
@@ -314,26 +314,25 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
                 </SideTooltip>
                 <div className={styles.presetHeading}>Label presets</div>
                 <div className={styles.customPresetRow}>
-                    <span>Custom</span>
-                    <SideTooltip tooltip="Restore your custom settings from slot 1." side="right">
-                        <Button className={`${styles.choice} ${styles.presetSlot}`} variant="icon" focusKey={focus}
-                            disabled={!customPreset} onSelect={() => trigger(CHANNEL, "RestoreRoadCustomPreset")}>1</Button>
+                    <SideTooltip tooltip="Load your saved custom appearance." side="right">
+                        <Button className={`${styles.resetButton} ${styles.presetSlot}`} variant="icon" focusKey={focus}
+                            disabled={!customPreset} onSelect={() => trigger(CHANNEL, "RestoreRoadCustomPreset")}>Load 1</Button>
                     </SideTooltip>
-                    <SideTooltip tooltip="Save the current label settings into slot 1. Replaces the previous saved preset." side="right">
+                    <SideTooltip tooltip="Save current appearance to slot 1." side="right">
                         <Button className={`${styles.resetButton} ${styles.presetSave}`} variant="icon" focusKey={focus}
-                            onSelect={() => trigger(CHANNEL, "SaveRoadCustomPreset")}>Save</Button>
+                            onSelect={() => trigger(CHANNEL, "SaveRoadCustomPreset")}>Save 1</Button>
                     </SideTooltip>
-                    <SideTooltip tooltip="Restore the last custom appearance backed up before using Mod default or Game preset. Slot 1 is unchanged." side="right">
+                    <SideTooltip tooltip="Undo built-in preset. Slot 1 stays saved." side="right">
                         <Button className={`${styles.resetButton} ${styles.backupButton}`} variant="icon" focusKey={focus}
                             disabled={!automaticBackup} onSelect={() => trigger(CHANNEL, "RestoreRoadAutomaticPresetBackup")}>Restore last</Button>
                     </SideTooltip>
                 </div>
                 <div className={styles.resetRow}>
-                    <SideTooltip tooltip="Restore mod label colors and formatting. Automatically back up your last custom appearance without overwriting slot 1. Keep arc color, filter, visibility and Auto show unchanged." side="right">
+                    <SideTooltip tooltip="Mod colors and format. Backs up custom appearance." side="right">
                         <Button className={styles.resetButton} variant="icon" focusKey={focus}
                             onSelect={() => trigger(CHANNEL, "ResetRoadAppearance", false)}>Mod default</Button>
                     </SideTooltip>
-                    <SideTooltip tooltip="Restore vanilla label colors and formatting. Automatically back up your last custom appearance without overwriting slot 1. Keep arc color, filter, visibility and Auto show unchanged." side="right">
+                    <SideTooltip tooltip="Vanilla colors and format. Backs up custom appearance." side="right">
                         <Button className={styles.resetButton} variant="icon" focusKey={focus}
                             onSelect={() => trigger(CHANNEL, "ResetRoadAppearance", true)}>Game preset</Button>
                     </SideTooltip>
