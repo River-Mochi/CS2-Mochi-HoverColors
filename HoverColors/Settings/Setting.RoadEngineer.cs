@@ -9,12 +9,64 @@
 namespace HoverColors
 {
     using System.Globalization;
+    using System.Collections.Generic;
+    using CS2Shared.RiverMochi;
+    using Game.Prefabs;
+    using Unity.Collections;
+    using Unity.Entities;
     using Game.Settings;
     using Unity.Mathematics;
     using Game.UI;
 
     public partial class HoverColorsSettings
     {
+        // Development diagnostic: one read-only loaded-prefab scan per click.
+        [SettingsUIButton]
+        [SettingsUISection(Actions, kPanel)]
+        public bool DumpNetworkSlopeLimits
+        {
+            set
+            {
+                if (!value) return;
+                World? world = World.DefaultGameObjectInjectionWorld;
+                if (world == null || !world.IsCreated)
+                {
+                    LogUtils.Info("[Road Engineer] Slope limits: game world unavailable.");
+                    return;
+                }
+                PrefabSystem? prefabs = world.GetExistingSystemManaged<PrefabSystem>();
+                if (prefabs == null)
+                {
+                    LogUtils.Info("[Road Engineer] Slope limits: prefab system unavailable.");
+                    return;
+                }
+                EntityManager manager = world.EntityManager;
+                using EntityQuery query = manager.CreateEntityQuery(
+                    ComponentType.ReadOnly<PrefabData>(), ComponentType.ReadOnly<NetGeometryData>());
+                using NativeArray<Entity> entities = query.ToEntityArray(Allocator.Temp);
+                List<string> rows = new();
+                for (int i = 0; i < entities.Length; i++)
+                {
+                    Entity entity = entities[i];
+                    if (!prefabs.TryGetPrefab<NetGeometryPrefab>(entity, out NetGeometryPrefab prefab)) continue;
+                    string category;
+                    if (prefab is RoadPrefab road)
+                        category = road.m_HighwayRules ? "Highway" : "Road";
+                    else if (prefab is TrackPrefab) category = "Track";
+                    else if (prefab is PathwayPrefab) category = "Path";
+                    else continue;
+                    NetGeometryData geometry = manager.GetComponentData<NetGeometryData>(entity);
+                    rows.Add(category + " | " + prefab.name + " | runtime="
+                        + (geometry.m_MaxSlopeSteepness * 100f).ToString("0.###", CultureInfo.InvariantCulture)
+                        + "% | asset=" + (prefab.m_MaxSlopeSteepness * 100f).ToString("0.###", CultureInfo.InvariantCulture) + "%");
+                }
+                rows.Sort(System.StringComparer.Ordinal);
+                LogUtils.Info("[Road Engineer] Loaded network slope limits: " + rows.Count);
+                foreach (string row in rows) LogUtils.Info("[Road Engineer] " + row);
+                LogUtils.Info("[Road Engineer] End slope limit scan.");
+            }
+        }
+
         internal const float kDefaultRoadBadgeR = 8f / 255f;
         internal const float kDefaultRoadBadgeG = 41f / 255f;
         internal const float kDefaultRoadBadgeB = 2f / 255f;

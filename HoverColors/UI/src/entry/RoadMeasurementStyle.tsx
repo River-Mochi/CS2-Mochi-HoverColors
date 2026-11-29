@@ -111,7 +111,7 @@ export const registerRoadMeasurementStyle = (registry: ModuleRegistry) => {
           }
         }
         if (styled.icon === "Media/Glyphs/Slope.svg" && (props.path === "mouse" || props.path === "tempNetEdgeStart" || props.path === "mochiRoadCursorMeasurements") && course.length > 0) {
-          styled.icon = slopeStatus(course.split("|").map(Number));
+          styled.icon = slopeStatus(course.split("|").map(Number), typeof styled.value === "number" ? styled.value : undefined);
         }
         return { ...child, props: styled };
       });

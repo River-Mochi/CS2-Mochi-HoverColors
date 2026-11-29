@@ -30,6 +30,7 @@ const quadrant$ = bindValue<boolean>(CHANNEL, "RoadQuadrantBearing", false);
 const hidden$ = bindValue<boolean>(CHANNEL, "RoadLabelsHidden", false);
 const customPreset$ = bindValue<boolean>(CHANNEL, "RoadCustomPresetAvailable", false);
 const automaticBackup$ = bindValue<boolean>(CHANNEL, "RoadAutomaticPresetBackupAvailable", false);
+const selectedSlopeLimit$ = bindValue<number>(CHANNEL, "RoadSelectedSlopeLimit", -1);
 const active$ = bindValue<boolean>(CHANNEL, "RoadEngineerActive", false);
 const course$ = bindValue<string>(CHANNEL, "RoadEngineerCourse", "");
 const badgeR$ = bindValue<number>(CHANNEL, "RoadBadgeR", 8 / 255);
@@ -92,6 +93,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
     const hidden = useValue(hidden$);
     const customPreset = useValue(customPreset$);
     const automaticBackup = useValue(automaticBackup$);
+    const selectedSlopeLimit = useValue(selectedSlopeLimit$);
     const customText = useValue(customText$);
     const nativeBackground = useValue(nativeBackground$);
     const expanded = useValue(settingsOpen$);
@@ -138,13 +140,13 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
     const compass = valid && Number.isFinite(values[6])
         ? localize(compassPoints[((Math.round(values[6] / 45) % 8) + 8) % 8])
         : "Compass";
-    const gradeKnown = valid && Number.isFinite(values[7]) && Number.isFinite(values[8]) && values[8] > 0;
+    const gradeKnown = Number.isFinite(selectedSlopeLimit) && selectedSlopeLimit > 0;
     const gradeIcon = slopeStatus(valid ? values : []);
     const slopeHint = values[11] === 3 ? "Red: too steep for vanilla."
         : values[11] === 2 ? "Yellow: steep but within slope limits."
         : values[11] === 1 ? "Green: below 15% and within slope limits."
         : "White: slope check unavailable.";
-    const gradeHint = (gradeKnown ? "Prefab limit: " + values[8].toFixed(1) + "%. " : "") + slopeHint;
+    const gradeHint = (gradeKnown ? "Prefab limit: " + selectedSlopeLimit.toFixed(1) + "%. " : "") + slopeHint;
     const turn = valid && Number.isFinite(values[9]) && values[9] >= 0.5
         ? values[9].toFixed(0) + "° / " + (Number.isFinite(values[10])
             ? (imperial ? values[10] / 0.3048 : values[10]).toFixed(0) + (imperial ? " ft" : " m")

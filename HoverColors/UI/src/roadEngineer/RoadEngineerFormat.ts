@@ -6,17 +6,22 @@
 // Copyright and license notices MUST be preserved.
 // ================= </copyright> ======================
 
-import slopeNeutral from "../../images/slope-neutral.svg";
+import slopeNeutral from "../../images/slope.svg";
+import slopeDown from "../../images/slope-down.svg";
+import slopeDownGreen from "../../images/slope-down-green.svg";
+import slopeDownYellow from "../../images/slope-down-yellow.svg";
+import slopeDownRed from "../../images/slope-down-red.svg";
 import slopeGreen from "../../images/slope-green.svg";
 import slopeYellow from "../../images/slope-yellow.svg";
 import slopeRed from "../../images/slope-red.svg";
 
-export const slopeStatus = (values: number[]) => {
+export const slopeStatus = (values: number[], signedSlope = values[4]) => {
+    const descending = Number.isFinite(signedSlope) && signedSlope < 0;
     switch (values[11]) {
-        case 1: return slopeGreen;
-        case 2: return slopeYellow;
-        case 3: return slopeRed;
-        default: return slopeNeutral;
+        case 1: return descending ? slopeDownGreen : slopeGreen;
+        case 2: return descending ? slopeDownYellow : slopeYellow;
+        case 3: return descending ? slopeDownRed : slopeRed;
+        default: return descending ? slopeDown : slopeNeutral;
     }
 };
 

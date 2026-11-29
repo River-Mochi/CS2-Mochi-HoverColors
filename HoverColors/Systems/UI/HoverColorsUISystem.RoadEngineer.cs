@@ -28,6 +28,7 @@ namespace HoverColors.UI
         private PrefabSystem? m_RoadEngineerPrefabs;
         private ValueBinding<bool> m_RoadEngineerMatchHC = null!;
         private ValueBinding<bool> m_RoadEngineerActive = null!;
+        private ValueBinding<float> m_RoadSelectedSlopeLimit = null!;
         private ValueBinding<string> m_RoadEngineerCourse = null!;
         private ValueBinding<float> m_RoadBadgeR = null!;
         private ValueBinding<float> m_RoadBadgeG = null!;
@@ -74,6 +75,7 @@ namespace HoverColors.UI
                 ComponentType.ReadOnly<Game.Net.Curve>(), ComponentType.ReadOnly<PrefabRef>(),
                 ComponentType.Exclude<Game.Common.Deleted>());
             m_RoadEngineerActive = AddValueBinding("RoadEngineerActive", false);
+            m_RoadSelectedSlopeLimit = AddValueBinding("RoadSelectedSlopeLimit", -1f);
             m_RoadEngineerCourse = AddValueBinding("RoadEngineerCourse", string.Empty);
             m_RoadBadgeR = AddValueBinding("RoadBadgeR", HoverColorsSettings.kDefaultRoadBadgeR);
             m_RoadBadgeG = AddValueBinding("RoadBadgeG", HoverColorsSettings.kDefaultRoadBadgeG);
@@ -399,6 +401,7 @@ namespace HoverColors.UI
                 m_RoadEngineerWasInRoadTool = false;
                 m_RoadEngineerDismissed = false;
                 UpdateIfChanged(m_RoadEngineerActive, false);
+                UpdateIfChanged(m_RoadSelectedSlopeLimit, -1f);
                 UpdateIfChanged(m_RoadEngineerCourse, string.Empty);
                 m_RoadEngineerNextRead = 0f;
                 return;
@@ -426,6 +429,17 @@ namespace HoverColors.UI
             if (now < m_RoadEngineerNextRead) return;
             m_RoadEngineerNextRead = now + 0.1f;
 
+            Entity selectedEntity = Entity.Null;
+            float slopeLimit = float.NaN;
+            if (m_RoadEngineerPrefabs != null && netTool.GetPrefab() is NetGeometryPrefab road
+                && m_RoadEngineerPrefabs.TryGetEntity(road, out selectedEntity)
+                && m_RoadEngineerPrefabs.TryGetComponentData<NetGeometryData>(road, out NetGeometryData geometry)
+                && math.isfinite(geometry.m_MaxSlopeSteepness) && geometry.m_MaxSlopeSteepness > 0f)
+            {
+                slopeLimit = 100f * geometry.m_MaxSlopeSteepness;
+            }
+            UpdateIfChanged(m_RoadSelectedSlopeLimit, math.isfinite(slopeLimit) ? slopeLimit : -1f);
+
             int count = m_RoadEngineerQuery.CalculateEntityCount();
             if (count <= 0 || count > 256)
             {
@@ -440,15 +454,6 @@ namespace HoverColors.UI
             using NativeArray<NetCourse> courses =
                 m_RoadEngineerQuery.ToComponentDataArray<NetCourse>(Allocator.Temp);
             using NativeList<NetCourse> eligible = new(courses.Length, Allocator.Temp);
-            Entity selectedEntity = Entity.Null;
-            float slopeLimit = float.NaN;
-            if (m_RoadEngineerPrefabs != null && netTool.GetPrefab() is NetGeometryPrefab road
-                && m_RoadEngineerPrefabs.TryGetEntity(road, out selectedEntity)
-                && m_RoadEngineerPrefabs.TryGetComponentData<NetGeometryData>(road, out NetGeometryData geometry)
-                && math.isfinite(geometry.m_MaxSlopeSteepness) && geometry.m_MaxSlopeSteepness > 0f)
-            {
-                slopeLimit = 100f * geometry.m_MaxSlopeSteepness;
-            }
             for (int i = 0; i < courses.Length; i++)
             {
                 if (RoadEngineerCourseMeasurements.IsEligible(definitions[i], courses[i]))
