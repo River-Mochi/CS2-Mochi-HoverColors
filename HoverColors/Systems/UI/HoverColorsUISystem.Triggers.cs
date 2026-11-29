@@ -34,6 +34,7 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetGuidelineDashedThickness", SetGuidelineDashedThickness));
             AddBinding(new TriggerBinding(Mod.ModId, "ResetGuidelineDashedThickness", ResetGuidelineDashedThickness));
             AddBinding(new TriggerBinding(Mod.ModId, "ToggleRoadAngleTooltips", ToggleRoadAngleTooltips));
+            AddBinding(new TriggerBinding(Mod.ModId, "OpenRoadEngineerSettings", RoadEngineerBridge.OpenSettings));
             AddBinding(new TriggerBinding<float, float, float>(Mod.ModId, "SetAngleArcColor", SetAngleArcColor));
             AddBinding(new TriggerBinding<int>(Mod.ModId, "SetGuidelineOpacity", SetGuidelineOpacity));
             AddBinding(new TriggerBinding<float, float, float, float>(Mod.ModId, "SetGuidelineLinesColor", SetGuidelineLinesColor));
@@ -561,6 +562,12 @@ namespace HoverColors.UI
 
         private void ToggleRoadAngleTooltips()
         {
+            if (RoadEngineerBridge.TryToggleClutter())
+            {
+                SyncValueBindings();
+                return;
+            }
+
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null)
             {

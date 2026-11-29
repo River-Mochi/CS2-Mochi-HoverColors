@@ -30,21 +30,15 @@ namespace HoverColors.Systems
             base.OnCreate();
             m_ToolSystem = World.GetOrCreateSystemManaged<ToolSystem>();
             m_TooltipUISystem = World.GetOrCreateSystemManaged<TooltipUISystem>();
-            InitializeMeasurementLayout();
         }
 
         protected override void OnUpdate()
         {
-            if (m_TooltipUISystem != null && Mod.Settings?.RoadLabelsHidden == true && IsEligibleTool(m_ToolSystem))
-            {
-                HideRoadLabels(m_TooltipUISystem);
-                ResetMeasurementLayout();
-                return;
-            }
+            // RRE takes exclusive ownership when the compatible mod claims it.
+            if (RoadEngineerBridge.Claimed) return;
 
             if (m_TooltipUISystem == null || !ShouldFilter(m_ToolSystem))
             {
-                ResetMeasurementLayout();
                 return;
             }
 
@@ -114,12 +108,6 @@ namespace HoverColors.Systems
                 }
             }
 
-            // Keep native inside-angle anchors; resolve only nearby collisions.
-            if (m_ToolSystem?.activeTool is NetToolSystem netTool)
-            {
-                ArrangeCurveMeasurements(netTool, m_TooltipUISystem);
-            }
-
             // Only once per city/world: proof in HoverColors.log that the filter ran.
             // No frame-by-frame logging.
             if (!m_FilterLogged &&
@@ -137,12 +125,8 @@ namespace HoverColors.Systems
         // Do not suppress anything in rail, subway, pipe, or upgrade tools.
         internal static bool ShouldFilter(ToolSystem? toolSystem)
         {
-            return Mod.Settings?.RoadAngleTooltipsHidden == true && IsEligibleTool(toolSystem);
-        }
-
-        internal static bool IsEligibleTool(ToolSystem? toolSystem)
-        {
-            if (toolSystem?.activeTool is not NetToolSystem netTool
+            if (Mod.Settings?.RoadAngleTooltipsHidden != true
+                || toolSystem?.activeTool is not NetToolSystem netTool
                 || netTool.actualMode == NetToolSystem.Mode.Replace)
             {
                 return false;
@@ -150,46 +134,6 @@ namespace HoverColors.Systems
 
             PrefabBase? selectedPrefab = netTool.GetPrefab();
             return selectedPrefab is RoadPrefab || selectedPrefab is PathwayPrefab;
-        }
-
-        // Remove only identified construction labels. Keep errors, warning icons,
-        // Anarchy's status tooltip, and unrelated mod widgets.
-        private static void HideRoadLabels(TooltipUISystem tooltipUI)
-        {
-            for (int i = tooltipUI.groups.Count - 1; i >= 0; i--)
-            {
-                TooltipGroup group = tooltipUI.groups[i];
-                if (group.path != "tempNetEdgeStart" && !(group.path.m_Key?.StartsWith("guideLineTooltip", StringComparison.Ordinal) ?? false)) continue;
-                // Native producers reuse their group and children across frames.
-                // Remove the group from this frame's list, never mutate its children.
-                bool onlyMeasurements = group.children.Count > 0;
-                for (int j = 0; j < group.children.Count; j++)
-                {
-                    if (group.children[j] is not FloatTooltip value || !IsMeasurement(value))
-                    {
-                        onlyMeasurements = false;
-                        break;
-                    }
-                }
-                if (onlyMeasurements) tooltipUI.groups.RemoveAt(i);
-            }
-
-            var children = tooltipUI.mouseGroup.children;
-            for (int i = children.Count - 1; i >= 0; i--)
-            {
-                if ((children[i] is FloatTooltip value && IsMeasurement(value))
-                    || (children[i] is IntTooltip cost && cost.path == "cost")
-                    || (children[i] is StringTooltip mode && mode.path == "etNetToolMode")
-                    || (children[i] is InputHintTooltip hint && IsNetPlaceOrUndoHint(hint)))
-                    children.RemoveAt(i);
-            }
-        }
-
-        private static bool IsMeasurement(FloatTooltip value)
-        {
-            return value.icon == "Media/Glyphs/Length.svg"
-                || value.icon == "Media/Glyphs/Angle.svg"
-                || value.icon == "Media/Glyphs/Slope.svg";
         }
 
         private static bool IsNetPlaceOrUndoHint(InputHintTooltip hint)

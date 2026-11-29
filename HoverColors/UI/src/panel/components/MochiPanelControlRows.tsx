@@ -11,8 +11,8 @@
 
 import React from "react";
 import { Button } from "cs2/ui";
-import { trigger } from "cs2/api";
-import { CHANNEL } from "../bindings/MochiPanelBindings";
+import { trigger, useValue } from "cs2/api";
+import { CHANNEL, roadRailEngineerAvailable$ } from "../bindings/MochiPanelBindings";
 import { Color } from "cs2/bindings";
 import { SideTooltip } from "../tooltip/SideTooltip";
 import { MochiSlider } from "./MochiSlider";
@@ -233,6 +233,7 @@ export const MochiPanelControlRows = ({
   updateGuidelinePreviewPickerDirection,
   updateGuidelineDashedPickerDirection,
 }: MochiPanelControlRowsProps) => {
+  const roadRailEngineerAvailable = useValue(roadRailEngineerAvailable$);
   const compactShellStyle = React.useCallback(
     (color: Color, hovered: boolean) => compactSwatchStyle(color, hovered, useDarkerPanel),
     [useDarkerPanel],
@@ -739,17 +740,17 @@ export const MochiPanelControlRows = ({
                 <span className={styles.areaThicknessLabel}>{text.labelDashedGuides}</span>
               </div>
             </SideTooltip>
-            <SideTooltip tooltip={tt("Road Engineer settings")} side="right">
+            {roadRailEngineerAvailable && <SideTooltip tooltip={tt("Road & Rail Engineer settings")} side="right">
               <Button
                 className={`${styles.actionButton} ${styles.surfaceButton} ${styles.angleTooltipButton}`}
                 variant="icon"
                 focusKey={focusDisabled}
                 onSelect={() => trigger(CHANNEL, "OpenRoadEngineerSettings")}
-                aria-label="Road Engineer settings"
+                aria-label="Road & Rail Engineer settings"
               >
                 <img src="Media/Glyphs/Gear.svg" className={`${styles.angleTooltipIcon} ${styles.idleIcon} ${styles.roadGearIcon}`} style={{ filter: "brightness(0) invert(1)" }} alt="" />
               </Button>
-            </SideTooltip>
+            </SideTooltip>}
             <SideTooltip
               tooltip={tt(roadAngleTooltipsHidden
                 ? text.tooltipRoadAngleTooltipsOff

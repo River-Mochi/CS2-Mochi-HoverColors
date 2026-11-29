@@ -13,54 +13,6 @@
 // section spacing that the full outline picker gets naturally. The popup is rendered by the
 // game's balloon system outside the panel DOM, so a local CSS-module selector cannot reach it.
 // Scoped by body class; active only while a Hover Colors compact picker is open.
-body.mochiCompactColorPickerOpen .color-picker-container_Sj5 .hex_c98,
-body.mochiRoadCompactPickerOpen .color-picker-container_Sj5 .hex_c98 {
+body.mochiCompactColorPickerOpen .color-picker-container_Sj5 .hex_c98 {
     margin-top: 8rem !important;
-}
-
-// Road measurement appearance proof of concept. Class is applied only to
-// verified native numeric road/path measurement widgets while RCF is ON.
-// Compact spacing; preserve fonts, icons and native transitions.
-// Cohtml 2.2 does not parse var(--name, fallback). Declare the default
-// on the document root and use the same single-argument form as vanilla.
-:root {
-    --mochi-road-badge-color: #082902;
-    --mochi-road-text-color: #FFEB80;
-}
-.row-item_oHU.mochiRoadMeasurementCustomBackground {
-    background-color: var(--mochi-road-badge-color);
-}
-.row-item_oHU.mochiRoadMeasurementBadge {
-    min-height: 24rem;
-    padding-top: 2rem;
-    padding-bottom: 2rem;
-    padding-left: 4rem;
-    padding-right: 4rem;
-    border-top-left-radius: 5rem;
-    border-top-right-radius: 5rem;
-    border-bottom-left-radius: 5rem;
-    border-bottom-right-radius: 5rem;
-}
-
-.row-item_oHU.mochiRoadMeasurementBadge .value_uLz {
-    margin-left: 3rem;
-    margin-right: 3rem;
-}
-
-.row-item_oHU.mochiRoadMeasurementCustomText .value_uLz {
-    color: var(--mochi-road-text-color);
-}
-
-// Relative to the native tooltip font, including its existing accessibility scale.
-// No change to the summary, icon size, camera projection or other tooltips.
-.row-item_oHU.mochiRoadMeasurementBadge.mochiRoadFont110 .value_uLz {
-    font-size: 110%;
-}
-.row-item_oHU.mochiRoadMeasurementBadge.mochiRoadFont120 .value_uLz {
-    font-size: 120%;
-}
-
-// Bold applies only to the floating measurement value, not its glyph.
-.row-item_oHU.mochiRoadMeasurementBadge.mochiRoadFontBold .value_uLz {
-    font-weight: 700;
 }

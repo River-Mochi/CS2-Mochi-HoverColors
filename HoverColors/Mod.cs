@@ -32,7 +32,6 @@ namespace HoverColors
 
         internal const string kTogglePanelActionName = "TogglePanel";
         internal const string kToggleRoadAngleTooltipsActionName = "ToggleRoadAngleTooltips";
-        internal const string kToggleRoadLabelsActionName = "ToggleRoadLabels";
         internal const string kTogglePresetActionName = "TogglePreset";
         internal const string kToggleHighlightsActionName = "ToggleHoverHighlights";
 
@@ -170,6 +169,7 @@ namespace HoverColors
                 LogUtils.Warn(() => $"{ModTag} Could not restore map borders on shutdown: {ex.Message}");
             }
 
+            RoadEngineerBridge.Release();
             Settings?.UnregisterInOptionsUI();
             Settings = null;
         }

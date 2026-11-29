@@ -34,7 +34,6 @@ namespace HoverColors.UI
         // Cached actions are checked with WasReleasedThisFrame(); lookup is retried only if an action is missing.
         private ProxyAction? m_TogglePanelAction;
         private ProxyAction? m_ToggleRoadAngleTooltipsAction;
-        private ProxyAction? m_ToggleRoadLabelsAction;
 
         // Live color bindings
         private ValueBinding<float> m_OutlineRBinding = null!;
@@ -54,8 +53,7 @@ namespace HoverColors.UI
         private ValueBinding<float> m_ExtractorBorderThicknessScaleBinding = null!;
         private ValueBinding<float> m_GuidelineDashedThicknessScaleBinding = null!;
         private ValueBinding<bool> m_RoadAngleTooltipsHiddenBinding = null!;
-        private ValueBinding<bool> m_RoadMeasurementStyleActiveBinding = null!;
-        private ToolSystem? m_RoadMeasurementToolSystem;
+        private ValueBinding<bool> m_RoadRailEngineerAvailableBinding = null!;
         private ValueBinding<float> m_AngleArcRBinding = null!;
         private ValueBinding<float> m_AngleArcGBinding = null!;
         private ValueBinding<float> m_AngleArcBBinding = null!;
@@ -116,10 +114,8 @@ namespace HoverColors.UI
         {
             base.OnCreate();
 
-            m_RoadMeasurementToolSystem = World.GetOrCreateSystemManaged<ToolSystem>();
             InitializeKeybindActions();
             RegisterValueBindings();
-            RegisterRoadEngineerBindings();
             RegisterTriggerBindings();
             RegisterMapBoundaryTriggerBindings();
             RegisterHoverToggleBindings();  // Behavior: toggle Outlines all off, only click object shows it.
@@ -140,7 +136,6 @@ namespace HoverColors.UI
             // GetterValueBindings to poll. This keeps the panel idle unless a value actually changes.
             SyncValueBindings();
 
-            UpdateRoadEngineer();
 
             // Re-fetch if the action wasn't ready at OnCreate (RegisterKeyBindings race) or got dropped.
             RefreshKeybindActions();
@@ -164,10 +159,6 @@ namespace HoverColors.UI
 
             UpdateHoverToggleHotkey();
 
-            if (m_ToggleRoadLabelsAction?.WasReleasedThisFrame() == true)
-            {
-                ToggleRoadLabels();
-            }
 
             if (m_ToggleRoadAngleTooltipsAction?.WasReleasedThisFrame() == true)
             {
@@ -216,7 +207,7 @@ namespace HoverColors.UI
                 settings?.GuidelineDashedThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
             m_RoadAngleTooltipsHiddenBinding = AddValueBinding(
                 "RoadAngleTooltipsHidden", settings?.RoadAngleTooltipsHidden ?? false);
-            m_RoadMeasurementStyleActiveBinding = AddValueBinding("RoadMeasurementStyleActive", false);
+            m_RoadRailEngineerAvailableBinding = AddValueBinding("RoadRailEngineerAvailable", false);
             UnityEngine.Color angleIndicatorColor = GuidelineColorSystem.GetAngleIndicatorColor(settings);
             m_AngleArcRBinding = AddValueBinding("AngleArcR", angleIndicatorColor.r);
             m_AngleArcGBinding = AddValueBinding("AngleArcG", angleIndicatorColor.g);
@@ -315,9 +306,9 @@ namespace HoverColors.UI
             UpdateIfChanged(
                 m_GuidelineDashedThicknessScaleBinding,
                 settings?.GuidelineDashedThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
-            UpdateIfChanged(m_RoadAngleTooltipsHiddenBinding, settings?.RoadAngleTooltipsHidden ?? false);
-            UpdateIfChanged(m_RoadMeasurementStyleActiveBinding,
-                RoadAngleTooltipFilterSystem.IsEligibleTool(m_RoadMeasurementToolSystem));
+            UpdateIfChanged(m_RoadAngleTooltipsHiddenBinding, RoadEngineerBridge.Claimed
+                ? RoadEngineerBridge.ClutterEnabled : settings?.RoadAngleTooltipsHidden ?? false);
+            UpdateIfChanged(m_RoadRailEngineerAvailableBinding, RoadEngineerBridge.Claimed);
             UnityEngine.Color angleIndicatorColor = GuidelineColorSystem.GetAngleIndicatorColor(settings);
             UpdateIfChanged(m_AngleArcRBinding, angleIndicatorColor.r);
             UpdateIfChanged(m_AngleArcGBinding, angleIndicatorColor.g);
@@ -405,7 +396,6 @@ namespace HoverColors.UI
         {
             m_TogglePanelAction = EnableAction(Mod.kTogglePanelActionName);
             m_ToggleRoadAngleTooltipsAction = EnableAction(Mod.kToggleRoadAngleTooltipsActionName);
-            m_ToggleRoadLabelsAction = EnableAction(Mod.kToggleRoadLabelsActionName);
             m_TogglePresetAction = EnableAction(Mod.kTogglePresetActionName);
         }
 
@@ -418,7 +408,6 @@ namespace HoverColors.UI
                     m_TogglePanelAction,
                     Mod.kTogglePanelActionName);
 
-            m_ToggleRoadLabelsAction = EnsureActionEnabled(m_ToggleRoadLabelsAction, Mod.kToggleRoadLabelsActionName);
             m_ToggleRoadAngleTooltipsAction =
                 EnsureActionEnabled(
                     m_ToggleRoadAngleTooltipsAction,
