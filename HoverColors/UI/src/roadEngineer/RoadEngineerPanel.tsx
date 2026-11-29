@@ -124,7 +124,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
     const focus = resolver.FOCUS_DISABLED;
     const roundButton = resolver.roundHighlightButtonTheme["button"] ?? "";
     const values = course.split("|").map(Number);
-    const valid = course.length > 0 && values.length === 11 && values.slice(0, 5).every(Number.isFinite);
+    const valid = course.length > 0 && values.length === 12 && values.slice(0, 5).every(Number.isFinite);
     const distance = (v: number) => (units ? v / 8 : imperial ? v / 0.9144 : v).toFixed(distanceDecimals) + (units ? " U" : imperial ? " yd" : " m");
     const vertical = (v: number) => (imperial ? v / 0.3048 : v).toFixed(distanceDecimals) + (imperial ? " ft" : " m");
     const signed = (v: number) => (v > 0 ? "+" : "") + vertical(v);
@@ -140,9 +140,13 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
         : "Compass";
     const gradeKnown = valid && Number.isFinite(values[7]) && Number.isFinite(values[8]) && values[8] > 0;
     const gradeIcon = slopeStatus(valid ? values : []);
-    const gradeHint = gradeKnown
-        ? "Average slope. Steepest preview course: " + values[7].toFixed(2) + "%. Prefab limit: " + values[8].toFixed(2) + "%. Advisory, not final game validation."
-        : "Average slope. No verified prefab grade limit.";
+    const slopeHint = values[11] === 3 ? "Red: exceeds the vanilla SteepSlope check on a preview edge."
+        : values[11] === 2 ? "Yellow: 15% or steeper; passes the checked vanilla slope limits."
+        : values[11] === 1 ? "Green: below 15%; passes the checked vanilla slope limits."
+        : "White: preview slope validation unavailable.";
+    const gradeHint = (gradeKnown
+        ? "Average slope. Prefab limit: " + values[8].toFixed(2) + "%. "
+        : "Average slope. ") + slopeHint + " Other placement errors are independent.";
     const turn = valid && Number.isFinite(values[9]) && values[9] >= 0.5
         ? values[9].toFixed(0) + "° / " + (Number.isFinite(values[10])
             ? (imperial ? values[10] / 0.3048 : values[10]).toFixed(0) + (imperial ? " ft" : " m")
@@ -309,14 +313,21 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
                     </div>
                 </SideTooltip>
                 <div className={styles.presetHeading}>Label presets</div>
-                <div className={styles.settingRow}><span>Custom preset</span><div className={styles.buttons}>
+                <div className={styles.customPresetRow}>
+                    <span>Custom</span>
                     <SideTooltip tooltip="Restore your custom settings from slot 1." side="right">
-                        {choice("1", false, () => trigger(CHANNEL, "RestoreRoadCustomPreset"), !customPreset)}
+                        <Button className={`${styles.choice} ${styles.presetSlot}`} variant="icon" focusKey={focus}
+                            disabled={!customPreset} onSelect={() => trigger(CHANNEL, "RestoreRoadCustomPreset")}>1</Button>
                     </SideTooltip>
                     <SideTooltip tooltip="Save the current label settings into slot 1. Replaces the previous saved preset." side="right">
-                        {choice("Save", false, () => trigger(CHANNEL, "SaveRoadCustomPreset"))}
+                        <Button className={`${styles.resetButton} ${styles.presetSave}`} variant="icon" focusKey={focus}
+                            onSelect={() => trigger(CHANNEL, "SaveRoadCustomPreset")}>Save</Button>
                     </SideTooltip>
-                </div></div>
+                    <SideTooltip tooltip="Restore the last custom appearance backed up before using Mod default or Game preset. Slot 1 is unchanged." side="right">
+                        <Button className={`${styles.resetButton} ${styles.backupButton}`} variant="icon" focusKey={focus}
+                            disabled={!automaticBackup} onSelect={() => trigger(CHANNEL, "RestoreRoadAutomaticPresetBackup")}>Restore last</Button>
+                    </SideTooltip>
+                </div>
                 <div className={styles.resetRow}>
                     <SideTooltip tooltip="Restore mod label colors and formatting. Automatically back up your last custom appearance without overwriting slot 1. Keep arc color, filter, visibility and Auto show unchanged." side="right">
                         <Button className={styles.resetButton} variant="icon" focusKey={focus}
@@ -327,12 +338,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
                             onSelect={() => trigger(CHANNEL, "ResetRoadAppearance", true)}>Game preset</Button>
                     </SideTooltip>
                 </div>
-                {automaticBackup && <div className={styles.resetRow}>
-                    <SideTooltip tooltip="Restore the last custom appearance backed up before using Mod default or Game preset. Slot 1 is unchanged." side="right">
-                        <Button className={`${styles.resetButton} ${styles.backupButton}`} variant="icon" focusKey={focus}
-                            onSelect={() => trigger(CHANNEL, "RestoreRoadAutomaticPresetBackup")}>Restore last custom</Button>
-                    </SideTooltip>
-                </div>}
+
             </div>}
             <div className={styles.footer}>
                 <div className={`${styles.dragGrip} ${panelDragging ? styles.dragging : ""}`} onMouseDown={handlePanelDragStart}>

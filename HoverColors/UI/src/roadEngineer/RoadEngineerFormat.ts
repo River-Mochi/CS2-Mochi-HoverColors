@@ -12,12 +12,12 @@ import slopeYellow from "../../images/slope-yellow.svg";
 import slopeRed from "../../images/slope-red.svg";
 
 export const slopeStatus = (values: number[]) => {
-    const grade = values[7];
-    const limit = values[8];
-    if (!Number.isFinite(grade) || !Number.isFinite(limit) || limit <= 0) return slopeNeutral;
-    if (grade >= limit) return slopeRed;
-    if (grade >= Math.min(15, limit * 0.75)) return slopeYellow;
-    return slopeGreen;
+    switch (values[11]) {
+        case 1: return slopeGreen;
+        case 2: return slopeYellow;
+        case 3: return slopeRed;
+        default: return slopeNeutral;
+    }
 };
 
 // Quadrant bearing in degrees, minutes, seconds. Round once, so 60 seconds

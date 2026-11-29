@@ -9,6 +9,7 @@
 namespace HoverColors.UI
 {
     using System.Globalization;
+    using Colossal.Mathematics;
     using Colossal.UI.Binding;
     using Game.Input;
     using Game.Prefabs;
@@ -22,6 +23,7 @@ namespace HoverColors.UI
     public partial class HoverColorsUISystem
     {
         private EntityQuery m_RoadEngineerQuery;
+        private EntityQuery m_RoadEngineerSlopeEdgeQuery;
         private TerrainSystem? m_RoadEngineerTerrain;
         private PrefabSystem? m_RoadEngineerPrefabs;
         private ValueBinding<bool> m_RoadEngineerMatchHC = null!;
@@ -67,6 +69,10 @@ namespace HoverColors.UI
             m_RoadEngineerPanelOpacity = AddValueBinding("RoadEngineerPanelOpacity", 100);
             m_RoadEngineerQuery = GetEntityQuery(ComponentType.ReadOnly<CreationDefinition>(),
                 ComponentType.ReadOnly<NetCourse>());
+            m_RoadEngineerSlopeEdgeQuery = GetEntityQuery(ComponentType.ReadOnly<Temp>(),
+                ComponentType.ReadOnly<Game.Net.Edge>(), ComponentType.ReadOnly<Game.Net.EdgeGeometry>(),
+                ComponentType.ReadOnly<Game.Net.Curve>(), ComponentType.ReadOnly<PrefabRef>(),
+                ComponentType.Exclude<Game.Common.Deleted>());
             m_RoadEngineerActive = AddValueBinding("RoadEngineerActive", false);
             m_RoadEngineerCourse = AddValueBinding("RoadEngineerCourse", string.Empty);
             m_RoadBadgeR = AddValueBinding("RoadBadgeR", HoverColorsSettings.kDefaultRoadBadgeR);
@@ -470,8 +476,79 @@ namespace HoverColors.UI
                 result.MaxCourseGrade.ToString("R", CultureInfo.InvariantCulture),
                 slopeLimit.ToString("R", CultureInfo.InvariantCulture),
                 result.TurnAngle.ToString("R", CultureInfo.InvariantCulture),
-                result.MinSampledRadius.ToString("R", CultureInfo.InvariantCulture));
+                result.MinSampledRadius.ToString("R", CultureInfo.InvariantCulture),
+                ReadNativeSlopeStatus(selectedEntity, slopeLimit).ToString(CultureInfo.InvariantCulture));
             UpdateIfChanged(m_RoadEngineerCourse, snapshot);
+        }
+
+        // Match the three slope comparisons in vanilla ValidateEdge for ordinary,
+        // essential, unowned temporary edges of the selected network prefab.
+        // Read only; do not use or change the game's error suppression flags.
+        // 0 unknown, 1 green, 2 yellow, 3 red.
+        private int ReadNativeSlopeStatus(Entity selectedPrefab, float slopeLimitPercent)
+        {
+            if (selectedPrefab == Entity.Null || !math.isfinite(slopeLimitPercent)
+                || slopeLimitPercent <= 0f) return 0;
+
+            int count = m_RoadEngineerSlopeEdgeQuery.CalculateEntityCount();
+            if (count <= 0 || count > 256) return 0;
+
+            if (!EntityManager.HasComponent<NetGeometryData>(selectedPrefab)) return 0;
+            float limit = EntityManager.GetComponentData<NetGeometryData>(selectedPrefab).m_MaxSlopeSteepness;
+            if (!math.isfinite(limit) || limit <= 0f) return 0;
+
+            using NativeArray<Entity> edges = m_RoadEngineerSlopeEdgeQuery.ToEntityArray(Allocator.Temp);
+            bool found = false;
+            bool uncertain = false;
+            bool yellow = false;
+            for (int i = 0; i < edges.Length; i++)
+            {
+                Entity entity = edges[i];
+                Temp temp = EntityManager.GetComponentData<Temp>(entity);
+                const TempFlags kExcluded = TempFlags.Delete | TempFlags.Select | TempFlags.Duplicate;
+                if ((temp.m_Flags & kExcluded) != 0) continue;
+                if (EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab != selectedPrefab) continue;
+                if ((temp.m_Flags & TempFlags.Essential) == 0) continue;
+
+                // Owned/optional edges can be subject to lot exemptions or
+                // optional cancellation. Do not assert a vanilla rejection.
+                if ((temp.m_Flags & TempFlags.Optional) != 0
+                    || (EntityManager.HasComponent<Game.Common.Owner>(entity)
+                        && EntityManager.GetComponentData<Game.Common.Owner>(entity).m_Owner != Entity.Null))
+                {
+                    uncertain = true;
+                    continue;
+                }
+
+                Game.Net.EdgeGeometry edgeGeometry = EntityManager.GetComponentData<Game.Net.EdgeGeometry>(entity);
+                Bezier4x3 curve = EntityManager.GetComponentData<Game.Net.Curve>(entity).m_Bezier;
+                Bezier4x3 start = MathUtils.Lerp(edgeGeometry.m_Start.m_Left, edgeGeometry.m_Start.m_Right, 0.5f);
+                Bezier4x3 end = MathUtils.Lerp(edgeGeometry.m_End.m_Left, edgeGeometry.m_End.m_Right, 0.5f);
+                float startGrade = ReadCurveGrade(start);
+                float endGrade = ReadCurveGrade(end);
+                float edgeGrade = ReadCurveGrade(curve);
+                if (!math.isfinite(startGrade) || !math.isfinite(endGrade) || !math.isfinite(edgeGrade))
+                {
+                    uncertain = true;
+                    continue;
+                }
+
+                found = true;
+                // Same ratio, denominator and tolerances as ValidateEdge.
+                if (startGrade >= limit * 2f || endGrade >= limit * 2f
+                    || edgeGrade >= limit + 0.0005f) return 3;
+
+                if (math.max(edgeGrade, math.max(startGrade, endGrade)) >= 0.15f) yellow = true;
+            }
+            return !found || uncertain ? 0 : yellow ? 2 : 1;
+        }
+
+        private static float ReadCurveGrade(Bezier4x3 curve)
+        {
+            float length = MathUtils.Length(curve.xz);
+            return math.isfinite(length) && length >= 0f && math.isfinite(curve.a.y) && math.isfinite(curve.d.y)
+                ? math.abs(curve.d.y - curve.a.y) / math.max(0.1f, length)
+                : float.NaN;
         }
 
         // Read the cached native terrain height on the main thread. No GPU

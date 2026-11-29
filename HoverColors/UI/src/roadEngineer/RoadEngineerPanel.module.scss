@@ -293,19 +293,38 @@
     height: 27rem;
 }
 .resetButton {
-    width: 80rem;
-    min-width: 80rem;
-    max-width: 80rem;
+    width: 75rem;
+    min-width: 75rem;
+    max-width: 75rem;
     box-sizing: border-box;
     flex-shrink: 0;
     margin-left: 0;
     padding-left: 0;
     padding-right: 0;
 }
+.customPresetRow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    height: 27rem;
+    font-size: 11rem;
+    white-space: nowrap;
+}
+.presetSlot {
+    margin-left: 0;
+}
+.presetSave {
+    width: 33rem;
+    min-width: 33rem;
+    max-width: 33rem;
+    font-size: 11rem;
+}
 .backupButton {
-    width: 164rem;
-    min-width: 164rem;
-    max-width: 164rem;
+    width: 65rem;
+    min-width: 65rem;
+    max-width: 65rem;
+    font-size: 11rem;
 }
 .footer {
     display: flex;
