@@ -190,7 +190,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
                 <SideTooltip tooltip={hidden ? "Show construction labels" : "Hide construction labels. Keep warnings and Anarchy status."} side="above">
                     <Button className={`${roundButton} ${styles.iconButton} ${hidden ? styles.iconActive : ""}`}
                         variant="icon" focusKey={focus} aria-pressed={hidden}
-                        aria-label="Hide construction labels" onSelect={() => trigger(CHANNEL, "ToggleRoadLabels")}>
+                        aria-label={hidden ? "Show construction labels" : "Hide construction labels"} onSelect={() => trigger(CHANNEL, "ToggleRoadLabels")}>
                         <img src={hidden ? eyeOff : eyeOn} className={styles.icon} alt="" />
                     </Button>
                 </SideTooltip>

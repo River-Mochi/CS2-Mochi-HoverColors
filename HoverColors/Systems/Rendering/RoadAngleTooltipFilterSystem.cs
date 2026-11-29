@@ -159,13 +159,19 @@ namespace HoverColors.Systems
             for (int i = tooltipUI.groups.Count - 1; i >= 0; i--)
             {
                 TooltipGroup group = tooltipUI.groups[i];
-                if (group.path != "tempNetEdgeStart" && !group.path.StartsWith("guideLineTooltip", StringComparison.Ordinal)) continue;
-                for (int j = group.children.Count - 1; j >= 0; j--)
+                if (group.path != "tempNetEdgeStart" && !(group.path?.StartsWith("guideLineTooltip", StringComparison.Ordinal) ?? false)) continue;
+                // Native producers reuse their group and children across frames.
+                // Remove the group from this frame's list, never mutate its children.
+                bool onlyMeasurements = group.children.Count > 0;
+                for (int j = 0; j < group.children.Count; j++)
                 {
-                    if (group.children[j] is FloatTooltip value && IsMeasurement(value))
-                        group.children.RemoveAt(j);
+                    if (group.children[j] is not FloatTooltip value || !IsMeasurement(value))
+                    {
+                        onlyMeasurements = false;
+                        break;
+                    }
                 }
-                if (group.children.Count == 0) tooltipUI.groups.RemoveAt(i);
+                if (onlyMeasurements) tooltipUI.groups.RemoveAt(i);
             }
 
             var children = tooltipUI.mouseGroup.children;

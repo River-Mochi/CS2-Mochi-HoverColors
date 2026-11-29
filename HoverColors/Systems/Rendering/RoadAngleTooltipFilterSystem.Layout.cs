@@ -29,11 +29,11 @@ namespace HoverColors.Systems
     {
         private const int kMaxMeasurements = 32;
         private const int kGuideReturnClearUpdates = 5;
-        private const float kGuideReturnStep = 4f;
+        private const float kGuideReturnStep = 5f;
         private const float kMovingGuideMaxOffset = 60f;
         private const int kFixedGuideClearUpdates = 8;
-        private const int kFixedGuideBlockedUpdates = 6;
-        private const float kFixedGuideReturnStep = 4f;
+        private const int kFixedGuideBlockedUpdates = 4;
+        private const float kFixedGuideReturnStep = 5f;
 
         private const float kFixedGuideCorrectionLimit = 48f;
         private const float kPiRadiusScale = 1.1f / 1.5f;
@@ -488,7 +488,7 @@ namespace HoverColors.Systems
                     // Try once per sustained obstruction, not every frame.
                     // Accept only a useful local improvement; never push a PI.
                     m_FixedGuideBlockedUpdates[index] = 0;
-                    float2 candidate = FindClearPosition(position, position, false, true, scale, out _);
+                    float2 candidate = FindClearPosition(position, position, false, true, scale, out _, kFixedGuideCorrectionLimit, anchor);
                     float limit = kFixedGuideCorrectionLimit * scale;
                     float anchorLimit = 144f * scale;
                     if (math.distancesq(candidate, position) <= limit * limit
@@ -703,12 +703,13 @@ namespace HoverColors.Systems
         }
 
         private float2 FindClearPosition(float2 anchor, float2 preferred, bool angle,
-            bool movingGuide, float scale, out bool clear)
+            bool movingGuide, float scale, out bool clear, float correctionLimit = 0f, float2? nativeAnchor = null)
         {
             // Prefer the last clear local offset during this preview. Bound all
             // candidates relative to the native anchor, not the previous offset.
             // There is no separate outside/inside placement state to oscillate.
-            float maxDistance = (angle ? 96f : movingGuide ? kMovingGuideMaxOffset : 144f) * scale;
+            float maxDistance = (correctionLimit > 0f ? correctionLimit : angle ? 96f : movingGuide ? kMovingGuideMaxOffset : 144f) * scale;
+            float nativeLimitSq = 144f * scale * (144f * scale);
             float maxDistanceSq = maxDistance * maxDistance;
             preferred = ClampToScreen(preferred, angle, scale);
             if (math.distancesq(preferred, anchor) > maxDistanceSq)
@@ -752,7 +753,8 @@ namespace HoverColors.Systems
                     }
 
                     candidate = ClampToScreen(candidate, angle, scale);
-                    if (math.distancesq(candidate, anchor) > maxDistanceSq) continue;
+                    if (math.distancesq(candidate, anchor) > maxDistanceSq
+                        || (nativeAnchor.HasValue && math.distancesq(candidate, nativeAnchor.Value) > nativeLimitSq)) continue;
                     float overlap = GetOverlap(MeasurementRect(candidate, angle, scale));
                     float cost = math.distancesq(candidate, preferred);
                     if (overlap < bestOverlap || (overlap == bestOverlap && cost < bestCost))
@@ -774,7 +776,8 @@ namespace HoverColors.Systems
                     {
                         if (math.abs(x) != ring && math.abs(y) != ring) continue;
                         float2 candidate = ClampToScreen(preferred + new float2(x, y) * step, angle, scale);
-                        if (math.distancesq(candidate, anchor) > maxDistanceSq) continue;
+                        if (math.distancesq(candidate, anchor) > maxDistanceSq
+                        || (nativeAnchor.HasValue && math.distancesq(candidate, nativeAnchor.Value) > nativeLimitSq)) continue;
 
                         float overlap = GetOverlap(MeasurementRect(candidate, angle, scale));
                         float cost = math.distancesq(candidate, preferred);
