@@ -6,7 +6,7 @@ namespace HoverColors
     using System;
 
     // Public integration contract for Road & Rail Engineer. No RRE assembly reference.
-    // The ordinary HC clutter filter remains available unless RRE claims ownership.
+    // RRE is the sole construction tooltip processor; HC forwards controls only.
     public static class RoadEngineerBridge
     {
         private static Func<bool>? s_ClutterEnabled;

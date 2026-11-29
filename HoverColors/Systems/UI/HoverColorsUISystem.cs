@@ -160,7 +160,7 @@ namespace HoverColors.UI
             UpdateHoverToggleHotkey();
 
 
-            if (m_ToggleRoadAngleTooltipsAction?.WasReleasedThisFrame() == true)
+            if (RoadEngineerBridge.Claimed && m_ToggleRoadAngleTooltipsAction?.WasReleasedThisFrame() == true)
             {
                 ToggleRoadAngleTooltips();
             }
@@ -206,7 +206,7 @@ namespace HoverColors.UI
                 "GuidelineDashedThicknessScale",
                 settings?.GuidelineDashedThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
             m_RoadAngleTooltipsHiddenBinding = AddValueBinding(
-                "RoadAngleTooltipsHidden", settings?.RoadAngleTooltipsHidden ?? false);
+                "RoadAngleTooltipsHidden", false);
             m_RoadRailEngineerAvailableBinding = AddValueBinding("RoadRailEngineerAvailable", false);
             UnityEngine.Color angleIndicatorColor = GuidelineColorSystem.GetAngleIndicatorColor(settings);
             m_AngleArcRBinding = AddValueBinding("AngleArcR", angleIndicatorColor.r);
@@ -306,8 +306,7 @@ namespace HoverColors.UI
             UpdateIfChanged(
                 m_GuidelineDashedThicknessScaleBinding,
                 settings?.GuidelineDashedThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
-            UpdateIfChanged(m_RoadAngleTooltipsHiddenBinding, RoadEngineerBridge.Claimed
-                ? RoadEngineerBridge.ClutterEnabled : settings?.RoadAngleTooltipsHidden ?? false);
+            UpdateIfChanged(m_RoadAngleTooltipsHiddenBinding, RoadEngineerBridge.Claimed && RoadEngineerBridge.ClutterEnabled);
             UpdateIfChanged(m_RoadRailEngineerAvailableBinding, RoadEngineerBridge.Claimed);
             UnityEngine.Color angleIndicatorColor = GuidelineColorSystem.GetAngleIndicatorColor(settings);
             UpdateIfChanged(m_AngleArcRBinding, angleIndicatorColor.r);
@@ -395,7 +394,7 @@ namespace HoverColors.UI
         private void InitializeKeybindActions()
         {
             m_TogglePanelAction = EnableAction(Mod.kTogglePanelActionName);
-            m_ToggleRoadAngleTooltipsAction = EnableAction(Mod.kToggleRoadAngleTooltipsActionName);
+            // Only enable the forwarding shortcut after RRE claims the bridge.
             m_TogglePresetAction = EnableAction(Mod.kTogglePresetActionName);
         }
 
@@ -408,10 +407,10 @@ namespace HoverColors.UI
                     m_TogglePanelAction,
                     Mod.kTogglePanelActionName);
 
-            m_ToggleRoadAngleTooltipsAction =
-                EnsureActionEnabled(
-                    m_ToggleRoadAngleTooltipsAction,
-                    Mod.kToggleRoadAngleTooltipsActionName);
+            if (RoadEngineerBridge.Claimed)
+                m_ToggleRoadAngleTooltipsAction = EnsureActionEnabled(m_ToggleRoadAngleTooltipsAction, Mod.kToggleRoadAngleTooltipsActionName);
+            else if (m_ToggleRoadAngleTooltipsAction != null && m_ToggleRoadAngleTooltipsAction.shouldBeEnabled)
+                m_ToggleRoadAngleTooltipsAction.shouldBeEnabled = false;
 
             m_TogglePresetAction =
                 EnsureActionEnabled(

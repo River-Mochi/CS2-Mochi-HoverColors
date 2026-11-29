@@ -189,9 +189,7 @@ namespace HoverColors
         [SettingsUIHidden]
         public float GuidelineDashedThicknessScale { get; set; }
 
-        // Keep the UITooltip filter system registered and enabled. Its OnUpdate checks
-        // this setting before doing any filtering, so toggling works immediately even
-        // when the user starts with the default (visible) state.
+        // Legacy serialized preference; RRE now owns the live filter.
         [SettingsUIHidden]
         public bool RoadAngleTooltipsHidden { get; set; }
 
@@ -749,8 +747,11 @@ namespace HoverColors
         public ProxyBinding TogglePresetBinding { get; set; }
 
         [SettingsUISection(KeyBindings, kKeyBindings)]
+        [SettingsUIHideByCondition(typeof(HoverColorsSettings), nameof(IsRoadEngineerUnavailable))]
         [SettingsUIKeyboardBinding(BindingKeyboard.L, Mod.kToggleRoadAngleTooltipsActionName)]
         public ProxyBinding ToggleRoadAngleTooltipsBinding { get; set; }
+
+        public bool IsRoadEngineerUnavailable() => !RoadEngineerBridge.Claimed;
 
 
         // -----------------------------------------------------------------------

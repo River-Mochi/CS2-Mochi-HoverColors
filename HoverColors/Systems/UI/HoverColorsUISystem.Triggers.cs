@@ -562,22 +562,7 @@ namespace HoverColors.UI
 
         private void ToggleRoadAngleTooltips()
         {
-            if (RoadEngineerBridge.TryToggleClutter())
-            {
-                SyncValueBindings();
-                return;
-            }
-
-            HoverColorsSettings? settings = Mod.Settings;
-            if (settings == null)
-            {
-                return;
-            }
-
-            settings.RoadAngleTooltipsHidden = !settings.RoadAngleTooltipsHidden;
-            LogUtils.Info(() => $"{Mod.ModTag} Road angle tooltip filter: " +
-                (settings.RoadAngleTooltipsHidden ? "ON (hide hints)" : "OFF (show hints)"));
-            ApplySaveAndSync(settings);
+            if (RoadEngineerBridge.TryToggleClutter()) SyncValueBindings();
         }
 
         private void SetPanelTooltipsEnabled(bool enabled)

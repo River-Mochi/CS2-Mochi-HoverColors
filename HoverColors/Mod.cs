@@ -125,16 +125,6 @@ namespace HoverColors
             updateSystem.UpdateAfter<BuildingLotPreviewApplySystem, BuildingLotRenderSystem>(
                 SystemUpdatePhase.Rendering);
 
-            // Single late filter: keep angle and length labels; move slope to
-            // the cursor while hiding selected input, road-mode and cost hints.
-            // Run after other UITooltip producers (including Extended Tooltip).
-            updateSystem.UpdateAfter<RoadAngleTooltipFilterSystem>(
-                SystemUpdatePhase.UITooltip);
-
-            // Keep the system scheduled even when the button starts OFF. The system's
-            // own first conditional handles the setting without toggling ECS Enabled.
-            world.GetOrCreateSystemManaged<RoadAngleTooltipFilterSystem>().Enabled = true;
-
             world.GetOrCreateSystemManaged<AreaToolOverlaySystem>();
             updateSystem.UpdateAt<AreaToolOverlaySystem>(
                 SystemUpdatePhase.Rendering);
