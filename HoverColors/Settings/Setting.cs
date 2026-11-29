@@ -752,6 +752,10 @@ namespace HoverColors
         [SettingsUIKeyboardBinding(BindingKeyboard.L, Mod.kToggleRoadAngleTooltipsActionName)]
         public ProxyBinding ToggleRoadAngleTooltipsBinding { get; set; }
 
+        [SettingsUISection(KeyBindings, kKeyBindings)]
+        [SettingsUIKeyboardBinding(BindingKeyboard.None, Mod.kToggleRoadLabelsActionName)]
+        public ProxyBinding ToggleRoadLabelsBinding { get; set; }
+
         // -----------------------------------------------------------------------
         // About tab
         // -----------------------------------------------------------------------

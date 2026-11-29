@@ -53,6 +53,10 @@ namespace HoverColors.UI
         private ValueBinding<int> m_RoadEngineerOffsetX = null!;
         private ValueBinding<int> m_RoadEngineerOffsetY = null!;
         private float m_RoadEngineerNextRead;
+        private ValueBinding<bool> m_RoadLabelBold = null!;
+        private ValueBinding<bool> m_RoadQuadrantBearing = null!;
+        private ValueBinding<bool> m_RoadLabelsHidden = null!;
+        private ValueBinding<bool> m_RoadCustomPresetAvailable = null!;
 
         private void RegisterRoadEngineerBindings()
         {
@@ -84,6 +88,15 @@ namespace HoverColors.UI
             m_RoadEngineerPositionSet = AddValueBinding("RoadEngineerPositionSet", false);
             m_RoadEngineerOffsetX = AddValueBinding("RoadEngineerOffsetX", 0);
             m_RoadEngineerOffsetY = AddValueBinding("RoadEngineerOffsetY", 0);
+            m_RoadLabelBold = AddValueBinding("RoadLabelBold", false);
+            m_RoadQuadrantBearing = AddValueBinding("RoadQuadrantBearing", false);
+            m_RoadLabelsHidden = AddValueBinding("RoadLabelsHidden", false);
+            m_RoadCustomPresetAvailable = AddValueBinding("RoadCustomPresetAvailable", false);
+            AddBinding(new TriggerBinding(Mod.ModId, "ToggleRoadLabelBold", ToggleRoadLabelBold));
+            AddBinding(new TriggerBinding(Mod.ModId, "ToggleRoadQuadrantBearing", ToggleRoadQuadrantBearing));
+            AddBinding(new TriggerBinding(Mod.ModId, "ToggleRoadLabels", ToggleRoadLabels));
+            AddBinding(new TriggerBinding(Mod.ModId, "RestoreRoadCustomPreset", RestoreRoadCustomPreset));
+            AddBinding(new TriggerBinding(Mod.ModId, "SaveRoadCustomPreset", SaveRoadCustomPreset));
             AddBinding(new TriggerBinding(Mod.ModId, "CloseRoadEngineer", CloseRoadEngineer));
             AddBinding(new TriggerBinding<float, float, float>(Mod.ModId, "SetRoadBadgeTextColor", SetRoadBadgeTextColor));
             AddBinding(new TriggerBinding(Mod.ModId, "ResetRoadBadgeTextColor", ResetRoadBadgeTextColor));
@@ -141,10 +154,58 @@ namespace HoverColors.UI
             m_RoadEngineerNextRead = 0f;
         }
 
+        private void ToggleRoadLabelBold()
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null) return;
+            settings.RoadLabelBold = !settings.RoadLabelBold;
+            settings.ApplyAndSave();
+            SyncRoadEngineerSettings();
+        }
+
+        private void ToggleRoadQuadrantBearing()
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null) return;
+            settings.RoadQuadrantBearing = !settings.RoadQuadrantBearing;
+            settings.ApplyAndSave();
+            SyncRoadEngineerSettings();
+        }
+
+        private void ToggleRoadLabels()
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null) return;
+            settings.RoadLabelsHidden = !settings.RoadLabelsHidden;
+            settings.ApplyAndSave();
+            SyncRoadEngineerSettings();
+        }
+
+        private void SaveRoadCustomPreset()
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null) return;
+            settings.RoadCustomPreset = settings.CaptureRoadLabelPreset();
+            settings.ApplyAndSave();
+            SyncRoadEngineerSettings();
+        }
+
+        private void RestoreRoadCustomPreset()
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || !settings.RestoreRoadLabelPreset(settings.RoadCustomPreset)) return;
+            settings.ApplyAndSave();
+            SyncRoadEngineerSettings();
+        }
+
         private void ResetRoadAppearance(bool native)
         {
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null) return;
+            // Preserve a custom appearance before selecting either built-in.
+            // Switching built-in to built-in must not overwrite the saved slot.
+            string current = settings.CaptureRoadLabelPreset();
+            if (current != settings.RoadLastBuiltinPreset) settings.RoadCustomPreset = current;
             settings.RoadBadgeNativeBackground = native;
             // Native mode leaves background painting to the game's tooltip style.
             // Store a representative dark swatch for the next custom edit.
@@ -160,6 +221,8 @@ namespace HoverColors.UI
             settings.RoadDistanceDecimals = settings.RoadAngleDecimals = native ? 0 : 2;
             settings.RoadPreciseFloatingLabels = false;
             settings.RoadLabelFontPercent = 100;
+            settings.RoadLabelBold = false;
+            settings.RoadLastBuiltinPreset = settings.CaptureRoadLabelPreset();
             // Arc color, filter, visibility and position are independent choices.
             settings.ApplyAndSave();
             SyncRoadEngineerSettings();
@@ -277,6 +340,10 @@ namespace HoverColors.UI
         private void SyncRoadEngineerSettings()
         {
             HoverColorsSettings? settings = Mod.Settings;
+            UpdateIfChanged(m_RoadLabelBold, settings?.RoadLabelBold ?? false);
+            UpdateIfChanged(m_RoadQuadrantBearing, settings?.RoadQuadrantBearing ?? false);
+            UpdateIfChanged(m_RoadLabelsHidden, settings?.RoadLabelsHidden ?? false);
+            UpdateIfChanged(m_RoadCustomPresetAvailable, !string.IsNullOrEmpty(settings?.RoadCustomPreset));
             UpdateIfChanged(m_RoadBadgeR, settings?.RoadBadgeR ?? HoverColorsSettings.kDefaultRoadBadgeR);
             UpdateIfChanged(m_RoadBadgeG, settings?.RoadBadgeG ?? HoverColorsSettings.kDefaultRoadBadgeG);
             UpdateIfChanged(m_RoadBadgeB, settings?.RoadBadgeB ?? HoverColorsSettings.kDefaultRoadBadgeB);
@@ -352,7 +419,7 @@ namespace HoverColors.UI
             using NativeList<NetCourse> eligible = new(courses.Length, Allocator.Temp);
             Entity selectedEntity = Entity.Null;
             float slopeLimit = float.NaN;
-            if (m_RoadEngineerPrefabs != null && netTool.GetPrefab() is RoadPrefab road
+            if (m_RoadEngineerPrefabs != null && netTool.GetPrefab() is NetGeometryPrefab road
                 && m_RoadEngineerPrefabs.TryGetEntity(road, out selectedEntity)
                 && m_RoadEngineerPrefabs.TryGetComponentData<NetGeometryData>(road, out NetGeometryData geometry)
                 && math.isfinite(geometry.m_MaxSlopeSteepness) && geometry.m_MaxSlopeSteepness > 0f)

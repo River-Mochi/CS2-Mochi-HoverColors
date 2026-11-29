@@ -8,7 +8,9 @@
 
 namespace HoverColors
 {
+    using System.Globalization;
     using Game.Settings;
+    using Unity.Mathematics;
     using Game.UI;
 
     public partial class HoverColorsSettings
@@ -45,6 +47,68 @@ namespace HoverColors
         public bool RoadPreciseFloatingLabels { get; set; }
         [SettingsUIHidden]
         public int RoadLabelFontPercent { get; set; } = 100;
+
+        [SettingsUIHidden]
+        public bool RoadLabelBold { get; set; }
+        [SettingsUIHidden]
+        public bool RoadQuadrantBearing { get; set; }
+        [SettingsUIHidden]
+        public bool RoadLabelsHidden { get; set; }
+        [SettingsUIHidden]
+        public string RoadCustomPreset { get; set; } = string.Empty;
+        [SettingsUIHidden]
+        public string RoadLastBuiltinPreset { get; set; } = string.Empty;
+
+        internal string CaptureRoadLabelPreset()
+        {
+            return string.Join("|", new[]
+            {
+                RoadBadgeR.ToString("R", CultureInfo.InvariantCulture),
+                RoadBadgeG.ToString("R", CultureInfo.InvariantCulture),
+                RoadBadgeB.ToString("R", CultureInfo.InvariantCulture),
+                RoadBadgeA.ToString("R", CultureInfo.InvariantCulture),
+                RoadBadgeNativeBackground ? "1" : "0",
+                RoadBadgeCustomText ? "1" : "0",
+                RoadBadgeTextR.ToString("R", CultureInfo.InvariantCulture),
+                RoadBadgeTextG.ToString("R", CultureInfo.InvariantCulture),
+                RoadBadgeTextB.ToString("R", CultureInfo.InvariantCulture),
+                RoadEngineerUseUnits ? "1" : "0",
+                RoadDistanceDecimals.ToString(CultureInfo.InvariantCulture),
+                RoadAngleDecimals.ToString(CultureInfo.InvariantCulture),
+                RoadPreciseFloatingLabels ? "1" : "0",
+                RoadLabelFontPercent.ToString(CultureInfo.InvariantCulture),
+                RoadLabelBold ? "1" : "0",
+            });
+        }
+
+        internal bool RestoreRoadLabelPreset(string snapshot)
+        {
+            if (string.IsNullOrEmpty(snapshot)) return false;
+            string[] parts = snapshot.Split('|');
+            if (parts.Length != 15) return false;
+            float[] values = new float[15];
+            for (int i = 0; i < values.Length; i++)
+            {
+                if (!float.TryParse(parts[i], NumberStyles.Float, CultureInfo.InvariantCulture, out values[i])
+                    || !math.isfinite(values[i])) return false;
+            }
+            RoadBadgeR = math.saturate(values[0]);
+            RoadBadgeG = math.saturate(values[1]);
+            RoadBadgeB = math.saturate(values[2]);
+            RoadBadgeA = math.saturate(values[3]);
+            RoadBadgeNativeBackground = values[4] == 1f;
+            RoadBadgeCustomText = values[5] == 1f;
+            RoadBadgeTextR = math.saturate(values[6]);
+            RoadBadgeTextG = math.saturate(values[7]);
+            RoadBadgeTextB = math.saturate(values[8]);
+            RoadEngineerUseUnits = values[9] == 1f;
+            RoadDistanceDecimals = (int)math.clamp(values[10], 0f, 2f);
+            RoadAngleDecimals = (int)math.clamp(values[11], 0f, 2f);
+            RoadPreciseFloatingLabels = values[12] == 1f;
+            RoadLabelFontPercent = NormalizeRoadLabelFontPercent((int)math.clamp(values[13], 100f, 120f));
+            RoadLabelBold = values[14] == 1f;
+            return true;
+        }
 
         internal static int NormalizeRoadLabelFontPercent(int value)
         {
@@ -85,6 +149,11 @@ namespace HoverColors
             RoadDistanceDecimals = RoadAngleDecimals = 2;
             RoadPreciseFloatingLabels = false;
             RoadLabelFontPercent = 100;
+            RoadLabelBold = false;
+            RoadQuadrantBearing = false;
+            RoadLabelsHidden = false;
+            RoadCustomPreset = string.Empty;
+            RoadLastBuiltinPreset = string.Empty;
             RoadEngineerEnabled = true;
             RoadEngineerMatchHC = false;
             RoadEngineerPanelOpacity = 100;

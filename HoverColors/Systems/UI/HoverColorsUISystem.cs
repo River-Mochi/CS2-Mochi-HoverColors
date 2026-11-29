@@ -34,6 +34,7 @@ namespace HoverColors.UI
         // Cached actions are checked with WasReleasedThisFrame(); lookup is retried only if an action is missing.
         private ProxyAction? m_TogglePanelAction;
         private ProxyAction? m_ToggleRoadAngleTooltipsAction;
+        private ProxyAction? m_ToggleRoadLabelsAction;
 
         // Live color bindings
         private ValueBinding<float> m_OutlineRBinding = null!;
@@ -162,6 +163,11 @@ namespace HoverColors.UI
             }
 
             UpdateHoverToggleHotkey();
+
+            if (m_ToggleRoadLabelsAction?.WasReleasedThisFrame() == true)
+            {
+                ToggleRoadLabels();
+            }
 
             if (m_ToggleRoadAngleTooltipsAction?.WasReleasedThisFrame() == true)
             {
@@ -399,6 +405,7 @@ namespace HoverColors.UI
         {
             m_TogglePanelAction = EnableAction(Mod.kTogglePanelActionName);
             m_ToggleRoadAngleTooltipsAction = EnableAction(Mod.kToggleRoadAngleTooltipsActionName);
+            m_ToggleRoadLabelsAction = EnableAction(Mod.kToggleRoadLabelsActionName);
             m_TogglePresetAction = EnableAction(Mod.kTogglePresetActionName);
         }
 
@@ -411,6 +418,7 @@ namespace HoverColors.UI
                     m_TogglePanelAction,
                     Mod.kTogglePanelActionName);
 
+            m_ToggleRoadLabelsAction = EnsureActionEnabled(m_ToggleRoadLabelsAction, Mod.kToggleRoadLabelsActionName);
             m_ToggleRoadAngleTooltipsAction =
                 EnsureActionEnabled(
                     m_ToggleRoadAngleTooltipsAction,
