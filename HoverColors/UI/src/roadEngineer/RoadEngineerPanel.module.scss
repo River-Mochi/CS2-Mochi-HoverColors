@@ -342,19 +342,25 @@
     height: 13rem;
     margin-right: 5rem;
     box-sizing: border-box;
-    border-top-width: 1.5rem;
-    border-top-style: solid;
-    border-right-width: 1.5rem;
-    border-right-style: solid;
-    border-bottom-width: 1.5rem;
-    border-bottom-style: solid;
-    border-left-width: 1.5rem;
-    border-left-style: solid;
     border-top-left-radius: 50%;
     border-top-right-radius: 50%;
     border-bottom-left-radius: 50%;
     border-bottom-right-radius: 50%;
     flex-shrink: 0;
+}
+.gradeDotUnknown {
+    border-top-width: 1.5rem;
+    border-top-style: solid;
+    border-top-color: #87939b;
+    border-right-width: 1.5rem;
+    border-right-style: solid;
+    border-right-color: #87939b;
+    border-bottom-width: 1.5rem;
+    border-bottom-style: solid;
+    border-bottom-color: #87939b;
+    border-left-width: 1.5rem;
+    border-left-style: solid;
+    border-left-color: #87939b;
 }
 .value {
     display: flex;

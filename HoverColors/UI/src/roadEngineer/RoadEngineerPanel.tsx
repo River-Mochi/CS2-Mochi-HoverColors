@@ -115,12 +115,15 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
     const distance = (v: number) => (units ? v / 8 : imperial ? v / 0.9144 : v).toFixed(distanceDecimals) + (units ? " U" : imperial ? " yd" : " m");
     const vertical = (v: number) => (imperial ? v / 0.3048 : v).toFixed(distanceDecimals) + (imperial ? " ft" : " m");
     const signed = (v: number) => (v > 0 ? "+" : "") + vertical(v);
-    const compassPoints = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"] as const;
+    const compassPoints = ["HoverColors.UI.RoadEngineer.Compass.N", "HoverColors.UI.RoadEngineer.Compass.NE",
+        "HoverColors.UI.RoadEngineer.Compass.E", "HoverColors.UI.RoadEngineer.Compass.SE",
+        "HoverColors.UI.RoadEngineer.Compass.S", "HoverColors.UI.RoadEngineer.Compass.SW",
+        "HoverColors.UI.RoadEngineer.Compass.W", "HoverColors.UI.RoadEngineer.Compass.NW"] as const;
     const bearing = valid && Number.isFinite(values[6])
         ? (Number(values[6].toFixed(angleDecimals)) % 360).toFixed(angleDecimals) + "°"
         : "—";
     const compass = valid && Number.isFinite(values[6])
-        ? localize(`HoverColors.UI.RoadEngineer.Compass.${compassPoints[((Math.round(values[6] / 45) % 8) + 8) % 8]}`)
+        ? localize(compassPoints[((Math.round(values[6] / 45) % 8) + 8) % 8])
         : "—";
     const gradeKnown = valid && Number.isFinite(values[7]) && Number.isFinite(values[8]) && values[8] > 0;
     const ratio = gradeKnown ? values[7] / values[8] : 0;
@@ -202,7 +205,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
                 {rows.map(([label, value, hint]) => <SideTooltip key={label} tooltip={hint} side="left">
                     <div className={styles.row}>
                         <span className={`${styles.label} ${label === "Direction" ? styles.compass : ""}`}>
-                            {label === "Slope" && <span className={styles.gradeDot} style={{ backgroundColor: gradeKnown ? gradeColor : "transparent", borderColor: gradeKnown ? gradeColor : "#87939b" }} />}
+                            {label === "Slope" && <span className={`${styles.gradeDot} ${gradeKnown ? "" : styles.gradeDotUnknown}`} style={{ backgroundColor: gradeKnown ? gradeColor : "transparent" }} />}
                             {label === "Direction" ? compass : label}
                         </span>
                         <span className={styles.value}>{value}</span>
