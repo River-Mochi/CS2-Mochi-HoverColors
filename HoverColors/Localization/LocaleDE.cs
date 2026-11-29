@@ -190,6 +190,10 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadAngleTooltipsActionName), "Straßenhinweise filtern" },
 
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "Straßen-Labels ein/aus" },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleRoadLabelsBinding)), "Baumaße und Hinweise beim Straßen- oder Wegebau ein-/ausblenden.\nWarnungen und Anarchy-Status bleiben sichtbar. Standardmäßig unbelegt." },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadLabelsActionName), "Straßen-Labels ein/aus" },
+
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "Presets 1+2 umschalten" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)),
                     "Hotkey zum Wechseln zwischen\n" +
