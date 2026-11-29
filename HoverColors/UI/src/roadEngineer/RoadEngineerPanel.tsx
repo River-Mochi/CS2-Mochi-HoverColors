@@ -153,7 +153,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
         ["Elevation", valid ? vertical(values[2]) : "—", "Endpoint world height, not height above ground."],
         ["Height/depth", valid && Number.isFinite(values[5]) ? signed(values[5]) : "—", "Endpoint height above (+) or below (−) terrain. Uses the cached terrain surface."],
         ["Relief", valid ? (values[3] > 0 ? "+" : "") + vertical(values[3]) : "—", "End height minus start height."],
-        ["Turn / R", turn, "Approximate total horizontal change in tangent direction and tightest sampled centerline radius. Not a guaranteed minimum or native curve limit. Straight or unavailable: dash."],
+        ["Turn / R", turn, "Approximate total horizontal turn within the preview curves and tightest sampled centerline radius. S-curves add both turns. Not a guaranteed minimum or native curve limit. Straight or unavailable: dash."],
         ["Direction", bearing, "Map-relative start-to-end bearing. Independent of camera rotation."],
     ];
     const setBadge = (value: Color) => {
@@ -254,7 +254,7 @@ const RoadEngineerPanel = ({ badge, textColor }: { badge: Color; textColor: Colo
                             onChange={v => trigger(CHANNEL, "SetAngleArcColor", v.r, v.g, v.b)} onPicker={setPicker} />
                     </div>
                 </SideTooltip>
-                <SideTooltip tooltip="Increase floating measurement text relative to vanilla. Summary text is unchanged. Requires Clutter Filter." side="right">
+                <SideTooltip tooltip="Increase floating measurement text relative to vanilla, or select B for bold. Summary text is unchanged. Requires Clutter Filter." side="right">
                     <div className={styles.settingRow}><span>Label Font</span><div className={styles.buttons}>
                         {choice("−", false, () => trigger(CHANNEL, "SetRoadLabelFontPercent", labelFontPercent - 10), labelFontPercent <= 100)}
                         <span className={styles.sizeValue}>{labelFontPercent}%</span>

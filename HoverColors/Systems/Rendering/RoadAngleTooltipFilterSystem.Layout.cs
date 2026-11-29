@@ -387,7 +387,19 @@ namespace HoverColors.Systems
             if (crowded > 0 && !m_LayoutCrowdedLogged)
             {
                 m_LayoutCrowdedLogged = true;
-                LogUtils.Info(() => $"{Mod.ModTag} Road Clutter Phase 2: {crowded} crowded labels after bounded local search ({mode}, screen={Screen.width}x{Screen.height})");
+                // A one-time camera-to-preview distance provides useful zoom
+                // context without adding continuous log traffic or a UI control.
+                Camera camera = Camera.main;
+                float cameraDistance = float.NaN;
+                float fieldOfView = float.NaN;
+                if (camera != null)
+                {
+                    Vector3 cameraPosition = camera.transform.position;
+                    float3 endpoint = points[points.Length - 1].m_Position;
+                    cameraDistance = math.distance(new float3(cameraPosition.x, cameraPosition.y, cameraPosition.z), endpoint);
+                    fieldOfView = camera.fieldOfView;
+                }
+                LogUtils.Info(() => $"{Mod.ModTag} Road Clutter Phase 2: {crowded} crowded labels after bounded local search ({mode}, screen={Screen.width}x{Screen.height}, cameraDistance={cameraDistance:F1}m, fov={fieldOfView:F1}, labelFont={Mod.Settings?.RoadLabelFontPercent ?? 100}%, bold={Mod.Settings?.RoadLabelBold ?? false})");
             }
         }
 
