@@ -175,7 +175,7 @@ namespace HoverColors
             PanelPositionSet = false;
             PanelPositionX = 0;
             PanelPositionY = 0;
-            LauncherLocation = kLauncherTopLeft;
+            LauncherLocation = kLauncherTopRight;
 
             // 100 = vanilla default. Lower = more transparent guidelines.
             GuidelineOpacityPercent = kDefaultGuidelineOpacityPercent;
