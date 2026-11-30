@@ -199,7 +199,7 @@ namespace HoverColors.UI
                 settings?.ExtractorBorderThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
             m_GuidelineDashedThicknessScaleBinding = AddValueBinding(
                 "GuidelineDashedThicknessScale",
-                settings?.GuidelineDashedThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
+                settings?.GuidelineDashedThicknessScale ?? 0.7f);
             m_RoadAngleTooltipsHiddenBinding = AddValueBinding(
                 "RoadAngleTooltipsHidden", false);
             m_RoadRailEngineerAvailableBinding = AddValueBinding("RoadRailEngineerAvailable", false);
@@ -300,7 +300,7 @@ namespace HoverColors.UI
                 settings?.ExtractorBorderThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
             UpdateIfChanged(
                 m_GuidelineDashedThicknessScaleBinding,
-                settings?.GuidelineDashedThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
+                settings?.GuidelineDashedThicknessScale ?? 0.7f);
             UpdateIfChanged(m_RoadAngleTooltipsHiddenBinding, RoadEngineerBridge.Claimed && RoadEngineerBridge.ClutterEnabled);
             UpdateIfChanged(m_RoadRailEngineerAvailableBinding, RoadEngineerBridge.Claimed);
             UnityEngine.Color angleIndicatorColor = GuidelineColorSystem.GetAngleIndicatorColor(settings);

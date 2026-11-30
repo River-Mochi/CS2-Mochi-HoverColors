@@ -124,7 +124,7 @@ namespace HoverColors
             AngleArcB = guidelineDashed.b;
 
             // GuidelineColorSystem multiplies the captured vanilla alpha by this percentage,
-            // so 100 restores the actual vanilla alpha rather than HC's 30% default.
+            // so 100 restores the actual vanilla alpha rather than HC's 70% default.
             GuidelineOpacityPercent = 100;
 
             // A full reset intentionally discards the temporary guideline-toggle backup.

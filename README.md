@@ -13,6 +13,7 @@ Bright blue highlights getting in the way? **Change, dim, or hide them** and mak
 
 - **Guidelines:** change colors, opacity, and dash/angle guide thickness.
 - **Arc color:** customize the angle arcs and right-angle guides.
+- New-install guide palette: vanilla blue spacing guides (60%), cyan preview #ABF5FF (40%), pale yellow dashes #FFFCBD (70%, thickness 0.7), green arcs #59FF73. Percentages are relative to captured vanilla guideline alpha.
 - **Road engineering:** the former Road Clutter Filter is moving to a separate engineering mod. HC remains fully usable on its own for visual customization.
 - **Surface + Extractor:** hide preview fills and adjust border thickness.
 - **Districts:** change border and overlay colors and opacity.

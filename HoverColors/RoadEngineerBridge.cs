@@ -7,6 +7,8 @@ namespace HoverColors
 
     // Public integration contract for Road & Rail Engineer. No RRE assembly reference.
     // RRE is the sole construction tooltip processor; HC forwards controls only.
+    // The legacy openSettings callback name is retained for bridge compatibility.
+    // Current RRE uses that callback to toggle its main panel.
     public static class RoadEngineerBridge
     {
         private static Func<bool>? s_ClutterEnabled;
