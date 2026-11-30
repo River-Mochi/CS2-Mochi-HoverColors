@@ -53,6 +53,7 @@ namespace HoverColors.UI
         private ValueBinding<float> m_GuidelineDashedThicknessScaleBinding = null!;
         private ValueBinding<bool> m_RoadAngleTooltipsHiddenBinding = null!;
         private ValueBinding<bool> m_RoadRailEngineerAvailableBinding = null!;
+        private ValueBinding<bool> m_RoadRailEngineerPanelVisibleBinding = null!;
         private ValueBinding<float> m_AngleArcRBinding = null!;
         private ValueBinding<float> m_AngleArcGBinding = null!;
         private ValueBinding<float> m_AngleArcBBinding = null!;
@@ -203,6 +204,7 @@ namespace HoverColors.UI
             m_RoadAngleTooltipsHiddenBinding = AddValueBinding(
                 "RoadAngleTooltipsHidden", false);
             m_RoadRailEngineerAvailableBinding = AddValueBinding("RoadRailEngineerAvailable", false);
+            m_RoadRailEngineerPanelVisibleBinding = AddValueBinding("RoadRailEngineerPanelVisible", false);
             UnityEngine.Color angleIndicatorColor = GuidelineColorSystem.GetAngleIndicatorColor(settings);
             m_AngleArcRBinding = AddValueBinding("AngleArcR", angleIndicatorColor.r);
             m_AngleArcGBinding = AddValueBinding("AngleArcG", angleIndicatorColor.g);
@@ -303,6 +305,7 @@ namespace HoverColors.UI
                 settings?.GuidelineDashedThicknessScale ?? 0.7f);
             UpdateIfChanged(m_RoadAngleTooltipsHiddenBinding, RoadEngineerBridge.Claimed && RoadEngineerBridge.ClutterEnabled);
             UpdateIfChanged(m_RoadRailEngineerAvailableBinding, RoadEngineerBridge.Claimed);
+            UpdateIfChanged(m_RoadRailEngineerPanelVisibleBinding, RoadEngineerBridge.PanelVisible);
             UnityEngine.Color angleIndicatorColor = GuidelineColorSystem.GetAngleIndicatorColor(settings);
             UpdateIfChanged(m_AngleArcRBinding, angleIndicatorColor.r);
             UpdateIfChanged(m_AngleArcGBinding, angleIndicatorColor.g);

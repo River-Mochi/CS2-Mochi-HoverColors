@@ -12,7 +12,7 @@
 import React from "react";
 import { Button } from "cs2/ui";
 import { trigger, useValue } from "cs2/api";
-import { CHANNEL, roadRailEngineerAvailable$ } from "../bindings/MochiPanelBindings";
+import { CHANNEL, roadRailEngineerAvailable$, roadRailEngineerPanelVisible$ } from "../bindings/MochiPanelBindings";
 import { Color } from "cs2/bindings";
 import { SideTooltip } from "../tooltip/SideTooltip";
 import { MochiSlider } from "./MochiSlider";
@@ -29,7 +29,6 @@ import outlineThicknessIconSrc from "../../../images/outline-thickness.svg";
 import outlineIconSrc from "../../../images/MainElements_short_bigTriangle.svg";
 import guidelinesIconSrc from "../../../images/GuideLines4.svg";
 import protractorIcon from "../../../images/protractor.svg";
-import smartDrawingIcon from "../../../images/smart-drawing.svg";
 import switchIconSrc from "../../../images/icon-dbl-arrows.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
@@ -55,7 +54,6 @@ interface MochiPanelControlRowsProps {
   fillColor: Color;
   outlineThicknessScale: number;
   guidelineDashedThicknessScale: number;
-  roadAngleTooltipsHidden: boolean;
   guidelineLinesColor: Color;
   guidelinePreviewColor: Color;
   guidelineDashedColor: Color;
@@ -125,7 +123,6 @@ interface MochiPanelControlRowsProps {
   handleResetOutlineThickness: () => void;
   handleGuidelineDashedThicknessChange: (value: number) => void;
   handleResetGuidelineDashedThickness: () => void;
-  handleToggleRoadAngleTooltips: () => void;
   handleGuidelineLinesColorChange: (value: Color) => void;
   handleGuidelinePreviewColorChange: (value: Color) => void;
   handleGuidelineDashedColorChange: (value: Color) => void;
@@ -161,7 +158,6 @@ export const MochiPanelControlRows = ({
   fillColor,
   outlineThicknessScale,
   guidelineDashedThicknessScale,
-  roadAngleTooltipsHidden,
   guidelineLinesColor,
   guidelinePreviewColor,
   guidelineDashedColor,
@@ -224,7 +220,6 @@ export const MochiPanelControlRows = ({
   handleResetOutlineThickness,
   handleGuidelineDashedThicknessChange,
   handleResetGuidelineDashedThickness,
-  handleToggleRoadAngleTooltips,
   handleGuidelineLinesColorChange,
   handleGuidelinePreviewColorChange,
   handleGuidelineDashedColorChange,
@@ -244,6 +239,7 @@ export const MochiPanelControlRows = ({
   updateAngleArcPickerDirection,
 }: MochiPanelControlRowsProps) => {
   const roadRailEngineerAvailable = useValue(roadRailEngineerAvailable$);
+  const roadRailEngineerPanelVisible = useValue(roadRailEngineerPanelVisible$);
   const compactShellStyle = React.useCallback(
     (color: Color, hovered: boolean) => compactSwatchStyle(color, hovered, useDarkerPanel),
     [useDarkerPanel],
@@ -794,30 +790,14 @@ export const MochiPanelControlRows = ({
             </SideTooltip>
             {roadRailEngineerAvailable && <SideTooltip tooltip={tt("Open/close Road + Rail Engineer")} side="right">
               <Button
-                className={`${styles.actionButton} ${styles.surfaceButton} ${styles.angleTooltipButton}`}
+                className={`${styles.actionButton} ${styles.surfaceButton} ${styles.angleTooltipButton} ${roadRailEngineerPanelVisible ? styles.engineerPanelOpen : ""}`}
                 variant="icon"
                 focusKey={focusDisabled}
                 onSelect={() => trigger(CHANNEL, "OpenRoadEngineerSettings")}
                 aria-label="Open/close Road + Rail Engineer"
+                aria-pressed={roadRailEngineerPanelVisible}
               >
                 <img src={protractorIcon} className={`${styles.angleTooltipIcon} ${styles.idleIcon}`} alt="" />
-              </Button>
-            </SideTooltip>}
-            {roadRailEngineerAvailable && <SideTooltip
-              tooltip={tt(roadAngleTooltipsHidden
-                ? text.tooltipRoadAngleTooltipsOff
-                : text.tooltipRoadAngleTooltipsOn)}
-              side="right"
-            >
-              <Button
-                className={`${styles.actionButton} ${styles.surfaceButton} ${styles.angleTooltipButton} ${roadAngleTooltipsHidden ? styles.smartDrawingOn : ""}`}
-                variant="icon"
-                onSelect={handleToggleRoadAngleTooltips}
-                focusKey={focusDisabled}
-                aria-label={roadAngleTooltipsHidden ? text.tooltipRoadAngleTooltipsOff : text.tooltipRoadAngleTooltipsOn}
-                aria-pressed={roadAngleTooltipsHidden}
-              >
-                <img src={smartDrawingIcon} className={`${styles.angleTooltipIcon} ${styles.idleIcon}`} alt="" />
               </Button>
             </SideTooltip>}
           </div>

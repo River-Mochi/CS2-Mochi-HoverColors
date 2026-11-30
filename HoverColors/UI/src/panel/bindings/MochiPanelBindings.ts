@@ -52,6 +52,7 @@ export const extractorBorderThicknessScale$ = bindValue<number>(CHANNEL, "Extrac
 export const guidelineDashedThicknessScale$ = bindValue<number>(CHANNEL, "GuidelineDashedThicknessScale", 0.7);
 export const roadAngleTooltipsHidden$ = bindValue<boolean>(CHANNEL, "RoadAngleTooltipsHidden", false);
 export const roadRailEngineerAvailable$ = bindValue<boolean>(CHANNEL, "RoadRailEngineerAvailable", false);
+export const roadRailEngineerPanelVisible$ = bindValue<boolean>(CHANNEL, "RoadRailEngineerPanelVisible", false);
 export const angleArcR$ = bindValue<number>(CHANNEL, "AngleArcR", 89 / 255);
 export const angleArcG$ = bindValue<number>(CHANNEL, "AngleArcG", 1);
 export const angleArcB$ = bindValue<number>(CHANNEL, "AngleArcB", 115 / 255);
