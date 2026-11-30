@@ -12,7 +12,8 @@ Bright blue highlights getting in the way? **Change, dim, or hide them** and mak
 ## Guidelines + Area Tools
 
 - **Guidelines:** change colors, opacity, and dash/angle guide thickness.
-- **Road Clutter Filter:** hide cost, Place/Undo, and road-mode hints while drawing roads or paths. Keep angles and guide distances; show slope and total length beside the cursor.
+- **Arc color:** customize the angle arcs and right-angle guides.
+- **Road engineering:** the former Road Clutter Filter is moving to a separate engineering mod. HC remains fully usable on its own for visual customization.
 - **Surface + Extractor:** hide preview fills and adjust border thickness.
 - **Districts:** change border and overlay colors and opacity.
 - **Map Borders:** change colors and opacity of unlocked-tile borders and the outer map edge separately. Adjust width and dash size, hide either or both, or reset to game defaults.
@@ -21,7 +22,7 @@ Thanks to StarQ for the Map Borders concept from the retired Boundary Lines Modi
 
 ## Quick Tips
 
-- Open the palette icon (top left + Universal Mod Menu by default).
+- Open the palette icon (top right + Universal Mod Menu by default).
 - Tap preset **1** or **2** to use it; hold for 0.5s to save. **⇔** switches sets A/B; **↺** switches between mod defaults and saved colors.
 - Drag or collapse the panel; choose Glass or Dark style.
 - Check Options for launcher location, hotkeys, and extra tool settings.
