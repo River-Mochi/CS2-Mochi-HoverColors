@@ -106,10 +106,10 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.LauncherLocation)), "▪ Panel button location" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.LauncherLocation)),
-                    "Choose a corner plus the Universal Mod Menu, or the Universal Mod Menu alone. The corner button moves immediately." },
+                    "Choose the top right or left corner, or Universal Mod Menu only.\n\n**Universal Mod Menu** = Paradox icon at the bottom right.\nThe corner button moves immediately." },
                 { m_Settings.GetLauncherLocationLocaleID("TopLeft"), "Top left + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "Top right + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Universal Mod Menu" },
+                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "Top right + Universal (default)" },
+                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Universal Mod Menu only" },
 
                 // Panel opacity
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelOpacityPercent)), "▪ Panel opacity" },
@@ -170,13 +170,6 @@ namespace HoverColors
                     "Ships unbound to avoid key conflicts." },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Quick Eyeball On/Off" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleRoadAngleTooltipsBinding)), "Road Clutter Filter" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleRoadAngleTooltipsBinding)),
-                    "Hotkey to reduce clutter while drawing new roads or paths.\n" +
-                    "Hides Cost, Place/Undo, and road mode hints.\n" +
-                    "Angles and lengths stay visible. Slope is now beside the cursor so it's never hidden behind an angle tooltip."
-                },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadAngleTooltipsActionName), "Road Clutter Filter" },
 
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "Toggle presets 1+2" },
