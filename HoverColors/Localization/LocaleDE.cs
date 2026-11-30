@@ -176,13 +176,6 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Schnelles Auge Ein/Aus" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleRoadAngleTooltipsBinding)), "Straßenhinweise filtern" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleRoadAngleTooltipsBinding)),
-                    "Hotkey für weniger Hinweise beim Bau neuer Straßen oder Wege.\n" +
-                    "Blendet Kosten, Platzieren/Rückgängig und Straßenmodus aus.\n" +
-                    "Winkel und Längen bleiben sichtbar. Die Steigung steht am Mauszeiger, ohne Überlappung."
-                },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleRoadAngleTooltipsActionName), "Straßenhinweise filtern" },
 
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "Presets 1+2 umschalten" },
