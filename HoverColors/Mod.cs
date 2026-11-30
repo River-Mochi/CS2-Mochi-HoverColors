@@ -31,7 +31,6 @@ namespace HoverColors
         public const string ModTag = "[HC]";
 
         internal const string kTogglePanelActionName = "TogglePanel";
-        internal const string kToggleRoadAngleTooltipsActionName = "ToggleRoadAngleTooltips";
         internal const string kTogglePresetActionName = "TogglePreset";
         internal const string kToggleHighlightsActionName = "ToggleHoverHighlights";
 

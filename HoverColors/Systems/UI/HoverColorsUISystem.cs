@@ -33,7 +33,6 @@ namespace HoverColors.UI
         // ProxyActions registered by Setting.RegisterKeyBindings() in Mod.OnLoad.
         // Cached actions are checked with WasReleasedThisFrame(); lookup is retried only if an action is missing.
         private ProxyAction? m_TogglePanelAction;
-        private ProxyAction? m_ToggleRoadAngleTooltipsAction;
 
         // Live color bindings
         private ValueBinding<float> m_OutlineRBinding = null!;
@@ -160,10 +159,6 @@ namespace HoverColors.UI
             UpdateHoverToggleHotkey();
 
 
-            if (RoadEngineerBridge.Claimed && m_ToggleRoadAngleTooltipsAction?.WasReleasedThisFrame() == true)
-            {
-                ToggleRoadAngleTooltips();
-            }
 
             // K toggles between preset slot 1 and slot 2.
             if (m_TogglePresetAction?.WasReleasedThisFrame() == true)
@@ -394,7 +389,6 @@ namespace HoverColors.UI
         private void InitializeKeybindActions()
         {
             m_TogglePanelAction = EnableAction(Mod.kTogglePanelActionName);
-            // Only enable the forwarding shortcut after RRE claims the bridge.
             m_TogglePresetAction = EnableAction(Mod.kTogglePresetActionName);
         }
 
@@ -407,10 +401,6 @@ namespace HoverColors.UI
                     m_TogglePanelAction,
                     Mod.kTogglePanelActionName);
 
-            if (RoadEngineerBridge.Claimed)
-                m_ToggleRoadAngleTooltipsAction = EnsureActionEnabled(m_ToggleRoadAngleTooltipsAction, Mod.kToggleRoadAngleTooltipsActionName);
-            else if (m_ToggleRoadAngleTooltipsAction != null && m_ToggleRoadAngleTooltipsAction.shouldBeEnabled)
-                m_ToggleRoadAngleTooltipsAction.shouldBeEnabled = false;
 
             m_TogglePresetAction =
                 EnsureActionEnabled(

@@ -28,6 +28,7 @@ import fillIconSrc from "../../../images/MainElements-Fill3.svg";
 import outlineThicknessIconSrc from "../../../images/outline-thickness.svg";
 import outlineIconSrc from "../../../images/MainElements_short_bigTriangle.svg";
 import guidelinesIconSrc from "../../../images/GuideLines4.svg";
+import protractorIcon from "../../../images/protractor.svg";
 import switchIconSrc from "../../../images/icon-dbl-arrows.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
@@ -815,7 +816,7 @@ export const MochiPanelControlRows = ({
                 aria-label={roadAngleTooltipsHidden ? text.tooltipRoadAngleTooltipsOff : text.tooltipRoadAngleTooltipsOn}
                 aria-pressed={roadAngleTooltipsHidden}
               >
-                <img src="Media/Glyphs/Angle.svg" className={`${styles.angleTooltipIcon} ${styles.idleIcon}`} alt="" />
+                <img src={protractorIcon} className={`${styles.angleTooltipIcon} ${styles.idleIcon}`} alt="" />
               </Button>
             </SideTooltip>}
           </div>

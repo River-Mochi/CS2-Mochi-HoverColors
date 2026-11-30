@@ -746,12 +746,6 @@ namespace HoverColors
         [SettingsUIKeyboardBinding(BindingKeyboard.K, Mod.kTogglePresetActionName)]
         public ProxyBinding TogglePresetBinding { get; set; }
 
-        [SettingsUISection(KeyBindings, kKeyBindings)]
-        [SettingsUIHideByCondition(typeof(HoverColorsSettings), nameof(IsRoadEngineerUnavailable))]
-        [SettingsUIKeyboardBinding(BindingKeyboard.L, Mod.kToggleRoadAngleTooltipsActionName)]
-        public ProxyBinding ToggleRoadAngleTooltipsBinding { get; set; }
-
-        public bool IsRoadEngineerUnavailable() => !RoadEngineerBridge.Claimed;
 
 
         // -----------------------------------------------------------------------
