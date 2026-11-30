@@ -48,7 +48,7 @@ namespace HoverColors
             OutlineThicknessInitialized = true;
             SurfaceBorderThicknessScale = kMaxOverlayThicknessScale;
             ExtractorBorderThicknessScale = kMaxOverlayThicknessScale;
-            GuidelineDashedThicknessScale = kMaxOverlayThicknessScale;
+            GuidelineDashedThicknessScale = 0.7f;
             RoadAngleTooltipsHidden = false;
             AngleArcR = kDefaultAngleArcR;
             AngleArcG = kDefaultAngleArcG;
@@ -128,18 +128,18 @@ namespace HoverColors
             GuidelineLinesR = 0.7f;
             GuidelineLinesG = 0.7f;
             GuidelineLinesB = 1f;
-            GuidelineLinesA = 1f;
+            GuidelineLinesA = 0.6f;
 
-            GuidelinePreviewColorPreset = kGuidelineColorPresetVanilla;
-            GuidelinePreviewR = 0.7f;
-            GuidelinePreviewG = 0.7f;
+            GuidelinePreviewColorPreset = kGuidelineColorPresetCustom;
+            GuidelinePreviewR = 171f / 255f;
+            GuidelinePreviewG = 245f / 255f;
             GuidelinePreviewB = 1f;
-            GuidelinePreviewA = 1f;
+            GuidelinePreviewA = 0.4f;
 
-            GuidelineDashedColorPreset = kGuidelineDashedColorPresetVanilla;
-            GuidelineDashedR = 0.7f;
-            GuidelineDashedG = 0.7f;
-            GuidelineDashedB = 1f;
+            GuidelineDashedColorPreset = kGuidelineDashedColorPresetCustom;
+            GuidelineDashedR = 1f;
+            GuidelineDashedG = 252f / 255f;
+            GuidelineDashedB = 189f / 255f;
 
             GuidelineVanillaToggleActive = false;
             GuidelineVanillaToggleHasBackup = false;
@@ -148,7 +148,7 @@ namespace HoverColors
             GuidelineBackupLinesG = GuidelineLinesG;
             GuidelineBackupLinesB = GuidelineLinesB;
             GuidelineBackupLinesA = GuidelineLinesA;
-            GuidelineBackupPreviewColorPreset = kGuidelineColorPresetVanilla;
+            GuidelineBackupPreviewColorPreset = GuidelinePreviewColorPreset;
             GuidelineBackupPreviewR = GuidelinePreviewR;
             GuidelineBackupPreviewG = GuidelinePreviewG;
             GuidelineBackupPreviewB = GuidelinePreviewB;

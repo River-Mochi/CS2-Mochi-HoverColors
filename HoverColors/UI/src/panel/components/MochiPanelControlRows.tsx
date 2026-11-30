@@ -29,6 +29,7 @@ import outlineThicknessIconSrc from "../../../images/outline-thickness.svg";
 import outlineIconSrc from "../../../images/MainElements_short_bigTriangle.svg";
 import guidelinesIconSrc from "../../../images/GuideLines4.svg";
 import protractorIcon from "../../../images/protractor.svg";
+import smartDrawingIcon from "../../../images/smart-drawing.svg";
 import switchIconSrc from "../../../images/icon-dbl-arrows.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
@@ -791,15 +792,15 @@ export const MochiPanelControlRows = ({
                 <span className={styles.areaThicknessLabel}>{text.labelDashedGuides}</span>
               </div>
             </SideTooltip>
-            {roadRailEngineerAvailable && <SideTooltip tooltip={tt("Road & Rail Engineer settings")} side="right">
+            {roadRailEngineerAvailable && <SideTooltip tooltip={tt("Open/close Road + Rail Engineer")} side="right">
               <Button
                 className={`${styles.actionButton} ${styles.surfaceButton} ${styles.angleTooltipButton}`}
                 variant="icon"
                 focusKey={focusDisabled}
                 onSelect={() => trigger(CHANNEL, "OpenRoadEngineerSettings")}
-                aria-label="Road & Rail Engineer settings"
+                aria-label="Open/close Road + Rail Engineer"
               >
-                <img src="Media/Glyphs/Gear.svg" className={`${styles.angleTooltipIcon} ${styles.idleIcon} ${styles.roadGearIcon}`} style={{ filter: "brightness(0) invert(1)" }} alt="" />
+                <img src={protractorIcon} className={`${styles.angleTooltipIcon} ${styles.idleIcon}`} alt="" />
               </Button>
             </SideTooltip>}
             {roadRailEngineerAvailable && <SideTooltip
@@ -809,14 +810,14 @@ export const MochiPanelControlRows = ({
               side="right"
             >
               <Button
-                className={`${styles.actionButton} ${styles.surfaceButton} ${styles.angleTooltipButton} ${roadAngleTooltipsHidden ? styles.angleTooltipButtonOff : ""}`}
+                className={`${styles.actionButton} ${styles.surfaceButton} ${styles.angleTooltipButton} ${roadAngleTooltipsHidden ? styles.smartDrawingOn : ""}`}
                 variant="icon"
                 onSelect={handleToggleRoadAngleTooltips}
                 focusKey={focusDisabled}
                 aria-label={roadAngleTooltipsHidden ? text.tooltipRoadAngleTooltipsOff : text.tooltipRoadAngleTooltipsOn}
                 aria-pressed={roadAngleTooltipsHidden}
               >
-                <img src={protractorIcon} className={`${styles.angleTooltipIcon} ${styles.idleIcon}`} alt="" />
+                <img src={smartDrawingIcon} className={`${styles.angleTooltipIcon} ${styles.idleIcon}`} alt="" />
               </Button>
             </SideTooltip>}
           </div>

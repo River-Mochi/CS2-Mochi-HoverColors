@@ -49,12 +49,12 @@ export const fillB$ = bindValue<number>(CHANNEL, "FillB", 1);
 export const outlineThicknessScale$ = bindValue<number>(CHANNEL, "OutlineThicknessScale", 1);
 export const surfaceBorderThicknessScale$ = bindValue<number>(CHANNEL, "SurfaceBorderThicknessScale", 1);
 export const extractorBorderThicknessScale$ = bindValue<number>(CHANNEL, "ExtractorBorderThicknessScale", 1);
-export const guidelineDashedThicknessScale$ = bindValue<number>(CHANNEL, "GuidelineDashedThicknessScale", 1);
+export const guidelineDashedThicknessScale$ = bindValue<number>(CHANNEL, "GuidelineDashedThicknessScale", 0.7);
 export const roadAngleTooltipsHidden$ = bindValue<boolean>(CHANNEL, "RoadAngleTooltipsHidden", false);
 export const roadRailEngineerAvailable$ = bindValue<boolean>(CHANNEL, "RoadRailEngineerAvailable", false);
-export const angleArcR$ = bindValue<number>(CHANNEL, "AngleArcR", 0.35);
+export const angleArcR$ = bindValue<number>(CHANNEL, "AngleArcR", 89 / 255);
 export const angleArcG$ = bindValue<number>(CHANNEL, "AngleArcG", 1);
-export const angleArcB$ = bindValue<number>(CHANNEL, "AngleArcB", 0.45);
+export const angleArcB$ = bindValue<number>(CHANNEL, "AngleArcB", 115 / 255);
 
 export const districtR$ = bindValue<number>(CHANNEL, "DistrictR", 128 / 255);
 export const districtG$ = bindValue<number>(CHANNEL, "DistrictG", 128 / 255);
@@ -79,19 +79,19 @@ export const mapBoundaryDashScale$ = bindValue<number>(CHANNEL, "MapBoundaryDash
 export const guidelineLinesColorR$ = bindValue<number>(CHANNEL, "GuidelineLinesColorR", 0.7);
 export const guidelineLinesColorG$ = bindValue<number>(CHANNEL, "GuidelineLinesColorG", 0.7);
 export const guidelineLinesColorB$ = bindValue<number>(CHANNEL, "GuidelineLinesColorB", 1);
-export const guidelineLinesColorA$ = bindValue<number>(CHANNEL, "GuidelineLinesColorA", 1);
+export const guidelineLinesColorA$ = bindValue<number>(CHANNEL, "GuidelineLinesColorA", 0.6);
 
-export const guidelinePreviewColorR$ = bindValue<number>(CHANNEL, "GuidelinePreviewColorR", 0.7);
-export const guidelinePreviewColorG$ = bindValue<number>(CHANNEL, "GuidelinePreviewColorG", 0.7);
+export const guidelinePreviewColorR$ = bindValue<number>(CHANNEL, "GuidelinePreviewColorR", 171 / 255);
+export const guidelinePreviewColorG$ = bindValue<number>(CHANNEL, "GuidelinePreviewColorG", 245 / 255);
 export const guidelinePreviewColorB$ = bindValue<number>(CHANNEL, "GuidelinePreviewColorB", 1);
-export const guidelinePreviewColorA$ = bindValue<number>(CHANNEL, "GuidelinePreviewColorA", 1);
+export const guidelinePreviewColorA$ = bindValue<number>(CHANNEL, "GuidelinePreviewColorA", 0.4);
 
 // Dashed alignment guide line RGB. Opacity stays on guidelineOpacity$.
-export const guidelineDashedColorR$ = bindValue<number>(CHANNEL, "GuidelineDashedColorR", 0.7);
-export const guidelineDashedColorG$ = bindValue<number>(CHANNEL, "GuidelineDashedColorG", 0.7);
-export const guidelineDashedColorB$ = bindValue<number>(CHANNEL, "GuidelineDashedColorB", 1);
+export const guidelineDashedColorR$ = bindValue<number>(CHANNEL, "GuidelineDashedColorR", 1);
+export const guidelineDashedColorG$ = bindValue<number>(CHANNEL, "GuidelineDashedColorG", 252 / 255);
+export const guidelineDashedColorB$ = bindValue<number>(CHANNEL, "GuidelineDashedColorB", 189 / 255);
 
-export const guidelineOpacity$ = bindValue<number>(CHANNEL, "GuidelineOpacityPercent", 30);
+export const guidelineOpacity$ = bindValue<number>(CHANNEL, "GuidelineOpacityPercent", 70);
 export const panelOpen$ = bindValue<boolean>(CHANNEL, "PanelOpen", false);
 export const panelTooltipsEnabled$ = bindValue<boolean>(CHANNEL, "PanelTooltipsEnabled", true);
 export const panelCollapsed$ = bindValue<boolean>(CHANNEL, "PanelCollapsed", false);

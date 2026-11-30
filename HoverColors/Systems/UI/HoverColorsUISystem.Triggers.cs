@@ -36,6 +36,7 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding(Mod.ModId, "ToggleRoadAngleTooltips", ToggleRoadAngleTooltips));
             AddBinding(new TriggerBinding(Mod.ModId, "OpenRoadEngineerSettings", RoadEngineerBridge.OpenSettings));
             AddBinding(new TriggerBinding<float, float, float>(Mod.ModId, "SetAngleArcColor", SetAngleArcColor));
+            AddBinding(new TriggerBinding(Mod.ModId, "ResetAngleArcColor", () => SetAngleArcColor(HoverColorsSettings.kDefaultAngleArcR, HoverColorsSettings.kDefaultAngleArcG, HoverColorsSettings.kDefaultAngleArcB)));
             AddBinding(new TriggerBinding<int>(Mod.ModId, "SetGuidelineOpacity", SetGuidelineOpacity));
             AddBinding(new TriggerBinding<float, float, float, float>(Mod.ModId, "SetGuidelineLinesColor", SetGuidelineLinesColor));
             AddBinding(new TriggerBinding<float, float, float, float>(Mod.ModId, "SetGuidelinePreviewColor", SetGuidelinePreviewColor));

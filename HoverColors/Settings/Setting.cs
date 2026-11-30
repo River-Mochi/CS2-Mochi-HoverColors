@@ -103,7 +103,7 @@ namespace HoverColors
 
         // Centralized default for the guideline opacity slider.
         // Vanilla CS2 is 100; lower = more transparent. Keep TSX fallback bindings in sync.
-        internal const int kDefaultGuidelineOpacityPercent = 30;
+        internal const int kDefaultGuidelineOpacityPercent = 70;
 
         // Kept for old local test .coc files. The city icon now resets guidelines to mod defaults.
         public int GuidelineDefaultPercent { get; set; }
@@ -193,9 +193,9 @@ namespace HoverColors
         [SettingsUIHidden]
         public bool RoadAngleTooltipsHidden { get; set; }
 
-        internal const float kDefaultAngleArcR = 0.35f;
+        internal const float kDefaultAngleArcR = 89f / 255f;
         internal const float kDefaultAngleArcG = 1f;
-        internal const float kDefaultAngleArcB = 0.45f;
+        internal const float kDefaultAngleArcB = 115f / 255f;
 
         [SettingsUIHidden]
         public float AngleArcR { get; set; } = kDefaultAngleArcR;

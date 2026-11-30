@@ -547,35 +547,26 @@
     pointer-events: none;
 }
 
-.roadGearIcon {
-    transform: translateY(-1rem);
-}
-.angleTooltipButton:hover .roadGearIcon {
-    transform: translateY(-1rem) scale(1.10);
-}
-
-.angleTooltipButtonOff,
-.panelDarker .angleTooltipButtonOff {
-    background-color: rgba(130, 91, 22, 0.48) !important;
-    border-top-color: rgba(255, 213, 77, 0.92) !important;
-    border-right-color: rgba(255, 213, 77, 0.92) !important;
-    border-bottom-color: rgba(255, 213, 77, 0.92) !important;
-    border-left-color: rgba(255, 213, 77, 0.92) !important;
-    box-shadow: inset 0 0 0 1rem rgba(255, 213, 77, 0.18) !important;
+.smartDrawingOn,
+.panelDarker .smartDrawingOn {
+    background-color: rgba(42, 92, 110, 0.80) !important;
+    border-top-color: rgba(117, 219, 231, 0.75) !important;
+    border-right-color: rgba(117, 219, 231, 0.75) !important;
+    border-bottom-color: rgba(117, 219, 231, 0.75) !important;
+    border-left-color: rgba(117, 219, 231, 0.75) !important;
 }
 
-.angleTooltipButtonOff .angleTooltipIcon {
+.smartDrawingOn .angleTooltipIcon {
     opacity: 1;
-    filter: brightness(0) saturate(100%) invert(87%) sepia(61%) saturate(842%) hue-rotate(341deg) brightness(103%);
 }
 
-.angleTooltipButtonOff:hover,
-.panelDarker .angleTooltipButtonOff:hover {
-    border-top-color: #ffe28a !important;
-    border-right-color: #ffe28a !important;
-    border-bottom-color: #ffe28a !important;
-    border-left-color: #ffe28a !important;
-    background-color: rgba(160, 112, 27, 0.56) !important;
+.smartDrawingOn:hover,
+.panelDarker .smartDrawingOn:hover {
+    background-color: rgba(65, 104, 123, 0.85) !important;
+    border-top-color: #cdefff !important;
+    border-right-color: #cdefff !important;
+    border-bottom-color: #cdefff !important;
+    border-left-color: #cdefff !important;
 }
 
 .body {
