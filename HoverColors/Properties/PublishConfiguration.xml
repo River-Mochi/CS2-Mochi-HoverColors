@@ -148,7 +148,7 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <ChangeLog>
 - Added angle arc color control and support for the upcoming separate engineering mod.
 - The old Road Clutter Filter has moved out of HC. HC retains its visual customization features.
-- New installs default to Top Right + Universal Mod Menu.
+- New installs default to main button in both Top Right + Universal Mod Menu (bottom right).
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />
