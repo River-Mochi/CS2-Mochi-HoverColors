@@ -136,7 +136,7 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <!--Link to the forum post where the mod can be discussed-->
 <ForumLink Value="https://forum.paradoxplaza.com/forum/threads/mochis-hover-colors.1925898/" />
 <!--Version of the mod-->
-<ModVersion Value="1.5.0" />
+<ModVersion Value="1.5.1" />
 <!--Recommended version of the base game to use the mod-->
 <GameVersion Value="1.6.*" />
 <!--Dependency for the mod, can be set multiple times-->
@@ -145,11 +145,7 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- Added new color control for guideline's small arc angle, default bright green.
-- New installs put main button in both the Top Right + Universal Mod Menu (bottom right).
-- Added support for the upcoming new separate engineering mod.
-- Road Clutter Filter moved to the upcoming Road + Rail Engineer (RRE) mod. HC works independently from RRE;
-- New protractor icon will appear after RRE is installed and detected by HC.
+- Internal refactor organization
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />
