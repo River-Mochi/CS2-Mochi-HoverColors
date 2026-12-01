@@ -771,7 +771,7 @@ export const MochiPanelControlRows = ({
 
             <SideTooltip tooltip={tt(text.tooltipGuidelineDashedThickness)} side="right">
               <div className={styles.areaThicknessControl}>
-                <div className={styles.areaThicknessTrack}>
+                <div className={`${styles.areaThicknessTrack} ${styles.dashedThicknessTrack}`}>
                   <MochiSlider
                     focusKey={focusDisabled}
                     className={styles.areaThicknessSlider}
@@ -781,11 +781,11 @@ export const MochiPanelControlRows = ({
                     gamepadStep={0.1}
                     onChange={handleGuidelineDashedThicknessChange}
                   />
-                  <span className={styles.areaThicknessValue}>
-                    {guidelineDashedThicknessScale.toFixed(1)}
-                  </span>
                 </div>
-                <span className={styles.areaThicknessLabel}>{text.labelDashedGuides}</span>
+                <div className={styles.dashedThicknessCaption}>
+                  <span className={styles.areaThicknessLabel}>{text.labelDashedGuides}</span>
+                  <span className={styles.areaThicknessValue}>{guidelineDashedThicknessScale.toFixed(1)}</span>
+                </div>
               </div>
             </SideTooltip>
             {roadRailEngineerAvailable && <SideTooltip tooltip={tt("Open/close Road + Rail Engineer")} side="right">
