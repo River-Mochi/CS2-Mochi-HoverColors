@@ -11,6 +11,8 @@
 
 import React from "react";
 import { Button } from "cs2/ui";
+import { trigger, useValue } from "cs2/api";
+import { CHANNEL, roadRailEngineerAvailable$, roadRailEngineerPanelVisible$ } from "../bindings/MochiPanelBindings";
 import { Color } from "cs2/bindings";
 import { SideTooltip } from "../tooltip/SideTooltip";
 import { MochiSlider } from "./MochiSlider";
@@ -26,6 +28,7 @@ import fillIconSrc from "../../../images/MainElements-Fill3.svg";
 import outlineThicknessIconSrc from "../../../images/outline-thickness.svg";
 import outlineIconSrc from "../../../images/MainElements_short_bigTriangle.svg";
 import guidelinesIconSrc from "../../../images/GuideLines4.svg";
+import protractorIcon from "../../../images/protractor.svg";
 import switchIconSrc from "../../../images/icon-dbl-arrows.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
@@ -51,10 +54,10 @@ interface MochiPanelControlRowsProps {
   fillColor: Color;
   outlineThicknessScale: number;
   guidelineDashedThicknessScale: number;
-  roadAngleTooltipsHidden: boolean;
   guidelineLinesColor: Color;
   guidelinePreviewColor: Color;
   guidelineDashedColor: Color;
+  angleArcColor: Color;
   guidelineOpacity: number;
   preset1Color: Color;
   preset2Color: Color;
@@ -65,6 +68,7 @@ interface MochiPanelControlRowsProps {
   guidelineLinesPickerDirection: PickerDirection;
   guidelinePreviewPickerDirection: PickerDirection;
   guidelineDashedPickerDirection: PickerDirection;
+  angleArcPickerDirection: PickerDirection;
 
   vanillaOutlineActive: boolean;
   preset1Active: boolean;
@@ -76,6 +80,7 @@ interface MochiPanelControlRowsProps {
   guidelineLinesHovered: boolean;
   guidelinePreviewHovered: boolean;
   guidelineDashedHovered: boolean;
+  angleArcHovered: boolean;
   preset1Hovered: boolean;
   preset2Hovered: boolean;
 
@@ -85,6 +90,7 @@ interface MochiPanelControlRowsProps {
   setGuidelineLinesHovered: React.Dispatch<React.SetStateAction<boolean>>;
   setGuidelinePreviewHovered: React.Dispatch<React.SetStateAction<boolean>>;
   setGuidelineDashedHovered: React.Dispatch<React.SetStateAction<boolean>>;
+  setAngleArcHovered: React.Dispatch<React.SetStateAction<boolean>>;
   setPreset1Hovered: React.Dispatch<React.SetStateAction<boolean>>;
   setPreset2Hovered: React.Dispatch<React.SetStateAction<boolean>>;
   setOutlinePickerOpen: React.Dispatch<React.SetStateAction<boolean>>;
@@ -93,6 +99,7 @@ interface MochiPanelControlRowsProps {
   setGuidelineLinesPickerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setGuidelinePreviewPickerOpen: React.Dispatch<React.SetStateAction<boolean>>;
   setGuidelineDashedPickerOpen: React.Dispatch<React.SetStateAction<boolean>>;
+  setAngleArcPickerOpen: React.Dispatch<React.SetStateAction<boolean>>;
 
   holdSlot: number | null;
   holdProgress: number;
@@ -106,6 +113,7 @@ interface MochiPanelControlRowsProps {
   guidelineLinesPickerRef: React.RefObject<HTMLDivElement>;
   guidelinePreviewPickerRef: React.RefObject<HTMLDivElement>;
   guidelineDashedPickerRef: React.RefObject<HTMLDivElement>;
+  angleArcPickerRef: React.RefObject<HTMLDivElement>;
 
   handleOutlineChange: (value: Color) => void;
   handleOwnerColorChange: (value: Color) => void;
@@ -115,10 +123,10 @@ interface MochiPanelControlRowsProps {
   handleResetOutlineThickness: () => void;
   handleGuidelineDashedThicknessChange: (value: number) => void;
   handleResetGuidelineDashedThickness: () => void;
-  handleToggleRoadAngleTooltips: () => void;
   handleGuidelineLinesColorChange: (value: Color) => void;
   handleGuidelinePreviewColorChange: (value: Color) => void;
   handleGuidelineDashedColorChange: (value: Color) => void;
+  handleAngleArcColorChange: (value: Color) => void;
   handleGuidelineChange: (value: number) => void;
   handleResetOutline: () => void;
   handleResetFill: () => void;
@@ -131,6 +139,7 @@ interface MochiPanelControlRowsProps {
   updateGuidelineLinesPickerDirection: () => void;
   updateGuidelinePreviewPickerDirection: () => void;
   updateGuidelineDashedPickerDirection: () => void;
+  updateAngleArcPickerDirection: () => void;
 }
 
 export const MochiPanelControlRows = ({
@@ -149,10 +158,10 @@ export const MochiPanelControlRows = ({
   fillColor,
   outlineThicknessScale,
   guidelineDashedThicknessScale,
-  roadAngleTooltipsHidden,
   guidelineLinesColor,
   guidelinePreviewColor,
   guidelineDashedColor,
+  angleArcColor,
   guidelineOpacity,
   preset1Color,
   preset2Color,
@@ -162,6 +171,7 @@ export const MochiPanelControlRows = ({
   guidelineLinesPickerDirection,
   guidelinePreviewPickerDirection,
   guidelineDashedPickerDirection,
+  angleArcPickerDirection,
   vanillaOutlineActive,
   preset1Active,
   preset2Active,
@@ -171,6 +181,7 @@ export const MochiPanelControlRows = ({
   guidelineLinesHovered,
   guidelinePreviewHovered,
   guidelineDashedHovered,
+  angleArcHovered,
   preset1Hovered,
   preset2Hovered,
   setSwatchHovered,
@@ -179,6 +190,7 @@ export const MochiPanelControlRows = ({
   setGuidelineLinesHovered,
   setGuidelinePreviewHovered,
   setGuidelineDashedHovered,
+  setAngleArcHovered,
   setPreset1Hovered,
   setPreset2Hovered,
   setOutlinePickerOpen,
@@ -187,6 +199,7 @@ export const MochiPanelControlRows = ({
   setGuidelineLinesPickerOpen,
   setGuidelinePreviewPickerOpen,
   setGuidelineDashedPickerOpen,
+  setAngleArcPickerOpen,
   holdSlot,
   holdProgress,
   cancelHold,
@@ -198,6 +211,7 @@ export const MochiPanelControlRows = ({
   guidelineLinesPickerRef,
   guidelinePreviewPickerRef,
   guidelineDashedPickerRef,
+  angleArcPickerRef,
   handleOutlineChange,
   handleOwnerColorChange,
   handleFillAChange,
@@ -206,10 +220,10 @@ export const MochiPanelControlRows = ({
   handleResetOutlineThickness,
   handleGuidelineDashedThicknessChange,
   handleResetGuidelineDashedThickness,
-  handleToggleRoadAngleTooltips,
   handleGuidelineLinesColorChange,
   handleGuidelinePreviewColorChange,
   handleGuidelineDashedColorChange,
+  handleAngleArcColorChange,
   handleGuidelineChange,
   handleResetOutline,
   handleResetFill,
@@ -222,7 +236,10 @@ export const MochiPanelControlRows = ({
   updateGuidelineLinesPickerDirection,
   updateGuidelinePreviewPickerDirection,
   updateGuidelineDashedPickerDirection,
+  updateAngleArcPickerDirection,
 }: MochiPanelControlRowsProps) => {
+  const roadRailEngineerAvailable = useValue(roadRailEngineerAvailable$);
+  const roadRailEngineerPanelVisible = useValue(roadRailEngineerPanelVisible$);
   const compactShellStyle = React.useCallback(
     (color: Color, hovered: boolean) => compactSwatchStyle(color, hovered, useDarkerPanel),
     [useDarkerPanel],
@@ -634,48 +651,6 @@ export const MochiPanelControlRows = ({
                   </div>
                 </SideTooltip>
 
-                <SideTooltip tooltip={tt(text.tooltipGuidelinesDashedColor)} side="right">
-                  <div
-                    ref={guidelineDashedPickerRef}
-                    className={`${styles.guidelineColorShell} ${styles.guidelineDashedColorShell} ${guidelineDashedHovered ? styles.guidelineColorShellHovered : ""}`}
-                    style={compactShellStyle(guidelineDashedColor, guidelineDashedHovered)}
-                    onMouseOver={() => {
-                      if (!guidelineDashedHovered) {
-                        setGuidelineDashedHovered(true);
-                      }
-                      updateGuidelineDashedPickerDirection();
-                    }}
-                    onMouseMove={() => {
-                      if (!guidelineDashedHovered) {
-                        setGuidelineDashedHovered(true);
-                      }
-                    }}
-                    onMouseLeave={() => setGuidelineDashedHovered(false)}
-                    onMouseDown={updateGuidelineDashedPickerDirection}
-                  >
-                    <ColorField
-                      focusKey={focusDisabled}
-                      className={styles.guidelineColorField}
-                      value={guidelineDashedColor}
-                      alpha={true}
-                      popupDirection={guidelineDashedPickerDirection}
-                      hideHint={true}
-                      hexInput={true}
-                      colorWheel={false}
-                      onChange={handleGuidelineDashedColorChange}
-                      onOpenPicker={() => {
-                        setGuidelineDashedPickerOpen(true);
-                        updateGuidelineDashedPickerDirection();
-                      }}
-                      onClosePicker={() => setGuidelineDashedPickerOpen(false)}
-                    />
-                    <span
-                      className={styles.guidelineColorPreview}
-                      style={compactSwatchStyle(guidelineDashedColor, guidelineDashedHovered, useDarkerPanel)}
-                      aria-hidden="true"
-                    />
-                  </div>
-                </SideTooltip>
               </div>
 
               <SideTooltip tooltip={tt(text.tooltipGuidelinesOpacity)} side="right">
@@ -709,9 +684,94 @@ export const MochiPanelControlRows = ({
               </Button>
             </SideTooltip>
 
+            <SideTooltip tooltip={tt(text.tooltipGuidelinesDashedColor)} side="right">
+              <div
+                ref={guidelineDashedPickerRef}
+                className={`${styles.guidelineColorShell} ${styles.guidelineDashedColorShell} ${guidelineDashedHovered ? styles.guidelineColorShellHovered : ""}`}
+                style={compactShellStyle(guidelineDashedColor, guidelineDashedHovered)}
+                onMouseOver={() => {
+                  if (!guidelineDashedHovered) {
+                    setGuidelineDashedHovered(true);
+                  }
+                  updateGuidelineDashedPickerDirection();
+                }}
+                onMouseMove={() => {
+                  if (!guidelineDashedHovered) {
+                    setGuidelineDashedHovered(true);
+                  }
+                }}
+                onMouseLeave={() => setGuidelineDashedHovered(false)}
+                onMouseDown={updateGuidelineDashedPickerDirection}
+              >
+                <ColorField
+                  focusKey={focusDisabled}
+                  className={styles.guidelineColorField}
+                  value={guidelineDashedColor}
+                  alpha={true}
+                  popupDirection={guidelineDashedPickerDirection}
+                  hideHint={true}
+                  hexInput={true}
+                  colorWheel={false}
+                  onChange={handleGuidelineDashedColorChange}
+                  onOpenPicker={() => {
+                    setGuidelineDashedPickerOpen(true);
+                    updateGuidelineDashedPickerDirection();
+                  }}
+                  onClosePicker={() => setGuidelineDashedPickerOpen(false)}
+                />
+                <span
+                  className={styles.guidelineColorPreview}
+                  style={compactSwatchStyle(guidelineDashedColor, guidelineDashedHovered, useDarkerPanel)}
+                  aria-hidden="true"
+                />
+              </div>
+            </SideTooltip>
+            <SideTooltip tooltip={tt("Arc color — angle arcs and right-angle guides")} side="right">
+              <div
+                ref={angleArcPickerRef}
+                className={`${styles.guidelineColorShell} ${styles.guidelineDashedColorShell} ${angleArcHovered ? styles.guidelineColorShellHovered : ""}`}
+                style={compactShellStyle(angleArcColor, angleArcHovered)}
+                onMouseOver={() => {
+                  if (!angleArcHovered) {
+                    setAngleArcHovered(true);
+                  }
+                  updateAngleArcPickerDirection();
+                }}
+                onMouseMove={() => {
+                  if (!angleArcHovered) {
+                    setAngleArcHovered(true);
+                  }
+                }}
+                onMouseLeave={() => setAngleArcHovered(false)}
+                onMouseDown={updateAngleArcPickerDirection}
+              >
+                <ColorField
+                  focusKey={focusDisabled}
+                  className={styles.guidelineColorField}
+                  value={angleArcColor}
+                  alpha={false}
+                  popupDirection={angleArcPickerDirection}
+                  hideHint={true}
+                  hexInput={true}
+                  colorWheel={false}
+                  onChange={handleAngleArcColorChange}
+                  onOpenPicker={() => {
+                    setAngleArcPickerOpen(true);
+                    updateAngleArcPickerDirection();
+                  }}
+                  onClosePicker={() => setAngleArcPickerOpen(false)}
+                />
+                <span
+                  className={styles.guidelineColorPreview}
+                  style={compactSwatchStyle(angleArcColor, angleArcHovered, useDarkerPanel)}
+                  aria-hidden="true"
+                />
+              </div>
+            </SideTooltip>
+
             <SideTooltip tooltip={tt(text.tooltipGuidelineDashedThickness)} side="right">
-              <div className={styles.areaThicknessControl}>
-                <div className={styles.areaThicknessTrack}>
+              <div className={`${styles.areaThicknessControl} ${!roadRailEngineerAvailable ? styles.dashedThicknessWithoutEngineer : ""}`}>
+                <div className={`${styles.areaThicknessTrack} ${styles.dashedThicknessTrack}`}>
                   <MochiSlider
                     focusKey={focusDisabled}
                     className={styles.areaThicknessSlider}
@@ -721,30 +781,25 @@ export const MochiPanelControlRows = ({
                     gamepadStep={0.1}
                     onChange={handleGuidelineDashedThicknessChange}
                   />
-                  <span className={styles.areaThicknessValue}>
-                    {guidelineDashedThicknessScale.toFixed(1)}
-                  </span>
                 </div>
-                <span className={styles.areaThicknessLabel}>{text.labelDashedGuides}</span>
+                <div className={styles.dashedThicknessCaption}>
+                  <span className={styles.areaThicknessLabel}>{text.labelDashedGuides}</span>
+                  <span className={styles.areaThicknessValue}>{guidelineDashedThicknessScale.toFixed(1)}</span>
+                </div>
               </div>
             </SideTooltip>
-            <SideTooltip
-              tooltip={tt(roadAngleTooltipsHidden
-                ? text.tooltipRoadAngleTooltipsOff
-                : text.tooltipRoadAngleTooltipsOn)}
-              side="right"
-            >
+            {roadRailEngineerAvailable && <SideTooltip tooltip={tt("Open/close Road + Rail Engineer")} side="right">
               <Button
-                className={`${styles.actionButton} ${styles.surfaceButton} ${styles.angleTooltipButton} ${roadAngleTooltipsHidden ? styles.angleTooltipButtonOff : ""}`}
+                className={`${styles.actionButton} ${styles.surfaceButton} ${styles.angleTooltipButton} ${roadRailEngineerPanelVisible ? styles.engineerPanelOpen : ""}`}
                 variant="icon"
-                onSelect={handleToggleRoadAngleTooltips}
                 focusKey={focusDisabled}
-                aria-label={roadAngleTooltipsHidden ? text.tooltipRoadAngleTooltipsOff : text.tooltipRoadAngleTooltipsOn}
-                aria-pressed={roadAngleTooltipsHidden}
+                onSelect={() => trigger(CHANNEL, "OpenRoadEngineerSettings")}
+                aria-label="Open/close Road + Rail Engineer"
+                aria-pressed={roadRailEngineerPanelVisible}
               >
-                <img src="Media/Glyphs/Angle.svg" className={`${styles.angleTooltipIcon} ${styles.idleIcon}`} alt="" />
+                <img src={protractorIcon} className={`${styles.angleTooltipIcon} ${styles.idleIcon}`} alt="" />
               </Button>
-            </SideTooltip>
+            </SideTooltip>}
           </div>
           </>
           )}

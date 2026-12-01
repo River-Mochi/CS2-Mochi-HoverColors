@@ -103,7 +103,7 @@ namespace HoverColors
 
         // Centralized default for the guideline opacity slider.
         // Vanilla CS2 is 100; lower = more transparent. Keep TSX fallback bindings in sync.
-        internal const int kDefaultGuidelineOpacityPercent = 30;
+        internal const int kDefaultGuidelineOpacityPercent = 70;
 
         // Kept for old local test .coc files. The city icon now resets guidelines to mod defaults.
         public int GuidelineDefaultPercent { get; set; }
@@ -189,11 +189,22 @@ namespace HoverColors
         [SettingsUIHidden]
         public float GuidelineDashedThicknessScale { get; set; }
 
-        // Keep the UITooltip filter system registered and enabled. Its OnUpdate checks
-        // this setting before doing any filtering, so toggling works immediately even
-        // when the user starts with the default (visible) state.
+        // Legacy serialized preference; RRE now owns the live filter.
         [SettingsUIHidden]
         public bool RoadAngleTooltipsHidden { get; set; }
+
+        internal const float kDefaultAngleArcR = 89f / 255f;
+        internal const float kDefaultAngleArcG = 1f;
+        internal const float kDefaultAngleArcB = 115f / 255f;
+
+        [SettingsUIHidden]
+        public float AngleArcR { get; set; } = kDefaultAngleArcR;
+
+        [SettingsUIHidden]
+        public float AngleArcG { get; set; } = kDefaultAngleArcG;
+
+        [SettingsUIHidden]
+        public float AngleArcB { get; set; } = kDefaultAngleArcB;
 
         // Inert, like FillColorInitialized. Triggers.cs reads it in three places, but it is always
         // true so `&& OutlineThicknessInitialized` never changes the result.
@@ -602,7 +613,7 @@ namespace HoverColors
         // Actions tab — Panel readability and help
         // -----------------------------------------------------------------------
         // Options UI lists a group in declaration order, so this block is ordered the way it should
-        // read on screen: Panel style, then Panel opacity, then Tooltips.
+        // read on screen: Panel style, then Panel opacity.
 
         // Superseded by PanelStyle. Kept as persisted field so an upgrading player's existing
         // choice survives, and kept in sync by the PanelStyle setter so anything still reading it
@@ -656,10 +667,14 @@ namespace HoverColors
         public int LauncherLocation { get; set; }
 
 
-        // PanelTooltipsEnabled is player-facing now so new players do not accidentally
-        // lose tooltip help from a title-bar button. The city info icon can only turn it back ON.
-        [SettingsUISection(Actions, kPanel)]
-        public bool PanelTooltipsEnabled { get; set; }
+        // Legacy serialized preference. Old settings may still contain false.
+        // Keep the property for asset compatibility, but always show help.
+        [SettingsUIHidden]
+        public bool PanelTooltipsEnabled
+        {
+            get => true;
+            set { }
+        }
 
         // Hidden in-city preference: collapses panel to outline row only.
         // Title-bar arrow toggle (no Options UI setting for it)
@@ -731,9 +746,7 @@ namespace HoverColors
         [SettingsUIKeyboardBinding(BindingKeyboard.K, Mod.kTogglePresetActionName)]
         public ProxyBinding TogglePresetBinding { get; set; }
 
-        [SettingsUISection(KeyBindings, kKeyBindings)]
-        [SettingsUIKeyboardBinding(BindingKeyboard.L, Mod.kToggleRoadAngleTooltipsActionName)]
-        public ProxyBinding ToggleRoadAngleTooltipsBinding { get; set; }
+
 
         // -----------------------------------------------------------------------
         // About tab

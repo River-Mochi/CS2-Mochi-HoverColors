@@ -107,13 +107,14 @@ namespace HoverColors.Systems
         private float m_AreaSnapDistance;
         private float m_SurfaceCircleScale;
         private bool m_ScaleAreaCircles;
+        private float m_AngleArcWidth;
         private float4 m_LotHoveredColor;
         private float4 m_LotOutlineColor;
         private float4 m_LotFillColor;
         private bool m_HideLot;
 
         public bool IsActive => m_Active;
-        public bool NeedsHighPriorityColor => m_Scale < 0.999f;
+        public bool NeedsHighPriorityColor => m_Scale < 0.999f || m_AngleArcWidth > 0f;
 
         public OverlayCurveSpan(OverlayRenderSystem overlay)
         {
@@ -122,12 +123,13 @@ namespace HoverColors.Systems
         }
 
         public void Capture(float scale, float areaSnapDistance = 0f, float surfaceCircleScale = 1f,
-            bool scaleAreaCircles = true)
+            bool scaleAreaCircles = true, float angleArcWidth = 0f)
         {
             m_Active = false;
             scale = math.clamp(scale, 0.1f, 1f);
             surfaceCircleScale = math.clamp(surfaceCircleScale, 0.1f, 1f);
-            if ((scale >= 0.999f && surfaceCircleScale >= 0.999f)
+            m_AngleArcWidth = angleArcWidth;
+            if ((scale >= 0.999f && surfaceCircleScale >= 0.999f && angleArcWidth <= 0f)
                 || !OverlayCurveAccess.TryGetLists(m_Overlay, out NativeList<OverlayRenderSystem.CurveData> projected,
                     out NativeList<OverlayRenderSystem.CurveData> absolute, out JobHandle dependencies))
             {
@@ -169,9 +171,22 @@ namespace HoverColors.Systems
                 ScaleAreaCircles = m_ScaleAreaCircles,
                 HighPriorityColor = highPriorityColor,
                 HasHighPriorityColor = hasHighPriorityColor,
+                AngleArcWidth = m_AngleArcWidth,
+                AngleArcColor = GetAngleArcColor(highPriorityColor.w),
             }.Schedule(dependencies);
             m_Overlay.AddBufferWriter(m_LastJob);
             m_Active = false;
+        }
+
+        private static UnityEngine.Color GetAngleArcColor(float alpha)
+        {
+            // Same alpha as the dashed swatch; only the arc RGB is changed.
+            HoverColorsSettings? settings = Mod.Settings;
+            UnityEngine.Color color = new UnityEngine.Color(
+                math.saturate(settings?.AngleArcR ?? HoverColorsSettings.kDefaultAngleArcR),
+                math.saturate(settings?.AngleArcG ?? HoverColorsSettings.kDefaultAngleArcG),
+                math.saturate(settings?.AngleArcB ?? HoverColorsSettings.kDefaultAngleArcB), alpha).linear;
+            return color;
         }
 
         public void CaptureLotPreview(float scale, float4 hoveredColor, float4 outlineColor, float4 fillColor,
@@ -310,6 +325,8 @@ namespace HoverColors.Systems
             public bool ScaleAreaCircles;
             public float4 HighPriorityColor;
             public bool HasHighPriorityColor;
+            public float AngleArcWidth;
+            public UnityEngine.Color AngleArcColor;
 
             public void Execute()
             {
@@ -320,14 +337,31 @@ namespace HoverColors.Systems
 
             private void ScaleRange(NativeList<OverlayRenderSystem.CurveData> curves, int start, bool projected)
             {
+                // Match both halves before scaling/recoloring the first half.
+                // The second half is still untouched when its iteration arrives.
+                int rightAngleSecond = -1;
                 for (int i = math.clamp(start, 0, curves.Length); i < curves.Length; i++)
                 {
                     OverlayRenderSystem.CurveData curve = curves[i];
                     if (DashedOnly)
                     {
-                        if (Scale < 0.999f && (curve.m_DashLengths.x > 0f
-                            || (!projected && HasHighPriorityColor && !IsCircle(curve)
-                                && MatchesHighPriorityColor(curve))))
+                        bool highSolid = !projected && HasHighPriorityColor
+                            && !IsCircle(curve) && MatchesHighPriorityColor(curve);
+                        bool angleArc = false;
+                        if (!projected && AngleArcWidth > 0f && highSolid && IsAngleStroke(curve))
+                        {
+                            if (i == rightAngleSecond || IsCurved(curve))
+                            {
+                                angleArc = true;
+                            }
+                            else if (i + 1 < curves.Length
+                                && IsRightAnglePair(curve, curves[i + 1]))
+                            {
+                                angleArc = true;
+                                rightAngleSecond = i + 1;
+                            }
+                        }
+                        if (Scale < 0.999f && (curve.m_DashLengths.x > 0f || highSolid))
                         {
                             // Solid high-priority angle guides share the dashed swatch. Exclude
                             // projected curves so road-width previews retain their real width.
@@ -341,9 +375,15 @@ namespace HoverColors.Systems
                             curve.m_Size *= SurfaceCircleScale;
                             curve.m_DashLengths.y *= SurfaceCircleScale;
                         }
-                        else
+                        else if (!angleArc)
                         {
                             continue;
+                        }
+
+                        if (angleArc)
+                        {
+                            curve.m_FillColor = AngleArcColor;
+                            curve.m_OutlineColor = AngleArcColor;
                         }
 
                         curves[i] = curve;
@@ -380,6 +420,76 @@ namespace HoverColors.Systems
                     // Scaling only m_Size avoids changing snap geometry or overlay culling.
                     curves[i] = curve;
                 }
+            }
+
+            private bool IsAngleStroke(OverlayRenderSystem.CurveData curve)
+            {
+                return HasHighPriorityColor && MatchesHighPriorityColor(curve)
+                    && !IsCircle(curve) && curve.m_DashLengths.x == 0f
+                    && math.abs(curve.m_Size.x - AngleArcWidth) <= 0.001f
+                    && curve.m_OutlineWidth == 0f
+                    && curve.m_FillStyle == 0f && curve.m_DepthFadeStyle == 0f;
+            }
+
+            private bool IsRightAnglePair(OverlayRenderSystem.CurveData first,
+                OverlayRenderSystem.CurveData second)
+            {
+                // Vanilla DrawAngleIndicator(angle == 90) emits two consecutive
+                // straight strokes of lengths size - width/2 and size + width/2.
+                // Their near-corner endpoints differ by half a width along each
+                // direction. Match that exact geometry, not merely a 90-degree
+                // bend between unrelated lines. Angles are rounded in vanilla.
+                if (!IsAngleStroke(second) || IsCurved(first) || IsCurved(second))
+                {
+                    return false;
+                }
+
+                float2 a = new(first.m_Curve.m00, first.m_Curve.m20);
+                float2 b = new(first.m_Curve.m03, first.m_Curve.m23);
+                float2 c = new(second.m_Curve.m00, second.m_Curve.m20);
+                float2 d = new(second.m_Curve.m03, second.m_Curve.m23);
+                float2 firstDir = b - a;
+                float2 secondDir = d - c;
+                float firstLength = math.length(firstDir);
+                float secondLength = math.length(secondDir);
+                float width = AngleArcWidth;
+                // DrawAngleIndicator is only invoked when both source lines
+                // exceed seven widths; its square size exceeds 3.5 widths.
+                float tolerance = math.max(0.015f, width * 0.04f);
+                if (!(firstLength >= width * 3f - tolerance)
+                    || !(math.abs(secondLength - firstLength - width) <= tolerance))
+                {
+                    return false;
+                }
+
+                firstDir /= firstLength;
+                secondDir /= secondLength;
+                if (!(math.abs(math.dot(firstDir, secondDir)) <= 0.012f))
+                {
+                    return false;
+                }
+
+                float2 expectedGap = (firstDir - secondDir) * (width * 0.5f);
+                return math.distancesq(c - b, expectedGap) <= tolerance * tolerance;
+            }
+
+            private static bool IsCurved(OverlayRenderSystem.CurveData curve)
+            {
+                // BuildCurveMatrix stores the four Bezier points in its columns.
+                float2 a = new(curve.m_Curve.m00, curve.m_Curve.m20);
+                float2 b = new(curve.m_Curve.m01, curve.m_Curve.m21);
+                float2 c = new(curve.m_Curve.m02, curve.m_Curve.m22);
+                float2 d = new(curve.m_Curve.m03, curve.m_Curve.m23);
+                float2 chord = d - a;
+                float length = math.length(chord);
+                if (length < 0.01f)
+                {
+                    return false;
+                }
+                float2 normal = new(-chord.y, chord.x);
+                normal /= length;
+                return math.abs(math.dot(b - a, normal)) > 0.01f
+                    || math.abs(math.dot(c - a, normal)) > 0.01f;
             }
 
             private static bool IsCircle(OverlayRenderSystem.CurveData curve)
@@ -551,11 +661,28 @@ namespace HoverColors.Systems
         {
             float dashedScale = Mod.Settings?.GuidelineDashedThicknessScale ?? 1f;
             float surfaceScale = Mod.Settings?.SurfaceBorderThicknessScale ?? 1f;
+            float angleArcWidth = 0f;
+            // Angle color is independent of tooltip filtering. Restore native
+            // guideline colors during the temporary vanilla guideline toggle.
+            // Only road/path curved arcs and verified square marks are recolored.
+            if (Mod.Settings is HoverColorsSettings settings
+                && !settings.GuidelineVanillaToggleActive
+                && m_ToolSystem?.activeTool is NetToolSystem netTool
+                && netTool.actualMode != NetToolSystem.Mode.Replace
+                && (netTool.GetPrefab() is RoadPrefab or PathwayPrefab)
+                && m_PrefabSystem != null && netTool.prefab != null
+                && m_PrefabSystem.TryGetEntity(netTool.prefab, out Entity prefabEntity))
+            {
+                float roadSnapDistance = EntityManager.HasComponent<PlaceableNetData>(prefabEntity)
+                    ? math.min(EntityManager.GetComponentData<PlaceableNetData>(prefabEntity).m_SnapDistance, 16f)
+                    : 1f;
+                angleArcWidth = math.max(0f, roadSnapDistance * 0.125f);
+            }
             if (surfaceScale >= 0.999f
                 || !OverlayCurveAccess.TryGetSurfaceSnapDistance(
                     EntityManager, m_ToolSystem, m_AreaToolSystem, m_PrefabSystem, out float snapDistance))
             {
-                m_Span?.Capture(dashedScale);
+                m_Span?.Capture(dashedScale, angleArcWidth: angleArcWidth);
                 return;
             }
 

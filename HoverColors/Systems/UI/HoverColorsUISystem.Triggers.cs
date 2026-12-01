@@ -34,6 +34,9 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetGuidelineDashedThickness", SetGuidelineDashedThickness));
             AddBinding(new TriggerBinding(Mod.ModId, "ResetGuidelineDashedThickness", ResetGuidelineDashedThickness));
             AddBinding(new TriggerBinding(Mod.ModId, "ToggleRoadAngleTooltips", ToggleRoadAngleTooltips));
+            AddBinding(new TriggerBinding(Mod.ModId, "OpenRoadEngineerSettings", RoadEngineerBridge.OpenSettings));
+            AddBinding(new TriggerBinding<float, float, float>(Mod.ModId, "SetAngleArcColor", SetAngleArcColor));
+            AddBinding(new TriggerBinding(Mod.ModId, "ResetAngleArcColor", () => SetAngleArcColor(HoverColorsSettings.kDefaultAngleArcR, HoverColorsSettings.kDefaultAngleArcG, HoverColorsSettings.kDefaultAngleArcB)));
             AddBinding(new TriggerBinding<int>(Mod.ModId, "SetGuidelineOpacity", SetGuidelineOpacity));
             AddBinding(new TriggerBinding<float, float, float, float>(Mod.ModId, "SetGuidelineLinesColor", SetGuidelineLinesColor));
             AddBinding(new TriggerBinding<float, float, float, float>(Mod.ModId, "SetGuidelinePreviewColor", SetGuidelinePreviewColor));
@@ -539,18 +542,28 @@ namespace HoverColors.UI
             ApplySaveAndSync(settings);
         }
 
-        private void ToggleRoadAngleTooltips()
+        private void SetAngleArcColor(float r, float g, float b)
         {
             HoverColorsSettings? settings = Mod.Settings;
-            if (settings == null)
-            {
-                return;
-            }
+            if (settings == null) return;
 
-            settings.RoadAngleTooltipsHidden = !settings.RoadAngleTooltipsHidden;
-            LogUtils.Info(() => $"{Mod.ModTag} Road angle tooltip filter: " +
-                (settings.RoadAngleTooltipsHidden ? "ON (hide hints)" : "OFF (show hints)"));
+            r = Clamp01(r);
+            g = Clamp01(g);
+            b = Clamp01(b);
+            if (!settings.GuidelineVanillaToggleActive
+                && ApproxEqual(settings.AngleArcR, r) && ApproxEqual(settings.AngleArcG, g)
+                && ApproxEqual(settings.AngleArcB, b)) return;
+
+            settings.AngleArcR = r;
+            settings.AngleArcG = g;
+            settings.AngleArcB = b;
+            settings.GuidelineVanillaToggleActive = false;
             ApplySaveAndSync(settings);
+        }
+
+        private void ToggleRoadAngleTooltips()
+        {
+            if (RoadEngineerBridge.TryToggleClutter()) SyncValueBindings();
         }
 
         private void SetPanelTooltipsEnabled(bool enabled)

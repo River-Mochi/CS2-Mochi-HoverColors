@@ -31,7 +31,6 @@ namespace HoverColors
         public const string ModTag = "[HC]";
 
         internal const string kTogglePanelActionName = "TogglePanel";
-        internal const string kToggleRoadAngleTooltipsActionName = "ToggleRoadAngleTooltips";
         internal const string kTogglePresetActionName = "TogglePreset";
         internal const string kToggleHighlightsActionName = "ToggleHoverHighlights";
 
@@ -125,16 +124,6 @@ namespace HoverColors
             updateSystem.UpdateAfter<BuildingLotPreviewApplySystem, BuildingLotRenderSystem>(
                 SystemUpdatePhase.Rendering);
 
-            // Single late filter: keep angle and length labels; move slope to
-            // the cursor while hiding selected input, road-mode and cost hints.
-            // Run after other UITooltip producers (including Extended Tooltip).
-            updateSystem.UpdateAfter<RoadAngleTooltipFilterSystem>(
-                SystemUpdatePhase.UITooltip);
-
-            // Keep the system scheduled even when the button starts OFF. The system's
-            // own first conditional handles the setting without toggling ECS Enabled.
-            world.GetOrCreateSystemManaged<RoadAngleTooltipFilterSystem>().Enabled = true;
-
             world.GetOrCreateSystemManaged<AreaToolOverlaySystem>();
             updateSystem.UpdateAt<AreaToolOverlaySystem>(
                 SystemUpdatePhase.Rendering);
@@ -169,6 +158,7 @@ namespace HoverColors
                 LogUtils.Warn(() => $"{ModTag} Could not restore map borders on shutdown: {ex.Message}");
             }
 
+            RoadEngineerBridge.Release();
             Settings?.UnregisterInOptionsUI();
             Settings = null;
         }

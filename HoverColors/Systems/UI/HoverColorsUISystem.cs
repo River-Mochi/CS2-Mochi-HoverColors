@@ -18,6 +18,7 @@ namespace HoverColors.UI
     using CS2Shared.RiverMochi;
     using Game;     // GameMode
     using Game.Input;
+    using Game.Tools;
     using Game.UI;
     using HoverColors.Systems;
 
@@ -32,7 +33,6 @@ namespace HoverColors.UI
         // ProxyActions registered by Setting.RegisterKeyBindings() in Mod.OnLoad.
         // Cached actions are checked with WasReleasedThisFrame(); lookup is retried only if an action is missing.
         private ProxyAction? m_TogglePanelAction;
-        private ProxyAction? m_ToggleRoadAngleTooltipsAction;
 
         // Live color bindings
         private ValueBinding<float> m_OutlineRBinding = null!;
@@ -52,6 +52,11 @@ namespace HoverColors.UI
         private ValueBinding<float> m_ExtractorBorderThicknessScaleBinding = null!;
         private ValueBinding<float> m_GuidelineDashedThicknessScaleBinding = null!;
         private ValueBinding<bool> m_RoadAngleTooltipsHiddenBinding = null!;
+        private ValueBinding<bool> m_RoadRailEngineerAvailableBinding = null!;
+        private ValueBinding<bool> m_RoadRailEngineerPanelVisibleBinding = null!;
+        private ValueBinding<float> m_AngleArcRBinding = null!;
+        private ValueBinding<float> m_AngleArcGBinding = null!;
+        private ValueBinding<float> m_AngleArcBBinding = null!;
         private ValueBinding<int> m_PanelOpacityPercentBinding = null!;
         private ValueBinding<float> m_DistrictRBinding = null!;
         private ValueBinding<float> m_DistrictGBinding = null!;
@@ -131,6 +136,7 @@ namespace HoverColors.UI
             // GetterValueBindings to poll. This keeps the panel idle unless a value actually changes.
             SyncValueBindings();
 
+
             // Re-fetch if the action wasn't ready at OnCreate (RegisterKeyBindings race) or got dropped.
             RefreshKeybindActions();
 
@@ -153,10 +159,7 @@ namespace HoverColors.UI
 
             UpdateHoverToggleHotkey();
 
-            if (m_ToggleRoadAngleTooltipsAction?.WasReleasedThisFrame() == true)
-            {
-                ToggleRoadAngleTooltips();
-            }
+
 
             // K toggles between preset slot 1 and slot 2.
             if (m_TogglePresetAction?.WasReleasedThisFrame() == true)
@@ -197,9 +200,15 @@ namespace HoverColors.UI
                 settings?.ExtractorBorderThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
             m_GuidelineDashedThicknessScaleBinding = AddValueBinding(
                 "GuidelineDashedThicknessScale",
-                settings?.GuidelineDashedThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
+                settings?.GuidelineDashedThicknessScale ?? 0.7f);
             m_RoadAngleTooltipsHiddenBinding = AddValueBinding(
-                "RoadAngleTooltipsHidden", settings?.RoadAngleTooltipsHidden ?? false);
+                "RoadAngleTooltipsHidden", false);
+            m_RoadRailEngineerAvailableBinding = AddValueBinding("RoadRailEngineerAvailable", false);
+            m_RoadRailEngineerPanelVisibleBinding = AddValueBinding("RoadRailEngineerPanelVisible", false);
+            UnityEngine.Color angleIndicatorColor = GuidelineColorSystem.GetAngleIndicatorColor(settings);
+            m_AngleArcRBinding = AddValueBinding("AngleArcR", angleIndicatorColor.r);
+            m_AngleArcGBinding = AddValueBinding("AngleArcG", angleIndicatorColor.g);
+            m_AngleArcBBinding = AddValueBinding("AngleArcB", angleIndicatorColor.b);
             m_PanelOpacityPercentBinding = AddValueBinding(
                 "PanelOpacityPercent",
                 settings?.PanelOpacityPercent ?? HoverColorsSettings.kDefaultPanelOpacityPercent);
@@ -293,8 +302,14 @@ namespace HoverColors.UI
                 settings?.ExtractorBorderThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
             UpdateIfChanged(
                 m_GuidelineDashedThicknessScaleBinding,
-                settings?.GuidelineDashedThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
-            UpdateIfChanged(m_RoadAngleTooltipsHiddenBinding, settings?.RoadAngleTooltipsHidden ?? false);
+                settings?.GuidelineDashedThicknessScale ?? 0.7f);
+            UpdateIfChanged(m_RoadAngleTooltipsHiddenBinding, RoadEngineerBridge.Claimed && RoadEngineerBridge.ClutterEnabled);
+            UpdateIfChanged(m_RoadRailEngineerAvailableBinding, RoadEngineerBridge.Claimed);
+            UpdateIfChanged(m_RoadRailEngineerPanelVisibleBinding, RoadEngineerBridge.PanelVisible);
+            UnityEngine.Color angleIndicatorColor = GuidelineColorSystem.GetAngleIndicatorColor(settings);
+            UpdateIfChanged(m_AngleArcRBinding, angleIndicatorColor.r);
+            UpdateIfChanged(m_AngleArcGBinding, angleIndicatorColor.g);
+            UpdateIfChanged(m_AngleArcBBinding, angleIndicatorColor.b);
             UpdateIfChanged(
                 m_PanelOpacityPercentBinding,
                 settings?.PanelOpacityPercent ?? HoverColorsSettings.kDefaultPanelOpacityPercent);
@@ -377,7 +392,6 @@ namespace HoverColors.UI
         private void InitializeKeybindActions()
         {
             m_TogglePanelAction = EnableAction(Mod.kTogglePanelActionName);
-            m_ToggleRoadAngleTooltipsAction = EnableAction(Mod.kToggleRoadAngleTooltipsActionName);
             m_TogglePresetAction = EnableAction(Mod.kTogglePresetActionName);
         }
 
@@ -390,10 +404,6 @@ namespace HoverColors.UI
                     m_TogglePanelAction,
                     Mod.kTogglePanelActionName);
 
-            m_ToggleRoadAngleTooltipsAction =
-                EnsureActionEnabled(
-                    m_ToggleRoadAngleTooltipsAction,
-                    Mod.kToggleRoadAngleTooltipsActionName);
 
             m_TogglePresetAction =
                 EnsureActionEnabled(
