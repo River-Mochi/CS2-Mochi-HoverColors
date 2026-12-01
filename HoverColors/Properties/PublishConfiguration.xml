@@ -146,9 +146,11 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- Added angle arc color control and support for the upcoming separate engineering mod.
-- Road Clutter Filter moves to the upcoming Road + Rail Engineer (RRE) mod. HC works independently; its protractor opens RRE when installed.
-- New installs default to main button in both Top Right + Universal Mod Menu (bottom right).
+- Added color control for guideline's angle arc, default bright green.
+- New installs put main button in both the Top Right + Universal Mod Menu (bottom right).
+- Added support for the upcoming new separate engineering mod.
+- Road Clutter Filter moved to the upcoming Road + Rail Engineer (RRE) mod. HC works independently from RRE;
+- New protractor icon will appear after RRE is installed and detected by HC.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />
