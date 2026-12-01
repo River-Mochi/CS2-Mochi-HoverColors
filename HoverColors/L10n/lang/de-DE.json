@@ -31,7 +31,7 @@
   "HoverColors.UI.Tooltip.FillSwatch": "Füllfarbe innerhalb von Markierungen und gültigen Bauflächen.\nDeckkraft im Farbwähler einstellen; 0 % blendet die Vorschau-Füllung aus.",
   "HoverColors.UI.Tooltip.FillOpacity": "FÜLLUNG: Deckkraft innerhalb der Kontur.",
   "HoverColors.UI.Tooltip.ResetGuidelines": "HILFSLINIEN — alle 4 Farben\n+ Deckkraft zwischen Spielstandard und eigenen Werten wechseln.",
-  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Farbe und Deckkraft gestrichelter Straßen-/Ausrichtungslinien und durchgezogener Winkelmarkierungen.\nDer Alpha-Regler ist mit dem Deckkraftregler verbunden.",
+  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Farbe gestrichelter Straßen-/Ausrichtungslinien.\nDie Deckkraft gilt für Striche und durchgezogene Winkelmarkierungen.",
   "HoverColors.UI.Tooltip.GuidelinesOpacity": "Deckkraft der gestrichelten Linien und durchgezogenen Winkelmarkierungen.\nMit der Alpha-Leiste des Farbfelds synchron.",
   "HoverColors.UI.Tooltip.GuidelinesColor": "Große Hilfskreise / Abstandslinien: Farbe + Deckkraft.",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "Straßen-/Werkzeugvorschau: Farbe + Deckkraft.",

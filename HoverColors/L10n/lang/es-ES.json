@@ -31,7 +31,7 @@
   "HoverColors.UI.Tooltip.FillSwatch": "Color de relleno de los resaltados y las parcelas válidas al colocar edificios.\nAjusta la opacidad en el selector; 0 % oculta el relleno de la vista previa.",
   "HoverColors.UI.Tooltip.FillOpacity": "Opacidad del RELLENO dentro del borde.",
   "HoverColors.UI.Tooltip.ResetGuidelines": "GUÍAS — alternar los 4 colores\n+ opacidad entre los valores del juego y los personalizados.",
-  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Color y opacidad de las guías discontinuas de carretera/alineación y las marcas de ángulo continuas.\nLa barra alfa se sincroniza con el deslizador.",
+  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Color de las guías discontinuas de carretera y alineación.\nLa opacidad afecta también a las marcas de ángulo continuas.",
   "HoverColors.UI.Tooltip.GuidelinesOpacity": "Opacidad de las guías discontinuas y las marcas de ángulo continuas.\nSincronizada con la barra alfa de la muestra.",
   "HoverColors.UI.Tooltip.GuidelinesColor": "Círculos guía grandes / líneas de espaciado: color + opacidad.",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "Vista previa de carretera/herramienta: color + opacidad.",

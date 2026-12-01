@@ -31,7 +31,7 @@
   "HoverColors.UI.Tooltip.FillSwatch": "高亮內部及可放置建築地塊的填色。\n在色彩選擇器中調整不透明度；0% 隱藏地塊預覽填色。",
   "HoverColors.UI.Tooltip.FillOpacity": "邊框內填滿的不透明度。",
   "HoverColors.UI.Tooltip.ResetGuidelines": "引導線 — 切換全部 4 種顏色\n及不透明度，在遊戲預設值與自訂設定之間切換。",
-  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "道路對齊虛線及角度標記實線的顏色和不透明度。\n色彩選擇器的不透明度列與滑桿同步。",
+  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "道路及對齊輔助虛線的顏色。\n不透明度同時影響虛線和角度標記實線。",
   "HoverColors.UI.Tooltip.GuidelinesOpacity": "虛線輔助線及角度標記實線的不透明度。\n與虛線色塊的不透明度列同步。",
   "HoverColors.UI.Tooltip.GuidelinesColor": "大型輔助圓 / 間距線：顏色 + 不透明度。",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "道路/工具預覽：顏色 + 不透明度。",

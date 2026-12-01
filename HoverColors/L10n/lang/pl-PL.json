@@ -31,7 +31,7 @@
   "HoverColors.UI.Tooltip.FillSwatch": "Kolor wypełnienia podświetleń i działek, na których można postawić budynek.\nUstaw krycie w próbniku; 0% ukrywa wypełnienie podglądu.",
   "HoverColors.UI.Tooltip.FillOpacity": "Krycie WYPEŁNIENIA wewnątrz obrysu.",
   "HoverColors.UI.Tooltip.ResetGuidelines": "LINIE POMOCNICZE — przełącz 4 kolory\n+ krycie między ustawieniami gry i własnymi.",
-  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Kolor i krycie przerywanych prowadnic dróg/wyrównania oraz ciągłych oznaczeń kątów.\nPasek alfa jest zsynchronizowany z suwakiem.",
+  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Kolor przerywanych prowadnic dróg i wyrównania.\nKrycie dotyczy także ciągłych oznaczeń kątów.",
   "HoverColors.UI.Tooltip.GuidelinesOpacity": "Krycie przerywanych prowadnic i ciągłych oznaczeń kątów.\nZsynchronizowane z paskiem alfa próbki.",
   "HoverColors.UI.Tooltip.GuidelinesColor": "Duże koła pomocnicze / linie odstępów: kolor + krycie.",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "Podgląd drogi/narzędzia: kolor + krycie.",

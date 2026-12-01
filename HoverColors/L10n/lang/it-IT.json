@@ -31,7 +31,7 @@
   "HoverColors.UI.Tooltip.FillSwatch": "Colore di riempimento delle evidenziazioni e dei lotti validi durante il posizionamento di edifici.\nRegola l’opacità nel selettore; 0% nasconde il riempimento dell’anteprima.",
   "HoverColors.UI.Tooltip.FillOpacity": "Opacità del RIEMPIMENTO dentro il bordo.",
   "HoverColors.UI.Tooltip.ResetGuidelines": "GUIDE — alterna tutti e 4 i colori\n+ opacità tra i valori del gioco e quelli personalizzati.",
-  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Colore e opacità delle guide stradali/di allineamento tratteggiate e dei simboli angolari continui.\nLa barra alfa è sincronizzata con il cursore.",
+  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Colore delle guide stradali e di allineamento tratteggiate.\nL’opacità vale anche per i simboli angolari continui.",
   "HoverColors.UI.Tooltip.GuidelinesOpacity": "Opacità delle guide tratteggiate e dei simboli angolari continui.\nSincronizzata con la barra alfa del campione.",
   "HoverColors.UI.Tooltip.GuidelinesColor": "Grandi cerchi guida / linee spaziatura: colore + opacità.",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "Anteprima strada/strumento: colore + opacità.",

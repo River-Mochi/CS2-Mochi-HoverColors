@@ -31,7 +31,7 @@
   "HoverColors.UI.Tooltip.FillSwatch": "Couleur de remplissage des surbrillances et des parcelles valides lors du placement de bâtiments.\nRéglez l’opacité dans le sélecteur ; 0 % masque le remplissage de l’aperçu.",
   "HoverColors.UI.Tooltip.FillOpacity": "Opacité du REMPLISSAGE dans la bordure.",
   "HoverColors.UI.Tooltip.ResetGuidelines": "GUIDES — alterner les 4 couleurs\n+ l’opacité entre le jeu et vos réglages.",
-  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Couleur et opacité des repères routiers/d’alignement en pointillés et des repères d’angle continus.\nLa barre alpha est synchronisée avec le curseur.",
+  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Couleur des repères routiers et d’alignement en pointillés.\nL’opacité s’applique aussi aux repères d’angle continus.",
   "HoverColors.UI.Tooltip.GuidelinesOpacity": "Opacité des repères en pointillés et des repères d’angle continus.\nSynchronisée avec la barre alpha du nuancier.",
   "HoverColors.UI.Tooltip.GuidelinesColor": "Grands cercles guides / lignes d'espacement : couleur + opacité.",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "Aperçu route/outil : couleur + opacité.",

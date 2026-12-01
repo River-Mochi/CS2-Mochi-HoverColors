@@ -31,7 +31,7 @@
   "HoverColors.UI.Tooltip.FillSwatch": "Vurguların ve bina yerleştirmeye uygun parsellerin dolgu rengi.\nRenk seçicide opaklığı ayarla; %0 önizleme dolgusunu gizler.",
   "HoverColors.UI.Tooltip.FillOpacity": "Sınır içindeki DOLGU opaklığı.",
   "HoverColors.UI.Tooltip.ResetGuidelines": "KILAVUZLAR — 4 rengin tamamını\n+ opaklığı oyun varsayılanı ve özel ayarlar arasında değiştir.",
-  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Kesikli yol/hizalama kılavuzlarının ve kesintisiz açı işaretlerinin rengi ve opaklığı.\nAlfa çubuğu kaydırıcıyla eşleşir.",
+  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Kesikli yol ve hizalama kılavuzlarının rengi.\nOpaklık, kesikli çizgiler ve kesintisiz açı işaretleri için ortaktır.",
   "HoverColors.UI.Tooltip.GuidelinesOpacity": "Kesikli kılavuzların ve kesintisiz açı işaretlerinin opaklığı.\nRenk seçicinin alfa çubuğuyla eşleşir.",
   "HoverColors.UI.Tooltip.GuidelinesColor": "Büyük kılavuz daireleri / aralık çizgileri: renk + opaklık.",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "Yol/araç önizleme: renk + opaklık.",

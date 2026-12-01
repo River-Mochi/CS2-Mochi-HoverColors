@@ -31,7 +31,7 @@
   "HoverColors.UI.Tooltip.FillSwatch": "Fill color inside highlights and valid building placement lots.\nPicker's alpha bar sets opacity; 0% removes the lot preview fill.",
   "HoverColors.UI.Tooltip.FillOpacity": "FILL opacity of area inside the border.",
   "HoverColors.UI.Tooltip.ResetGuidelines": "GUIDELINES — tap to swap all 4 colors\n+ opacity between game defaults and your custom picks.",
-  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Dashed road/alignment and solid angle guide color + opacity.\n4th alpha bar syncs with the opacity slider.",
+  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Dashed road/alignment guide color.\nAlpha controls both dashed guides and solid angle indicators.",
   "HoverColors.UI.Tooltip.GuidelinesOpacity": "Dashed and solid angle guide opacity (alpha).\nSynced with the dashed swatch alpha bar.",
   "HoverColors.UI.Tooltip.GuidelinesColor": "Large guide circles / spacing lines color + opacity.",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "Road/tool preview overlay color + opacity.",

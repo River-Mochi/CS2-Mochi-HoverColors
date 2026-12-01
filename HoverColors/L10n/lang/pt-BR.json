@@ -31,7 +31,7 @@
   "HoverColors.UI.Tooltip.FillSwatch": "Cor de preenchimento dos destaques e dos lotes válidos ao posicionar edifícios.\nAjuste a opacidade no seletor; 0% oculta o preenchimento da prévia.",
   "HoverColors.UI.Tooltip.FillOpacity": "Opacidade do PREENCHIMENTO dentro da borda.",
   "HoverColors.UI.Tooltip.ResetGuidelines": "GUIAS — alternar as 4 cores\n+ opacidade entre o padrão do jogo e suas escolhas.",
-  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Cor e opacidade das guias tracejadas de estrada/alinhamento e das marcas de ângulo contínuas.\nA barra alfa acompanha o controle de opacidade.",
+  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "Cor das guias tracejadas de estrada e alinhamento.\nA opacidade também vale para as marcas de ângulo contínuas.",
   "HoverColors.UI.Tooltip.GuidelinesOpacity": "Opacidade das guias tracejadas e das marcas de ângulo contínuas.\nSincronizada com a barra alfa da amostra.",
   "HoverColors.UI.Tooltip.GuidelinesColor": "Círculos-guia grandes / linhas de espaçamento: cor + opacidade.",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "Prévia de estrada/ferramenta: cor + opacidade.",

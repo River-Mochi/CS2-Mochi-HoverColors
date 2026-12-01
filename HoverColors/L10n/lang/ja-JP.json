@@ -31,7 +31,7 @@
   "HoverColors.UI.Tooltip.FillSwatch": "ハイライトと建物を配置できる敷地の塗りつぶし色。\n色選択の不透明度バーで調整。0%で敷地プレビューの塗りを非表示にします。",
   "HoverColors.UI.Tooltip.FillOpacity": "枠内の塗りつぶし不透明度。",
   "HoverColors.UI.Tooltip.ResetGuidelines": "ガイド線 — 4色すべて\n＋不透明度をゲーム既定値とカスタム設定で切り替え。",
-  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "道路・整列の破線と角度マークの実線の色と不透明度。\n不透明度バーはスライダーと連動します。",
+  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "道路・整列ガイドの破線の色。\n不透明度は破線と角度マークの実線に共通です。",
   "HoverColors.UI.Tooltip.GuidelinesOpacity": "破線と角度マークの実線の不透明度。\n色選択の不透明度バーと連動します。",
   "HoverColors.UI.Tooltip.GuidelinesColor": "大きなガイド円 / 間隔線: 色 + 不透明度。",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "道路/ツールのプレビュー: 色 + 不透明度。",

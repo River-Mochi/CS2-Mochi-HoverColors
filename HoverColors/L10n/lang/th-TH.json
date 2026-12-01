@@ -31,7 +31,7 @@
   "HoverColors.UI.Tooltip.FillSwatch": "สีเติมในไฮไลต์และพื้นที่ที่วางอาคารได้\nปรับความทึบในตัวเลือกสี 0% = ซ่อนสีเติมภาพตัวอย่าง",
   "HoverColors.UI.Tooltip.FillOpacity": "ความทึบของสีเติมในกรอบ",
   "HoverColors.UI.Tooltip.ResetGuidelines": "เส้นแนวช่วยวาด — สลับทั้ง 4 สี\nและความทึบระหว่างค่าเริ่มต้นของเกมกับค่าที่กำหนดเอง",
-  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "สีและความทึบของเส้นประช่วยวางถนน/จัดแนว และเส้นทึบแสดงมุม\nแถบอัลฟาทำงานร่วมกับสไลเดอร์",
+  "HoverColors.UI.Tooltip.GuidelinesDashedColor": "สีเส้นประช่วยวางถนนและจัดแนว\nค่าความทึบใช้ร่วมกับเส้นทึบแสดงมุมด้วย",
   "HoverColors.UI.Tooltip.GuidelinesOpacity": "ความทึบของเส้นประและเส้นทึบแสดงมุม\nทำงานร่วมกับแถบอัลฟาในตัวเลือกสี",
   "HoverColors.UI.Tooltip.GuidelinesColor": "วงไกด์ใหญ่ / เส้นระยะห่าง: สี + ความทึบ",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "พรีวิวถนน/เครื่องมือ: สี + ความทึบ",
