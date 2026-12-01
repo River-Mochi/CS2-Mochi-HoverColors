@@ -770,7 +770,7 @@ export const MochiPanelControlRows = ({
             </SideTooltip>
 
             <SideTooltip tooltip={tt(text.tooltipGuidelineDashedThickness)} side="right">
-              <div className={styles.areaThicknessControl}>
+              <div className={`${styles.areaThicknessControl} ${!roadRailEngineerAvailable ? styles.dashedThicknessWithoutEngineer : ""}`}>
                 <div className={`${styles.areaThicknessTrack} ${styles.dashedThicknessTrack}`}>
                   <MochiSlider
                     focusKey={focusDisabled}

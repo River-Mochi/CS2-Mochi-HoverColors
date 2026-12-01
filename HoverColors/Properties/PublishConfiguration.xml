@@ -26,7 +26,7 @@ Bright blue highlights getting in the way? Want cleaner road guides, thinner col
 
 - Change guideline colors, opacity, and line thickness.
 - Customize angle arc colors.
-- The former Road Clutter Filter is moving to a separate engineering mod. HC continues to work on its own for visual customization.
+- The former Road Clutter Filter has moved to the upcoming **Road + Rail Engineer (RRE)** mod. HC works on its own; with RRE installed, the protractor opens its settings.
 - Adjust Surface and Extractor border thickness.
 - Hide Surface and Specialized Industry preview fills.
 - Change District border and overlay color/opacity (one shared color for now).
@@ -94,7 +94,7 @@ English, Français, Deutsch, Español, Italiano, Polski, Português Brasil, Port
 - **一键隐藏：** 随时关闭或恢复鼠标悬停高亮。
 - **4 组自定义预设：** 保存喜欢的配色，随时切换。
 - **道路辅助线：** 自定义颜色、透明度和线条粗细。
-- **角度弧线：** 自定义颜色。原道路提示精简功能将移至独立的工程模组，HC 的视觉美化功能仍可单独使用。
+- **角度弧线：** 自定义颜色。原道路提示精简功能已移至即将推出的 Road + Rail Engineer（RRE）模组。HC 可独立使用，安装 RRE 后可通过量角器按钮打开其设置。
 - **区域工具：** 隐藏地表和专业工业区的预览填充，调整边框粗细及行政区颜色。
 
 ### 🆕 地图边界
@@ -147,12 +147,10 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
 - Added angle arc color control and support for the upcoming separate engineering mod.
-- The old Road Clutter Filter has moved out of HC. HC retains its visual customization features.
+- Road Clutter Filter moves to the upcoming Road + Rail Engineer (RRE) mod. HC works independently; its protractor opens RRE when installed.
 - New installs default to main button in both Top Right + Universal Mod Menu (bottom right).
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />
 <ExternalLink Type="github" Url="https://github.com/River-Mochi/CS2-Mochi-HoverColors" />
-<!--Supported values Public, Private, Unlisted-->
-<AccessLevel Value="Public" />
 </Publish>

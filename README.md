@@ -1,51 +1,37 @@
 # Hover Colors and Highlights [HC]
 
-Bright blue highlights getting in the way? **Change, dim, or hide them** and make building tools easier to see.
+Bright blue highlights getting in the way? **Change, dim, or hide them** so you can see your city instead of the UI.
 
-## Highlights
+## What you can customize
 
-- Any outline and fill color, opacity, and outline thickness.
-- 1-click Eye button to hide/show highlights instantly.
-- Works on buildings, cars, trees, citizens, props, roads, and more.
-- Color picker with HEX support and **4 custom presets**.
+- **Highlights:** outline and fill colors, opacity and outline thickness for buildings, roads, vehicles, trees and more. One-click eye toggle and 4 custom color presets.
+- **Guidelines:** customize spacing guides, previews, dashed lines and angle arcs. Adjust opacity and dash thickness, or swap between game defaults and your own colors.
+- **Area tools:** hide Surface and Specialized Industry preview fills, adjust border thickness and customize District colors and opacity.
+- **Map Borders:** independently change unlocked-tile and outer map edge colors, opacity, width and dashes. Hide/show with one click.
 
-## Guidelines + Area Tools
+## Road + Rail Engineer
 
-- **Guidelines:** change colors, opacity, and dash/angle guide thickness.
-- **Arc color:** customize the angle arcs and right-angle guides.
-- New-install guide palette: vanilla blue spacing guides (60%), cyan preview #ABF5FF (40%), pale yellow dashes #FFFCBD (70%, thickness 0.7), green arcs #59FF73. Percentages are relative to captured vanilla guideline alpha.
-- **Road engineering:** the former Road Clutter Filter is moving to a separate engineering mod. HC remains fully usable on its own for visual customization.
-- **Surface + Extractor:** hide preview fills and adjust border thickness.
-- **Districts:** change border and overlay colors and opacity.
-- **Map Borders:** change colors and opacity of unlocked-tile borders and the outer map edge separately. Adjust width and dash size, hide either or both, or reset to game defaults.
+The former Road Clutter Filter has moved to the separate **Road + Rail Engineer (RRE)** mod, which is in development.
 
-Thanks to StarQ for the Map Borders concept from the retired Boundary Lines Modifier mod.
+HC works on its own. With RRE installed, the protractor button in HC opens RRE's engineering panel and settings. RRE adds Smart Labels, optional Smooth Glide, precise measurements and customizable floating labels. Both mods share the same arc color.
 
-## Quick Tips
+## Quick tips
 
 - Open the palette icon (top right + Universal Mod Menu by default).
-- Tap preset **1** or **2** to use it; hold for 0.5s to save. **⇔** switches sets A/B; **↺** switches between mod defaults and saved colors.
-- Drag or collapse the panel; choose Glass or Dark style.
-- Check Options for launcher location, hotkeys, and extra tool settings.
-- Works in the **Editor** too — use the panel hotkey.
-- Hover over buttons for quick help.
+- Tap preset **1** or **2** to load it; hold for 0.5 seconds to save. **⇔** switches sets A/B; **↺** switches between mod defaults and saved colors.
+- Drag or collapse the panel, adjust opacity and choose Glass or Dark style.
+- Check Options for launcher location, hotkeys and extra tool settings. Works in the Editor too (default hotkey J).
+- Hover over controls for quick help.
 
-## Compatibility
+Lightweight, save-game safe, no Harmony patches. Works alongside Recolor, which changes actual object colors rather than tool highlights.
 
-- Save-game safe, safe to remove, no Harmony patches.
-- Works with Recolor (actual object colors).
+[Paradox Mods](https://mods.paradoxplaza.com/mods/146044/Windows) · [Discord](https://discord.gg/gwXgvtyhjc) · [GitHub issues](https://github.com/River-Mochi/CS2-Mochi-HoverColors/issues)
 
-## Languages
-
-English, Français, Deutsch, Español, Italiano, Polski, Português Brasil, Português Portugal, 日本語, 한국어, 简体中文, 繁體中文, ภาษาไทย, Tiếng Việt, Türkçe
-
-## Feedback
-
-[Discord](https://discord.gg/gwXgvtyhjc) or [GitHub issues](https://github.com/River-Mochi/CS2-Mochi-HoverColors/issues).
+Available in 15 languages. Thanks to StarQ for the Map Borders concept from the retired Boundary Lines Modifier mod.
 
 ### Manual ZIP install
 
-Extract to `Cities Skylines II\Mods\HoverColors\`. Keep the folder name `HoverColors`; avoid "+" in manually installed mod folder names, as it can prevent the UI from loading.
+Extract to `Cities Skylines II\\Mods\\HoverColors\\`. Keep the folder name `HoverColors`; avoid "+" in manually installed mod folder names, as it can prevent the UI from loading.
 
 ## License
 
