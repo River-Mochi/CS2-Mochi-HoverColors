@@ -6,8 +6,8 @@
 // Copyright and license notices MUST be preserved.
 // ================= </copyright> ======================
 
-// File: Systems/HoverColorsUISystem.Triggers.cs
-// Purpose: TriggerBinding registration and C#-side guards for in-city panel actions.
+// File: Systems/UIBridge/HoverColorsUISystem.Triggers.cs
+// Purpose: Register panel actions and validate their inputs.
 
 namespace HoverColors.UI
 {

@@ -7,7 +7,7 @@
 // ================= </copyright> ======================
 
 // File: Systems/Rendering/MapBoundaryColorSystem.cs
-// Applies map border colors/visibility/size to the vanilla prefab on change only.
+// Purpose: Apply map border colors, visibility and size on change only.
 // The vanilla boundary mesh system still owns geometry, tile updates and drawing.
 
 namespace HoverColors.Systems

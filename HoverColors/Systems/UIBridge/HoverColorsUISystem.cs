@@ -6,9 +6,8 @@
 // Copyright and license notices MUST be preserved.
 // ================= </copyright> ======================
 
-// File: Systems/HoverColorsUISystem.cs
-// Bridges Mod.Settings to cs2/api bindings, owns the shared panel-open flag,
-// and checks cached keybind actions for panel/tool toggles.
+// File: Systems/UIBridge/HoverColorsUISystem.cs
+// Purpose: Connect HC settings, UI bindings and hotkeys.
 
 namespace HoverColors.UI
 {

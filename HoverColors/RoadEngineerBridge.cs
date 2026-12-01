@@ -6,6 +6,8 @@
 // Copyright and license notices MUST be preserved.
 // ================= </copyright> ======================
 
+// Purpose: Share engineering controls and arc color with RRE.
+
 namespace HoverColors
 {
     using System;

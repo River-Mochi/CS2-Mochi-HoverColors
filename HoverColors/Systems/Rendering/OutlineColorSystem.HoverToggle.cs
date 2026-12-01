@@ -6,8 +6,8 @@
 // Copyright and license notices MUST be preserved.
 // ================= </copyright> ======================
 
-// File: Systems/OutlineColorSystem.HoverToggle.cs
-// Eye-toggle behavior. Never patches or changes the game's raycast/selection result.
+// File: Systems/Rendering/OutlineColorSystem.HoverToggle.cs
+// Purpose: Eye-toggle behavior. Never patches or changes the game's raycast/selection result.
 
 namespace HoverColors.Systems
 {

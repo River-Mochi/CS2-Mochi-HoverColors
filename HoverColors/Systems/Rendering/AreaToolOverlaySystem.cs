@@ -6,7 +6,7 @@
 // Copyright and license notices MUST be preserved.
 // ================= </copyright> ======================
 
-// File: Systems/AreaToolOverlaySystem.cs
+// File: Systems/Rendering/AreaToolOverlaySystem.cs
 // Purpose: Optional Area-tool overlay suppression. Surface and Specialized Industry both write
 // ToolBaseSystem.requireAreas, so one system owns the combined mask to avoid toggle conflicts.
 

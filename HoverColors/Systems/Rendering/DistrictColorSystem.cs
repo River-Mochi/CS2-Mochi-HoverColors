@@ -6,7 +6,7 @@
 // Copyright and license notices MUST be preserved.
 // ================= </copyright> ======================
 
-// File: Systems/DistrictColorSystem.cs
+// File: Systems/Rendering/DistrictColorSystem.cs
 // Purpose: Applies player's District overlay color/opacity to the vanilla District area prefab.
 //
 // Prefab data here:

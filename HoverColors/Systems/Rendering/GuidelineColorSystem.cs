@@ -6,7 +6,7 @@
 // Copyright and license notices MUST be preserved.
 // ================= </copyright> ======================
 
-// File: Systems/GuidelineColorSystem.cs
+// File: Systems/Rendering/GuidelineColorSystem.cs
 // Purpose: Apply player guideline color/opacity to vanilla GuideLineSettingsData.
 // The game splits guideline overlays into priority colors. HC exposes the useful
 // player-facing color groups in the in-city panel.

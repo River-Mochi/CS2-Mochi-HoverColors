@@ -6,8 +6,8 @@
 // Copyright and license notices MUST be preserved.
 // ================= </copyright> ======================
 
-// File: Systems/HoverColorsUISystem.HoverToggle.cs
-// Eye-button binding + optional unbound hotkey. OFF state persists in HC settings.
+// File: Systems/UIBridge/HoverColorsUISystem.HoverToggle.cs
+// Purpose: Bind the highlight eye button and optional hotkey.
 
 namespace HoverColors.UI
 {

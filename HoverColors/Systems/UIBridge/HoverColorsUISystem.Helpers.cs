@@ -6,8 +6,8 @@
 // Copyright and license notices MUST be preserved.
 // ================= </copyright> ======================
 
-// File: Systems/HoverColorsUISystem.Helpers.cs
-// Purpose: Shared comparison and preset/guideline helper methods for HoverColorsUISystem.
+// File: Systems/UIBridge/HoverColorsUISystem.Helpers.cs
+// Purpose: Share comparison, preset and guideline helpers.
 
 namespace HoverColors.UI
 {

@@ -6,8 +6,8 @@
 // Copyright and license notices MUST be preserved.
 // ================= </copyright> ======================
 
-// File: Systems/UI/HoverColorsUISystem.MapBoundaries.cs
-// In-city boundary bindings and actions; completely separate from District colors.
+// File: Systems/UIBridge/HoverColorsUISystem.MapBoundaries.cs
+// Purpose: Bind map boundary controls and actions.
 
 namespace HoverColors.UI
 {
