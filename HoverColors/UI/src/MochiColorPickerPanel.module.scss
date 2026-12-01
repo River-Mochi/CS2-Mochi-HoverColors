@@ -578,8 +578,11 @@
     width: 100%;
 }
 
+// Match the common slider's trailing space: 40rem readout + 8rem gap
+// - 4rem readout overhang = 44rem. The protractor occupies 38rem
+// (28rem button + 8rem left + 2rem right), also reserved without RRE.
 .dashedThicknessTrack .areaThicknessSlider {
-    margin-right: 0;
+    margin-right: 6rem;
 }
 .dashedThicknessWithoutEngineer {
     margin-right: 38rem;
