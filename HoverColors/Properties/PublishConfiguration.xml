@@ -21,28 +21,28 @@ Bright blue highlights getting in the way? Want cleaner road guides, thinner col
 - Works on buildings, cars, trees, citizens, props, roads, property lots, and more.
 - Full color picker with HEX support.
 - Save and quickly switch between **4 custom color presets**.
+- All sections are collapsible.
 
 ### Guidelines + Area Tools
 
 - Change guideline colors, opacity, and line thickness.
 - Customize angle arc colors.
-- The former Road Clutter Filter has moved to the upcoming **Road + Rail Engineer (RRE)** mod. HC works on its own; with RRE installed, the protractor opens its settings.
 - Adjust Surface and Extractor border thickness.
 - Hide Surface and Specialized Industry preview fills.
 - Change District border and overlay color/opacity (one shared color for now).
 
-### NEW: Map Borders
+### Map Borders
 
 - Change unlocked-tile borders and outer map edge colors and opacity separately.
 - Adjust border width and dash size.
 - **1-click Eye button** to hide/show all map borders independently of hover highlights.
 - Reset to game defaults anytime.
 
-### Panel + Options
+### Options Menu choices
 
 - Glass or Dark panel styles.
-- Collapsible sections and remembered panel position.
-- Choose Top Left or Top Right button or Universal alone. Changes apply instantly.
+
+- Choose Top Left+ Universal button, or Top Right or Universal alone.
 - Works in **Editor Mode**, use the panel hotkey to open (default J).
 - Extra Bulldozer and other options in the Options menu.
 
@@ -148,7 +148,7 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- Added color control for guideline's angle arc, default bright green.
+- Added new color control for guideline's small arc angle, default bright green.
 - New installs put main button in both the Top Right + Universal Mod Menu (bottom right).
 - Added support for the upcoming new separate engineering mod.
 - Road Clutter Filter moved to the upcoming Road + Rail Engineer (RRE) mod. HC works independently from RRE;
