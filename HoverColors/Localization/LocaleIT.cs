@@ -104,11 +104,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.LauncherLocation)), "▪ Posizione del pulsante del pannello" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.LauncherLocation)),
-                    "Scegli in alto a sinistra, in alto a destra o Universal Mod Menu. Il pulsante cambia posizione appena modifichi questa impostazione."
+                    "Scegli l’angolo in alto a sinistra o destra (anche nel menu universale), oppure solo il menu.\n\n**Universal Mod Menu** = icona Paradox in basso a destra. Il cambio è immediato."
                 },
                 { m_Settings.GetLauncherLocationLocaleID("TopLeft"), "In alto a sinistra + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "In alto a destra + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Universal Mod Menu" },
+                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "In alto a destra + Universal (predefinito)" },
+                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Solo Universal Mod Menu" },
 
                 // Panel opacity
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelOpacityPercent)), "▪ Opacità pannello" },

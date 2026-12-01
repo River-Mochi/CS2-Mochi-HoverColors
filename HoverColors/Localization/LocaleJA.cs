@@ -104,11 +104,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.LauncherLocation)), "▪ パネルボタンの位置" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.LauncherLocation)),
-                    "左上、右上、または Universal Mod Menu を選びます。変更するとボタンの位置がすぐに切り替わります。"
+                    "左上または右上（Universal Mod Menu にも表示）、またはメニューのみに表示します。\n\n**Universal Mod Menu** = 右下の Paradox アイコン。変更はすぐに反映されます。"
                 },
                 { m_Settings.GetLauncherLocationLocaleID("TopLeft"), "左上 + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "右上 + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Universal Mod Menu" },
+                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "右上 + Universal（既定）" },
+                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Universal Mod Menu のみ" },
 
                 // Panel opacity
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelOpacityPercent)), "▪ パネル不透明度" },

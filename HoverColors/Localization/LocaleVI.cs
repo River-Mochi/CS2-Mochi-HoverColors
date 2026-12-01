@@ -104,11 +104,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.LauncherLocation)), "▪ Vị trí nút bảng" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.LauncherLocation)),
-                    "Chọn góc trên trái, trên phải hoặc Universal Mod Menu. Nút chuyển vị trí ngay khi bạn thay đổi cài đặt này."
+                    "Chọn góc trên trái hoặc phải (đồng thời có trong menu mod), hoặc chỉ menu mod.\n\n**Universal Mod Menu** = biểu tượng Paradox ở góc dưới phải. Thay đổi có hiệu lực ngay."
                 },
                 { m_Settings.GetLauncherLocationLocaleID("TopLeft"), "Trên trái + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "Trên phải + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Universal Mod Menu" },
+                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "Trên phải + Universal (mặc định)" },
+                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Chỉ Universal Mod Menu" },
 
                 // Panel opacity
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelOpacityPercent)), "▪ Độ đục bảng" },

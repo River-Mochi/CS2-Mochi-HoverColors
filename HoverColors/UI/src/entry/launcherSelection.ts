@@ -1,3 +1,11 @@
+// <copyright file="launcherSelection.ts" company="River-Mochi">
+// Copyright (C) 2026 River-Mochi.
+// Licensed under the GNU General Public License v3.0 or later,
+// with the Cities: Skylines II Linking Exception.
+// See LICENSE and LICENSE-EXCEPTION in the project root.
+// Copyright and license notices MUST be preserved.
+// ================= </copyright> ======================
+
 // Remembers which launcher opened the panel when a corner and Universal both show it.
 // Universal may close as soon as its button is clicked, so keep its last measured bounds
 // briefly for the panel's first layout. A later hotkey open uses a mounted launcher.

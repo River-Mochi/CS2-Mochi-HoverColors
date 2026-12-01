@@ -104,11 +104,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.LauncherLocation)), "▪ 패널 버튼 위치" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.LauncherLocation)),
-                    "왼쪽 위, 오른쪽 위 또는 Universal Mod Menu를 선택합니다. 설정을 변경하면 버튼 위치가 즉시 바뀝니다."
+                    "왼쪽 위 또는 오른쪽 위(Universal Mod Menu에도 표시), 또는 메뉴에만 표시합니다.\n\n**Universal Mod Menu** = 오른쪽 아래 Paradox 아이콘. 즉시 적용됩니다."
                 },
                 { m_Settings.GetLauncherLocationLocaleID("TopLeft"), "왼쪽 위 + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "오른쪽 위 + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Universal Mod Menu" },
+                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "오른쪽 위 + Universal (기본값)" },
+                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Universal Mod Menu만" },
 
                 // Panel opacity
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelOpacityPercent)), "▪ 패널 불투명도" },

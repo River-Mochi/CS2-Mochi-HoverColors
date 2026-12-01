@@ -726,7 +726,7 @@ export const MochiPanelControlRows = ({
                 />
               </div>
             </SideTooltip>
-            <SideTooltip tooltip={tt("Arc color — angle arcs and right-angle guides")} side="right">
+            <SideTooltip tooltip={tt(text.tooltipAngleArcColor)} side="right">
               <div
                 ref={angleArcPickerRef}
                 className={`${styles.guidelineColorShell} ${styles.guidelineDashedColorShell} ${angleArcHovered ? styles.guidelineColorShellHovered : ""}`}
@@ -788,13 +788,13 @@ export const MochiPanelControlRows = ({
                 </div>
               </div>
             </SideTooltip>
-            {roadRailEngineerAvailable && <SideTooltip tooltip={tt("Open/close Road + Rail Engineer")} side="right">
+            {roadRailEngineerAvailable && <SideTooltip tooltip={tt(text.tooltipRoadEngineerPanel)} side="right">
               <Button
                 className={`${styles.actionButton} ${styles.surfaceButton} ${styles.angleTooltipButton} ${roadRailEngineerPanelVisible ? styles.engineerPanelOpen : ""}`}
                 variant="icon"
                 focusKey={focusDisabled}
                 onSelect={() => trigger(CHANNEL, "OpenRoadEngineerSettings")}
-                aria-label="Open/close Road + Rail Engineer"
+                aria-label={text.tooltipRoadEngineerPanel}
                 aria-pressed={roadRailEngineerPanelVisible}
               >
                 <img src={protractorIcon} className={`${styles.angleTooltipIcon} ${styles.idleIcon}`} alt="" />

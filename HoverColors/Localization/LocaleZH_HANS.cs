@@ -104,11 +104,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.LauncherLocation)), "▪ 面板按钮位置" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.LauncherLocation)),
-                    "选择左上角、右上角或 Universal Mod Menu。更改此设置后，按钮会立即移动到所选位置。"
+                    "选择左上角或右上角（同时显示在通用模组菜单），也可仅在菜单中显示。\n\n**通用模组菜单** = 右下角 Paradox 图标。更改立即生效。"
                 },
-                { m_Settings.GetLauncherLocationLocaleID("TopLeft"), "左上角 + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "右上角 + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Universal Mod Menu" },
+                { m_Settings.GetLauncherLocationLocaleID("TopLeft"), "左上角 + 通用菜单" },
+                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "右上角 + 通用菜单（默认）" },
+                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "仅通用模组菜单" },
 
                 // Panel opacity
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelOpacityPercent)), "▪ 面板不透明度" },

@@ -104,11 +104,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.LauncherLocation)), "▪ Localização do botão do painel" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.LauncherLocation)),
-                    "Escolhe o canto superior esquerdo, superior direito ou Universal Mod Menu. O botão muda de posição assim que alteras esta opção."
+                    "Escolhe o canto superior esquerdo ou direito (também no menu universal), ou apenas esse menu.\n\n**Universal Mod Menu** = ícone da Paradox no canto inferior direito. A alteração é imediata."
                 },
                 { m_Settings.GetLauncherLocationLocaleID("TopLeft"), "Superior esquerdo + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "Superior direito + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Universal Mod Menu" },
+                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "Superior direito + Universal (predefinido)" },
+                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Apenas Universal Mod Menu" },
 
                 // Panel opacity
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelOpacityPercent)), "▪ Opacidade do painel" },

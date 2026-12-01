@@ -104,11 +104,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.LauncherLocation)), "▪ Position der Panel-Schaltfläche" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.LauncherLocation)),
-                    "Wähle oben links, oben rechts oder das Universal Mod Menu. Die Schaltfläche wechselt beim Ändern dieser Einstellung sofort den Ort."
+                    "Wähle oben links oder rechts (jeweils zusätzlich im Universal Mod Menu) oder nur das Universal Mod Menu.\n\n**Universal Mod Menu** = Paradox-Symbol unten rechts. Die Änderung gilt sofort."
                 },
                 { m_Settings.GetLauncherLocationLocaleID("TopLeft"), "Oben links + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "Oben rechts + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Universal Mod Menu" },
+                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "Oben rechts + Universal (Standard)" },
+                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Nur Universal Mod Menu" },
 
                 // Panel opacity
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelOpacityPercent)), "▪ Panel-Deckkraft" },

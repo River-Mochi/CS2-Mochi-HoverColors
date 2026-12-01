@@ -104,11 +104,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.LauncherLocation)), "▪ Panel düğmesinin konumu" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.LauncherLocation)),
-                    "Sol üst, sağ üst veya Universal Mod Menu seç. Bu ayarı değiştirdiğinde düğme hemen yer değiştirir."
+                    "Sol üst veya sağ üst köşeyi (Universal Mod Menu ile birlikte) ya da yalnızca menüyü seç.\n\n**Universal Mod Menu** = sağ alttaki Paradox simgesi. Değişiklik hemen uygulanır."
                 },
                 { m_Settings.GetLauncherLocationLocaleID("TopLeft"), "Sol üst + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "Sağ üst + Universal" },
-                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Universal Mod Menu" },
+                { m_Settings.GetLauncherLocationLocaleID("TopRight"), "Sağ üst + Universal (varsayılan)" },
+                { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Yalnızca Universal Mod Menu" },
 
                 // Panel opacity
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelOpacityPercent)), "▪ Panel opaklığı" },
