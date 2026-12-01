@@ -12,7 +12,7 @@
 
 Bright blue highlights getting in the way? Want cleaner road guides, thinner color borders, or less distracting tool previews?
 
-**Hover Colors lets you Dim, Hide, or Change highlights, guidelines, and tool overlays so you can see your city instead of the UI.**
+**Hover Colors lets you Dim, hide, or change highlights, guidelines, and tool overlays so you can see your city instead of the UI.**
 
 ### Highlights
 
@@ -21,7 +21,6 @@ Bright blue highlights getting in the way? Want cleaner road guides, thinner col
 - Works on buildings, cars, trees, citizens, props, roads, property lots, and more.
 - Full color picker with HEX support.
 - Save and quickly switch between **4 custom color presets**.
-- All sections are collapsible.
 
 ### Guidelines + Area Tools
 
@@ -40,15 +39,14 @@ Bright blue highlights getting in the way? Want cleaner road guides, thinner col
 
 ### Options Menu choices
 
-- Glass or Dark panel styles.
-
+- Glass or Dark panel styles, adjustable Glass panel opacity slider
 - Choose Top Left+ Universal button, or Top Right or Universal alone.
 - Works in **Editor Mode**, use the panel hotkey to open (default J).
 - Extra Bulldozer and other options in the Options menu.
 
 ## Good to Know
-
-* **To start:** click the Hover Colors palette icon. New install shows it in both Top Right plus a Universal location (paradox icon bottom right).
+* All sections are collapsible (>)
+* **To start:** click the Hover Colors palette icon. By default, it appears at the top right and in the Universal Mod Menu (Paradox icon, bottom right).
 * **Works with Recolor:** Hover Colors changes highlights, guides, overlays, and previews. Recolor changes the actual objects.
 * **Lightweight:** no Harmony patches and safe to remove anytime. Performance friendly, settings update when needed.
 * Hover over controls for quick tooltip help.
