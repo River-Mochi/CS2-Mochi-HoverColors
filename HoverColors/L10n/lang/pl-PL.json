@@ -59,13 +59,5 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Pokaż/ukryj krawędź mapy.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Grubość: 1–200 jednostek. Reset = wartość gry.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Kreski i odstępy: 0,5–2×. Skala rośnie przy grubszych liniach.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Przywróć domyślne granice mapy.",
-  "HoverColors.UI.RoadEngineer.Compass.N": "Północ",
-  "HoverColors.UI.RoadEngineer.Compass.NE": "Płn.-wsch.",
-  "HoverColors.UI.RoadEngineer.Compass.E": "Wschód",
-  "HoverColors.UI.RoadEngineer.Compass.SE": "Płd.-wsch.",
-  "HoverColors.UI.RoadEngineer.Compass.S": "Południe",
-  "HoverColors.UI.RoadEngineer.Compass.SW": "Płd.-zach.",
-  "HoverColors.UI.RoadEngineer.Compass.W": "Zachód",
-  "HoverColors.UI.RoadEngineer.Compass.NW": "Płn.-zach."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Przywróć domyślne granice mapy."
 }

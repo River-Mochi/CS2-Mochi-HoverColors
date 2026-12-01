@@ -59,13 +59,5 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Mostrar/ocultar borda do mapa.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Espessura: 1–200 unidades. Restaurar = padrão do jogo.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Traços e espaços: 0,5–2×. Escala com linhas mais largas.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Restaure os limites padrão do jogo.",
-  "HoverColors.UI.RoadEngineer.Compass.N": "Norte",
-  "HoverColors.UI.RoadEngineer.Compass.NE": "Nordeste",
-  "HoverColors.UI.RoadEngineer.Compass.E": "Leste",
-  "HoverColors.UI.RoadEngineer.Compass.SE": "Sudeste",
-  "HoverColors.UI.RoadEngineer.Compass.S": "Sul",
-  "HoverColors.UI.RoadEngineer.Compass.SW": "Sudoeste",
-  "HoverColors.UI.RoadEngineer.Compass.W": "Oeste",
-  "HoverColors.UI.RoadEngineer.Compass.NW": "Noroeste"
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Restaure os limites padrão do jogo."
 }

@@ -59,13 +59,5 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "맵 외곽선 표시/숨기기.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "선 두께: 1–200. 초기화하면 게임 기본값으로 복원.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "점선/간격: 0.5–2배. 두꺼운 선에 맞춰 조정.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "맵 경계선을 게임 기본으로 복원.",
-  "HoverColors.UI.RoadEngineer.Compass.N": "북",
-  "HoverColors.UI.RoadEngineer.Compass.NE": "북동",
-  "HoverColors.UI.RoadEngineer.Compass.E": "동",
-  "HoverColors.UI.RoadEngineer.Compass.SE": "남동",
-  "HoverColors.UI.RoadEngineer.Compass.S": "남",
-  "HoverColors.UI.RoadEngineer.Compass.SW": "남서",
-  "HoverColors.UI.RoadEngineer.Compass.W": "서",
-  "HoverColors.UI.RoadEngineer.Compass.NW": "북서"
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "맵 경계선을 게임 기본으로 복원."
 }

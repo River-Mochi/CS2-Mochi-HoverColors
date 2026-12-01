@@ -59,13 +59,5 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Hiện/ẩn rìa bản đồ.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Độ dày: 1–200 đơn vị. Đặt lại để về mặc định game.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Nét đứt/khoảng cách: 0.5–2×. Tự co giãn theo nét dày.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Đặt lại ranh giới mặc định.",
-  "HoverColors.UI.RoadEngineer.Compass.N": "Bắc",
-  "HoverColors.UI.RoadEngineer.Compass.NE": "Đông Bắc",
-  "HoverColors.UI.RoadEngineer.Compass.E": "Đông",
-  "HoverColors.UI.RoadEngineer.Compass.SE": "Đông Nam",
-  "HoverColors.UI.RoadEngineer.Compass.S": "Nam",
-  "HoverColors.UI.RoadEngineer.Compass.SW": "Tây Nam",
-  "HoverColors.UI.RoadEngineer.Compass.W": "Tây",
-  "HoverColors.UI.RoadEngineer.Compass.NW": "Tây Bắc"
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Đặt lại ranh giới mặc định."
 }

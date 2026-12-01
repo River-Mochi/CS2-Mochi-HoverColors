@@ -59,13 +59,5 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "แสดง/ซ่อนขอบแผนที่",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "ความหนาเส้น: 1–200 หน่วย รีเซ็ตเพื่อคืนค่าเกม",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "เส้นประและช่องว่าง: 0.5–2 เท่า ปรับตามเส้นที่หนาขึ้น",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "คืนค่าเส้นขอบแผนที่ของเกม",
-  "HoverColors.UI.RoadEngineer.Compass.N": "เหนือ",
-  "HoverColors.UI.RoadEngineer.Compass.NE": "ตอ.เฉียงเหนือ",
-  "HoverColors.UI.RoadEngineer.Compass.E": "ตะวันออก",
-  "HoverColors.UI.RoadEngineer.Compass.SE": "ตอ.เฉียงใต้",
-  "HoverColors.UI.RoadEngineer.Compass.S": "ใต้",
-  "HoverColors.UI.RoadEngineer.Compass.SW": "ตต.เฉียงใต้",
-  "HoverColors.UI.RoadEngineer.Compass.W": "ตะวันตก",
-  "HoverColors.UI.RoadEngineer.Compass.NW": "ตต.เฉียงเหนือ"
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "คืนค่าเส้นขอบแผนที่ของเกม"
 }

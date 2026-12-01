@@ -59,13 +59,5 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Kartenrand ein-/ausblenden.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Linienbreite: 1–200 Einheiten. Reset = Spielstandard.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Striche/Abstände: 0,5–2×. Passt sich breiten Linien an.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Kartengrenzen auf Spielstandard zurücksetzen.",
-  "HoverColors.UI.RoadEngineer.Compass.N": "Nord",
-  "HoverColors.UI.RoadEngineer.Compass.NE": "Nordost",
-  "HoverColors.UI.RoadEngineer.Compass.E": "Ost",
-  "HoverColors.UI.RoadEngineer.Compass.SE": "Südost",
-  "HoverColors.UI.RoadEngineer.Compass.S": "Süd",
-  "HoverColors.UI.RoadEngineer.Compass.SW": "Südwest",
-  "HoverColors.UI.RoadEngineer.Compass.W": "West",
-  "HoverColors.UI.RoadEngineer.Compass.NW": "Nordwest"
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Kartengrenzen auf Spielstandard zurücksetzen."
 }

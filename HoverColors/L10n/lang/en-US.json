@@ -59,13 +59,5 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Show/hide outer map edge.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Border width: 1–200 game units. Reset restores the original width.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Dash spacing: 0.5–2×. At large widths, scales with line width.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Restore map borders to game defaults.",
-  "HoverColors.UI.RoadEngineer.Compass.N": "North",
-  "HoverColors.UI.RoadEngineer.Compass.NE": "North-east",
-  "HoverColors.UI.RoadEngineer.Compass.E": "East",
-  "HoverColors.UI.RoadEngineer.Compass.SE": "South-east",
-  "HoverColors.UI.RoadEngineer.Compass.S": "South",
-  "HoverColors.UI.RoadEngineer.Compass.SW": "South-west",
-  "HoverColors.UI.RoadEngineer.Compass.W": "West",
-  "HoverColors.UI.RoadEngineer.Compass.NW": "North-west"
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Restore map borders to game defaults."
 }

@@ -59,13 +59,5 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "マップ外周を表示/非表示。",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "線幅：1～200。リセットでゲーム標準に戻す。",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "破線と間隔：0.5～2倍。線幅が広い場合はそれに合わせる。",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "マップ境界線を標準に戻す。",
-  "HoverColors.UI.RoadEngineer.Compass.N": "北",
-  "HoverColors.UI.RoadEngineer.Compass.NE": "北東",
-  "HoverColors.UI.RoadEngineer.Compass.E": "東",
-  "HoverColors.UI.RoadEngineer.Compass.SE": "南東",
-  "HoverColors.UI.RoadEngineer.Compass.S": "南",
-  "HoverColors.UI.RoadEngineer.Compass.SW": "南西",
-  "HoverColors.UI.RoadEngineer.Compass.W": "西",
-  "HoverColors.UI.RoadEngineer.Compass.NW": "北西"
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "マップ境界線を標準に戻す。"
 }
