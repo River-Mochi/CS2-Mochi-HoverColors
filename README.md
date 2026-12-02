@@ -9,11 +9,11 @@ Bright blue highlights getting in the way? **Change, dim, or hide them** so you 
 - **Area tools:** hide Surface and Specialized Industry preview fills, adjust border thickness and customize District colors and opacity.
 - **Map Borders:** independently change unlocked-tile and outer map edge colors, opacity, width and dashes. Hide/show with one click.
 
-## Road + Rail Engineer
+## Engineer Toolkit
 
-The former Road Clutter Filter has moved to the separate **Road + Rail Engineer (RRE)** mod, which is in development.
+The former Road Clutter Filter has moved to the separate **Engineer Toolkit (ETK)** mod, which is in development.
 
-HC works on its own. With RRE installed, the protractor button in HC opens RRE's engineering panel and settings. RRE adds Smart Labels, optional Smooth Glide, precise measurements and customizable floating labels. Both mods share the same arc color.
+HC works on its own. With ETK installed, the protractor button in HC opens ETK's engineering panel and settings. ETK adds Smart Labels, optional Smooth Glide, precise measurements and customizable floating labels. Both mods share the same arc color.
 
 ## Quick tips
 

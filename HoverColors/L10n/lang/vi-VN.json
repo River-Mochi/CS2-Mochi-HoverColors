@@ -23,7 +23,7 @@
   "HoverColors.UI.Tooltip.ExtractorBorderThickness": "Độ dày viền khu khai thác. 1.0 = mặc định; giảm để mỏng. Chấm giữ nguyên.",
   "HoverColors.UI.Tooltip.ResetExtractorBorderThickness": "Đặt lại độ dày viền khu khai thác về mặc định của trò chơi.",
   "HoverColors.UI.Tooltip.AngleArcColor": "Màu cung góc và dấu góc vuông. Dùng độ đục của đường hướng dẫn.",
-  "HoverColors.UI.Tooltip.RoadEngineerPanel": "Mở/đóng Road + Rail Engineer",
+  "HoverColors.UI.Tooltip.RoadEngineerPanel": "Mở/đóng Engineer Toolkit",
   "HoverColors.UI.Tooltip.GuidelineDashedThickness": "Độ dày nét đứt và đường góc. 1.0 = mặc định; giảm để mỏng. Xem trước đường không đổi.",
   "HoverColors.UI.Tooltip.ResetGuidelineDashedThickness": "Đặt lại độ dày đường dẫn nét đứt về mặc định của trò chơi.",
   "HoverColors.UI.Tooltip.OwnerSwatch": "Tô sáng công trình chủ/chính.\nVí dụ: bến xe buýt. Xanh lá = mặc định game.",

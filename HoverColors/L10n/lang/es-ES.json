@@ -23,7 +23,7 @@
   "HoverColors.UI.Tooltip.ExtractorBorderThickness": "Borde de extracción. 1,0 = juego; menor = más fino. Puntos iguales.",
   "HoverColors.UI.Tooltip.ResetExtractorBorderThickness": "Restablecer el grosor del borde de extracción al valor del juego.",
   "HoverColors.UI.Tooltip.AngleArcColor": "Color de los arcos y las marcas de ángulo recto. Usa la opacidad de las guías.",
-  "HoverColors.UI.Tooltip.RoadEngineerPanel": "Abrir/cerrar Road + Rail Engineer",
+  "HoverColors.UI.Tooltip.RoadEngineerPanel": "Abrir/cerrar Engineer Toolkit",
   "HoverColors.UI.Tooltip.GuidelineDashedThickness": "Grosor de guías discontinuas y ángulos. 1,0 = juego; menor = más fino. Vista previa igual.",
   "HoverColors.UI.Tooltip.ResetGuidelineDashedThickness": "Restablecer el grosor de las guías discontinuas al valor del juego.",
   "HoverColors.UI.Tooltip.OwnerSwatch": "Resaltado del edificio dueño/principal.\nEjemplo: cochera de autobuses. Verde = juego.",
