@@ -146,6 +146,7 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
 - Updated for 1.7.0
+- Update new Area icons for District, Surface, and Extractor lots.
 - Internal refactor organization
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
