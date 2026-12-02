@@ -18,11 +18,29 @@ import { PanelSectionToggle } from "./MochiPanelPieces";
 import { compactSwatchStyle, holdBarStyle } from "../helpers/MochiPanelColorUtils";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { MapBoundaryControls } from "./MapBoundaryControls";
-import lotToolIconSrc from "../../../images/LotTool03.svg";
-import specializedIndustryIconSrc from "../../../images/LotToolSpecializedIndustry.svg";
-import surfaceIconSrc from "../../../images/Districts03.svg";
+import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
+import extractorIconFallback from "../../../images/LotTool-game.svg";
+import districtIconFallback from "../../../images/Districts.svg";
 import outlineThicknessIconSrc from "../../../images/outline-thickness.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
+
+// Prefer the installed game artwork so icons follow vanilla UI updates.
+// Use the bundled 1.7 artwork if Cohtml reports an image load error.
+const AreaToolIcon = ({ src, fallbackSrc, className }: {
+    src: string;
+    fallbackSrc: string;
+    className: string;
+}) => {
+    const [useFallback, setUseFallback] = React.useState(false);
+    return (
+        <img
+            src={useFallback ? fallbackSrc : src}
+            className={className}
+            alt=""
+            onError={useFallback ? undefined : () => setUseFallback(true)}
+        />
+    );
+};
 
 type PickerDirection = "up" | "down";
 type TooltipFn = (text: string) => React.ReactNode | undefined;
@@ -160,7 +178,7 @@ export const MochiPanelActionBar = ({
                         onSelect={handleToggleSurfaceToolAreas}
                         focusKey={focusDisabled}
                     >
-                        <img src={lotToolIconSrc} className={`${styles.controlIcon} ${styles.idleIcon}`} alt="" />
+                        <AreaToolIcon src="Media/Game/Icons/SurfaceAreaTool.svg" fallbackSrc={surfaceIconFallback} className={`${styles.controlIcon} ${styles.idleIcon}`} />
                     </Button>
                 </SideTooltip>
 
@@ -203,7 +221,7 @@ export const MochiPanelActionBar = ({
                         onSelect={handleToggleSpecializedIndustryAreas}
                         focusKey={focusDisabled}
                     >
-                        <img src={specializedIndustryIconSrc} className={`${styles.controlIcon} ${styles.idleIcon}`} alt="" />
+                        <AreaToolIcon src="Media/Game/Icons/LotTool.svg" fallbackSrc={extractorIconFallback} className={`${styles.controlIcon} ${styles.idleIcon}`} />
                     </Button>
                 </SideTooltip>
             </div>
@@ -235,7 +253,7 @@ export const MochiPanelActionBar = ({
                             focusKey={focusDisabled}
                         >
                             {districtHoldProgress > 0 && <span className={styles.holdBar} style={holdBarStyle(districtHoldProgress)} />}
-                            <img src={surfaceIconSrc} className={`${styles.controlIcon} ${styles.idleIcon} ${styles.districtPickerIcon}`} alt="" />
+                            <AreaToolIcon src="Media/Game/Icons/Districts.svg" fallbackSrc={districtIconFallback} className={`${styles.controlIcon} ${styles.idleIcon} ${styles.districtPickerIcon}`} />
                         </Button>
                     </div>
                     </SideTooltip>
