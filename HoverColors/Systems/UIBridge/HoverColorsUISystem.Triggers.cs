@@ -43,6 +43,7 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding<float, float, float, float>(Mod.ModId, "SetGuidelineDashedColor", SetGuidelineDashedColor));
             AddBinding(new TriggerBinding<float, float, float, float>(Mod.ModId, "SetDistrictColor", SetDistrictColor));
             AddBinding(new TriggerBinding(Mod.ModId, "ResetDistrictToVanilla", ResetDistrictToVanilla));
+            AddBinding(new TriggerBinding(Mod.ModId, "OpenDistrictTool", OpenDistrictTool));
             AddBinding(new TriggerBinding(Mod.ModId, "ResetToVanilla", ResetToVanilla));
             AddBinding(new TriggerBinding(Mod.ModId, "ResetOutlineToVanilla", ResetOutlineToVanilla));
             AddBinding(new TriggerBinding<bool>(Mod.ModId, "SetPanelOpen", SetPanelOpen));
@@ -420,6 +421,31 @@ namespace HoverColors.UI
             settings.GuidelineVanillaToggleActive = false;
             ApplySaveAndSync(settings);
         }
+        private void OpenDistrictTool()
+        {
+            // The normal game toolbar is not available in the Editor.
+            if (Game.SceneFlow.GameManager.instance == null
+                || Game.SceneFlow.GameManager.instance.gameMode != Game.GameMode.Game)
+            {
+                return;
+            }
+
+            DistrictColorSystem? districtSystem = World.GetExistingSystemManaged<DistrictColorSystem>();
+            Game.UI.InGame.ToolbarUISystem? toolbarSystem = World.GetExistingSystemManaged<Game.UI.InGame.ToolbarUISystem>();
+            if (districtSystem == null || toolbarSystem == null
+                || !districtSystem.TryGetDefaultDistrictPrefab(out Unity.Entities.Entity prefabEntity)
+                || !EntityManager.HasComponent<Game.Prefabs.UIObjectData>(prefabEntity))
+            {
+                LogUtils.WarnOnce("district-tool-unavailable",
+                    () => $"{Mod.ModTag} Cannot select the vanilla District Area tool.");
+                return;
+            }
+
+            // Vanilla resolves the asset's actual category and menu, updates the
+            // selected button and activates AreaToolSystem with this exact prefab.
+            toolbarSystem.SelectUIObject(prefabEntity);
+        }
+
         private void SetDistrictColor(float r, float g, float b, float a)
         {
             HoverColorsSettings? settings = Mod.Settings;

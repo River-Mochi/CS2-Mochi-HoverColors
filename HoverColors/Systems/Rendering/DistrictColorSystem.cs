@@ -228,7 +228,7 @@ namespace HoverColors.Systems
             EntityManager.AddComponent<Updated>(m_DistrictAreaQuery);
         }
 
-        private bool TryGetDefaultDistrictPrefab(out Entity prefabEntity)
+        internal bool TryGetDefaultDistrictPrefab(out Entity prefabEntity)
         {
             prefabEntity = Entity.Null;
 

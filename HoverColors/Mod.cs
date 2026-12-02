@@ -129,8 +129,9 @@ namespace HoverColors
                 SystemUpdatePhase.Rendering);
 
             world.GetOrCreateSystemManaged<DistrictColorSystem>();
-            updateSystem.UpdateAt<DistrictColorSystem>(
-                SystemUpdatePhase.Rendering);
+            // Publish the color and Updated signal just before vanilla consumes them.
+            updateSystem.UpdateBefore<DistrictColorSystem, AreaBufferSystem>(
+                SystemUpdatePhase.PreCulling);
 
             // Apply changes immediately before the vanilla boundary mesh is generated.
             world.GetOrCreateSystemManaged<MapBoundaryColorSystem>();

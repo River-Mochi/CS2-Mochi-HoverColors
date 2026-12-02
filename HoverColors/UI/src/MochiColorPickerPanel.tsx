@@ -467,15 +467,12 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
     }, []);
 
     const handleOpenDistrictMenu = React.useCallback(() => {
-        setDistrictMenuOpen(open => {
-            const nextOpen = !open;
-            if (nextOpen) {
-                openAreasToolPanel();
-            }
+        if (!districtMenuOpen) {
+            openAreasToolPanel();
+        }
 
-            return nextOpen;
-        });
-    }, [openAreasToolPanel]);
+        setDistrictMenuOpen(!districtMenuOpen);
+    }, [districtMenuOpen, openAreasToolPanel]);
 
     const {
         districtHoldProgress,
