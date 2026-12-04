@@ -23,7 +23,7 @@
   "HoverColors.UI.Tooltip.ExtractorBorderThickness": "Obrys działki wydobywczej. 1,0 = domyślnie; mniej = cieńszy. Punkty bez zmian.",
   "HoverColors.UI.Tooltip.ResetExtractorBorderThickness": "Przywróć domyślną grubość obramowania wydobycia.",
   "HoverColors.UI.Tooltip.AngleArcColor": "Kolor łuków i oznaczeń kąta prostego. Korzysta z krycia prowadnic.",
-  "HoverColors.UI.Tooltip.RoadEngineerPanel": "Otwórz/zamknij Engineer Toolkit",
+  "HoverColors.UI.Tooltip.RoadEngineerPanel": "Otwórz/zamknij Civil Engineer",
   "HoverColors.UI.Tooltip.GuidelineDashedThickness": "Grubość kresek i prowadnic kątów. 1,0 = domyślnie; mniej = cieńsze. Podgląd bez zmian.",
   "HoverColors.UI.Tooltip.ResetGuidelineDashedThickness": "Przywróć domyślną grubość przerywanych linii pomocniczych.",
   "HoverColors.UI.Tooltip.OwnerSwatch": "Podświetlenie budynku właściciela/nadrzędnego.\nPrzykład: zajezdnia autobusowa. Zielony = gra.",

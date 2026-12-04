@@ -23,7 +23,7 @@
   "HoverColors.UI.Tooltip.ExtractorBorderThickness": "Rand der Abbaufläche. 1,0 = Standard; kleiner = dünner. Punkte bleiben gleich.",
   "HoverColors.UI.Tooltip.ResetExtractorBorderThickness": "Randdicke von Abbauflächen auf Spielstandard zurücksetzen.",
   "HoverColors.UI.Tooltip.AngleArcColor": "Farbe der Winkelbögen und Rechtwinkelmarkierungen. Nutzt die Hilfslinien-Deckkraft.",
-  "HoverColors.UI.Tooltip.RoadEngineerPanel": "Engineer Toolkit öffnen/schließen",
+  "HoverColors.UI.Tooltip.RoadEngineerPanel": "Civil Engineer öffnen/schließen",
   "HoverColors.UI.Tooltip.GuidelineDashedThickness": "Breite von Strich- und Winkelhilfen. 1,0 = Standard; kleiner = dünner. Vorschau bleibt gleich.",
   "HoverColors.UI.Tooltip.ResetGuidelineDashedThickness": "Dicke gestrichelter Hilfslinien auf Spielstandard zurücksetzen.",
   "HoverColors.UI.Tooltip.OwnerSwatch": "Highlight des Eigentümer-/Hauptgebäudes.\nBeispiel Busdepot: Grün ist Spielstandard.",

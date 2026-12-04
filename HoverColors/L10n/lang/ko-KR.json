@@ -23,7 +23,7 @@
   "HoverColors.UI.Tooltip.ExtractorBorderThickness": "채굴 구역 경계선 두께. 1.0 = 기본, 낮추면 얇아짐. 점은 그대로.",
   "HoverColors.UI.Tooltip.ResetExtractorBorderThickness": "채취 구역 테두리 두께를 게임 기본값으로 복원합니다.",
   "HoverColors.UI.Tooltip.AngleArcColor": "각도 호와 직각 표시의 색상. 안내선 불투명도를 따릅니다.",
-  "HoverColors.UI.Tooltip.RoadEngineerPanel": "Engineer Toolkit 열기/닫기",
+  "HoverColors.UI.Tooltip.RoadEngineerPanel": "Civil Engineer 열기/닫기",
   "HoverColors.UI.Tooltip.GuidelineDashedThickness": "점선과 각도 안내선 두께. 1.0 = 기본, 낮추면 얇아짐. 도로 미리보기는 그대로.",
   "HoverColors.UI.Tooltip.ResetGuidelineDashedThickness": "점선 가이드 두께를 게임 기본값으로 복원합니다.",
   "HoverColors.UI.Tooltip.OwnerSwatch": "소유자/상위 건물 강조 색.\n예: 버스 차고지. 초록색이 게임 기본.",

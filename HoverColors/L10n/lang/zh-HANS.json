@@ -23,7 +23,7 @@
   "HoverColors.UI.Tooltip.ExtractorBorderThickness": "采掘区边框粗细。1.0 = 游戏默认；调低变细，连接点不变。",
   "HoverColors.UI.Tooltip.ResetExtractorBorderThickness": "将采掘区边框粗细恢复为游戏默认值。",
   "HoverColors.UI.Tooltip.AngleArcColor": "角度弧线和直角标记的颜色，沿用辅助线不透明度。",
-  "HoverColors.UI.Tooltip.RoadEngineerPanel": "打开/关闭 Engineer Toolkit",
+  "HoverColors.UI.Tooltip.RoadEngineerPanel": "打开/关闭 Civil Engineer",
   "HoverColors.UI.Tooltip.GuidelineDashedThickness": "虚线和角度辅助线粗细。1.0 = 默认；调低变细，不影响道路预览。",
   "HoverColors.UI.Tooltip.ResetGuidelineDashedThickness": "将虚线引导线粗细恢复为游戏默认值。",
   "HoverColors.UI.Tooltip.OwnerSwatch": "所属/父级建筑高亮。\n例如公交车库。绿色 = 游戏默认。",

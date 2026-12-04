@@ -23,7 +23,7 @@
         <Nullable>enable</Nullable>
 
         <!-- Versioning: single source of truth -->
-        <Version>1.5.1</Version>
+        <Version>1.5.2</Version>
 		<GameVersion>1.7.*</GameVersion>
 
         <AssemblyVersion>$(Version).0</AssemblyVersion>

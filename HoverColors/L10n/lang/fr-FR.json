@@ -23,7 +23,7 @@
   "HoverColors.UI.Tooltip.ExtractorBorderThickness": "Bord de zone d'extraction. 1,0 = jeu ; plus bas = plus fin. Points inchangés.",
   "HoverColors.UI.Tooltip.ResetExtractorBorderThickness": "Rétablir l’épaisseur des bords d’extraction par défaut.",
   "HoverColors.UI.Tooltip.AngleArcColor": "Couleur des arcs et repères d’angle droit. Suit l’opacité des repères.",
-  "HoverColors.UI.Tooltip.RoadEngineerPanel": "Ouvrir/fermer Engineer Toolkit",
+  "HoverColors.UI.Tooltip.RoadEngineerPanel": "Ouvrir/fermer Civil Engineer",
   "HoverColors.UI.Tooltip.GuidelineDashedThickness": "Épaisseur des tirets et repères d'angle. 1,0 = jeu ; plus bas = plus fin. Aperçu inchangé.",
   "HoverColors.UI.Tooltip.ResetGuidelineDashedThickness": "Rétablir l’épaisseur des guides en pointillés par défaut.",
   "HoverColors.UI.Tooltip.OwnerSwatch": "Surbrillance du bâtiment propriétaire/parent.\nExemple : dépôt de bus. Vert = valeur du jeu.",

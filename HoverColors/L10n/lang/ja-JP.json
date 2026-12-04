@@ -23,7 +23,7 @@
   "HoverColors.UI.Tooltip.ExtractorBorderThickness": "採掘エリアの境界線。1.0＝標準、下げると細くなります。点は変更なし。",
   "HoverColors.UI.Tooltip.ResetExtractorBorderThickness": "採取区域の境界線の太さをゲーム既定値に戻す。",
   "HoverColors.UI.Tooltip.AngleArcColor": "角度の弧と直角マークの色。ガイド線の不透明度に従います。",
-  "HoverColors.UI.Tooltip.RoadEngineerPanel": "Engineer Toolkit を開く／閉じる",
+  "HoverColors.UI.Tooltip.RoadEngineerPanel": "Civil Engineer を開く／閉じる",
   "HoverColors.UI.Tooltip.GuidelineDashedThickness": "破線と角度ガイドの太さ。1.0＝標準、下げると細くなります。道路プレビューは変更なし。",
   "HoverColors.UI.Tooltip.ResetGuidelineDashedThickness": "破線ガイドの太さをゲーム既定値に戻す。",
   "HoverColors.UI.Tooltip.OwnerSwatch": "所有/親建物のハイライト。\n例: バス車庫。緑がゲーム既定。",
