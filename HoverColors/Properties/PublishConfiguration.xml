@@ -147,7 +147,7 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <ChangeLog>
 - Updated for 1.7.0 game version
 - Update for new Civil Engineer mod integration and new Protractor icon tooltip
-    - Hover Colors (HC) can run independent from Civil Engineer, but Civil Engineer requires HC for its colors and formatting.
+- Hover Colors (HC) can run independent from Civil Engineer, but Civil Engineer requires HC for its colors and formatting.
 - Updated all translations
 
 </ChangeLog>
