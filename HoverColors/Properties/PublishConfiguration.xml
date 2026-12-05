@@ -145,7 +145,11 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- Update the optional Civil Engineer integration and protractor tooltip in all 15 languages.
+- Updated for 1.7.0 game version
+- Update for new Civil Engineer mod integration and new Protractor icon tooltip
+    - Hover Colors (HC) can run independent from Civil Engineer, but Civil Engineer requires HC for its colors and formatting.
+- Updated all translations
+
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />
