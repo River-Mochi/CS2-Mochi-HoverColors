@@ -177,6 +177,8 @@ export const MochiPanelActionBar = ({
                         variant="icon"
                         onSelect={handleToggleSurfaceToolAreas}
                         focusKey={focusDisabled}
+                        aria-label={text.tooltipSurfaceToggle}
+                        aria-pressed={surfaceToolAreasSuppressed}
                     >
                         <AreaToolIcon src="Media/Game/Icons/SurfaceAreaTool.svg" fallbackSrc={surfaceIconFallback} className={`${styles.controlIcon} ${styles.idleIcon}`} />
                     </Button>
@@ -220,6 +222,8 @@ export const MochiPanelActionBar = ({
                         variant="icon"
                         onSelect={handleToggleSpecializedIndustryAreas}
                         focusKey={focusDisabled}
+                        aria-label={text.tooltipSpecializedIndustryToggle}
+                        aria-pressed={specializedIndustryAreasSuppressed}
                     >
                         <AreaToolIcon src="Media/Game/Icons/LotTool.svg" fallbackSrc={extractorIconFallback} className={`${styles.controlIcon} ${styles.idleIcon}`} />
                     </Button>

@@ -548,26 +548,8 @@
     pointer-events: none;
 }
 
-.engineerPanelOpen,
-.panelDarker .engineerPanelOpen {
-    background-color: rgba(42, 92, 110, 0.80) !important;
-    border-top-color: rgba(117, 219, 231, 0.85) !important;
-    border-right-color: rgba(117, 219, 231, 0.85) !important;
-    border-bottom-color: rgba(117, 219, 231, 0.85) !important;
-    border-left-color: rgba(117, 219, 231, 0.85) !important;
-}
-
 .engineerPanelOpen .angleTooltipIcon {
     opacity: 1;
-}
-
-.engineerPanelOpen:hover,
-.panelDarker .engineerPanelOpen:hover {
-    background-color: rgba(65, 104, 123, 0.85) !important;
-    border-top-color: #cdefff !important;
-    border-right-color: #cdefff !important;
-    border-bottom-color: #cdefff !important;
-    border-left-color: #cdefff !important;
 }
 
 .dashedThicknessCaption {
