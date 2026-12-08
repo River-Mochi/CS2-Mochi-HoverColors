@@ -8,13 +8,13 @@
 
 @use "./panel/styles/presetButtons";
 @use "./panel/styles/dragGrip";
-@use "./panel/styles/activeIndicators";
 @use "./panel/styles/swatches";
 @use "./panel/styles/sliders";
 @use "./panel/styles/actionBar";
 @use "./panel/styles/districtMenu";
 @use "./panel/styles/mapBoundaryMenu";
 @use "./panel/styles/panelDarker";
+@use "./panel/styles/activeIndicators";
 
 // Position comes from inline left/top now (the game panel measures its launcher; the Editor panel
 // uses the fixed corner below), because this element is mounted at a UI root instead of inside the
@@ -530,15 +530,15 @@
     flex-basis: 28rem;
     margin-left: 8rem;
     margin-right: 2rem;
-    transform-origin: center center;
-    transition-property: transform;
-    transition-duration: 120ms;
-    transition-timing-function: ease-out;
-    transition-delay: 0ms;
+    box-sizing: border-box;
+    border-top-width: 2rem;
+    border-right-width: 2rem;
+    border-bottom-width: 2rem;
+    border-left-width: 2rem;
 }
 
-.angleTooltipButton:hover {
-    transform: scale(1.08);
+.angleTooltipButton:hover .angleTooltipIcon {
+    transform: scale(1.06);
 }
 
 .angleTooltipIcon {

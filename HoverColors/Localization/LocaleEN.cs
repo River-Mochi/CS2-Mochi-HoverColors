@@ -86,6 +86,10 @@ namespace HoverColors
                 },
 
                 // Panel style
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.BoostInvisibleNetworks)), "▪ Stronger invisible network markers" },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.BoostInvisibleNetworks)),
+                    "Makes revealed invisible roads and paths easier to see. In the city panel, use the dashed network icon under **Areas** to show or hide them." },
+
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Pick dark or glass panel" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
                     "**Dark (Vanilla)** uses the game's own panel surface.\n" +

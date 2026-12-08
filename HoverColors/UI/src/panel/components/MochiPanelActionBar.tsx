@@ -10,6 +10,7 @@
 // Purpose: Surface boundary controls, area fill toggles, and the District color menu.
 
 import React from "react";
+import { trigger, useValue } from "cs2/api";
 import { Button } from "cs2/ui";
 import { Color } from "cs2/bindings";
 import { SideTooltip } from "../tooltip/SideTooltip";
@@ -18,10 +19,13 @@ import { PanelSectionToggle } from "./MochiPanelPieces";
 import { compactSwatchStyle, holdBarStyle } from "../helpers/MochiPanelColorUtils";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { MapBoundaryControls } from "./MapBoundaryControls";
+import { CHANNEL, invisibleNetworkVisibility$ } from "../bindings/MochiPanelBindings";
 import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
 import extractorIconFallback from "../../../images/LotTool-game.svg";
 import districtIconFallback from "../../../images/Districts.svg";
 import outlineThicknessIconSrc from "../../../images/outline-thickness.svg";
+import invisibleNetworksOffIcon from "../../../images/asl-invisible-dashed-loop-muted.svg";
+import invisibleNetworksOnIcon from "../../../images/asl-invisible-dashed-loop-no-transform.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
 // Prefer the installed game artwork so icons follow vanilla UI updates.
@@ -48,6 +52,7 @@ type ColorFieldComponent = React.ComponentType<any>;
 type PanelText = ReturnType<typeof useMochiPanelText>;
 
 interface MochiPanelActionBarProps {
+    editorMode: boolean;
     text: PanelText;
     tt: TooltipFn;
     ColorField: ColorFieldComponent;
@@ -93,6 +98,7 @@ interface MochiPanelActionBarProps {
 }
 
 export const MochiPanelActionBar = ({
+    editorMode,
     text,
     tt,
     ColorField,
@@ -131,6 +137,13 @@ export const MochiPanelActionBar = ({
     handleDistrictColorChange,
     handleResetDistrict,
 }: MochiPanelActionBarProps) => {
+    const invisibleNetworkVisibility = useValue(invisibleNetworkVisibility$);
+    const invisibleNetworksVisible = invisibleNetworkVisibility !== 0;
+    const invisibleNetworksBoosted = invisibleNetworkVisibility === 2;
+    const invisibleNetworksLabel = invisibleNetworksBoosted
+        ? text.ariaInvisibleNetworksStronger
+        : invisibleNetworksVisible ? text.ariaInvisibleNetworksVanilla : text.ariaInvisibleNetworksHidden;
+
     const districtShellStyle = React.useCallback(
         (color: Color, hovered: boolean) => compactSwatchStyle(color, hovered, useDarkerPanel),
         [useDarkerPanel],
@@ -241,6 +254,19 @@ export const MochiPanelActionBar = ({
                     onOpen={onMapOpen}
                     onPickerOpenChange={onMapPickerOpenChange}
                 />
+                {!editorMode && (
+                    <SideTooltip tooltip={tt(text.tooltipInvisibleNetworks)} side="below">
+                        <Button
+                            className={`${styles.actionButton} ${styles.surfaceButton} ${styles.invisibleNetworksButton} ${invisibleNetworksBoosted ? styles.invisibleNetworksBoosted : ""}`}
+                            variant="icon"
+                            focusKey={focusDisabled}
+                            aria-label={invisibleNetworksLabel}
+                            onSelect={() => trigger(CHANNEL, "CycleInvisibleNetworkVisibility")}
+                        >
+                            <img src={invisibleNetworksVisible ? invisibleNetworksOnIcon : invisibleNetworksOffIcon} className={styles.controlIcon} alt="" />
+                        </Button>
+                    </SideTooltip>
+                )}
                 <div className={styles.districtActionSpacer} />
                 <div className={styles.districtActionLauncher}>
                     <SideTooltip tooltip={tt(text.tooltipDistrictColors)} side="below">

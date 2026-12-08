@@ -14,35 +14,27 @@
 //   - Bar = active/toggle ON state.
 //   - Dot = selected preset slot.
 
-.surfaceButtonActive::before,
-.engineerPanelOpen::before {
-    content: "";
-    position: absolute;
-    top: -1rem;
-    right: -1rem;
-    bottom: -1rem;
-    left: -1rem;
-    border-top-width: 2rem;
-    border-top-style: solid;
-    border-top-color: #54d7ff;
-    border-right-width: 2rem;
-    border-right-style: solid;
-    border-right-color: #54d7ff;
-    border-bottom-width: 2rem;
-    border-bottom-style: solid;
-    border-bottom-color: #54d7ff;
-    border-left-width: 2rem;
-    border-left-style: solid;
-    border-left-color: #54d7ff;
-    border-top-left-radius: 4rem;
-    border-top-right-radius: 4rem;
-    border-bottom-right-radius: 4rem;
-    border-bottom-left-radius: 4rem;
-    pointer-events: none;
+@mixin activeRing($color) {
+    border-top-color: $color !important;
+    border-right-color: $color !important;
+    border-bottom-color: $color !important;
+    border-left-color: $color !important;
+    box-shadow: none !important;
+}
+
+.actionButton.surfaceButtonActive,
+.panelDarker .actionButton.surfaceButtonActive {
+    @include activeRing(rgba(84, 215, 255, 0.83));
+}
+
+.actionButton.engineerPanelOpen,
+.panelDarker .actionButton.engineerPanelOpen {
+    @include activeRing(#54d7ff);
 }
 
 .vanillaActiveButton::after,
-.surfaceButtonActive::after {
+.surfaceButtonActive::after,
+.invisibleNetworksBoosted::after {
     content: "";
     position: absolute;
     left: 5rem;

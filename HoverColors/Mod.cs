@@ -128,6 +128,9 @@ namespace HoverColors
             updateSystem.UpdateAt<AreaToolOverlaySystem>(
                 SystemUpdatePhase.Rendering);
 
+            updateSystem.UpdateBefore<InvisibleNetworkVisibilitySystem, OverlayRenderSystem>(
+                SystemUpdatePhase.Rendering);
+
             world.GetOrCreateSystemManaged<DistrictColorSystem>();
             // Publish the color and Updated signal just before vanilla consumes them.
             updateSystem.UpdateBefore<DistrictColorSystem, AreaBufferSystem>(

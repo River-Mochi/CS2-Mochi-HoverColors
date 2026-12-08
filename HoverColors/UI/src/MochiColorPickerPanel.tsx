@@ -824,6 +824,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                     {!panelCollapsed && (
                         <>
                             <MochiPanelActionBar
+                                editorMode={editorMode}
                                 text={text}
                                 tt={tt}
                                 ColorField={ColorField}

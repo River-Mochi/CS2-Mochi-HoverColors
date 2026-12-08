@@ -118,6 +118,7 @@ namespace HoverColors.UI
             RegisterTriggerBindings();
             RegisterMapBoundaryTriggerBindings();
             RegisterHoverToggleBindings();  // Behavior: toggle Outlines all off, only click object shows it.
+            RegisterInvisibleNetworkVisibility();
 
             // If this appears but no frontend "registrar-start" follows, the C# bridge
             // loaded successfully and failure is on the UI/TypeScript side.
@@ -348,6 +349,7 @@ namespace HoverColors.UI
             UpdateIfChanged(m_SpecializedIndustryAreasSuppressedBinding, AreaToolOverlaySystem.SuppressSpecializedIndustryToolAreas);
             UpdateIfChanged(m_VanillaOutlineActiveBinding, IsVanillaOutlineActive());
             SyncHoverToggleBinding();
+            SyncInvisibleNetworkVisibility();
 
             // Preset stored colors + active flags
             GetPresetBindingValues(settings, 1, out float syncP1R, out float syncP1G, out float syncP1B, out float syncP1A, out float syncP1FillA);

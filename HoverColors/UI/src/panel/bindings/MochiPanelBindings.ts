@@ -98,6 +98,7 @@ export const panelTooltipsEnabled$ = bindValue<boolean>(CHANNEL, "PanelTooltipsE
 export const panelCollapsed$ = bindValue<boolean>(CHANNEL, "PanelCollapsed", false);
 export const guidelinesExpanded$ = bindValue<boolean>(CHANNEL, "GuidelinesExpanded", true);
 export const areasExpanded$ = bindValue<boolean>(CHANNEL, "AreasExpanded", true);
+export const invisibleNetworkVisibility$ = bindValue<number>(CHANNEL, "InvisibleNetworkVisibility", 0);
 export const panelPositionSet$ = bindValue<boolean>(CHANNEL, "PanelPositionSet", false);
 export const panelPositionX$ = bindValue<number>(CHANNEL, "PanelPositionX", 0);
 export const panelPositionY$ = bindValue<number>(CHANNEL, "PanelPositionY", 0);

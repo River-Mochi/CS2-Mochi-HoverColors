@@ -609,6 +609,9 @@ namespace HoverColors
         [SettingsUISection(Actions, kToolColors)]
         public bool UseCustomColorsForNetLanes { get; set; }
 
+        [SettingsUISection(Actions, kToolColors)]
+        public bool BoostInvisibleNetworks { get; set; }
+
         // -----------------------------------------------------------------------
         // Actions tab — Panel readability and help
         // -----------------------------------------------------------------------
