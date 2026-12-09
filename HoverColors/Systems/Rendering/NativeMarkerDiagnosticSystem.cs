@@ -64,7 +64,7 @@ namespace HoverColors.Systems
                 return;
             }
 
-            float now = Time.realtimeSinceStartup;
+            float now = UnityEngine.Time.realtimeSinceStartup;
             if (m_NextCapture < 0f)
             {
                 m_NextCapture = now + 10f;
