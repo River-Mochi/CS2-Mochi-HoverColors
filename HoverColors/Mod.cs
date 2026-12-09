@@ -128,8 +128,18 @@ namespace HoverColors
             updateSystem.UpdateAt<AreaToolOverlaySystem>(
                 SystemUpdatePhase.Rendering);
 
-            updateSystem.UpdateBefore<InvisibleNetworkVisibilitySystem, OverlayRenderSystem>(
-                SystemUpdatePhase.Rendering);
+            if (NativeMarkerDiagnosticSystem.Requested)
+            {
+                // Observe only vanilla marker rendering during the opt-in investigation.
+                updateSystem.UpdateAfter<NativeMarkerDiagnosticSystem, BatchManagerSystem>(
+                    SystemUpdatePhase.Rendering);
+                s_Log.Info("[NativeMarkers] Diagnostic armed. Three captures, ten seconds apart, begin after markers are visible in a city. The existing boost overlay is not registered for this diagnostic run.");
+            }
+            else
+            {
+                updateSystem.UpdateBefore<InvisibleNetworkVisibilitySystem, OverlayRenderSystem>(
+                    SystemUpdatePhase.Rendering);
+            }
 
             world.GetOrCreateSystemManaged<DistrictColorSystem>();
             // Publish the color and Updated signal just before vanilla consumes them.
