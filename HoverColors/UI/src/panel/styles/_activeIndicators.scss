@@ -10,40 +10,40 @@
 // Purpose: Active rings and toggle indicators for compact panel buttons.
 //
 // Visual language:
-//   - Ring = preview fill hidden or Civil Engineer panel open.
+//   - Ring = active override or Civil Engineer panel open.
 //   - Bar = active/toggle ON state.
 //   - Dot = selected preset slot.
 
 @mixin activeRing($color) {
-    border-top-color: $color !important;
-    border-right-color: $color !important;
-    border-bottom-color: $color !important;
-    border-left-color: $color !important;
-    box-shadow: none !important;
+  border-top-color: $color !important;
+  border-right-color: $color !important;
+  border-bottom-color: $color !important;
+  border-left-color: $color !important;
+  box-shadow: none !important;
 }
 
 .actionButton.surfaceButtonActive,
-.panelDarker .actionButton.surfaceButtonActive {
-    @include activeRing(rgba(84, 215, 255, 0.83));
-}
-
+.panelDarker .actionButton.surfaceButtonActive,
 .actionButton.engineerPanelOpen,
-.panelDarker .actionButton.engineerPanelOpen {
-    @include activeRing(#54d7ff);
+.panelDarker .actionButton.engineerPanelOpen,
+.actionButton.invisibleNetworksBoosted,
+.panelDarker .actionButton.invisibleNetworksBoosted {
+  @include activeRing(#54d7ff);
 }
 
 .vanillaActiveButton::after,
 .surfaceButtonActive::after,
-.invisibleNetworksBoosted::after {
-    content: "";
-    position: absolute;
-    left: 5rem;
-    right: 5rem;
-    bottom: 2rem;
-    height: 2.5rem;
-    border-top-left-radius: 2rem;
-    border-top-right-radius: 2rem;
-    border-bottom-right-radius: 2rem;
-    border-bottom-left-radius: 2rem;
-    background-color: rgba(84, 215, 255, 0.68) !important;
+.invisibleNetworksVisible::after {
+  content: "";
+  position: absolute;
+  left: 5rem;
+  right: 5rem;
+  bottom: 2rem;
+  height: 2.5rem;
+  border-top-left-radius: 2rem;
+  border-top-right-radius: 2rem;
+  border-bottom-right-radius: 2rem;
+  border-bottom-left-radius: 2rem;
+  background-color: rgba(84, 215, 255, 0.68) !important;
 }
+
