@@ -23,6 +23,7 @@ namespace HoverColors.UI
         private RenderingSystem m_MarkerRenderingSystem = null!;
         private ToolSystem m_MarkerToolSystem = null!;
         private ValueBinding<int> m_InvisibleNetworkVisibilityBinding = null!;
+        private ValueBinding<int> m_InvisibleNetworkIntensityBinding = null!;
 
         private void RegisterInvisibleNetworkVisibility()
         {
@@ -31,6 +32,8 @@ namespace HoverColors.UI
             m_InvisibleNetworkVisibilityBinding =
                 AddValueBinding("InvisibleNetworkVisibility", GetInvisibleNetworkVisibility());
             AddBinding(new TriggerBinding(Mod.ModId, "ToggleInvisibleNetworkVisibility", ToggleInvisibleNetworkVisibility));
+            m_InvisibleNetworkIntensityBinding = AddValueBinding("InvisibleNetworkIntensityPercent", GetInvisibleNetworkIntensity());
+            AddBinding(new TriggerBinding<int>(Mod.ModId, "SetInvisibleNetworkIntensity", SetInvisibleNetworkIntensity));
         }
 
         private int GetInvisibleNetworkVisibility()
@@ -40,7 +43,7 @@ namespace HoverColors.UI
                 return kInvisibleNetworksHidden;
             }
 
-            return Mod.Settings?.BoostInvisibleNetworks == true
+            return GetInvisibleNetworkIntensity() > 50
                 ? kInvisibleNetworksStronger
                 : kInvisibleNetworksVanilla;
         }
@@ -48,6 +51,25 @@ namespace HoverColors.UI
         private void SyncInvisibleNetworkVisibility()
         {
             UpdateIfChanged(m_InvisibleNetworkVisibilityBinding, GetInvisibleNetworkVisibility());
+            UpdateIfChanged(m_InvisibleNetworkIntensityBinding, GetInvisibleNetworkIntensity());
+        }
+
+        private static int GetInvisibleNetworkIntensity()
+        {
+            return System.Math.Max(50, System.Math.Min(100, Mod.Settings?.InvisibleNetworkIntensityPercent ?? 50));
+        }
+
+        private void SetInvisibleNetworkIntensity(int value)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || !m_MarkerToolSystem.actionMode.IsGame()) return;
+            int intensity = System.Math.Max(50, System.Math.Min(100, value));
+            if (settings.InvisibleNetworkIntensityPercent != intensity)
+            {
+                settings.InvisibleNetworkIntensityPercent = intensity;
+                settings.ApplyAndSave();
+            }
+            SyncInvisibleNetworkVisibility();
         }
 
         private void ToggleInvisibleNetworkVisibility()
