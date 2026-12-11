@@ -128,7 +128,11 @@ namespace HoverColors
             updateSystem.UpdateAt<AreaToolOverlaySystem>(
                 SystemUpdatePhase.Rendering);
 
-            if (NativeMarkerDiagnosticSystem.Requested)
+            if (NativeMarkerIntensityExperiment.Requested)
+            {
+                updateSystem.UpdateAfter<NativeMarkerIntensityExperiment, BatchManagerSystem>(SystemUpdatePhase.Rendering);
+            }
+            else if (NativeMarkerDiagnosticSystem.Requested)
             {
                 // Observe only vanilla marker rendering during the opt-in investigation.
                 updateSystem.UpdateAfter<NativeMarkerDiagnosticSystem, BatchManagerSystem>(
@@ -160,6 +164,8 @@ namespace HoverColors
 
         public void OnDispose()
         {
+            try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<NativeMarkerIntensityExperiment>()?.Restore(); }
+            catch (System.Exception ex) { s_Log.Warn($"[NativeMarkerAB] Teardown restoration failed: {ex}"); }
             // Hand the original boundary prefab back when disabling in a live city.
             // The game world may already be disposed during application shutdown.
             try
