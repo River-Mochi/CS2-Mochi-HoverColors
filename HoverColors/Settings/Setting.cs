@@ -609,8 +609,12 @@ namespace HoverColors
         [SettingsUISection(Actions, kToolColors)]
         public bool UseCustomColorsForNetLanes { get; set; }
 
-        [SettingsUISection(Actions, kToolColors)]
+        // Legacy experimental overlay preference; retained for settings compatibility.
+        [SettingsUIHidden]
         public bool BoostInvisibleNetworks { get; set; }
+
+        [SettingsUIHidden]
+        public int InvisibleNetworkIntensityPercent { get; set; } = 50;
 
         // -----------------------------------------------------------------------
         // Actions tab — Panel readability and help
