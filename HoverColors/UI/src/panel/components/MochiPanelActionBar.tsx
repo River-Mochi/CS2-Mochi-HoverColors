@@ -19,7 +19,7 @@ import { PanelSectionToggle } from "./MochiPanelPieces";
 import { compactSwatchStyle, holdBarStyle } from "../helpers/MochiPanelColorUtils";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { MapBoundaryControls } from "./MapBoundaryControls";
-import { CHANNEL, invisibleNetworkVisibility$ } from "../bindings/MochiPanelBindings";
+import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$ } from "../bindings/MochiPanelBindings";
 import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
 import extractorIconFallback from "../../../images/LotTool-game.svg";
 import districtIconFallback from "../../../images/Districts.svg";
@@ -138,6 +138,20 @@ export const MochiPanelActionBar = ({
     handleResetDistrict,
 }: MochiPanelActionBarProps) => {
     const invisibleNetworkVisibility = useValue(invisibleNetworkVisibility$);
+    const invisibleNetworkIntensity = useValue(invisibleNetworkIntensity$);
+    const [intensityOpen, setIntensityOpen] = React.useState(false);
+    const intensityRef = React.useRef<HTMLDivElement>(null);
+    React.useEffect(() => {
+        if (!intensityOpen) return;
+        const closeOutside = (event: MouseEvent) => {
+            if (!intensityRef.current?.contains(event.target as Node)) setIntensityOpen(false);
+        };
+        document.addEventListener("mousedown", closeOutside);
+        return () => document.removeEventListener("mousedown", closeOutside);
+    }, [intensityOpen]);
+    React.useEffect(() => {
+        if (!areasExpanded || editorMode || districtMenuOpen) setIntensityOpen(false);
+    }, [areasExpanded, editorMode, districtMenuOpen]);
     const invisibleNetworksVisible = invisibleNetworkVisibility !== 0;
     const invisibleNetworksBoosted = invisibleNetworkVisibility === 2;
     const invisibleNetworksLabel = invisibleNetworksBoosted
@@ -255,6 +269,7 @@ export const MochiPanelActionBar = ({
                     onPickerOpenChange={onMapPickerOpenChange}
                 />
                 {!editorMode && (
+                    <div ref={intensityRef} className={styles.invisibleNetworkSplit}>
                     <SideTooltip tooltip={tt(text.tooltipInvisibleNetworks)} side="below">
                         <Button
                             className={`${styles.actionButton} ${styles.surfaceButton} ${styles.invisibleNetworksButton} ${invisibleNetworksVisible ? styles.invisibleNetworksVisible : ""} ${invisibleNetworksBoosted ? styles.invisibleNetworksBoosted : ""}`}
@@ -267,6 +282,30 @@ export const MochiPanelActionBar = ({
                             <img src={invisibleNetworksVisible ? invisibleNetworksOnIcon : invisibleNetworksOffIcon} className={styles.controlIcon} alt="" />
                         </Button>
                     </SideTooltip>
+                    <SideTooltip tooltip={tt(text.invisibleNetworkIntensity)} side="below">
+                        <Button className={`${styles.actionButton} ${styles.invisibleNetworkArrow}`}
+                            variant="icon" focusKey={focusDisabled}
+                            aria-label={text.invisibleNetworkIntensity} aria-expanded={intensityOpen}
+                            onSelect={() => setIntensityOpen(open => !open)}>
+                            {intensityOpen ? "▴" : "▾"}
+                        </Button>
+                    </SideTooltip>
+                    {intensityOpen && (
+                        <div className={styles.invisibleNetworkIntensityMenu}>
+                            <div className={styles.invisibleNetworkIntensityHeader}>
+                                <span>{text.invisibleNetworkIntensity}</span>
+                                <span>{invisibleNetworkIntensity}%</span>
+                                <Button className={styles.actionButton} focusKey={focusDisabled}
+                                    aria-label={text.invisibleNetworkIntensityReset}
+                                    onSelect={() => trigger(CHANNEL, "SetInvisibleNetworkIntensity", 50)}>↺</Button>
+                            </div>
+                            <MochiSlider value={invisibleNetworkIntensity} start={50} end={100} step={5}
+                                gamepadStep={5} focusKey={focusDisabled}
+                                onChange={(value: number) => trigger(CHANNEL, "SetInvisibleNetworkIntensity", Math.round(value))} />
+                            <span className={styles.invisibleNetworkIntensityPending}>{text.invisibleNetworkIntensityPending}</span>
+                        </div>
+                    )}
+                    </div>
                 )}
                 <div className={styles.districtActionSpacer} />
                 <div className={styles.districtActionLauncher}>
