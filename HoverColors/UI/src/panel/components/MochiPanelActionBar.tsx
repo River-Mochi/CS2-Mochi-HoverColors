@@ -24,8 +24,8 @@ import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
 import extractorIconFallback from "../../../images/LotTool-game.svg";
 import districtIconFallback from "../../../images/Districts.svg";
 import outlineThicknessIconSrc from "../../../images/outline-thickness.svg";
-import invisibleNetworksOffIcon from "../../../images/asl-invisible-dashed-loop-muted.svg";
-import invisibleNetworksOnIcon from "../../../images/asl-invisible-dashed-loop-no-transform.svg";
+import invisibleNetworksOffIcon from "../../../images/invisible-network-muted.svg";
+import invisibleNetworksOnIcon from "../../../images/invisible-network-bright.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
 // Prefer the installed game artwork so icons follow vanilla UI updates.
@@ -257,11 +257,12 @@ export const MochiPanelActionBar = ({
                 {!editorMode && (
                     <SideTooltip tooltip={tt(text.tooltipInvisibleNetworks)} side="below">
                         <Button
-                            className={`${styles.actionButton} ${styles.surfaceButton} ${styles.invisibleNetworksButton} ${invisibleNetworksBoosted ? styles.invisibleNetworksBoosted : ""}`}
+                            className={`${styles.actionButton} ${styles.surfaceButton} ${styles.invisibleNetworksButton} ${invisibleNetworksVisible ? styles.invisibleNetworksVisible : ""} ${invisibleNetworksBoosted ? styles.invisibleNetworksBoosted : ""}`}
                             variant="icon"
                             focusKey={focusDisabled}
                             aria-label={invisibleNetworksLabel}
-                            onSelect={() => trigger(CHANNEL, "CycleInvisibleNetworkVisibility")}
+                            aria-pressed={invisibleNetworksVisible}
+                            onSelect={() => trigger(CHANNEL, "ToggleInvisibleNetworkVisibility")}
                         >
                             <img src={invisibleNetworksVisible ? invisibleNetworksOnIcon : invisibleNetworksOffIcon} className={styles.controlIcon} alt="" />
                         </Button>
