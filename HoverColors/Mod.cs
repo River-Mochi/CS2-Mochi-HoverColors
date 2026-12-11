@@ -139,11 +139,7 @@ namespace HoverColors
                     SystemUpdatePhase.Rendering);
                 s_Log.Info("[NativeMarkers] Diagnostic armed. Three captures, ten seconds apart, begin after markers are visible in a city. The existing boost overlay is not registered for this diagnostic run.");
             }
-            else
-            {
-                updateSystem.UpdateBefore<InvisibleNetworkVisibilitySystem, OverlayRenderSystem>(
-                    SystemUpdatePhase.Rendering);
-            }
+            // Native intensity is under investigation; do not register the old extra-curve overlay.
 
             world.GetOrCreateSystemManaged<DistrictColorSystem>();
             // Publish the color and Updated signal just before vanilla consumes them.
