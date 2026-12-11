@@ -30,7 +30,7 @@ namespace HoverColors.UI
             m_MarkerToolSystem = World.GetOrCreateSystemManaged<ToolSystem>();
             m_InvisibleNetworkVisibilityBinding =
                 AddValueBinding("InvisibleNetworkVisibility", GetInvisibleNetworkVisibility());
-            AddBinding(new TriggerBinding(Mod.ModId, "CycleInvisibleNetworkVisibility", CycleInvisibleNetworkVisibility));
+            AddBinding(new TriggerBinding(Mod.ModId, "ToggleInvisibleNetworkVisibility", ToggleInvisibleNetworkVisibility));
         }
 
         private int GetInvisibleNetworkVisibility()
@@ -50,7 +50,7 @@ namespace HoverColors.UI
             UpdateIfChanged(m_InvisibleNetworkVisibilityBinding, GetInvisibleNetworkVisibility());
         }
 
-        private void CycleInvisibleNetworkVisibility()
+        private void ToggleInvisibleNetworkVisibility()
         {
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null || !m_MarkerToolSystem.actionMode.IsGame())
@@ -58,17 +58,8 @@ namespace HoverColors.UI
                 return;
             }
 
-            int current = GetInvisibleNetworkVisibility();
-            m_MarkerRenderingSystem.markersVisible = current != kInvisibleNetworksStronger;
-
-            // Reveal uses the current Options preference. The next click in Vanilla boosts
-            // the markers, and hiding from Stronger returns this button to the start of its cycle.
-            if (current != kInvisibleNetworksHidden)
-            {
-                settings.BoostInvisibleNetworks = current == kInvisibleNetworksVanilla;
-                settings.ApplyAndSave();
-            }
-
+            // Visibility is independent of the intensity preference in Options.
+            m_MarkerRenderingSystem.markersVisible = !m_MarkerRenderingSystem.markersVisible;
             SyncInvisibleNetworkVisibility();
         }
     }
