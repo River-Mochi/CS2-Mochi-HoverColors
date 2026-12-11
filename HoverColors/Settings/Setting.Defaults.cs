@@ -156,6 +156,7 @@ namespace HoverColors
 
             PanelTooltipsEnabled = true;
             BoostInvisibleNetworks = false;
+            InvisibleNetworkIntensityPercent = 50;
             SurfaceToolAreasSuppressed = true;
             SpecializedIndustryAreasSuppressed = true;
             SpecializedIndustryAreasSuppressionInitialized = true;
