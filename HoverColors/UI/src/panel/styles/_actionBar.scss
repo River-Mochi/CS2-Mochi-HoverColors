@@ -123,8 +123,60 @@
     align-items: center;
 }
 
-.invisibleNetworksButton {
+.invisibleNetworkSplit {
+    position: relative;
+    display: flex;
+    align-items: center;
     margin-left: 6rem;
+    flex-shrink: 0;
+}
+
+.invisibleNetworksButton {
+    margin-left: 0;
+}
+
+.invisibleNetworkArrow {
+    width: 16rem;
+    min-width: 16rem;
+    margin-left: 1rem;
+}
+
+.invisibleNetworkIntensityMenu {
+    position: absolute;
+    bottom: 36rem;
+    left: 0;
+    width: 165rem;
+    display: flex;
+    flex-direction: column;
+    padding-top: 6rem;
+    padding-right: 8rem;
+    padding-bottom: 6rem;
+    padding-left: 8rem;
+    background-color: rgba(36, 54, 66, 0.98);
+    border-top-left-radius: 4rem;
+    border-top-right-radius: 4rem;
+    border-bottom-left-radius: 4rem;
+    border-bottom-right-radius: 4rem;
+    z-index: 20;
+}
+
+.invisibleNetworkIntensityHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12rem;
+    color: #ffffff;
+}
+
+.invisibleNetworkIntensityHeader .actionButton {
+    width: 22rem;
+    height: 22rem;
+}
+
+.invisibleNetworkIntensityPending {
+    margin-top: 5rem;
+    font-size: 10rem;
+    color: rgba(255, 255, 255, 0.8);
 }
 
 .panelDarker .districtActionsRow {
