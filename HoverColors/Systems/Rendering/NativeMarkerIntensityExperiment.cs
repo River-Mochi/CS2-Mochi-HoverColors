@@ -30,6 +30,8 @@ namespace HoverColors.Systems
         private float m_Next;
         private int m_Stage = -1;
         private int m_ReadbackStage = -1;
+        private int m_ReadyAttempts;
+        private readonly HashSet<int> m_SampledTextures = new HashSet<int>();
         private static readonly FieldInfo? s_BufferField = typeof(ManagedBatches<OptionalProperties>).GetField("m_GpuBuffer", BindingFlags.Instance | BindingFlags.NonPublic);
         private bool m_Finished;
 
@@ -43,26 +45,42 @@ namespace HoverColors.Systems
         {
             if (m_Finished || UnityEngine.Time.realtimeSinceStartup < m_Next) return;
             m_Next = UnityEngine.Time.realtimeSinceStartup + 2f;
-            if (m_Start < 0f)
-            {
-                if (!World.GetOrCreateSystemManaged<Game.Tools.ToolSystem>().actionMode.IsGame() || !World.GetOrCreateSystemManaged<RenderingSystem>().markersVisible) return;
-                m_Start = UnityEngine.Time.realtimeSinceStartup;
-            }
-            int stage = Math.Min(5, (int)((UnityEngine.Time.realtimeSinceStartup - m_Start) / 20f));
             try
             {
+                if (m_Start < 0f)
+                {
+                    if (!World.GetOrCreateSystemManaged<Game.Tools.ToolSystem>().actionMode.IsGame() || !World.GetOrCreateSystemManaged<RenderingSystem>().markersVisible) return;
+                    // Do not consume the visual comparison while only unused batches exist.
+                    // At most twelve readiness captures, ten seconds apart.
+                    if (CaptureGpu(-1) == 0)
+                    {
+                        m_Next = UnityEngine.Time.realtimeSinceStartup + 10f;
+                        if (++m_ReadyAttempts >= 12)
+                        {
+                            Mod.s_Log.Warn("[NativeMarkerAB] No sampleable target instances after 12 readiness checks; experiment cancelled without changing defaults. Restart required.");
+                            m_Finished = true;
+                            Enabled = false;
+                        }
+                        return;
+                    }
+                    m_Start = UnityEngine.Time.realtimeSinceStartup;
+                    Mod.s_Log.Info("[NativeMarkerAB] Target GPU readback submitted; starting 140-second comparison. Submission is not proof of readback success or on-screen visibility.");
+                }
+                int stage = Math.Min(7, (int)((UnityEngine.Time.realtimeSinceStartup - m_Start) / 20f));
                 if (stage != m_ReadbackStage && UnityEngine.Time.realtimeSinceStartup - m_Start - stage * 20f >= 6f)
                 {
                     m_ReadbackStage = stage;
                     CaptureGpu(stage);
                 }
-                int count = Apply(stage == 1 ? 0.1f : stage == 3 ? 1.9921875f : 1f, stage >= 4, stage == 2);
+                float multiplier = stage == 1 ? 1.9921875f : 1f;
+                float rgbMultiplier = stage == 3 ? 2f : stage == 5 ? 4f : 1f;
+                int count = Apply(multiplier, stage >= 6, rgbMultiplier);
                 if (stage != m_Stage)
                 {
-                    Mod.s_Log.Info($"[NativeMarkerAB] stage={stage}; multiplier={(stage == 1 ? 0.1f : stage == 3 ? 1.9921875f : 1f)}; red={stage == 2}; batches={count}. Stages: 0=baseline, 1=alpha 0.1, 2=red RGB original alpha, 3=alpha 1.9921875, 4=restored, 5=finished.");
+                    Mod.s_Log.Info($"[NativeMarkerAB] stage={stage}; alphaMultiplier={multiplier}; rgbMultiplier={rgbMultiplier}; colorSpace={QualitySettings.activeColorSpace}; batches={count}. Stages: 0=baseline, 1=high alpha, 2=baseline, 3=RGB x2, 4=baseline, 5=RGB x4, 6=restored, 7=finished. RGB stages preserve original alpha and GPU RGB ratios.");
                     m_Stage = stage;
                 }
-                if (stage == 5) { m_Finished = true; Enabled = false; }
+                if (stage == 7) { m_Finished = true; Enabled = false; }
             }
             catch (Exception ex)
             {
@@ -85,7 +103,7 @@ namespace HoverColors.Systems
             finally { base.OnDestroy(); }
         }
 
-        private int Apply(float multiplier, bool restore, bool red = false)
+        private int Apply(float multiplier, bool restore, float rgbMultiplier = 1f)
         {
             var groups = m_Manager.GetNativeBatchGroups(false, out var dependency);
             dependency.Complete();
@@ -112,8 +130,19 @@ namespace HoverColors.Systems
                     bool customColor = props != null && props.HasProperty(colorId);
                     Color previous = customColor ? props!.GetColor(colorId) : original;
                     Color adjusted = previous;
-                    adjusted.a *= multiplier;
-                    if (red) { adjusted.r = 1f; adjusted.g = 0f; adjusted.b = 0f; }
+                    if (rgbMultiplier != 1f)
+                    {
+                        // SetDefaults converts serialized colors to linear in a linear project.
+                        // Scale in GPU color space, then encode back for that conversion.
+                        // Do not clamp HDR components: that would change channel ratios.
+                        bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
+                        Color gpuColor = linear ? previous.linear : previous;
+                        gpuColor.r *= rgbMultiplier;
+                        gpuColor.g *= rgbMultiplier;
+                        gpuColor.b *= rgbMultiplier;
+                        adjusted = linear ? gpuColor.gamma : gpuColor;
+                    }
+                    adjusted.a = previous.a * multiplier;
                     colors["_BaseColor"] = adjusted;
                     BatchFlags flags = custom.sourceFlags;
                     if (!m_Manager.IsMotionVectorsEnabled()) flags &= ~BatchFlags.MotionVectors;
@@ -153,7 +182,7 @@ namespace HoverColors.Systems
             return count;
         }
 
-        private void CaptureGpu(int stage)
+        private int CaptureGpu(int stage)
         {
             // Read-only reflection is limited to locating the renderer's private buffer.
             // Addresses come from CURRENT native metadata, never a previous capture.
@@ -162,23 +191,32 @@ namespace HoverColors.Systems
             if (buffer == null || !SystemInfo.supportsAsyncGPUReadback)
             {
                 Mod.s_Log.Warn("[NativeMarkerAB] GPU readback unavailable; no GPU verification claimed.");
-                return;
+                return 0;
             }
             var groups = m_Manager.GetNativeBatchGroups(true, out var groupDependency);
             var instances = m_Manager.GetNativeBatchInstances(true, out var instanceDependency);
             groupDependency.Complete();
             instanceDependency.Complete();
             HashSet<string> sampled = new HashSet<string>();
+            int markerGroups = 0, activeInstances = 0, missingColor = 0, unmatchedInstances = 0, targetBatches = 0;
             int colorId = Shader.PropertyToID("_BaseColor");
             for (int group = 0; group < groups.GetGroupCount() && sampled.Count < 3; ++group)
             {
                 if (!groups.IsValidGroup(group)) continue;
                 GroupData data = groups.GetGroupData(group);
-                if (data.m_Layer != MeshLayer.Marker || data.m_MeshType != MeshType.Lane) continue;
+                if (data.m_Layer != MeshLayer.Marker) continue;
+                ++markerGroups;
                 int instanceCount = instances.GetInstanceCount(group);
+                activeInstances += instanceCount;
                 for (int batch = 0; batch < groups.GetBatchCount(group); ++batch)
                 {
                     var accessor = groups.GetBatchPropertyAccessor(group, batch);
+                    int managedIndex = groups.GetManagedBatchIndex(group, batch);
+                    if (managedIndex >= 0 && managed.GetBatch(managedIndex) is CustomBatch candidate && Target(candidate, data))
+                    {
+                        ++targetBatches;
+                        Mod.s_Log.Info($"[NativeMarkerAB Scan] stage={stage}; surface={candidate.sourceSurface.id.guid}; group={group}; type={data.m_MeshType}; instances={instanceCount}; properties={accessor.PropertyCount}; mergedChildren={groups.GetMergedGroupCount(group)}");
+                    }
                     uint size = 0;
                     uint address = 0;
                     bool found = false;
@@ -187,16 +225,16 @@ namespace HoverColors.Systems
                         MetadataValue metadata = accessor.GetMetaData(property, ref size);
                         if (metadata.NameID == colorId) { address = metadata.Value; found = true; break; }
                     }
-                    if (!found) continue;
+                    if (!found) { ++missingColor; continue; }
                     for (int instance = 0; instance < instanceCount && sampled.Count < 3; ++instance)
                     {
                         int sourceGroup = instances.GetMergedInstanceGroupIndex(group, instance);
                         if (sourceGroup < 0) sourceGroup = group;
                         if (!groups.IsValidGroup(sourceGroup) || batch >= groups.GetBatchCount(sourceGroup)) continue;
                         int slot = groups.GetManagedBatchIndex(sourceGroup, batch);
-                        if (slot < 0 || !(managed.GetBatch(slot) is CustomBatch source) || !Target(source, groups.GetGroupData(sourceGroup))) continue;
+                        if (slot < 0 || !(managed.GetBatch(slot) is CustomBatch source) || !Target(source, groups.GetGroupData(sourceGroup))) { ++unmatchedInstances; continue; }
                         string id = source.sourceSurface.id.guid.ToString();
-                        if (!sampled.Add(id)) continue;
+                        if (sampled.Contains(id)) continue;
                         bool perInstance = (address & 0x80000000u) != 0;
                         long offset = (address & 0x7fffffffu) + (perInstance ? instance * 16L : 0L);
                         if (offset + 16 > (long)buffer.count * buffer.stride || offset > int.MaxValue)
@@ -204,22 +242,72 @@ namespace HoverColors.Systems
                             Mod.s_Log.Warn("[NativeMarkerAB] Readback outside current buffer; skipped.");
                             continue;
                         }
-                        string label = $"stage={stage}; surface={id}; group={group}; sourceGroup={sourceGroup}; instance={instance}; perInstance={perInstance}";
+                        string label = $"stage={stage}; surface={id}; type={data.m_MeshType}; group={group}; sourceGroup={sourceGroup}; instance={instance}; perInstance={perInstance}";
                         AsyncGPUReadback.Request(buffer, 16, (int)offset, request =>
                         {
                             if (request.hasError) { Mod.s_Log.Warn($"[NativeMarkerAB GPU] {label}; readback failed"); return; }
                             var values = request.GetData<float>();
                             Mod.s_Log.Info($"[NativeMarkerAB GPU] {label}; actualLinearRGBA=({values[0]:R},{values[1]:R},{values[2]:R},{values[3]:R})");
                         });
+                        sampled.Add(id);
+                        CaptureRenderState(stage, id, source);
                     }
                 }
             }
-            Mod.s_Log.Info($"[NativeMarkerAB GPU] stage={stage}; sampledSurfaces={sampled.Count}/3. Readbacks describe the submitted allocation, not a later frame.");
+            Mod.s_Log.Info($"[NativeMarkerAB GPU] stage={stage}; submittedSurfaces={sampled.Count}/3; targetBatches={targetBatches}; markerGroups={markerGroups}; activeInstances={activeInstances}; batchesWithoutBaseColor={missingColor}; unmatchedInstances={unmatchedInstances}. Submitted requests are not completed readbacks or proof of visible pixels.");
+            return sampled.Count;
+        }
+
+        private void CaptureRenderState(int stage, string surface, CustomBatch batch)
+        {
+            Material material = batch.material;
+            var view = World.GetOrCreateSystemManaged<UndergroundViewSystem>();
+            string label = $"stage={stage}; surface={surface}; material={material.name}#{material.GetInstanceID()}";
+            Mod.s_Log.Info($"[NativeMarkerAB Path] {label}; shader={material.shader.name}; queue={material.renderQueue}; underground={view.undergroundOn}; tunnels={view.tunnelsOn}; markers={view.markersOn}; keywords={string.Join(",", material.shaderKeywords)}");
+            foreach (string property in new[] { "_SurfaceType", "_BlendMode", "_SrcBlend", "_DstBlend", "_AlphaSrcBlend", "_AlphaDstBlend", "_ZWrite", "_ZTestDepthEqualForOpaque", "_AlphaCutoffEnable", "_AlphaCutoff" })
+                if (material.HasProperty(property))
+                    Mod.s_Log.Info($"[NativeMarkerAB Path] {label}; {property}={material.GetFloat(property):R}");
+            for (int pass = 0; pass < material.passCount; ++pass)
+            {
+                string name = material.GetPassName(pass);
+                Mod.s_Log.Info($"[NativeMarkerAB Path] {label}; pass={name}; enabled={material.GetShaderPassEnabled(name)}");
+            }
+            // Record atlas coordinates without changing any existing custom properties.
+            var area = m_Manager.GetPropertyData(MaterialProperty.TextureArea);
+            if (batch.customProps != null && batch.customProps.HasProperty(area.m_NameID))
+                Mod.s_Log.Info($"[NativeMarkerAB Path] {label}; textureArea={batch.customProps.GetVector(area.m_NameID)}");
+            foreach (string property in material.GetTexturePropertyNames())
+            {
+                Texture texture = material.GetTexture(property);
+                if (texture == null) continue;
+                string textureLabel = $"{label}; property={property}; texture={texture.name}#{texture.GetInstanceID()}";
+                Mod.s_Log.Info($"[NativeMarkerAB Path] {textureLabel}; size={texture.width}x{texture.height}; format={texture.graphicsFormat}; mips={texture.mipmapCount}; filter={texture.filterMode}; wrap={texture.wrapModeU}/{texture.wrapModeV}; aniso={texture.anisoLevel}; mipBias={texture.mipMapBias}");
+                // Bounded read-only inspection, once per texture and at most three textures.
+                // Whole-texture extrema are not necessarily extrema of this surface's atlas region.
+                if (!(texture is Texture2D) || m_SampledTextures.Count >= 3 ||
+                    (long)texture.width * texture.height > 4194304 || !m_SampledTextures.Add(texture.GetInstanceID())) continue;
+                AsyncGPUReadback.Request(texture, 0, TextureFormat.RGBA32, request =>
+                {
+                    if (request.hasError) { Mod.s_Log.Warn($"[NativeMarkerAB Texture] {textureLabel}; readback failed"); return; }
+                    var pixels = request.GetData<Color32>();
+                    int min = 255, max = 0, nonzero = 0, aboveHalf = 0;
+                    for (int i = 0; i < pixels.Length; ++i)
+                    {
+                        int alpha = pixels[i].a;
+                        min = Math.Min(min, alpha);
+                        max = Math.Max(max, alpha);
+                        if (alpha > 0) ++nonzero;
+                        if (alpha > 128) ++aboveHalf;
+                    }
+                    Mod.s_Log.Info($"[NativeMarkerAB Texture] {textureLabel}; mip=0; wholeTextureAlphaBytes={min}..{max}; nonzero={nonzero}/{pixels.Length}; above128={aboveHalf}. RGBA32-converted readback; no texture writes.");
+                });
+            }
         }
 
         private static bool Target(CustomBatch batch, GroupData group)
         {
-            if (group.m_Layer != MeshLayer.Marker || group.m_MeshType != MeshType.Lane || batch.sourceSurface == null) return false;
+            // Exact surface IDs define the target; marker groups may be Lane or Net.
+            if (group.m_Layer != MeshLayer.Marker || batch.sourceSurface == null) return false;
             string id = batch.sourceSurface.id.guid.ToString();
             return id == "9aed088a95f5dc15c9d1cca97ef042ca" ||
                 id == "00802f839129f8356927165a502ea49a" ||
