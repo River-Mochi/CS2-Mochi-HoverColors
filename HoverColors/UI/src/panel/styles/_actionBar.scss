@@ -141,6 +141,18 @@
     margin-left: 1rem;
 }
 
+.invisibleNetworkArrowIcon {
+    width: 12rem;
+    height: 12rem;
+    pointer-events: none;
+}
+
+.invisibleNetworkResetIcon {
+    width: 16rem;
+    height: 16rem;
+    pointer-events: none;
+}
+
 .invisibleNetworkIntensityMenu {
     position: absolute;
     bottom: 36rem;
