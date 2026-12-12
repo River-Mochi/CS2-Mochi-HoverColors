@@ -26,6 +26,9 @@ import districtIconFallback from "../../../images/Districts.svg";
 import outlineThicknessIconSrc from "../../../images/outline-thickness.svg";
 import invisibleNetworksOffIcon from "../../../images/invisible-network-muted.svg";
 import invisibleNetworksOnIcon from "../../../images/invisible-network-bright.svg";
+import chevronDownIcon from "../../../images/chevron-down.svg";
+import chevronUpIcon from "../../../images/chevron-up.svg";
+import intensityResetIcon from "../../../images/intensity-reset.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
 // Prefer the installed game artwork so icons follow vanilla UI updates.
@@ -287,7 +290,7 @@ export const MochiPanelActionBar = ({
                             variant="icon" focusKey={focusDisabled}
                             aria-label={text.invisibleNetworkIntensity} aria-expanded={intensityOpen}
                             onSelect={() => setIntensityOpen(open => !open)}>
-                            {intensityOpen ? "▴" : "▾"}
+                            <img src={intensityOpen ? chevronUpIcon : chevronDownIcon} className={styles.invisibleNetworkArrowIcon} alt="" />
                         </Button>
                     </SideTooltip>
                     {intensityOpen && (
@@ -297,7 +300,9 @@ export const MochiPanelActionBar = ({
                                 <span>{invisibleNetworkIntensity}%</span>
                                 <Button className={styles.actionButton} focusKey={focusDisabled}
                                     aria-label={text.invisibleNetworkIntensityReset}
-                                    onSelect={() => trigger(CHANNEL, "SetInvisibleNetworkIntensity", 50)}>↺</Button>
+                                    onSelect={() => trigger(CHANNEL, "SetInvisibleNetworkIntensity", 50)}>
+                                    <img src={intensityResetIcon} className={styles.invisibleNetworkResetIcon} alt="" />
+                                </Button>
                             </div>
                             <MochiSlider value={invisibleNetworkIntensity} start={50} end={100} step={5}
                                 gamepadStep={5} focusKey={focusDisabled}
