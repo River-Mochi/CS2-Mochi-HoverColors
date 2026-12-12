@@ -130,7 +130,9 @@ namespace HoverColors
 
             if (NativeMarkerIntensityExperiment.Requested)
             {
-                updateSystem.UpdateAfter<NativeMarkerIntensityExperiment, BatchManagerSystem>(SystemUpdatePhase.Rendering);
+                // Sample the current batch metadata only after vanilla commits its GPU upload.
+                updateSystem.UpdateAfter<NativeMarkerIntensityExperiment, CompleteRenderingSystem>(SystemUpdatePhase.LateUpdate);
+                s_Log.Info("[NativeMarkerAB] Armed. Frame the dashes with markers hidden, then show them to start the fixed-camera comparison.");
             }
             else if (NativeMarkerDiagnosticSystem.Requested)
             {

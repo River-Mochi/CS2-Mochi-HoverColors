@@ -10,9 +10,11 @@ using System.Reflection;
 using UnityEngine.Rendering;
 using System.Collections.Generic;
 using Colossal.Rendering;
+using Colossal.Serialization.Entities;
 using Game;
 using Game.Prefabs;
 using Game.Rendering;
+using Game.Tools;
 using UnityEngine;
 using UnityEngine.Scripting;
 
@@ -24,12 +26,27 @@ namespace HoverColors.Systems
     {
         internal static bool Requested => Array.Exists(Environment.GetCommandLineArgs(),
             x => x == "--hovercolors-marker-intensity-ab");
+        private const float kStageDuration = 20f;
+        private const int kStageCount = 7;
         private readonly HashSet<CustomBatch> m_Touched = new HashSet<CustomBatch>();
         private BatchManagerSystem m_Manager = null!;
+        private RenderingSystem m_Rendering = null!;
+        private CameraUpdateSystem m_Cameras = null!;
+        private ToolSystem m_Tools = null!;
+        private UndergroundViewSystem m_View = null!;
+        private Camera? m_Camera;
+        private Vector3 m_CameraPosition;
+        private Quaternion m_CameraRotation;
+        private float m_CameraFieldOfView;
+        private ToolBaseSystem? m_Tool;
+        private bool m_Underground;
+        private bool m_Tunnels;
+        private bool m_SawMarkersHidden;
         private float m_Start = -1f;
-        private float m_Next;
+        private float m_NextApply;
+        private float m_NextReadyCheck;
         private int m_Stage = -1;
-        private int m_ReadbackStage = -1;
+        private int m_LastStageSample;
         private int m_ReadyAttempts;
         private readonly HashSet<int> m_SampledTextures = new HashSet<int>();
         private static readonly FieldInfo? s_BufferField = typeof(ManagedBatches<OptionalProperties>).GetField("m_GpuBuffer", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -39,62 +56,136 @@ namespace HoverColors.Systems
         {
             base.OnCreate();
             m_Manager = World.GetOrCreateSystemManaged<BatchManagerSystem>();
+            m_Rendering = World.GetOrCreateSystemManaged<RenderingSystem>();
+            m_Cameras = World.GetOrCreateSystemManaged<CameraUpdateSystem>();
+            m_Tools = World.GetOrCreateSystemManaged<ToolSystem>();
+            m_View = World.GetOrCreateSystemManaged<UndergroundViewSystem>();
         }
 
         protected override void OnUpdate()
         {
-            if (m_Finished || UnityEngine.Time.realtimeSinceStartup < m_Next) return;
-            m_Next = UnityEngine.Time.realtimeSinceStartup + 2f;
+            if (m_Finished) return;
+            float now = UnityEngine.Time.realtimeSinceStartup;
             try
             {
                 if (m_Start < 0f)
                 {
-                    if (!World.GetOrCreateSystemManaged<Game.Tools.ToolSystem>().actionMode.IsGame() || !World.GetOrCreateSystemManaged<RenderingSystem>().markersVisible) return;
-                    // Do not consume the visual comparison while only unused batches exist.
-                    // At most twelve readiness captures, ten seconds apart.
-                    if (CaptureGpu(-1) == 0)
-                    {
-                        m_Next = UnityEngine.Time.realtimeSinceStartup + 10f;
-                        if (++m_ReadyAttempts >= 12)
-                        {
-                            Mod.s_Log.Warn("[NativeMarkerAB] No sampleable target instances after 12 readiness checks; experiment cancelled without changing defaults. Restart required.");
-                            m_Finished = true;
-                            Enabled = false;
-                        }
-                        return;
-                    }
-                    m_Start = UnityEngine.Time.realtimeSinceStartup;
-                    Mod.s_Log.Info("[NativeMarkerAB] Target GPU readback submitted; starting 140-second comparison. Submission is not proof of readback success or on-screen visibility.");
+                    if (!TryStart(now)) return;
                 }
-                int stage = Math.Min(7, (int)((UnityEngine.Time.realtimeSinceStartup - m_Start) / 20f));
-                if (stage != m_ReadbackStage && UnityEngine.Time.realtimeSinceStartup - m_Start - stage * 20f >= 6f)
+                else if (!ViewMatchesStart())
                 {
-                    m_ReadbackStage = stage;
-                    CaptureGpu(stage);
+                    Stop("Comparison invalidated by a camera, tool, or visibility change. Restart to repeat.");
+                    return;
                 }
-                float multiplier = stage == 1 ? 1.9921875f : 1f;
-                float rgbMultiplier = stage == 3 ? 2f : stage == 5 ? 4f : 1f;
-                int count = Apply(multiplier, stage >= 6, rgbMultiplier);
+
+                float elapsed = now - m_Start;
+                int stage = (int)(elapsed / kStageDuration);
+                if (stage >= kStageCount)
+                {
+                    Stop($"Comparison finished at elapsed={elapsed:F2}s.");
+                    return;
+                }
+
+                float alpha = stage == 1 ? 1.9921875f : 1f;
+                float rgb = stage == 3 ? 2f : stage == 5 ? 4f : 1f;
+                bool boosted = alpha != 1f || rgb != 1f;
                 if (stage != m_Stage)
                 {
-                    Mod.s_Log.Info($"[NativeMarkerAB] stage={stage}; alphaMultiplier={multiplier}; rgbMultiplier={rgbMultiplier}; colorSpace={QualitySettings.activeColorSpace}; batches={count}. Stages: 0=baseline, 1=high alpha, 2=baseline, 3=RGB x2, 4=baseline, 5=RGB x4, 6=restored, 7=finished. RGB stages preserve original alpha and GPU RGB ratios.");
                     m_Stage = stage;
+                    m_LastStageSample = 0;
+                    if (!boosted) Restore();
+                    Mod.s_Log.Info($"[NativeMarkerAB] stage={stage}; elapsed={elapsed:F2}s; frame={UnityEngine.Time.frameCount}; alphaMultiplier={alpha}; rgbMultiplier={rgb}.");
+                    m_NextApply = now;
                 }
-                if (stage == 7) { m_Finished = true; Enabled = false; }
+
+                float stageElapsed = elapsed - stage * kStageDuration;
+                int sample = stageElapsed >= 16f ? 2 : stageElapsed >= 6f ? 1 : 0;
+                if (sample > m_LastStageSample)
+                {
+                    m_LastStageSample = sample;
+                    // Read the previous upload before refreshing the defaults again.
+                    CaptureGpu(stage, sample == 1 ? "early" : "late", elapsed, sample == 1);
+                }
+
+                if (boosted && now >= m_NextApply)
+                {
+                    Apply(alpha, false, rgb);
+                    m_NextApply = now + 2f;
+                }
             }
             catch (Exception ex)
             {
                 Mod.s_Log.Warn($"[NativeMarkerAB] Experiment stopped: {ex}");
-                Restore();
-                m_Finished = true;
-                Enabled = false;
+                Stop("Comparison ended after an error. Restart to repeat.");
             }
+        }
+
+        private bool TryStart(float now)
+        {
+            if (!m_Tools.actionMode.IsGame()) return false;
+            if (!m_Rendering.markersVisible)
+            {
+                m_SawMarkersHidden = true;
+                m_ReadyAttempts = 0;
+                m_NextReadyCheck = 0f;
+                return false;
+            }
+
+            Camera camera = m_Cameras.activeCamera;
+            if (!m_SawMarkersHidden || camera == null || !m_View.markersOn || now < m_NextReadyCheck) return false;
+            if (CaptureGpu(-1, "ready", 0f, true) == 0)
+            {
+                m_NextReadyCheck = now + 10f;
+                if (++m_ReadyAttempts >= 12)
+                    Stop("Readiness timed out waiting for sampleable marker instances. Restart to repeat.");
+                return false;
+            }
+
+            m_Camera = camera;
+            m_CameraPosition = camera.transform.position;
+            m_CameraRotation = camera.transform.rotation;
+            m_CameraFieldOfView = camera.fieldOfView;
+            m_Tool = m_Tools.activeTool;
+            m_Underground = m_View.undergroundOn;
+            m_Tunnels = m_View.tunnelsOn;
+            m_Start = now;
+            Mod.s_Log.Info("[NativeMarkerAB] Starting 140-second fixed-camera comparison. Keep the camera, tool and visibility fixed. Stages 0=baseline, 1=high alpha, 2=baseline, 3=RGB x2, 4=baseline, 5=RGB x4, 6=restored.");
+            return true;
+        }
+
+        private bool ViewMatchesStart()
+        {
+            Camera? camera = m_Camera;
+            return camera != null && camera == m_Cameras.activeCamera &&
+                m_Tools.actionMode.IsGame() && m_Tool == m_Tools.activeTool &&
+                m_Rendering.markersVisible && m_View.markersOn &&
+                m_Underground == m_View.undergroundOn && m_Tunnels == m_View.tunnelsOn &&
+                (camera.transform.position - m_CameraPosition).sqrMagnitude <= 0.01f &&
+                Quaternion.Angle(camera.transform.rotation, m_CameraRotation) <= 0.1f &&
+                Math.Abs(camera.fieldOfView - m_CameraFieldOfView) <= 0.1f;
+        }
+
+        private void Stop(string reason)
+        {
+            m_Finished = true;
+            Enabled = false;
+            try { Restore(); }
+            catch (Exception ex) { Mod.s_Log.Warn($"[NativeMarkerAB] Restoration failed; will retry at teardown: {ex}"); }
+            Mod.s_Log.Info($"[NativeMarkerAB] {reason}");
         }
 
         public void Restore()
         {
             if (m_Manager == null || m_Touched.Count == 0) return;
             Apply(1f, true);
+            m_Touched.Clear();
+        }
+
+        protected override void OnGamePreload(Purpose purpose, GameMode mode)
+        {
+            if (m_Start >= 0f && !m_Finished) Stop("Comparison invalidated by a city load. Restart to repeat.");
+            m_SawMarkersHidden = false;
+            base.OnGamePreload(purpose, mode);
         }
 
         protected override void OnDestroy()
@@ -103,13 +194,12 @@ namespace HoverColors.Systems
             finally { base.OnDestroy(); }
         }
 
-        private int Apply(float multiplier, bool restore, float rgbMultiplier = 1f)
+        private void Apply(float multiplier, bool restore, float rgbMultiplier = 1f)
         {
             var groups = m_Manager.GetNativeBatchGroups(false, out var dependency);
             dependency.Complete();
             var managed = m_Manager.GetManagedBatches();
             HashSet<int> changed = new HashSet<int>();
-            int count = 0;
             for (int group = 0; group < groups.GetGroupCount(); ++group)
             {
                 if (!groups.IsValidGroup(group)) continue;
@@ -150,7 +240,7 @@ namespace HoverColors.Systems
                     var properties = managed.GetBatchProperties(custom.material.shader,
                         new OptionalProperties(flags, custom.sourceType));
                     // Track before writing so an exception still triggers restoration.
-                    m_Touched.Add(custom);
+                    if (!restore) m_Touched.Add(custom);
                     try
                     {
                         // Preserve every existing property; restore even the temporary override.
@@ -161,7 +251,6 @@ namespace HoverColors.Systems
                     }
                     finally { if (customColor) props!.SetColor(colorId, previous); }
                     changed.Add(group);
-                    ++count;
                 }
             }
             // A merged child can have no active instances. Its parent must rebuild too.
@@ -177,16 +266,14 @@ namespace HoverColors.Systems
                 }
             }
             // Vanilla BatchManagerSystem consumes the invalidations on its next update.
-            // Retain object identities until the final restoration sweep; never retain indices.
-            // Keep identities for retrying restoration until teardown.
-            return count;
         }
 
-        private int CaptureGpu(int stage)
+        private int CaptureGpu(int stage, string sample, float elapsed, bool captureRenderState)
         {
             // Read-only reflection is limited to locating the renderer's private buffer.
             // Addresses come from CURRENT native metadata, never a previous capture.
             var managed = m_Manager.GetManagedBatches();
+            string capture = $"stage={stage}; sample={sample}; elapsed={elapsed:F2}s; frame={UnityEngine.Time.frameCount}";
             GraphicsBuffer? buffer = s_BufferField?.GetValue(managed) as GraphicsBuffer;
             if (buffer == null || !SystemInfo.supportsAsyncGPUReadback)
             {
@@ -215,8 +302,9 @@ namespace HoverColors.Systems
                     if (managedIndex >= 0 && managed.GetBatch(managedIndex) is CustomBatch candidate && Target(candidate, data))
                     {
                         ++targetBatches;
-                        Mod.s_Log.Info($"[NativeMarkerAB Scan] stage={stage}; surface={candidate.sourceSurface.id.guid}; group={group}; type={data.m_MeshType}; instances={instanceCount}; properties={accessor.PropertyCount}; mergedChildren={groups.GetMergedGroupCount(group)}");
+                        Mod.s_Log.Info($"[NativeMarkerAB Scan] {capture}; surface={candidate.sourceSurface.id.guid}; group={group}; type={data.m_MeshType}; instances={instanceCount}; properties={accessor.PropertyCount}; mergedChildren={groups.GetMergedGroupCount(group)}");
                     }
+                    if (instanceCount == 0) continue;
                     uint size = 0;
                     uint address = 0;
                     bool found = false;
@@ -242,7 +330,8 @@ namespace HoverColors.Systems
                             Mod.s_Log.Warn("[NativeMarkerAB] Readback outside current buffer; skipped.");
                             continue;
                         }
-                        string label = $"stage={stage}; surface={id}; type={data.m_MeshType}; group={group}; sourceGroup={sourceGroup}; instance={instance}; perInstance={perInstance}";
+                        var entity = instances.GetInstanceData(group, instance).m_Entity;
+                        string label = $"{capture}; surface={id}; type={data.m_MeshType}; group={group}; sourceGroup={sourceGroup}; instance={instance}; entity={entity.Index}:{entity.Version}; perInstance={perInstance}";
                         AsyncGPUReadback.Request(buffer, 16, (int)offset, request =>
                         {
                             if (request.hasError) { Mod.s_Log.Warn($"[NativeMarkerAB GPU] {label}; readback failed"); return; }
@@ -250,11 +339,11 @@ namespace HoverColors.Systems
                             Mod.s_Log.Info($"[NativeMarkerAB GPU] {label}; actualLinearRGBA=({values[0]:R},{values[1]:R},{values[2]:R},{values[3]:R})");
                         });
                         sampled.Add(id);
-                        CaptureRenderState(stage, id, source);
+                        if (captureRenderState) CaptureRenderState(stage, id, source);
                     }
                 }
             }
-            Mod.s_Log.Info($"[NativeMarkerAB GPU] stage={stage}; submittedSurfaces={sampled.Count}/3; targetBatches={targetBatches}; markerGroups={markerGroups}; activeInstances={activeInstances}; batchesWithoutBaseColor={missingColor}; unmatchedInstances={unmatchedInstances}. Submitted requests are not completed readbacks or proof of visible pixels.");
+            Mod.s_Log.Info($"[NativeMarkerAB GPU] {capture}; submittedSurfaces={sampled.Count}/3; targetBatches={targetBatches}; markerGroups={markerGroups}; activeInstances={activeInstances}; batchesWithoutBaseColor={missingColor}; unmatchedInstances={unmatchedInstances}. Submitted requests are not completed readbacks or proof of visible pixels.");
             return sampled.Count;
         }
 
