@@ -64,7 +64,6 @@ export const useMochiPanelText = () => {
             tooltipSurfaceToggle: l("HoverColors.UI.Tooltip.SurfaceToggle"),
             tooltipSpecializedIndustryToggle: l("HoverColors.UI.Tooltip.SpecializedIndustryToggle"),
             invisibleNetworkIntensity: l("HoverColors.UI.InvisibleNetworkIntensity"),
-            invisibleNetworkIntensityPending: l("HoverColors.UI.InvisibleNetworkIntensityPending"),
             invisibleNetworkIntensityReset: l("HoverColors.UI.InvisibleNetworkIntensityReset"),
             tooltipInvisibleNetworks: l("HoverColors.UI.Tooltip.InvisibleNetworks"),
             ariaInvisibleNetworksHidden: l("HoverColors.UI.Aria.InvisibleNetworksHidden"),

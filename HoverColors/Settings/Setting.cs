@@ -750,6 +750,10 @@ namespace HoverColors
         public ProxyBinding ToggleHoverHighlightsBinding { get; set; }
 
         [SettingsUISection(KeyBindings, kKeyBindings)]
+        [SettingsUIKeyboardBinding(BindingKeyboard.None, Mod.kToggleInvisibleNetworksActionName)]
+        public ProxyBinding ToggleInvisibleNetworksBinding { get; set; }
+
+        [SettingsUISection(KeyBindings, kKeyBindings)]
         [SettingsUIKeyboardBinding(BindingKeyboard.K, Mod.kTogglePresetActionName)]
         public ProxyBinding TogglePresetBinding { get; set; }
 

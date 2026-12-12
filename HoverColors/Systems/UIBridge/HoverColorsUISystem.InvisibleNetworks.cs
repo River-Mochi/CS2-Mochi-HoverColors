@@ -8,8 +8,10 @@
 
 using Colossal.UI.Binding;
 using Game;
+using Game.Input;
 using Game.Rendering;
 using Game.Tools;
+using HoverColors.Systems;
 
 namespace HoverColors.UI
 {
@@ -22,6 +24,7 @@ namespace HoverColors.UI
 
         private RenderingSystem m_MarkerRenderingSystem = null!;
         private ToolSystem m_MarkerToolSystem = null!;
+        private ProxyAction? m_ToggleInvisibleNetworksAction;
         private ValueBinding<int> m_InvisibleNetworkVisibilityBinding = null!;
         private ValueBinding<int> m_InvisibleNetworkIntensityBinding = null!;
 
@@ -34,6 +37,14 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding(Mod.ModId, "ToggleInvisibleNetworkVisibility", ToggleInvisibleNetworkVisibility));
             m_InvisibleNetworkIntensityBinding = AddValueBinding("InvisibleNetworkIntensityPercent", GetInvisibleNetworkIntensity());
             AddBinding(new TriggerBinding<int>(Mod.ModId, "SetInvisibleNetworkIntensity", SetInvisibleNetworkIntensity));
+            m_ToggleInvisibleNetworksAction = EnableAction(Mod.kToggleInvisibleNetworksActionName);
+        }
+
+        private void UpdateInvisibleNetworkHotkey()
+        {
+            if (!m_MarkerToolSystem.actionMode.IsGame()) return;
+            m_ToggleInvisibleNetworksAction = EnsureActionEnabled(m_ToggleInvisibleNetworksAction, Mod.kToggleInvisibleNetworksActionName);
+            if (m_ToggleInvisibleNetworksAction?.WasReleasedThisFrame() == true) ToggleInvisibleNetworkVisibility();
         }
 
         private int GetInvisibleNetworkVisibility()
@@ -43,7 +54,7 @@ namespace HoverColors.UI
                 return kInvisibleNetworksHidden;
             }
 
-            return GetInvisibleNetworkIntensity() > 50
+            return GetInvisibleNetworkIntensity() > NativeMarkerIntensitySystem.kVanillaIntensity
                 ? kInvisibleNetworksStronger
                 : kInvisibleNetworksVanilla;
         }
@@ -56,14 +67,15 @@ namespace HoverColors.UI
 
         private static int GetInvisibleNetworkIntensity()
         {
-            return System.Math.Max(50, System.Math.Min(100, Mod.Settings?.InvisibleNetworkIntensityPercent ?? 50));
+            return NativeMarkerIntensitySystem.NormalizeIntensity(
+                Mod.Settings?.InvisibleNetworkIntensityPercent ?? NativeMarkerIntensitySystem.kVanillaIntensity);
         }
 
         private void SetInvisibleNetworkIntensity(int value)
         {
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null || !m_MarkerToolSystem.actionMode.IsGame()) return;
-            int intensity = System.Math.Max(50, System.Math.Min(100, value));
+            int intensity = NativeMarkerIntensitySystem.NormalizeIntensity(value);
             if (settings.InvisibleNetworkIntensityPercent != intensity)
             {
                 settings.InvisibleNetworkIntensityPercent = intensity;

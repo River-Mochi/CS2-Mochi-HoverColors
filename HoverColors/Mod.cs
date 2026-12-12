@@ -33,6 +33,7 @@ namespace HoverColors
         internal const string kTogglePanelActionName = "TogglePanel";
         internal const string kTogglePresetActionName = "TogglePreset";
         internal const string kToggleHighlightsActionName = "ToggleHoverHighlights";
+        internal const string kToggleInvisibleNetworksActionName = "ToggleInvisibleNetworks";
 
         public static readonly string ModVersion =
             Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0";
@@ -141,7 +142,10 @@ namespace HoverColors
                     SystemUpdatePhase.Rendering);
                 s_Log.Info("[NativeMarkers] Diagnostic armed. Three captures, ten seconds apart, begin after markers are visible in a city. The existing boost overlay is not registered for this diagnostic run.");
             }
-            // Native intensity is under investigation; do not register the old extra-curve overlay.
+            else
+            {
+                updateSystem.UpdateAfter<NativeMarkerIntensitySystem, CompleteRenderingSystem>(SystemUpdatePhase.LateUpdate);
+            }
 
             world.GetOrCreateSystemManaged<DistrictColorSystem>();
             // Publish the color and Updated signal just before vanilla consumes them.
@@ -164,6 +168,8 @@ namespace HoverColors
         {
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<NativeMarkerIntensityExperiment>()?.Restore(); }
             catch (System.Exception ex) { s_Log.Warn($"[NativeMarkerAB] Teardown restoration failed: {ex}"); }
+            try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<NativeMarkerIntensitySystem>()?.Restore(); }
+            catch (System.Exception ex) { s_Log.Warn($"[NativeMarkers] Teardown restoration failed: {ex}"); }
             // Hand the original boundary prefab back when disabling in a live city.
             // The game world may already be disposed during application shutdown.
             try

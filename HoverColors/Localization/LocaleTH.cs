@@ -178,6 +178,10 @@ namespace HoverColors
 
 
 
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "แสดงหรือซ่อนเครือข่ายล่องหน" },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "ปุ่มลัดเสริมสำหรับแสดงหรือซ่อนเส้นประของเครือข่ายล่องหน" },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleInvisibleNetworksActionName), "แสดงหรือซ่อนเครือข่ายล่องหน" },
+
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "สลับพรีเซ็ต 1+2" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)),
                     "ปุ่มลัดเพื่อสลับระหว่าง\n" +

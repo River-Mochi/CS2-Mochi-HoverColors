@@ -307,7 +307,6 @@ export const MochiPanelActionBar = ({
                             <MochiSlider value={invisibleNetworkIntensity} start={50} end={100} step={5}
                                 gamepadStep={5} focusKey={focusDisabled}
                                 onChange={(value: number) => trigger(CHANNEL, "SetInvisibleNetworkIntensity", Math.round(value))} />
-                            <span className={styles.invisibleNetworkIntensityPending}>{text.invisibleNetworkIntensityPending}</span>
                         </div>
                     )}
                     </div>

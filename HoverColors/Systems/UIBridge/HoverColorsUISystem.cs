@@ -158,6 +158,7 @@ namespace HoverColors.UI
             }
 
             UpdateHoverToggleHotkey();
+            UpdateInvisibleNetworkHotkey();
 
 
 

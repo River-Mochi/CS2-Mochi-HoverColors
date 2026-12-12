@@ -38,7 +38,6 @@
   "HoverColors.UI.Tooltip.SurfaceToggle": "Hide Surface tool preview fill.",
   "HoverColors.UI.Tooltip.InvisibleNetworks": "Show / hide invisible networks. Blue bar = visible. Use the arrow to configure intensity.",
   "HoverColors.UI.InvisibleNetworkIntensity": "Intensity",
-  "HoverColors.UI.InvisibleNetworkIntensityPending": "Native intensity adjustment is not yet active.",
   "HoverColors.UI.InvisibleNetworkIntensityReset": "Reset to vanilla",
   "HoverColors.UI.Aria.InvisibleNetworksHidden": "Invisible networks: Hidden",
   "HoverColors.UI.Aria.InvisibleNetworksVanilla": "Invisible networks: Vanilla",

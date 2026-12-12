@@ -12,7 +12,6 @@ using System.Collections.Generic;
 using Colossal.Rendering;
 using Colossal.Serialization.Entities;
 using Game;
-using Game.Prefabs;
 using Game.Rendering;
 using Game.Tools;
 using UnityEngine;
@@ -28,7 +27,7 @@ namespace HoverColors.Systems
             x => x == "--hovercolors-marker-intensity-ab");
         private const float kStageDuration = 20f;
         private const int kStageCount = 7;
-        private readonly HashSet<CustomBatch> m_Touched = new HashSet<CustomBatch>();
+        private NativeMarkerBatchDefaults m_Defaults = null!;
         private BatchManagerSystem m_Manager = null!;
         private RenderingSystem m_Rendering = null!;
         private CameraUpdateSystem m_Cameras = null!;
@@ -56,6 +55,7 @@ namespace HoverColors.Systems
         {
             base.OnCreate();
             m_Manager = World.GetOrCreateSystemManaged<BatchManagerSystem>();
+            m_Defaults = new NativeMarkerBatchDefaults(m_Manager);
             m_Rendering = World.GetOrCreateSystemManaged<RenderingSystem>();
             m_Cameras = World.GetOrCreateSystemManaged<CameraUpdateSystem>();
             m_Tools = World.GetOrCreateSystemManaged<ToolSystem>();
@@ -86,7 +86,7 @@ namespace HoverColors.Systems
                     return;
                 }
 
-                float alpha = stage == 1 ? 1.9921875f : 1f;
+                float alpha = stage == 1 ? NativeMarkerBatchDefaults.kStrongestAlphaMultiplier : 1f;
                 float rgb = stage == 3 ? 2f : stage == 5 ? 4f : 1f;
                 bool boosted = alpha != 1f || rgb != 1f;
                 if (stage != m_Stage)
@@ -109,7 +109,7 @@ namespace HoverColors.Systems
 
                 if (boosted && now >= m_NextApply)
                 {
-                    Apply(alpha, false, rgb);
+                    m_Defaults.Apply(alpha, rgb);
                     m_NextApply = now + 2f;
                 }
             }
@@ -174,12 +174,7 @@ namespace HoverColors.Systems
             Mod.s_Log.Info($"[NativeMarkerAB] {reason}");
         }
 
-        public void Restore()
-        {
-            if (m_Manager == null || m_Touched.Count == 0) return;
-            Apply(1f, true);
-            m_Touched.Clear();
-        }
+        public void Restore() => m_Defaults?.Restore();
 
         protected override void OnGamePreload(Purpose purpose, GameMode mode)
         {
@@ -192,80 +187,6 @@ namespace HoverColors.Systems
         {
             try { Restore(); }
             finally { base.OnDestroy(); }
-        }
-
-        private void Apply(float multiplier, bool restore, float rgbMultiplier = 1f)
-        {
-            var groups = m_Manager.GetNativeBatchGroups(false, out var dependency);
-            dependency.Complete();
-            var managed = m_Manager.GetManagedBatches();
-            HashSet<int> changed = new HashSet<int>();
-            for (int group = 0; group < groups.GetGroupCount(); ++group)
-            {
-                if (!groups.IsValidGroup(group)) continue;
-                GroupData data = groups.GetGroupData(group);
-                for (int batch = 0; batch < groups.GetBatchCount(group); ++batch)
-                {
-                    int index = groups.GetManagedBatchIndex(group, batch);
-                    if (index < 0 || !(managed.GetBatch(index) is CustomBatch custom)) continue;
-                    bool touched = m_Touched.Contains(custom);
-                    if (restore ? !touched : !Target(custom, data)) continue;
-                    var surface = custom.sourceSurface;
-                    if (surface == null) continue;
-                    var colors = new Dictionary<string, Color>();
-                    foreach (var pair in surface.colors) colors.Add(pair.Key, pair.Value);
-                    if (!colors.TryGetValue("_BaseColor", out Color original)) continue;
-                    var props = custom.customProps;
-                    int colorId = Shader.PropertyToID("_BaseColor");
-                    bool customColor = props != null && props.HasProperty(colorId);
-                    Color previous = customColor ? props!.GetColor(colorId) : original;
-                    Color adjusted = previous;
-                    if (rgbMultiplier != 1f)
-                    {
-                        // SetDefaults converts serialized colors to linear in a linear project.
-                        // Scale in GPU color space, then encode back for that conversion.
-                        // Do not clamp HDR components: that would change channel ratios.
-                        bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
-                        Color gpuColor = linear ? previous.linear : previous;
-                        gpuColor.r *= rgbMultiplier;
-                        gpuColor.g *= rgbMultiplier;
-                        gpuColor.b *= rgbMultiplier;
-                        adjusted = linear ? gpuColor.gamma : gpuColor;
-                    }
-                    adjusted.a = previous.a * multiplier;
-                    colors["_BaseColor"] = adjusted;
-                    BatchFlags flags = custom.sourceFlags;
-                    if (!m_Manager.IsMotionVectorsEnabled()) flags &= ~BatchFlags.MotionVectors;
-                    if (!m_Manager.IsLodFadeEnabled()) flags &= ~BatchFlags.LodFade;
-                    var properties = managed.GetBatchProperties(custom.material.shader,
-                        new OptionalProperties(flags, custom.sourceType));
-                    // Track before writing so an exception still triggers restoration.
-                    if (!restore) m_Touched.Add(custom);
-                    try
-                    {
-                        // Preserve every existing property; restore even the temporary override.
-                        if (customColor) props!.SetColor(colorId, adjusted);
-                        managed.SetDefaults(ManagedBatchSystem.GetTemplate(surface), surface.floats,
-                            surface.ints, surface.vectors, colors, props, properties,
-                            groups.GetBatchDefaultsAccessor(group, batch));
-                    }
-                    finally { if (customColor) props!.SetColor(colorId, previous); }
-                    changed.Add(group);
-                }
-            }
-            // A merged child can have no active instances. Its parent must rebuild too.
-            for (int group = 0; group < groups.GetGroupCount(); ++group)
-            {
-                if (!groups.IsValidGroup(group)) continue;
-                for (int merge = 0; merge < groups.GetMergedGroupCount(group); ++merge)
-                {
-                    if (!changed.Contains(groups.GetMergedGroupIndex(group, merge))) continue;
-                    for (int batch = 0; batch < groups.GetBatchCount(group); ++batch)
-                        groups.GetBatchDefaultsAccessor(group, batch);
-                    break;
-                }
-            }
-            // Vanilla BatchManagerSystem consumes the invalidations on its next update.
         }
 
         private int CaptureGpu(int stage, string sample, float elapsed, bool captureRenderState)
@@ -299,7 +220,7 @@ namespace HoverColors.Systems
                 {
                     var accessor = groups.GetBatchPropertyAccessor(group, batch);
                     int managedIndex = groups.GetManagedBatchIndex(group, batch);
-                    if (managedIndex >= 0 && managed.GetBatch(managedIndex) is CustomBatch candidate && Target(candidate, data))
+                    if (managedIndex >= 0 && managed.GetBatch(managedIndex) is CustomBatch candidate && NativeMarkerBatchDefaults.IsTarget(candidate, data))
                     {
                         ++targetBatches;
                         Mod.s_Log.Info($"[NativeMarkerAB Scan] {capture}; surface={candidate.sourceSurface.id.guid}; group={group}; type={data.m_MeshType}; instances={instanceCount}; properties={accessor.PropertyCount}; mergedChildren={groups.GetMergedGroupCount(group)}");
@@ -320,7 +241,7 @@ namespace HoverColors.Systems
                         if (sourceGroup < 0) sourceGroup = group;
                         if (!groups.IsValidGroup(sourceGroup) || batch >= groups.GetBatchCount(sourceGroup)) continue;
                         int slot = groups.GetManagedBatchIndex(sourceGroup, batch);
-                        if (slot < 0 || !(managed.GetBatch(slot) is CustomBatch source) || !Target(source, groups.GetGroupData(sourceGroup))) { ++unmatchedInstances; continue; }
+                        if (slot < 0 || !(managed.GetBatch(slot) is CustomBatch source) || !NativeMarkerBatchDefaults.IsTarget(source, groups.GetGroupData(sourceGroup))) { ++unmatchedInstances; continue; }
                         string id = source.sourceSurface.id.guid.ToString();
                         if (sampled.Contains(id)) continue;
                         bool perInstance = (address & 0x80000000u) != 0;
@@ -404,14 +325,5 @@ namespace HoverColors.Systems
             }
         }
 
-        private static bool Target(CustomBatch batch, GroupData group)
-        {
-            // Exact surface IDs define the target; marker groups may be Lane or Net.
-            if (group.m_Layer != MeshLayer.Marker || batch.sourceSurface == null) return false;
-            string id = batch.sourceSurface.id.guid.ToString();
-            return id == "9aed088a95f5dc15c9d1cca97ef042ca" ||
-                id == "00802f839129f8356927165a502ea49a" ||
-                id == "d2a036bbfe47d7c55b624b66d7689857";
-        }
     }
 }
