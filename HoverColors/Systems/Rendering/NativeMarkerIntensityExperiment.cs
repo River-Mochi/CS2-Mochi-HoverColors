@@ -286,7 +286,18 @@ namespace HoverColors.Systems
                 // Whole-texture extrema are not necessarily extrema of this surface's atlas region.
                 if (!(texture is Texture2D) || m_SampledTextures.Count >= 3 ||
                     (long)texture.width * texture.height > 4194304 || !m_SampledTextures.Add(texture.GetInstanceID())) continue;
-                AsyncGPUReadback.Request(texture, 0, TextureFormat.RGBA32, request =>
+                // Unity validates the SOURCE format even when a conversion is requested.
+                // Compressed DXT5 cannot be read on some devices. Skip before Request,
+                // which otherwise logs a Unity error before our callback can handle it.
+                var destinationFormat = UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_UNorm;
+                if (!SystemInfo.supportsAsyncGPUReadback ||
+                    !SystemInfo.IsFormatSupported(texture.graphicsFormat, UnityEngine.Experimental.Rendering.FormatUsage.ReadPixels) ||
+                    !SystemInfo.IsFormatSupported(destinationFormat, UnityEngine.Experimental.Rendering.FormatUsage.ReadPixels))
+                {
+                    Mod.s_Log.Info($"[NativeMarkerAB Texture] {textureLabel}; skipped: source or destination format does not support GPU ReadPixels. Color-buffer readbacks remain enabled.");
+                    continue;
+                }
+                AsyncGPUReadback.Request(texture, 0, destinationFormat, request =>
                 {
                     if (request.hasError) { Mod.s_Log.Warn($"[NativeMarkerAB Texture] {textureLabel}; readback failed"); return; }
                     var pixels = request.GetData<Color32>();
