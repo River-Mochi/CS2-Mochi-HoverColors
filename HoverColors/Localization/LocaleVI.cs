@@ -179,7 +179,7 @@ namespace HoverColors
 
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Hiện hoặc ẩn mạng lưới vô hình" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Phím tắt tùy chọn để hiện hoặc ẩn các đường nét đứt của mạng lưới vô hình." },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Tùy chọn: hiện/ẩn nét đứt của mạng lưới vô hình. Mặc định chưa gán phím." },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleInvisibleNetworksActionName), "Hiện hoặc ẩn mạng lưới vô hình" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "Đổi preset 1+2" },
