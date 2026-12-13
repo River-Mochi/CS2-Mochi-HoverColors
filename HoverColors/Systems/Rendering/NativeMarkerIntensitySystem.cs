@@ -18,6 +18,7 @@ namespace HoverColors.Systems
     {
         internal const int kVanillaIntensity = 50;
         internal const int kMaximumIntensity = 100;
+        private const int kIntensityStep = 25;
         private const float kRefreshInterval = 1f;
 
         private NativeMarkerBatchDefaults m_Defaults = null!;
@@ -26,7 +27,12 @@ namespace HoverColors.Systems
         private int m_AppliedIntensity = kVanillaIntensity;
         private float m_NextRefresh;
 
-        internal static int NormalizeIntensity(int value) => Math.Max(kVanillaIntensity, Math.Min(kMaximumIntensity, value));
+        internal static int NormalizeIntensity(int value)
+        {
+            int clamped = Math.Max(kVanillaIntensity, Math.Min(kMaximumIntensity, value));
+            int steps = (clamped - kVanillaIntensity + kIntensityStep / 2) / kIntensityStep;
+            return kVanillaIntensity + steps * kIntensityStep;
+        }
 
         protected override void OnCreate()
         {

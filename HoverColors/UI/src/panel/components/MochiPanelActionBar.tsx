@@ -304,9 +304,13 @@ export const MochiPanelActionBar = ({
                                     <img src={intensityResetIcon} className={styles.invisibleNetworkResetIcon} alt="" />
                                 </Button>
                             </div>
-                            <MochiSlider value={invisibleNetworkIntensity} start={50} end={100} step={5}
-                                gamepadStep={5} focusKey={focusDisabled}
-                                onChange={(value: number) => trigger(CHANNEL, "SetInvisibleNetworkIntensity", Math.round(value))} />
+                            <SideTooltip tooltip={tt(text.tooltipInvisibleNetworkIntensity)} side="below">
+                                <div>
+                                    <MochiSlider value={invisibleNetworkIntensity} start={50} end={100} step={25}
+                                        gamepadStep={25} focusKey={focusDisabled}
+                                        onChange={(value: number) => trigger(CHANNEL, "SetInvisibleNetworkIntensity", Math.round(value))} />
+                                </div>
+                            </SideTooltip>
                         </div>
                     )}
                     </div>
