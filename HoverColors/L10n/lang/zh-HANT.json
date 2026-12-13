@@ -36,7 +36,7 @@
   "HoverColors.UI.Tooltip.GuidelinesColor": "大型輔助圓 / 間距線：顏色 + 不透明度。",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "道路/工具預覽：顏色 + 不透明度。",
   "HoverColors.UI.Tooltip.SurfaceToggle": "隱藏地表工具預覽填滿。",
-  "HoverColors.UI.Tooltip.InvisibleNetworks": "顯示/隱藏隱形網路。藍條 = 已顯示。用滑桿提高亮度。",
+  "HoverColors.UI.Tooltip.InvisibleNetworks": "顯示/隱藏隱形網路。藍點 = 已顯示。用滑桿提高亮度。",
   "HoverColors.UI.Tooltip.InvisibleNetworkIntensity": "50% = 原版較暗；100% = 非常明亮。",
   "HoverColors.UI.InvisibleNetworkIntensity": "亮度",
   "HoverColors.UI.InvisibleNetworkIntensityReset": "恢復原版",

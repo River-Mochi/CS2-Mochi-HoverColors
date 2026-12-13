@@ -36,7 +36,7 @@
   "HoverColors.UI.Tooltip.GuidelinesColor": "วงไกด์ใหญ่ / เส้นระยะห่าง: สี + ความทึบ",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "พรีวิวถนน/เครื่องมือ: สี + ความทึบ",
   "HoverColors.UI.Tooltip.SurfaceToggle": "ซ่อนสีเติมพรีวิวเครื่องมือพื้นผิว",
-  "HoverColors.UI.Tooltip.InvisibleNetworks": "แสดง/ซ่อนเครือข่ายล่องหน แถบสีน้ำเงิน = แสดงอยู่ ใช้แถบเลื่อนเพิ่มความเข้ม",
+  "HoverColors.UI.Tooltip.InvisibleNetworks": "แสดง/ซ่อนเครือข่ายล่องหน จุดสีน้ำเงิน = แสดงอยู่ ใช้แถบเลื่อนเพิ่มความเข้ม",
   "HoverColors.UI.Tooltip.InvisibleNetworkIntensity": "50% = จางแบบเกมเดิม 100% = สว่างมาก",
   "HoverColors.UI.InvisibleNetworkIntensity": "ความเข้ม",
   "HoverColors.UI.InvisibleNetworkIntensityReset": "คืนค่าเดิมของเกม",

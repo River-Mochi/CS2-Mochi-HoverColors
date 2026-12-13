@@ -36,7 +36,7 @@
   "HoverColors.UI.Tooltip.GuidelinesColor": "Große Hilfskreise / Abstandslinien: Farbe + Deckkraft.",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "Straßen-/Werkzeugvorschau: Farbe + Deckkraft.",
   "HoverColors.UI.Tooltip.SurfaceToggle": "Vorschau-Füllung des Oberflächenwerkzeugs ausblenden.",
-  "HoverColors.UI.Tooltip.InvisibleNetworks": "Unsichtbare Netze ein-/ausblenden. Blauer Balken = sichtbar. Intensität per Regler erhöhen.",
+  "HoverColors.UI.Tooltip.InvisibleNetworks": "Unsichtbare Netze ein-/ausblenden. Blauer Punkt = sichtbar. Intensität per Regler erhöhen.",
   "HoverColors.UI.Tooltip.InvisibleNetworkIntensity": "50 % = schwach (Vanilla). 100 % = sehr hell.",
   "HoverColors.UI.InvisibleNetworkIntensity": "Intensität",
   "HoverColors.UI.InvisibleNetworkIntensityReset": "Auf Spielstandard zurücksetzen",

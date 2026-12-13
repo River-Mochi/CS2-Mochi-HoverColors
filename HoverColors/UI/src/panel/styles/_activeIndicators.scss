@@ -12,7 +12,7 @@
 // Visual language:
 //   - Ring = active override or Civil Engineer panel open.
 //   - Bar = active/toggle ON state.
-//   - Dot = selected preset slot.
+//   - Dot = selected preset slot or visible invisible networks.
 
 @mixin activeRing($color) {
   border-top-color: $color !important;
@@ -32,8 +32,7 @@
 }
 
 .vanillaActiveButton::after,
-.surfaceButtonActive::after,
-.invisibleNetworksVisible::after {
+.surfaceButtonActive::after {
   content: "";
   position: absolute;
   left: 5rem;
@@ -47,3 +46,19 @@
   background-color: rgba(84, 215, 255, 0.70) !important;
 }
 
+
+// Keep the visibility indicator distinct from the blue/green dash artwork.
+.invisibleNetworksVisible::after {
+  content: "";
+  position: absolute;
+  right: 2rem;
+  bottom: 2rem;
+  width: 4rem;
+  height: 4rem;
+  border-top-left-radius: 2rem;
+  border-top-right-radius: 2rem;
+  border-bottom-right-radius: 2rem;
+  border-bottom-left-radius: 2rem;
+  background-color: #54d7ff;
+  pointer-events: none;
+}
