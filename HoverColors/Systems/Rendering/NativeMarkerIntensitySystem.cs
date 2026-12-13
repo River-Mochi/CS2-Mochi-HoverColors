@@ -63,7 +63,7 @@ namespace HoverColors.Systems
                 return;
             }
 
-            float now = Time.realtimeSinceStartup;
+            float now = UnityEngine.Time.realtimeSinceStartup;
             if (intensity == m_AppliedIntensity && now < m_NextRefresh) return;
 
             // A periodic refresh catches vanilla batch creation, merges and property rebuilds.
