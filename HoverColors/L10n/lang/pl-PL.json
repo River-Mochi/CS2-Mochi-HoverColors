@@ -36,7 +36,7 @@
   "HoverColors.UI.Tooltip.GuidelinesColor": "Duże koła pomocnicze / linie odstępów: kolor + krycie.",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "Podgląd drogi/narzędzia: kolor + krycie.",
   "HoverColors.UI.Tooltip.SurfaceToggle": "Ukryj wypełnienie podglądu narzędzia powierzchni.",
-  "HoverColors.UI.Tooltip.InvisibleNetworks": "Pokaż/ukryj niewidoczne sieci. Błękitna ramka = widoczne.",
+  "HoverColors.UI.Tooltip.InvisibleNetworks": "Pokaż/ukryj niewidoczne sieci.",
   "HoverColors.UI.Tooltip.InvisibleNetworkBrightness": "Zmień jasność niewidocznych linii.",
   "HoverColors.UI.Tooltip.InvisibleNetworkIntensity": "50% = słabe (gra podstawowa). 100% = bardzo jasne.",
   "HoverColors.UI.InvisibleNetworkIntensity": "Intensywność",

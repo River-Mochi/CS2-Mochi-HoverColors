@@ -6,12 +6,13 @@ Bright blue highlights getting in the way? **Change, dim, or hide them** so you 
 
 - **Highlights:** outline and fill colors, opacity and outline thickness for buildings, roads, vehicles, trees and more. One-click eye toggle and 4 custom color presets.
 - **Guidelines:** customize spacing guides, previews, dashed lines and angle arcs. Adjust opacity and dash thickness, or swap between game defaults and your own colors.
+- **Invisible networks:** show or hide invisible networks and adjust their brightness.
 - **Area tools:** hide Surface and Specialized Industry preview fills, adjust border thickness and customize District colors and opacity.
 - **Map Borders:** independently change unlocked-tile and outer map edge colors, opacity, width and dashes. Hide/show with one click.
 
 ## Civil Engineer
 
-The former Road Clutter Filter has moved to the separate **Civil Engineer (CEN)** mod, which is in development.
+The former Road Clutter Filter has moved to the separate [**Civil Engineer (CEN)**](https://github.com/River-Mochi/CS2-CivilEngineer) mod.
 
 HC works on its own. With CEN installed, the protractor button in HC opens its Network Stats panel. CEN adds Smart Labels, optional Smooth Glide, precise measurements and customizable floating labels. Both mods share the same arc color.
 

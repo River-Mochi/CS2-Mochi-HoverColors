@@ -36,7 +36,7 @@
   "HoverColors.UI.Tooltip.GuidelinesColor": "Büyük kılavuz daireleri / aralık çizgileri: renk + opaklık.",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "Yol/araç önizleme: renk + opaklık.",
   "HoverColors.UI.Tooltip.SurfaceToggle": "Yüzey aracı önizleme dolgusunu gizle.",
-  "HoverColors.UI.Tooltip.InvisibleNetworks": "Görünmez ağları göster/gizle. Camgöbeği çerçeve = görünür.",
+  "HoverColors.UI.Tooltip.InvisibleNetworks": "Görünmez ağları göster/gizle.",
   "HoverColors.UI.Tooltip.InvisibleNetworkBrightness": "Görünmez çizgilerin parlaklığını değiştir.",
   "HoverColors.UI.Tooltip.InvisibleNetworkIntensity": "%50 = soluk (orijinal). %100 = çok parlak.",
   "HoverColors.UI.InvisibleNetworkIntensity": "Yoğunluk",

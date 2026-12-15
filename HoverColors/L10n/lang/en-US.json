@@ -36,7 +36,7 @@
   "HoverColors.UI.Tooltip.GuidelinesColor": "Large guide circles / spacing lines color + opacity.",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "Road/tool preview overlay color + opacity.",
   "HoverColors.UI.Tooltip.SurfaceToggle": "Hide Surface tool preview fill.",
-  "HoverColors.UI.Tooltip.InvisibleNetworks": "Show / hide invisible networks. Cyan ring = visible.",
+  "HoverColors.UI.Tooltip.InvisibleNetworks": "Show or hide invisible networks.",
   "HoverColors.UI.Tooltip.InvisibleNetworkBrightness": "Change brightness of invisible lines.",
   "HoverColors.UI.Tooltip.InvisibleNetworkIntensity": "50% = vanilla dim. 100% = very bright.",
   "HoverColors.UI.InvisibleNetworkIntensity": "Intensity",

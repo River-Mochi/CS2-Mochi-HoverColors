@@ -36,7 +36,7 @@
   "HoverColors.UI.Tooltip.GuidelinesColor": "Grandes círculos-guia / linhas de espaçamento: cor + opacidade.",
   "HoverColors.UI.Tooltip.GuidelinesPreviewColor": "Pré-visualização de estrada/ferramenta: cor + opacidade.",
   "HoverColors.UI.Tooltip.SurfaceToggle": "Ocultar preenchimento da prévia da ferramenta de superfície.",
-  "HoverColors.UI.Tooltip.InvisibleNetworks": "Mostrar/ocultar redes invisíveis. Contorno ciano = visíveis.",
+  "HoverColors.UI.Tooltip.InvisibleNetworks": "Mostrar/ocultar redes invisíveis.",
   "HoverColors.UI.Tooltip.InvisibleNetworkBrightness": "Alterar o brilho das linhas invisíveis.",
   "HoverColors.UI.Tooltip.InvisibleNetworkIntensity": "50% = ténue (jogo base). 100% = muito brilhante.",
   "HoverColors.UI.InvisibleNetworkIntensity": "Intensidade",
