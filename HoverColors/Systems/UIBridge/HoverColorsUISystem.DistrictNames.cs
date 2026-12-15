@@ -56,8 +56,7 @@ namespace HoverColors.UI
         private void RefreshDistrictNameRows(bool force = false)
         {
             bool available = m_DistrictNames.Available;
-            if (m_DistrictNamesAvailable.Value != available)
-                m_DistrictNamesAvailable.Update(available);
+            UpdateIfChanged(m_DistrictNamesAvailable, available);
 
             if (!available && m_NameRows.Count != 0)
             {
