@@ -8,7 +8,6 @@
 <!--Long description of the mod. Single line or multi line. Supports minimal markdown subset-->
 <LongDescription>
 ## Mochi's Hover Colors
-告别刺眼蓝色高亮！自定义辅助线和地图边界。中文详情见下方 ↓
 
 Bright blue highlights getting in the way? Want cleaner road guides, thinner color borders, or less distracting tool previews?
 
@@ -25,7 +24,8 @@ Bright blue highlights getting in the way? Want cleaner road guides, thinner col
 ### Guidelines + Area Tools
 
 - Change guideline colors, opacity, and line thickness.
-- Customize angle arc colors.
+- Customize angle arc colors, including area tools.
+- Show/hide invisible networks and adjust brightness.
 - Adjust Surface and Extractor border thickness.
 - Hide Surface and Specialized Industry preview fills.
 - Change District border and overlay color/opacity (one shared color for now).
@@ -71,7 +71,7 @@ Bright blue highlights getting in the way? Want cleaner road guides, thinner col
 - rzzirrah - image consultant
 
 ### Languages
-English, Français, Deutsch, Español, Italiano, Polski, Português Brasil, Português Portugal, 日本語, 한국어, 简体中文, 繁體中文, ภาษาไทย Thai, Tiếng Việt, Türkçe
+English, Français, Deutsch, Español, Italiano, Polski, Português Brasil, Português Portugal, 日本語, 한국어, 简体中文, 繁體中文, ภาษาไทย Thai, Tiếng Việt, Türkçe, Українська
 
 ### Manual Download Installs of any mod
 - Paradox manual downloads use a long generated folder name (not human readable).
@@ -92,6 +92,7 @@ English, Français, Deutsch, Español, Italiano, Polski, Português Brasil, Port
 - **一键隐藏：** 随时关闭或恢复鼠标悬停高亮。
 - **4 组自定义配色预设：** 保存喜欢的配色，快速切换。
 - **辅助线：** 自定义颜色、不透明度和虚线粗细，也可单独调整角度弧线及直角标记的颜色。
+- **隐形网络：** 显示/隐藏隐形网络并调整亮度。
 - **区域工具：** 隐藏地表和专业工业采掘区的预览填充，调整边框粗细。
 - **行政区：** 自定义覆盖色、边界颜色及不透明度（目前所有行政区共用一套配色）。
 
@@ -136,7 +137,7 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <!--Link to the forum post where the mod can be discussed-->
 <ForumLink Value="https://forum.paradoxplaza.com/forum/threads/mochis-hover-colors.1925898/" />
 <!--Version of the mod-->
-<ModVersion Value="1.5.2" />
+<ModVersion Value="1.6.0" />
 <!--Recommended version of the base game to use the mod-->
 <GameVersion Value="1.7.*" />
 <!--Dependency for the mod, can be set multiple times-->
@@ -145,11 +146,13 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- Updated for 1.7.0 game version
-- Update for new Civil Engineer mod integration and new Protractor icon tooltip
-- Hover Colors (HC) can run independent from Civil Engineer, but Civil Engineer requires HC for its colors and formatting.
-- Updated all translations
-
+- Invisible networks: New button to show or hide invisible roads and paths.
+- Slider to adjust invisible network brightness 50–100% (50% = vanilla default). Sometimes it's harder to see so the brightness boost helps.
+- Custom angle colors now work with area tools while drawing (Surface, Specialty, Districts).
+- Improved icons and indicators.
+- Improved District and Map Borders pop-out positioning.
+- District button now opens and closes the vanilla Areas panel.
+- Improved UI feedback and updated translations.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />

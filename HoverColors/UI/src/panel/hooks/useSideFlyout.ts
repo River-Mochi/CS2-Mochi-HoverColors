@@ -1,0 +1,91 @@
+// <copyright file="useSideFlyout.ts" company="River-Mochi">
+// Copyright (C) 2026 River-Mochi.
+// Licensed under the GNU General Public License v3.0 or later,
+// with the Cities: Skylines II Linking Exception.
+// See LICENSE and LICENSE-EXCEPTION in the project root.
+// Copyright and license notices MUST be preserved.
+// ================= </copyright> ======================
+
+// File: UI/src/panel/hooks/useSideFlyout.ts
+// Purpose: Keep the District and Map Borders flyouts outside the main panel.
+
+import React from "react";
+
+type Side = "right" | "left" | "below" | "above";
+type Placement = { side: Side; style?: React.CSSProperties };
+
+export const useSideFlyout = (
+    open: boolean,
+    actionsRef: React.RefObject<HTMLDivElement>,
+    panelRef: React.RefObject<HTMLDivElement>,
+    widthRem: number,
+    heightRem: number,
+): Placement => {
+    const [placement, setPlacement] = React.useState<Placement>({ side: "right" });
+
+    React.useLayoutEffect(() => {
+        if (!open) return;
+        const place = () => {
+            const actions = actionsRef.current?.getBoundingClientRect();
+            const panel = panelRef.current?.getBoundingClientRect();
+            if (!actions || !panel || panel.width <= 0) return;
+
+            // Match the main panel's 246rem width, as in SideTooltip.
+            const rem = panel.width / 246;
+            const gap = Math.max(3, 3 * rem);
+            const edge = 4;
+            const width = widthRem * rem;
+            const height = heightRem * rem;
+            const right = panel.right + gap;
+            const left = panel.left - width - gap;
+            let side: Side;
+            let x: number;
+            let y: number;
+            let transform = "none";
+            let availableHeight = window.innerHeight - 2 * edge;
+
+            if (right + width <= window.innerWidth - edge || left >= edge) {
+                side = right + width <= window.innerWidth - edge ? "right" : "left";
+                x = side === "right" ? right : left;
+                // Align the bottoms; when near the top, keep the menu inside the viewport.
+                if (panel.bottom - height >= edge) {
+                    y = Math.min(panel.bottom, window.innerHeight - edge);
+                    transform = "translateY(-100%)";
+                } else {
+                    y = edge;
+                }
+            } else {
+                x = Math.max(edge, Math.min(panel.left, window.innerWidth - edge - width));
+                // Prefer below if there is room, otherwise above. In a very constrained
+                // viewport choose the larger free vertical space.
+                const below = window.innerHeight - edge - panel.bottom - gap;
+                const above = panel.top - gap - edge;
+                if (below >= height || below >= above) {
+                    side = "below";
+                    y = panel.bottom + gap;
+                    availableHeight = Math.max(0, below);
+                } else {
+                    side = "above";
+                    y = panel.top - gap;
+                    availableHeight = Math.max(0, above);
+                    transform = "translateY(-100%)";
+                }
+            }
+            setPlacement({
+                side,
+                style: {
+                    left: `${x - actions.left}px`,
+                    top: `${y - actions.top}px`,
+                    marginLeft: 0,
+                    transform,
+                    ...(availableHeight < height ? { maxHeight: `${availableHeight}px`, overflowY: "auto" as const } : {}),
+                },
+            });
+        };
+        place();
+        window.addEventListener("resize", place);
+        return () => window.removeEventListener("resize", place);
+    }, [open, actionsRef, panelRef, widthRem, heightRem]);
+
+    return placement;
+};

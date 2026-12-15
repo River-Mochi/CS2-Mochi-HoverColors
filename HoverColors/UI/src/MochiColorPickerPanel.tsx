@@ -333,7 +333,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
             setGamePanelOrigin(getGamePanelOrigin(panelElementRef.current?.getBoundingClientRect().width ?? 0));
         }
     }, [editorMode]);
-    const { openAreasToolPanel } = useDistrictToolPanel();
+    const { areasToolOpen, openAreasToolPanel, closeAreasToolPanel } = useDistrictToolPanel(editorMode);
 
     // Keep local controls synced when C# settings change through presets, reset buttons, or game reload.
     React.useEffect(() => { setOutline(boundOutline); }, [boundOutline.r, boundOutline.g, boundOutline.b, boundOutline.a]);
@@ -466,13 +466,27 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
         setDistrictPickerOpen(false);
     }, []);
 
-    const handleOpenDistrictMenu = React.useCallback(() => {
-        if (!districtMenuOpen) {
-            openAreasToolPanel();
+    // If vanilla closes Areas (X, Esc, or another toolbar menu), close HC's
+    // District flyout as well. Do not close while the initial selection is pending.
+    const areasWereOpen = React.useRef(false);
+    React.useEffect(() => {
+        if (areasWereOpen.current && !areasToolOpen) {
+            setDistrictMenuOpen(false);
+            setDistrictPickerOpen(false);
         }
+        areasWereOpen.current = areasToolOpen;
+    }, [areasToolOpen]);
 
-        setDistrictMenuOpen(!districtMenuOpen);
-    }, [districtMenuOpen, openAreasToolPanel]);
+    const handleOpenDistrictMenu = React.useCallback(() => {
+        if (districtMenuOpen || areasToolOpen) {
+            closeAreasToolPanel();
+            setDistrictMenuOpen(false);
+            setDistrictPickerOpen(false);
+        } else {
+            openAreasToolPanel();
+            setDistrictMenuOpen(true);
+        }
+    }, [districtMenuOpen, areasToolOpen, openAreasToolPanel, closeAreasToolPanel]);
 
     const {
         districtHoldProgress,
@@ -824,6 +838,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                     {!panelCollapsed && (
                         <>
                             <MochiPanelActionBar
+                                editorMode={editorMode}
                                 text={text}
                                 tt={tt}
                                 ColorField={ColorField}
@@ -850,6 +865,8 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                                 surfaceToolAreasSuppressed={surfaceToolAreasSuppressed}
                                 specializedIndustryAreasSuppressed={specializedIndustryAreasSuppressed}
                                 districtMenuOpen={districtMenuOpen}
+                                districtAreasOpen={areasToolOpen}
+                                panelElementRef={panelElementRef}
                                 districtColor={districtColor}
                                 districtPickerDirection={districtPickerDirection}
                                 districtSwatchHovered={districtSwatchHovered}
@@ -860,7 +877,6 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                                 setDistrictPickerOpen={setDistrictPickerOpen}
                                 setDistrictSwatchHovered={setDistrictSwatchHovered}
                                 cancelDistrictHold={cancelDistrictHold}
-                                openAreasToolPanel={openAreasToolPanel}
                                 updateDistrictPickerDirection={updateDistrictPickerDirection}
                                 handleToggleSurfaceToolAreas={handleToggleSurfaceToolAreas}
                                 handleToggleSpecializedIndustryAreas={handleToggleSpecializedIndustryAreas}

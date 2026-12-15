@@ -8,13 +8,13 @@
 
 @use "./panel/styles/presetButtons";
 @use "./panel/styles/dragGrip";
-@use "./panel/styles/activeIndicators";
 @use "./panel/styles/swatches";
 @use "./panel/styles/sliders";
 @use "./panel/styles/actionBar";
 @use "./panel/styles/districtMenu";
 @use "./panel/styles/mapBoundaryMenu";
 @use "./panel/styles/panelDarker";
+@use "./panel/styles/activeIndicators";
 
 // Position comes from inline left/top now (the game panel measures its launcher; the Editor panel
 // uses the fixed corner below), because this element is mounted at a UI root instead of inside the
@@ -38,7 +38,8 @@
 }
 
 // Editor has no city launcher to measure, so the same draggable panel starts at a fixed
-// viewport position instead. position: fixed rather than absolute, because the Editor root is not a
+// viewport position near the bottom-right instead, inset from the screen edges.
+// position: fixed rather than absolute, because the Editor root is not a
 // positioned ancestor.
 //
 // Carries no z-index, like .panelAnchor. A z-index here outranks the vanilla colour-picker balloon
@@ -47,8 +48,8 @@
 // transform still gives this element its own stacking context, so tooltips stay contained.
 .panelAnchorEditor {
   position: fixed;
-  top: 64rem;
-  left: 16rem;
+  right: 32rem;
+  bottom: 64rem;
   margin-top: 0;
 }
 
@@ -530,15 +531,15 @@
     flex-basis: 28rem;
     margin-left: 8rem;
     margin-right: 2rem;
-    transform-origin: center center;
-    transition-property: transform;
-    transition-duration: 120ms;
-    transition-timing-function: ease-out;
-    transition-delay: 0ms;
+    box-sizing: border-box;
+    border-top-width: 2rem;
+    border-right-width: 2rem;
+    border-bottom-width: 2rem;
+    border-left-width: 2rem;
 }
 
-.angleTooltipButton:hover {
-    transform: scale(1.08);
+.angleTooltipButton:hover .angleTooltipIcon {
+    transform: scale(1.06);
 }
 
 .angleTooltipIcon {
@@ -548,26 +549,8 @@
     pointer-events: none;
 }
 
-.engineerPanelOpen,
-.panelDarker .engineerPanelOpen {
-    background-color: rgba(42, 92, 110, 0.80) !important;
-    border-top-color: rgba(117, 219, 231, 0.85) !important;
-    border-right-color: rgba(117, 219, 231, 0.85) !important;
-    border-bottom-color: rgba(117, 219, 231, 0.85) !important;
-    border-left-color: rgba(117, 219, 231, 0.85) !important;
-}
-
 .engineerPanelOpen .angleTooltipIcon {
     opacity: 1;
-}
-
-.engineerPanelOpen:hover,
-.panelDarker .engineerPanelOpen:hover {
-    background-color: rgba(65, 104, 123, 0.85) !important;
-    border-top-color: #cdefff !important;
-    border-right-color: #cdefff !important;
-    border-bottom-color: #cdefff !important;
-    border-left-color: #cdefff !important;
 }
 
 .dashedThicknessCaption {

@@ -7,23 +7,56 @@
 // ================= </copyright> ======================
 
 // File: UI/src/panel/styles/_activeIndicators.scss
-// Purpose: Active/toggle indicator bars for compact panel buttons.
+// Purpose: Active rings and toggle indicators for compact panel buttons.
 //
 // Visual language:
-//   - Bar = active/toggle ON state.
+//   - Ring = active override, visible networks, or an open tool panel.
+//   - Bar = active outline / area toggle.
 //   - Dot = selected preset slot.
 
-.vanillaActiveButton::after,
-.surfaceButtonActive::after {
-    content: "";
-    position: absolute;
-    left: 5rem;
-    right: 5rem;
-    bottom: 2rem;
-    height: 2.5rem;
-    border-top-left-radius: 2rem;
-    border-top-right-radius: 2rem;
-    border-bottom-right-radius: 2rem;
-    border-bottom-left-radius: 2rem;
-    background-color: rgba(84, 215, 255, 0.68) !important;
+@mixin activeRing($color) {
+  border-top-color: $color !important;
+  border-right-color: $color !important;
+  border-bottom-color: $color !important;
+  border-left-color: $color !important;
+  box-shadow: none !important;
+}
+
+.actionButton.districtPickerButtonActive,
+.panelDarker .actionButton.districtPickerButtonActive,
+.actionButton.mapBoundaryButtonActive,
+.panelDarker .actionButton.mapBoundaryButtonActive,
+.actionButton.surfaceButtonActive,
+.panelDarker .actionButton.surfaceButtonActive,
+.actionButton.engineerPanelOpen,
+.panelDarker .actionButton.engineerPanelOpen,
+.actionButton.invisibleNetworksVisible,
+.panelDarker .actionButton.invisibleNetworksVisible,
+.actionButton.invisibleNetworksBoosted,
+.panelDarker .actionButton.invisibleNetworksBoosted {
+  @include activeRing(#54d7ff);
+}
+
+// A real element with fixed geometry avoids pseudo-element sizing differences
+// between the vanilla outline button and HC's area buttons.
+.activeToggleBar {
+  position: absolute;
+  left: 5rem;
+  bottom: 2rem;
+  width: 20rem;
+  height: 3rem;
+  border-top-left-radius: 2rem;
+  border-top-right-radius: 2rem;
+  border-bottom-right-radius: 2rem;
+  border-bottom-left-radius: 2rem;
+  background-color: rgba(84, 215, 255, 0.70);
+  pointer-events: none;
+  z-index: 3;
+}
+
+// The dashed artwork fills the button, so the ring alone indicates visibility.
+// Keep the intensity override on its own narrow arrow button.
+.actionButton.invisibleNetworksVisible,
+.panelDarker .actionButton.invisibleNetworksVisible {
+  box-shadow: 0 0 4rem rgba(84, 215, 255, 0.45) !important;
 }

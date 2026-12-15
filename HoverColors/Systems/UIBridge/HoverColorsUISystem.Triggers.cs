@@ -18,8 +18,13 @@ namespace HoverColors.UI
 
     public partial class HoverColorsUISystem
     {
+        // Publish the menu entity selected by the District tool, so the UI can compare
+        // against vanilla's live toolbar selection without guessing a prefab name.
+        private ValueBinding<Unity.Entities.Entity> m_DistrictAreasMenuBinding = null!;
+
         private void RegisterTriggerBindings()
         {
+            m_DistrictAreasMenuBinding = AddValueBinding("DistrictAreasMenu", Unity.Entities.Entity.Null);
             AddBinding(new TriggerBinding<float, float, float, float>(Mod.ModId, "SetOutlineColor", SetOutlineColor));
             AddBinding(new TriggerBinding<float, float, float, float>(Mod.ModId, "SetOwnerColor", SetOwnerColor));
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetFillAlpha", SetFillAlpha));
@@ -441,9 +446,19 @@ namespace HoverColors.UI
                 return;
             }
 
+            // Resolve the same asset menu as vanilla SelectAsset. The frontend compares
+            // this with toolbar.selectedAssetMenu before clearing the selection.
+            Game.Prefabs.UIObjectData uiObject = EntityManager.GetComponentData<Game.Prefabs.UIObjectData>(prefabEntity);
+            Unity.Entities.Entity menuEntity = Unity.Entities.Entity.Null;
+            if (uiObject.m_Group != Unity.Entities.Entity.Null
+                && EntityManager.HasComponent<Game.Prefabs.UIAssetCategoryData>(uiObject.m_Group))
+            {
+                menuEntity = EntityManager.GetComponentData<Game.Prefabs.UIAssetCategoryData>(uiObject.m_Group).m_Menu;
+            }
             // Vanilla resolves the asset's actual category and menu, updates the
             // selected button and activates AreaToolSystem with this exact prefab.
             toolbarSystem.SelectUIObject(prefabEntity);
+            m_DistrictAreasMenuBinding.Update(menuEntity);
         }
 
         private void SetDistrictColor(float r, float g, float b, float a)

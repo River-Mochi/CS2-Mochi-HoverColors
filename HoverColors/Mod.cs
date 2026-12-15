@@ -33,6 +33,7 @@ namespace HoverColors
         internal const string kTogglePanelActionName = "TogglePanel";
         internal const string kTogglePresetActionName = "TogglePreset";
         internal const string kToggleHighlightsActionName = "ToggleHoverHighlights";
+        internal const string kToggleInvisibleNetworksActionName = "ToggleInvisibleNetworks";
 
         public static readonly string ModVersion =
             Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0";
@@ -87,6 +88,7 @@ namespace HoverColors
             localizationManager.AddSource("th-TH", new LocaleTH(setting));
             localizationManager.AddSource("vi-VN", new LocaleVI(setting));
             localizationManager.AddSource("tr-TR", new LocaleTR(setting));
+            localizationManager.AddSource("uk-UA", new LocaleUK(setting));
 
             // Normal CS2 settings startup. If loading fails, do not continue with
             // a partially initialized mod.
@@ -128,6 +130,24 @@ namespace HoverColors
             updateSystem.UpdateAt<AreaToolOverlaySystem>(
                 SystemUpdatePhase.Rendering);
 
+            if (NativeMarkerIntensityExperiment.Requested)
+            {
+                // Sample the current batch metadata only after vanilla commits its GPU upload.
+                updateSystem.UpdateAfter<NativeMarkerIntensityExperiment, CompleteRenderingSystem>(SystemUpdatePhase.LateUpdate);
+                s_Log.Info("[NativeMarkerAB] Armed. Frame the dashes with markers hidden, then show them to start the fixed-camera comparison.");
+            }
+            else if (NativeMarkerDiagnosticSystem.Requested)
+            {
+                // Observe only vanilla marker rendering during the opt-in investigation.
+                updateSystem.UpdateAfter<NativeMarkerDiagnosticSystem, BatchManagerSystem>(
+                    SystemUpdatePhase.Rendering);
+                s_Log.Info("[NativeMarkers] Diagnostic armed. Three captures, ten seconds apart, begin after markers are visible in a city. The existing boost overlay is not registered for this diagnostic run.");
+            }
+            else
+            {
+                updateSystem.UpdateAfter<NativeMarkerIntensitySystem, CompleteRenderingSystem>(SystemUpdatePhase.LateUpdate);
+            }
+
             world.GetOrCreateSystemManaged<DistrictColorSystem>();
             // Publish the color and Updated signal just before vanilla consumes them.
             updateSystem.UpdateBefore<DistrictColorSystem, AreaBufferSystem>(
@@ -147,6 +167,10 @@ namespace HoverColors
 
         public void OnDispose()
         {
+            try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<NativeMarkerIntensityExperiment>()?.Restore(); }
+            catch (System.Exception ex) { s_Log.Warn($"[NativeMarkerAB] Teardown restoration failed: {ex}"); }
+            try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<NativeMarkerIntensitySystem>()?.Restore(); }
+            catch (System.Exception ex) { s_Log.Warn($"[NativeMarkers] Teardown restoration failed: {ex}"); }
             // Hand the original boundary prefab back when disabling in a live city.
             // The game world may already be disposed during application shutdown.
             try

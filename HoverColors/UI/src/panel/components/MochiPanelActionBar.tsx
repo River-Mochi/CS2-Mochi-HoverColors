@@ -10,18 +10,28 @@
 // Purpose: Surface boundary controls, area fill toggles, and the District color menu.
 
 import React from "react";
+import { trigger, useValue } from "cs2/api";
 import { Button } from "cs2/ui";
 import { Color } from "cs2/bindings";
-import { SideTooltip } from "../tooltip/SideTooltip";
+import { SideTooltip, SideTooltipProvider } from "../tooltip/SideTooltip";
 import { MochiSlider } from "./MochiSlider";
 import { PanelSectionToggle } from "./MochiPanelPieces";
 import { compactSwatchStyle, holdBarStyle } from "../helpers/MochiPanelColorUtils";
+import { useSideFlyout } from "../hooks/useSideFlyout";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { MapBoundaryControls } from "./MapBoundaryControls";
+import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$ } from "../bindings/MochiPanelBindings";
 import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
 import extractorIconFallback from "../../../images/LotTool-game.svg";
 import districtIconFallback from "../../../images/Districts.svg";
 import outlineThicknessIconSrc from "../../../images/outline-thickness.svg";
+import invisibleNetworksOffIcon from "../../../images/invisible-network-muted.svg";
+import invisibleNetworksOnIcon from "../../../images/invisible-network-bright.svg";
+import chevronDownIcon from "../../../images/chevron-down.svg";
+import chevronUpIcon from "../../../images/chevron-up.svg";
+import chevronDownBoldIcon from "../../../images/chevron-down-bold.svg";
+import chevronUpBoldIcon from "../../../images/chevron-up-bold.svg";
+import intensityResetIcon from "../../../images/intensity-reset.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
 // Prefer the installed game artwork so icons follow vanilla UI updates.
@@ -48,6 +58,7 @@ type ColorFieldComponent = React.ComponentType<any>;
 type PanelText = ReturnType<typeof useMochiPanelText>;
 
 interface MochiPanelActionBarProps {
+    editorMode: boolean;
     text: PanelText;
     tt: TooltipFn;
     ColorField: ColorFieldComponent;
@@ -67,6 +78,8 @@ interface MochiPanelActionBarProps {
     surfaceToolAreasSuppressed: boolean;
     specializedIndustryAreasSuppressed: boolean;
     districtMenuOpen: boolean;
+    districtAreasOpen: boolean;
+    panelElementRef: React.RefObject<HTMLDivElement>;
     districtColor: Color;
     districtPickerDirection: PickerDirection;
     districtSwatchHovered: boolean;
@@ -80,7 +93,6 @@ interface MochiPanelActionBarProps {
     setDistrictSwatchHovered: React.Dispatch<React.SetStateAction<boolean>>;
 
     cancelDistrictHold: () => void;
-    openAreasToolPanel: () => void;
     updateDistrictPickerDirection: () => void;
 
     handleToggleSurfaceToolAreas: () => void;
@@ -93,6 +105,7 @@ interface MochiPanelActionBarProps {
 }
 
 export const MochiPanelActionBar = ({
+    editorMode,
     text,
     tt,
     ColorField,
@@ -111,6 +124,8 @@ export const MochiPanelActionBar = ({
     surfaceToolAreasSuppressed,
     specializedIndustryAreasSuppressed,
     districtMenuOpen,
+    districtAreasOpen,
+    panelElementRef,
     districtColor,
     districtPickerDirection,
     districtSwatchHovered,
@@ -121,7 +136,6 @@ export const MochiPanelActionBar = ({
     setDistrictPickerOpen,
     setDistrictSwatchHovered,
     cancelDistrictHold,
-    openAreasToolPanel,
     updateDistrictPickerDirection,
     handleToggleSurfaceToolAreas,
     handleToggleSpecializedIndustryAreas,
@@ -131,13 +145,37 @@ export const MochiPanelActionBar = ({
     handleDistrictColorChange,
     handleResetDistrict,
 }: MochiPanelActionBarProps) => {
+    const invisibleNetworkVisibility = useValue(invisibleNetworkVisibility$);
+    const invisibleNetworkIntensity = useValue(invisibleNetworkIntensity$);
+    const [intensityOpen, setIntensityOpen] = React.useState(false);
+    const intensityRef = React.useRef<HTMLDivElement>(null);
+    const actionsRef = React.useRef<HTMLDivElement>(null);
+    const districtMenuWidthRem = 170;
+    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 40);
+    React.useEffect(() => {
+        if (!intensityOpen) return;
+        const closeOutside = (event: MouseEvent) => {
+            if (!intensityRef.current?.contains(event.target as Node)) setIntensityOpen(false);
+        };
+        document.addEventListener("mousedown", closeOutside);
+        return () => document.removeEventListener("mousedown", closeOutside);
+    }, [intensityOpen]);
+    React.useEffect(() => {
+        if (!areasExpanded || editorMode || districtMenuOpen) setIntensityOpen(false);
+    }, [areasExpanded, editorMode, districtMenuOpen]);
+    const invisibleNetworksVisible = invisibleNetworkVisibility !== 0;
+    const invisibleNetworksBoosted = invisibleNetworkIntensity > 50;
+    const invisibleNetworksLabel = !invisibleNetworksVisible
+        ? text.ariaInvisibleNetworksHidden
+        : invisibleNetworksBoosted ? text.ariaInvisibleNetworksStronger : text.ariaInvisibleNetworksVanilla;
+
     const districtShellStyle = React.useCallback(
         (color: Color, hovered: boolean) => compactSwatchStyle(color, hovered, useDarkerPanel),
         [useDarkerPanel],
     );
 
     return (
-        <div className={styles.actions}>
+        <div ref={actionsRef} className={styles.actions}>
             <PanelSectionToggle label={text.sectionAreas} expanded={areasExpanded} onToggle={handleToggleAreas} focusDisabled={focusDisabled} />
             {areasExpanded && (
                 <>
@@ -177,8 +215,11 @@ export const MochiPanelActionBar = ({
                         variant="icon"
                         onSelect={handleToggleSurfaceToolAreas}
                         focusKey={focusDisabled}
+                        aria-label={text.tooltipSurfaceToggle}
+                        aria-pressed={surfaceToolAreasSuppressed}
                     >
-                        <AreaToolIcon src="Media/Game/Icons/SurfaceAreaTool.svg" fallbackSrc={surfaceIconFallback} className={`${styles.controlIcon} ${styles.idleIcon}`} />
+                        <AreaToolIcon src="Media/Game/Icons/SurfaceAreaTool.svg" fallbackSrc={surfaceIconFallback} className={`${styles.controlIcon} ${styles.idleIcon} ${styles.areaToggleIcon}`} />
+                        {surfaceToolAreasSuppressed && <span className={styles.activeToggleBar} aria-hidden="true" />}
                     </Button>
                 </SideTooltip>
 
@@ -220,8 +261,11 @@ export const MochiPanelActionBar = ({
                         variant="icon"
                         onSelect={handleToggleSpecializedIndustryAreas}
                         focusKey={focusDisabled}
+                        aria-label={text.tooltipSpecializedIndustryToggle}
+                        aria-pressed={specializedIndustryAreasSuppressed}
                     >
-                        <AreaToolIcon src="Media/Game/Icons/LotTool.svg" fallbackSrc={extractorIconFallback} className={`${styles.controlIcon} ${styles.idleIcon}`} />
+                        <AreaToolIcon src="Media/Game/Icons/LotTool.svg" fallbackSrc={extractorIconFallback} className={`${styles.controlIcon} ${styles.idleIcon} ${styles.areaToggleIcon}`} />
+                        {specializedIndustryAreasSuppressed && <span className={styles.activeToggleBar} aria-hidden="true" />}
                     </Button>
                 </SideTooltip>
             </div>
@@ -234,15 +278,65 @@ export const MochiPanelActionBar = ({
                     focusDisabled={focusDisabled}
                     useDarkerPanel={useDarkerPanel}
                     districtMenuOpen={districtMenuOpen}
+                    actionsRef={actionsRef}
+                    panelElementRef={panelElementRef}
                     onOpen={onMapOpen}
                     onPickerOpenChange={onMapPickerOpenChange}
                 />
+                {!editorMode && (
+                    <div ref={intensityRef} className={styles.invisibleNetworkSplit}>
+                    <SideTooltip tooltip={tt(text.tooltipInvisibleNetworks)} side="below">
+                        <Button
+                            className={`${styles.actionButton} ${styles.surfaceButton} ${styles.invisibleNetworksButton} ${invisibleNetworksVisible ? styles.invisibleNetworksVisible : ""}`}
+                            variant="icon"
+                            focusKey={focusDisabled}
+                            aria-label={invisibleNetworksLabel}
+                            aria-pressed={invisibleNetworksVisible}
+                            onSelect={() => trigger(CHANNEL, "ToggleInvisibleNetworkVisibility")}
+                        >
+                            <img src={invisibleNetworksVisible ? invisibleNetworksOnIcon : invisibleNetworksOffIcon} className={styles.controlIcon} alt="" />
+                        </Button>
+                    </SideTooltip>
+                    <SideTooltip tooltip={tt(text.tooltipInvisibleNetworkBrightness)} side="below">
+                        <Button className={`${styles.actionButton} ${styles.invisibleNetworkArrow} ${invisibleNetworksBoosted ? styles.invisibleNetworksBoosted : ""}`}
+                            variant="icon" focusKey={focusDisabled}
+                            aria-label={text.tooltipInvisibleNetworkBrightness} aria-expanded={intensityOpen}
+                            onSelect={() => setIntensityOpen(open => !open)}>
+                            <span className={styles.invisibleNetworkArrowIcon} aria-hidden="true">
+                                <img src={intensityOpen ? chevronUpIcon : chevronDownIcon} className={styles.invisibleNetworkArrowNormal} alt="" />
+                                <img src={intensityOpen ? chevronUpBoldIcon : chevronDownBoldIcon} className={styles.invisibleNetworkArrowBold} alt="" />
+                            </span>
+                        </Button>
+                    </SideTooltip>
+                    {intensityOpen && (
+                        <div className={styles.invisibleNetworkIntensityMenu}>
+                            <div className={styles.invisibleNetworkIntensityHeader}>
+                                <span>{text.invisibleNetworkIntensity}</span>
+                                <span>{invisibleNetworkIntensity}%</span>
+                                <Button className={`${styles.actionButton} ${styles.invisibleNetworkReset}`} focusKey={focusDisabled}
+                                    aria-label={text.invisibleNetworkIntensityReset}
+                                    onSelect={() => trigger(CHANNEL, "SetInvisibleNetworkIntensity", 50)}>
+                                    <img src={intensityResetIcon} className={styles.invisibleNetworkResetIcon} alt="" />
+                                </Button>
+                            </div>
+                            <SideTooltip tooltip={tt(text.tooltipInvisibleNetworkIntensity)} side="below">
+                                <div>
+                                    <MochiSlider value={invisibleNetworkIntensity} start={50} end={100} step={25}
+                                         style={{ "--thumbSize": "13rem" }}
+                                        gamepadStep={25} focusKey={focusDisabled}
+                                        onChange={(value: number) => trigger(CHANNEL, "SetInvisibleNetworkIntensity", Math.round(value))} />
+                                </div>
+                            </SideTooltip>
+                        </div>
+                    )}
+                    </div>
+                )}
                 <div className={styles.districtActionSpacer} />
                 <div className={styles.districtActionLauncher}>
                     <SideTooltip tooltip={tt(text.tooltipDistrictColors)} side="below">
                     <div ref={districtPickerRef}>
                         <Button
-                            className={`${styles.actionButton} ${styles.surfaceButton} ${styles.districtPickerButton} ${districtMenuOpen ? styles.districtPickerButtonActive : ""}`}
+                            className={`${styles.actionButton} ${styles.surfaceButton} ${styles.districtPickerButton} ${districtMenuOpen || districtAreasOpen ? styles.districtPickerButtonActive : ""}`}
                             variant="icon"
                             onMouseOver={updateDistrictPickerDirection}
                             // Hold resets District colors; quick click opens the mini menu.
@@ -261,7 +355,8 @@ export const MochiPanelActionBar = ({
             </div>
 
             {districtMenuOpen && (
-                <div ref={districtMenuRef} className={styles.districtMenu}>
+                <div ref={districtMenuRef} className={styles.districtMenu} style={districtFlyout.style}>
+                    <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={districtMenuWidthRem} preferOppositeSide>
                     <div className={styles.districtMenuRow}>
                         <div
                             ref={districtColorSwatchRef}
@@ -301,7 +396,6 @@ export const MochiPanelActionBar = ({
                                 onOpenPicker={() => {
                                     cancelDistrictHold();
                                     setDistrictPickerOpen(true);
-                                    openAreasToolPanel();
                                     updateDistrictPickerDirection();
                                 }}
                                 onClosePicker={() => setDistrictPickerOpen(false)}
@@ -322,6 +416,7 @@ export const MochiPanelActionBar = ({
                             </Button>
                         </SideTooltip>
                     </div>
+                    </SideTooltipProvider>
                 </div>
             )}
                 </>

@@ -178,6 +178,10 @@ namespace HoverColors
 
 
 
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "显示或隐藏隐形网络" },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "可选：显示/隐藏隐形网络虚线。默认未绑定。" },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleInvisibleNetworksActionName), "显示或隐藏隐形网络" },
+
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "切换预设 1+2" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)),
                     "快捷键用于切换\n" +

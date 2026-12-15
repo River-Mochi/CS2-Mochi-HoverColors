@@ -76,25 +76,6 @@ namespace HoverColors.Systems
             geometry = entityManager.GetComponentData<AreaGeometryData>(prefabEntity);
             return true;
         }
-
-        public static bool TryGetSurfaceSnapDistance(
-            EntityManager entityManager,
-            ToolSystem? toolSystem,
-            AreaToolSystem? areaToolSystem,
-            PrefabSystem? prefabSystem,
-            out float snapDistance)
-        {
-            snapDistance = 0f;
-            if (!TryGetActiveAreaGeometry(entityManager, toolSystem, areaToolSystem, prefabSystem,
-                out AreaGeometryData geometry)
-                || geometry.m_Type != AreaType.Surface)
-            {
-                return false;
-            }
-
-            snapDistance = geometry.m_SnapDistance;
-            return true;
-        }
     }
 
     internal sealed class OverlayCurveSpan
@@ -453,8 +434,9 @@ namespace HoverColors.Systems
                 float firstLength = math.length(firstDir);
                 float secondLength = math.length(secondDir);
                 float width = AngleArcWidth;
-                // DrawAngleIndicator is only invoked when both source lines
-                // exceed seven widths; its square size exceeds 3.5 widths.
+                // For ordinary road guides both source lines exceed seven widths.
+                // Keep that conservative minimum for area guides too: very short
+                // square marks stay native instead of risking false matches.
                 float tolerance = math.max(0.015f, width * 0.04f);
                 if (!(firstLength >= width * 3f - tolerance)
                     || !(math.abs(secondLength - firstLength - width) <= tolerance))
@@ -662,11 +644,15 @@ namespace HoverColors.Systems
             float dashedScale = Mod.Settings?.GuidelineDashedThicknessScale ?? 1f;
             float surfaceScale = Mod.Settings?.SurfaceBorderThicknessScale ?? 1f;
             float angleArcWidth = 0f;
+            bool allowAngleColor = Mod.Settings?.GuidelineVanillaToggleActive == false;
+            // Read the active area geometry once for both its arc and control-point circle.
+            bool hasActiveArea = OverlayCurveAccess.TryGetActiveAreaGeometry(
+                EntityManager, m_ToolSystem, m_AreaToolSystem, m_PrefabSystem,
+                out AreaGeometryData areaGeometry);
+
             // Angle color is independent of tooltip filtering. Restore native
             // guideline colors during the temporary vanilla guideline toggle.
-            // Only road/path curved arcs and verified square marks are recolored.
-            if (Mod.Settings is HoverColorsSettings settings
-                && !settings.GuidelineVanillaToggleActive
+            if (allowAngleColor
                 && m_ToolSystem?.activeTool is NetToolSystem netTool
                 && netTool.actualMode != NetToolSystem.Mode.Replace
                 && (netTool.GetPrefab() is RoadPrefab or PathwayPrefab)
@@ -678,15 +664,23 @@ namespace HoverColors.Systems
                     : 1f;
                 angleArcWidth = math.max(0f, roadSnapDistance * 0.125f);
             }
-            if (surfaceScale >= 0.999f
-                || !OverlayCurveAccess.TryGetSurfaceSnapDistance(
-                    EntityManager, m_ToolSystem, m_AreaToolSystem, m_PrefabSystem, out float snapDistance))
+            else if (allowAngleColor && hasActiveArea
+                && (m_AreaToolSystem?.state is AreaToolSystem.State.Create or AreaToolSystem.State.Modify))
             {
-                m_Span?.Capture(dashedScale, angleArcWidth: angleArcWidth);
+                // Vanilla AreaToolGuideLinesJob.DrawAngles calls the same DrawAngleIndicator
+                // routine as roads, with width min(snapDistance, 16) * 0.125.
+                // Leave ordinary guide lines and node circles in their original colors.
+                angleArcWidth = math.max(0f, math.min(areaGeometry.m_SnapDistance, 16f) * 0.125f);
+            }
+
+            if (surfaceScale < 0.999f && hasActiveArea && areaGeometry.m_Type == AreaType.Surface)
+            {
+                m_Span?.Capture(dashedScale, areaGeometry.m_SnapDistance, surfaceScale,
+                    angleArcWidth: angleArcWidth);
                 return;
             }
 
-            m_Span?.Capture(dashedScale, snapDistance, surfaceScale);
+            m_Span?.Capture(dashedScale, angleArcWidth: angleArcWidth);
         }
 
         protected override void OnDestroy()

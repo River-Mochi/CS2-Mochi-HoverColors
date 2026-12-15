@@ -609,6 +609,13 @@ namespace HoverColors
         [SettingsUISection(Actions, kToolColors)]
         public bool UseCustomColorsForNetLanes { get; set; }
 
+        // Legacy experimental overlay preference; retained for settings compatibility.
+        [SettingsUIHidden]
+        public bool BoostInvisibleNetworks { get; set; }
+
+        [SettingsUIHidden]
+        public int InvisibleNetworkIntensityPercent { get; set; } = 50;
+
         // -----------------------------------------------------------------------
         // Actions tab — Panel readability and help
         // -----------------------------------------------------------------------
@@ -741,6 +748,10 @@ namespace HoverColors
         [SettingsUISection(KeyBindings, kKeyBindings)]
         [SettingsUIKeyboardBinding(BindingKeyboard.None, Mod.kToggleHighlightsActionName)]
         public ProxyBinding ToggleHoverHighlightsBinding { get; set; }
+
+        [SettingsUISection(KeyBindings, kKeyBindings)]
+        [SettingsUIKeyboardBinding(BindingKeyboard.None, Mod.kToggleInvisibleNetworksActionName)]
+        public ProxyBinding ToggleInvisibleNetworksBinding { get; set; }
 
         [SettingsUISection(KeyBindings, kKeyBindings)]
         [SettingsUIKeyboardBinding(BindingKeyboard.K, Mod.kTogglePresetActionName)]
