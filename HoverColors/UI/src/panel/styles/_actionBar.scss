@@ -139,9 +139,12 @@
     width: 16rem;
     min-width: 16rem;
     margin-left: 1rem;
+    flex-shrink: 0;
 }
 
 .invisibleNetworkArrowIcon {
+    position: relative;
+    left: 0.75rem;
     width: 12rem;
     height: 12rem;
     pointer-events: none;
@@ -151,6 +154,23 @@
     width: 16rem;
     height: 16rem;
     pointer-events: none;
+    opacity: 0.76;
+    transition-property: opacity, transform;
+    transition-duration: 120ms, 120ms;
+    transition-timing-function: ease-out, ease-out;
+    transition-delay: 0ms, 0ms;
+}
+
+.invisibleNetworkReset:hover .invisibleNetworkResetIcon,
+.invisibleNetworkReset:focus .invisibleNetworkResetIcon {
+    opacity: 1;
+    transform: scale(1.12);
+}
+
+.areaToggleIcon {
+    // Both native area SVGs have a low visual center. Leave room for the ON bar.
+    position: relative;
+    top: -2rem;
 }
 
 .invisibleNetworkIntensityMenu {

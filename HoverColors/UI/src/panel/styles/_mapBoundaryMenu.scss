@@ -54,9 +54,9 @@
 .mapBoundaryMenu {
     position: absolute;
     left: 100%;
-    bottom: 0;
+    top: 0;
     width: 195rem;
-    margin-left: 7rem;
+    margin-left: 12rem;
     padding-top: 8rem;
     padding-right: 8rem;
     padding-bottom: 8rem;
@@ -71,13 +71,6 @@
     background-color: rgba(17, 27, 35, 0.96);
     box-shadow: 0 7rem 18rem rgba(0, 0, 0, 0.28);
     z-index: 85;
-}
-
-.mapBoundaryMenuLeft {
-    left: auto;
-    right: 100%;
-    margin-left: 0;
-    margin-right: 7rem;
 }
 
 .mapBoundaryMenuHeader {

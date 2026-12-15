@@ -21,6 +21,7 @@ import { CHANNEL,
     mapBoundaryWidth$, mapBoundaryDashScale$,
 } from "../bindings/MochiPanelBindings";
 import { compactSwatchStyle, normalizeColorFieldValue } from "../helpers/MochiPanelColorUtils";
+import { useSideFlyout } from "../hooks/useSideFlyout";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { SideTooltip, SideTooltipProvider } from "../tooltip/SideTooltip";
 import { MochiSlider } from "./MochiSlider";
@@ -40,13 +41,15 @@ interface MapBoundaryControlsProps {
     focusDisabled: any;
     useDarkerPanel: boolean;
     districtMenuOpen: boolean;
+    actionsRef: React.RefObject<HTMLDivElement>;
+    panelElementRef: React.RefObject<HTMLDivElement>;
     onOpen: () => void;
     onPickerOpenChange: (open: boolean) => void;
 }
 
 export const MapBoundaryControls = ({
     text, tt, ColorField, focusDisabled, useDarkerPanel,
-    districtMenuOpen, onOpen, onPickerOpenChange,
+    districtMenuOpen, actionsRef, panelElementRef, onOpen, onPickerOpenChange,
 }: MapBoundaryControlsProps) => {
     const boundTile: Color = {
         r: useValue(mapBoundaryTileR$),
@@ -73,7 +76,8 @@ export const MapBoundaryControls = ({
     const [menuOpen, setMenuOpen] = React.useState(false);
     const [activePicker, setActivePicker] = React.useState<"tile" | "map" | null>(null);
     const [pickerDirection, setPickerDirection] = React.useState<PickerDirection>("up");
-    const [menuOnLeft, setMenuOnLeft] = React.useState(false);
+    const flyout = useSideFlyout(menuOpen, actionsRef, panelElementRef, 195, 210);
+    const menuOnLeft = flyout.side === "left";
 
     const launcherRef = React.useRef<HTMLDivElement>(null);
     const menuRef = React.useRef<HTMLDivElement>(null);
@@ -132,10 +136,6 @@ export const MapBoundaryControls = ({
             setMenuOpen(false);
             closePicker();
         } else {
-            // Open outside the main panel, flip side for right-edge launchers.
-            const actions = launcherRef.current?.parentElement?.parentElement;
-            const rect = actions?.getBoundingClientRect();
-            setMenuOnLeft(rect != null && window.innerWidth - rect.right < 250);
             onOpen();
             setMenuOpen(true);
         }
@@ -183,8 +183,8 @@ export const MapBoundaryControls = ({
             </div>
 
             {menuOpen && (
-                <div ref={menuRef} className={`${styles.mapBoundaryMenu} ${menuOnLeft ? styles.mapBoundaryMenuLeft : ""}`}>
-                    <SideTooltipProvider anchorRef={menuRef} panelRef={menuRef}>
+                <div ref={menuRef} className={styles.mapBoundaryMenu} style={flyout.style}>
+                    <SideTooltipProvider anchorRef={menuRef} panelRef={menuRef} panelWidthRem={195} preferOppositeSide>
                     <div className={styles.mapBoundaryMenuHeader}>
                         <div className={styles.mapBoundaryMenuTitle}>{text.mapBoundaryTitle}</div>
                         <SideTooltip tooltip={tt(text.tooltipMapBoundaryReset)} side={menuOnLeft ? "below" : "right"}>

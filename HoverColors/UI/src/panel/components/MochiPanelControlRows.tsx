@@ -254,12 +254,13 @@ export const MochiPanelControlRows = ({
       <div className={`${styles.controlRow} ${styles.outlineRow}`}>
         <SideTooltip tooltip={tt(text.tooltipResetOutline)} side="left">
           <Button
-            className={`${styles.controlIconButton} ${vanillaOutlineActive ? styles.vanillaActiveButton : ""}`}
+            className={`${styles.controlIconButton}`}
             variant="icon"
             onSelect={handleResetOutline}
             focusKey={focusDisabled}
           >
             <img src={outlineIconSrc} className={`${styles.controlIcon} ${styles.idleIcon}`} alt="" />
+            {vanillaOutlineActive && <span className={styles.activeToggleBar} aria-hidden="true" />}
           </Button>
         </SideTooltip>
 

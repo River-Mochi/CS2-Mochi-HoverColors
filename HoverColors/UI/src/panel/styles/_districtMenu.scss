@@ -14,12 +14,10 @@
 .districtMenu {
     position: absolute;
 
-    // Flyout horizontal knob.
-    // Increase left to move farther right; decrease to move closer to the District button.
-    left: 118rem;
-
-    // Anchor from the bottom only. Do not set top and bottom together or Cohtml may squash the menu.
-    bottom: 0;
+    // Shared useSideFlyout positioning overrides this right-side fallback.
+    left: 100%;
+    top: 0;
+    margin-left: 12rem;
 
     // Phase 2 district-list knobs.
     // Row height is 28rem.

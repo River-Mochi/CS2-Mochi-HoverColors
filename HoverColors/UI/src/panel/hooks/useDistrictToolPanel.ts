@@ -7,16 +7,33 @@
 // ================= </copyright> ======================
 
 // File: UI/src/panel/hooks/useDistrictToolPanel.ts
-// Purpose: Ask the C# bridge to select the vanilla District Area prefab.
+// Purpose: Open the vanilla District tool and close only its matching Areas menu.
 
 import React from "react";
-import { trigger } from "cs2/api";
+import { bindValue, trigger, useValue } from "cs2/api";
+import { Entity, toolbar } from "cs2/bindings";
 import { CHANNEL } from "../bindings/MochiPanelBindings";
 
-export const useDistrictToolPanel = () => {
-    const openAreasToolPanel = React.useCallback(() => {
-        trigger(CHANNEL, "OpenDistrictTool");
-    }, []);
+// Vanilla Entity bindings serialize the index and version. Match both so a
+// different selected toolbar menu can never be cleared by the District toggle.
+const nullEntity = { index: 0, version: 0 };
+const districtAreasMenu$ = bindValue<Entity>(CHANNEL, "DistrictAreasMenu", nullEntity);
 
-    return { openAreasToolPanel };
+export const useDistrictToolPanel = (editorMode: boolean) => {
+    const districtAreasMenu = useValue(districtAreasMenu$);
+    const selectedAssetMenu = useValue(toolbar.selectedAssetMenu$);
+    const areasToolOpen = !editorMode && !!districtAreasMenu && !!selectedAssetMenu
+        && Number.isInteger(districtAreasMenu.index) && districtAreasMenu.index > 0
+        && districtAreasMenu.index === selectedAssetMenu.index
+        && districtAreasMenu.version === selectedAssetMenu.version;
+
+    const openAreasToolPanel = React.useCallback(() => {
+        if (!editorMode) trigger(CHANNEL, "OpenDistrictTool");
+    }, [editorMode]);
+
+    const closeAreasToolPanel = React.useCallback(() => {
+        if (areasToolOpen) toolbar.clearAssetSelection();
+    }, [areasToolOpen]);
+
+    return { areasToolOpen, openAreasToolPanel, closeAreasToolPanel };
 };

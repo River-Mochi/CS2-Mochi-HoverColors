@@ -10,9 +10,9 @@
 // Purpose: Active rings and toggle indicators for compact panel buttons.
 //
 // Visual language:
-//   - Ring = active override or Civil Engineer panel open.
-//   - Bar = active/toggle ON state.
-//   - Dot = selected preset slot or visible invisible networks.
+//   - Ring = active override, visible networks, or an open tool panel.
+//   - Bar = active outline / area toggle.
+//   - Dot = selected preset slot.
 
 @mixin activeRing($color) {
   border-top-color: $color !important;
@@ -26,39 +26,33 @@
 .panelDarker .actionButton.surfaceButtonActive,
 .actionButton.engineerPanelOpen,
 .panelDarker .actionButton.engineerPanelOpen,
+.actionButton.invisibleNetworksVisible,
+.panelDarker .actionButton.invisibleNetworksVisible,
 .actionButton.invisibleNetworksBoosted,
 .panelDarker .actionButton.invisibleNetworksBoosted {
   @include activeRing(#54d7ff);
 }
 
-.vanillaActiveButton::after,
-.surfaceButtonActive::after {
-  content: "";
+// A real element with fixed geometry avoids pseudo-element sizing differences
+// between the vanilla outline button and HC's area buttons.
+.activeToggleBar {
   position: absolute;
   left: 5rem;
-  right: 5rem;
   bottom: 2rem;
-  height: 2.5rem;
+  width: 20rem;
+  height: 3rem;
   border-top-left-radius: 2rem;
   border-top-right-radius: 2rem;
   border-bottom-right-radius: 2rem;
   border-bottom-left-radius: 2rem;
-  background-color: rgba(84, 215, 255, 0.70) !important;
+  background-color: rgba(84, 215, 255, 0.70);
+  pointer-events: none;
+  z-index: 3;
 }
 
-
-// Keep the visibility indicator distinct from the blue/green dash artwork.
-.invisibleNetworksVisible::after {
-  content: "";
-  position: absolute;
-  right: 2rem;
-  bottom: 2rem;
-  width: 4rem;
-  height: 4rem;
-  border-top-left-radius: 2rem;
-  border-top-right-radius: 2rem;
-  border-bottom-right-radius: 2rem;
-  border-bottom-left-radius: 2rem;
-  background-color: #54d7ff;
-  pointer-events: none;
+// The dashed artwork fills the button, so the ring alone indicates visibility.
+// Keep the intensity override on its own narrow arrow button.
+.actionButton.invisibleNetworksVisible,
+.panelDarker .actionButton.invisibleNetworksVisible {
+  box-shadow: 0 0 4rem rgba(84, 215, 255, 0.45) !important;
 }
