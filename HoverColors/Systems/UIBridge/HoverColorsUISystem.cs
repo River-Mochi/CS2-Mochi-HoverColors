@@ -119,6 +119,7 @@ namespace HoverColors.UI
             RegisterMapBoundaryTriggerBindings();
             RegisterHoverToggleBindings();  // Behavior: toggle Outlines all off, only click object shows it.
             RegisterInvisibleNetworkVisibility();
+            RegisterDistrictNameBindings();
 
             // If this appears but no frontend "registrar-start" follows, the C# bridge
             // loaded successfully and failure is on the UI/TypeScript side.
@@ -135,6 +136,7 @@ namespace HoverColors.UI
             // CWD-style push bindings: do not call base.OnUpdate() because there are no
             // GetterValueBindings to poll. This keeps the panel idle unless a value actually changes.
             SyncValueBindings();
+            RefreshDistrictNameRows();
 
 
             // Re-fetch if the action wasn't ready at OnCreate (RegisterKeyBindings race) or got dropped.

@@ -20,6 +20,7 @@ import { compactSwatchStyle, holdBarStyle } from "../helpers/MochiPanelColorUtil
 import { useSideFlyout } from "../hooks/useSideFlyout";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { MapBoundaryControls } from "./MapBoundaryControls";
+import { DistrictNameControls } from "./DistrictNameControls";
 import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$ } from "../bindings/MochiPanelBindings";
 import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
 import extractorIconFallback from "../../../images/LotTool-game.svg";
@@ -150,8 +151,8 @@ export const MochiPanelActionBar = ({
     const [intensityOpen, setIntensityOpen] = React.useState(false);
     const intensityRef = React.useRef<HTMLDivElement>(null);
     const actionsRef = React.useRef<HTMLDivElement>(null);
-    const districtMenuWidthRem = 170;
-    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 40);
+    const districtMenuWidthRem = 230;
+    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 292);
     React.useEffect(() => {
         if (!intensityOpen) return;
         const closeOutside = (event: MouseEvent) => {
@@ -376,7 +377,6 @@ export const MochiPanelActionBar = ({
                             onMouseLeave={() => setDistrictSwatchHovered(false)}
                             onMouseDown={updateDistrictPickerDirection}
                         >
-                            {/* Phase 2 can render one of these rows per District. */}
                             <span
                                 className={styles.districtMenuSwatchPreview}
                                 style={compactSwatchStyle(districtColor, false)}
@@ -416,6 +416,8 @@ export const MochiPanelActionBar = ({
                             </Button>
                         </SideTooltip>
                     </div>
+                    <DistrictNameControls ColorField={ColorField} focusDisabled={focusDisabled}
+                        onPickerOpenChange={setDistrictPickerOpen} tt={tt} />
                     </SideTooltipProvider>
                 </div>
             )}

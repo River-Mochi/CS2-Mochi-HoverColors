@@ -153,6 +153,10 @@ namespace HoverColors
             updateSystem.UpdateBefore<DistrictColorSystem, AreaBufferSystem>(
                 SystemUpdatePhase.PreCulling);
 
+            // Recolor the native label mesh before Rendering (and City Watchdog visibility).
+            world.GetOrCreateSystemManaged<DistrictNameColorSystem>();
+            updateSystem.UpdateAfter<DistrictNameColorSystem, AreaBufferSystem>(SystemUpdatePhase.PreCulling);
+
             // Apply changes immediately before the vanilla boundary mesh is generated.
             world.GetOrCreateSystemManaged<MapBoundaryColorSystem>();
             updateSystem.UpdateBefore<MapBoundaryColorSystem, CityBoundaryMeshSystem>(
@@ -167,6 +171,8 @@ namespace HoverColors
 
         public void OnDispose()
         {
+            try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictNameColorSystem>()?.RestoreVanilla(); }
+            catch (System.Exception ex) { s_Log.Warn($"[DistrictNames] Teardown restoration failed: {ex}"); }
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<NativeMarkerIntensityExperiment>()?.Restore(); }
             catch (System.Exception ex) { s_Log.Warn($"[NativeMarkerAB] Teardown restoration failed: {ex}"); }
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<NativeMarkerIntensitySystem>()?.Restore(); }

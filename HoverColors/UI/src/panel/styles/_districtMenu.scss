@@ -25,7 +25,7 @@
     //   180rem = medium, starts scrolling after about 6 rows.
     //   292rem = starts scrolling after about 10 rows.
     // Current choice: 292rem because you asked for scrolling only after 10+ rows.
-    width: 170rem;
+    width: 230rem;
     max-height: 292rem;
 
     padding-top: 6rem;
@@ -84,7 +84,7 @@
     flex-shrink: 1;
     flex-basis: auto;
     margin-left: 7rem;
-    max-width: 118rem;
+    max-width: 170rem;
     color: rgba(254, 255, 255, 0.92);
     font-size: 12rem;
     font-weight: 650;
@@ -206,4 +206,46 @@
     display: block;
     pointer-events: none;
     flex-shrink: 0;
+}
+
+.districtNamesHeading {
+    margin-top: 4rem;
+    padding-top: 6rem;
+    padding-bottom: 3rem;
+    border-top-width: 1rem;
+    border-top-style: solid;
+    border-top-color: rgba(163, 192, 210, 0.22);
+    font-size: 12rem;
+    color: rgba(254, 255, 255, 0.80);
+    font-weight: 650;
+}
+
+.districtNamesStatus {
+    padding-top: 4rem;
+    padding-bottom: 4rem;
+    font-size: 11rem;
+    color: rgba(254, 255, 255, 0.75);
+}
+
+.districtNameFocus {
+    min-width: 0;
+    max-width: 143rem;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: auto;
+    margin-left: 5rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
+    background-color: transparent;
+    color: rgba(254, 255, 255, 0.92);
+    font-size: 12rem;
+    text-align: left;
+    overflow-x: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:hover {
+        color: #54d7ff;
+        background-color: rgba(72, 99, 114, 0.45);
+    }
 }

@@ -51,7 +51,7 @@
   "HoverColors.UI.Tooltip.RestorePresetDefaults": "↺ Swap between mod default presets and your saved colors.\n8 slots: 4 defaults, 4 yours.",
   "HoverColors.UI.Tooltip.DistrictColors": "District overlay + border color/opacity.\nHold 0.5s to reset to game color.",
   "HoverColors.UI.Tooltip.ResetDistrictColors": "Reset all districts to the game's default blue.",
-  "HoverColors.UI.DistrictMenu.AllDistricts": "All Districts",
+  "HoverColors.UI.DistrictMenu.AllDistricts": "All district areas",
   "HoverColors.UI.DistrictMenu.ResetAll": "Reset",
   "HoverColors.UI.MapBoundary.Title": "Map Borders",
   "HoverColors.UI.MapBoundary.Tile": "Unlocked tiles",
@@ -67,5 +67,11 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Show/hide outer map edge.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Border width: 1–200 game units. Reset restores the original width.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Dash spacing: 0.5–2×. At large widths, scales with line width.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Restore map borders to game defaults."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Restore map borders to game defaults.",
+  "HoverColors.UI.DistrictNames.Title": "Name colors (session only)",
+  "HoverColors.UI.DistrictNames.AllDistricts": "All district names",
+  "HoverColors.UI.DistrictNames.AllParks": "All park names",
+  "HoverColors.UI.DistrictNames.Focus": "Go to district",
+  "HoverColors.UI.DistrictNames.Empty": "No districts yet",
+  "HoverColors.UI.DistrictNames.Unavailable": "Name colors unavailable"
 }
