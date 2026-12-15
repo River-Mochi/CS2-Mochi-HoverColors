@@ -157,6 +157,13 @@ namespace HoverColors
             world.GetOrCreateSystemManaged<DistrictNameColorSystem>();
             updateSystem.UpdateAfter<DistrictNameColorSystem, AreaBufferSystem>(SystemUpdatePhase.PreCulling);
 
+            if (DistrictTriangleBufferProbeSystem.Requested)
+            {
+                world.GetOrCreateSystemManaged<DistrictTriangleBufferProbeSystem>();
+                updateSystem.UpdateAfter<DistrictTriangleBufferProbeSystem, DistrictNameColorSystem>(SystemUpdatePhase.PreCulling);
+                s_Log.Info("[DistrictTriangles] Read-only native area buffer probe armed.");
+            }
+
             // Apply changes immediately before the vanilla boundary mesh is generated.
             world.GetOrCreateSystemManaged<MapBoundaryColorSystem>();
             updateSystem.UpdateBefore<MapBoundaryColorSystem, CityBoundaryMeshSystem>(
