@@ -28,7 +28,7 @@ Lightweight, save-game safe, no Harmony patches. Works alongside Recolor, which 
 
 [Paradox Mods](https://mods.paradoxplaza.com/mods/146044/Windows) · [Discord](https://discord.gg/gwXgvtyhjc) · [GitHub issues](https://github.com/River-Mochi/CS2-Mochi-HoverColors/issues)
 
-Available in 15 languages. Thanks to StarQ for the Map Borders concept from the retired Boundary Lines Modifier mod.
+Available in 16 languages. Thanks to StarQ for the Map Borders concept from the retired Boundary Lines Modifier mod.
 
 ### Manual ZIP install
 

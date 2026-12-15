@@ -26,6 +26,7 @@ import ptBR from "../../L10n/lang/pt-BR.json";
 import ptPT from "../../L10n/lang/pt-PT.json";
 import thTH from "../../L10n/lang/th-TH.json";
 import trTR from "../../L10n/lang/tr-TR.json";
+import ukUA from "../../L10n/lang/uk-UA.json";
 import viVN from "../../L10n/lang/vi-VN.json";
 import zhHANS from "../../L10n/lang/zh-HANS.json";
 import zhHANT from "../../L10n/lang/zh-HANT.json";
@@ -50,6 +51,8 @@ const dictionaries: Record<string, LocaleDictionary> = {
     "th-th": thTH,
     "tr": trTR,
     "tr-tr": trTR,
+    "uk": ukUA,
+    "uk-ua": ukUA,
     "vi": viVN,
     "vi-vn": viVN,
     "zh-hans": zhHANS,
