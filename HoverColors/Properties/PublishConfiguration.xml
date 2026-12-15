@@ -145,7 +145,7 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
 - New button to show or hide invisible networks.
-    - Adjust invisible network brightness 50–100% (50% = vanilla default).
+- Adjust invisible network brightness 50–100% (50% = vanilla default).
 - Improved icons and indicators.
 - Improved District and Map Borders pop-out positioning.
 - District button now opens and closes the vanilla Areas panel.
