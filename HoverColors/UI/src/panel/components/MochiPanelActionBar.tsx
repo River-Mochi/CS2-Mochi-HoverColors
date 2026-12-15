@@ -29,6 +29,8 @@ import invisibleNetworksOffIcon from "../../../images/invisible-network-muted.sv
 import invisibleNetworksOnIcon from "../../../images/invisible-network-bright.svg";
 import chevronDownIcon from "../../../images/chevron-down.svg";
 import chevronUpIcon from "../../../images/chevron-up.svg";
+import chevronDownBoldIcon from "../../../images/chevron-down-bold.svg";
+import chevronUpBoldIcon from "../../../images/chevron-up-bold.svg";
 import intensityResetIcon from "../../../images/intensity-reset.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
@@ -299,7 +301,10 @@ export const MochiPanelActionBar = ({
                             variant="icon" focusKey={focusDisabled}
                             aria-label={text.tooltipInvisibleNetworkBrightness} aria-expanded={intensityOpen}
                             onSelect={() => setIntensityOpen(open => !open)}>
-                            <img src={intensityOpen ? chevronUpIcon : chevronDownIcon} className={styles.invisibleNetworkArrowIcon} alt="" />
+                            <span className={styles.invisibleNetworkArrowIcon} aria-hidden="true">
+                                <img src={intensityOpen ? chevronUpIcon : chevronDownIcon} className={styles.invisibleNetworkArrowNormal} alt="" />
+                                <img src={intensityOpen ? chevronUpBoldIcon : chevronDownBoldIcon} className={styles.invisibleNetworkArrowBold} alt="" />
+                            </span>
                         </Button>
                     </SideTooltip>
                     {intensityOpen && (

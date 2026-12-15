@@ -147,7 +147,36 @@
     left: 0.75rem;
     width: 12rem;
     height: 12rem;
+    flex-shrink: 0;
     pointer-events: none;
+}
+
+.invisibleNetworkArrowNormal,
+.invisibleNetworkArrowBold {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 12rem;
+    height: 12rem;
+    pointer-events: none;
+    transition-property: opacity;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+    transition-delay: 0ms;
+}
+
+.invisibleNetworkArrowBold {
+    opacity: 0;
+}
+
+.invisibleNetworkArrow:hover .invisibleNetworkArrowNormal,
+.invisibleNetworkArrow:focus .invisibleNetworkArrowNormal {
+    opacity: 0;
+}
+
+.invisibleNetworkArrow:hover .invisibleNetworkArrowBold,
+.invisibleNetworkArrow:focus .invisibleNetworkArrowBold {
+    opacity: 1;
 }
 
 .invisibleNetworkResetIcon {
