@@ -32,7 +32,7 @@ export const useSideFlyout = (
 
             // Match the main panel's 246rem width, as in SideTooltip.
             const rem = panel.width / 246;
-            const gap = Math.max(6, 5 * rem);
+            const gap = Math.max(3, 3 * rem);
             const edge = 4;
             const width = widthRem * rem;
             const height = heightRem * rem;

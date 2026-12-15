@@ -150,7 +150,8 @@ export const MochiPanelActionBar = ({
     const [intensityOpen, setIntensityOpen] = React.useState(false);
     const intensityRef = React.useRef<HTMLDivElement>(null);
     const actionsRef = React.useRef<HTMLDivElement>(null);
-    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, 208, 40);
+    const districtMenuWidthRem = 170;
+    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 40);
     React.useEffect(() => {
         if (!intensityOpen) return;
         const closeOutside = (event: MouseEvent) => {
@@ -355,7 +356,7 @@ export const MochiPanelActionBar = ({
 
             {districtMenuOpen && (
                 <div ref={districtMenuRef} className={styles.districtMenu} style={districtFlyout.style}>
-                    <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={208} preferOppositeSide>
+                    <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={districtMenuWidthRem} preferOppositeSide>
                     <div className={styles.districtMenuRow}>
                         <div
                             ref={districtColorSwatchRef}

@@ -7,8 +7,11 @@
 // ================= </copyright> ======================
 
 .panelDarker {
+    .actionButton {
+        background-color: rgba(21, 28, 45, 0.70) !important;
+    }
+
     .controlIconButton,
-    .actionButton,
     .presetSlot {
         // Sits darker than the body, the same relationship .controlIconButton has on Standard.
         // Followed the body down when it moved to --panelColorDark: at the old value these wells
@@ -21,9 +24,6 @@
     }
 
     .controlIconButton:hover,
-    .actionButton:hover,
-    .actionButton:focus,
-    .actionButton:active,
     .presetSlot:hover {
         border-top-color: rgba(254, 255, 255, 0.58);
         border-right-color: rgba(254, 255, 255, 0.58);

@@ -169,13 +169,11 @@
     opacity: 0;
 }
 
-.invisibleNetworkArrow:hover .invisibleNetworkArrowNormal,
-.invisibleNetworkArrow:focus .invisibleNetworkArrowNormal {
+.invisibleNetworkArrow:hover .invisibleNetworkArrowNormal {
     opacity: 0;
 }
 
-.invisibleNetworkArrow:hover .invisibleNetworkArrowBold,
-.invisibleNetworkArrow:focus .invisibleNetworkArrowBold {
+.invisibleNetworkArrow:hover .invisibleNetworkArrowBold {
     opacity: 1;
 }
 
@@ -190,8 +188,7 @@
     transition-delay: 0ms, 0ms;
 }
 
-.invisibleNetworkReset:hover .invisibleNetworkResetIcon,
-.invisibleNetworkReset:focus .invisibleNetworkResetIcon {
+.invisibleNetworkReset:hover .invisibleNetworkResetIcon {
     opacity: 1;
     transform: scale(1.12);
 }
@@ -199,7 +196,7 @@
 .areaToggleIcon {
     // Both native area SVGs have a low visual center. Leave room for the ON bar.
     position: relative;
-    top: -2rem;
+    top: -4rem;
 }
 
 .invisibleNetworkIntensityMenu {
@@ -253,16 +250,16 @@
     border-bottom-left-radius: 4rem;
     border-top-width: 1rem;
     border-top-style: solid;
-    border-top-color: transparent;
+    border-top-color: rgba(254, 255, 255, 0.26) !important;
     border-right-width: 1rem;
     border-right-style: solid;
-    border-right-color: transparent;
+    border-right-color: rgba(254, 255, 255, 0.26) !important;
     border-bottom-width: 1rem;
     border-bottom-style: solid;
-    border-bottom-color: transparent;
+    border-bottom-color: rgba(254, 255, 255, 0.26) !important;
     border-left-width: 1rem;
     border-left-style: solid;
-    border-left-color: transparent;
+    border-left-color: rgba(254, 255, 255, 0.26) !important;
     background-color: rgba(36, 54, 66, 0.58) !important;
     background-image: none !important;
     box-shadow: none !important;
@@ -282,14 +279,14 @@
     transition-timing-function: ease-out, ease-out, ease-out, ease-out, ease-out, ease-out;
     transition-delay: 0ms, 0ms, 0ms, 0ms, 0ms, 0ms;
 
+    // Mouse hover is temporary; DOM focus can persist after clicking a game button.
     &:hover,
-    &:focus,
     &:active {
         background-color: rgba(108, 136, 150, 0.34) !important;
-        border-top-color: transparent;
-        border-right-color: transparent;
-        border-bottom-color: transparent;
-        border-left-color: transparent;
+        border-top-color: rgba(254, 255, 255, 0.58) !important;
+        border-right-color: rgba(254, 255, 255, 0.58) !important;
+        border-bottom-color: rgba(254, 255, 255, 0.58) !important;
+        border-left-color: rgba(254, 255, 255, 0.58) !important;
         box-shadow: none !important;
         color: #ffffff !important;
     }
@@ -308,12 +305,6 @@
     overflow-y: visible;
 }
 
-.districtPickerButtonActive {
-    border-top-color: rgba(84, 215, 255, 0.88);
-    border-right-color: rgba(84, 215, 255, 0.88);
-    border-bottom-color: rgba(84, 215, 255, 0.88);
-    border-left-color: rgba(84, 215, 255, 0.88);
-}
 
 .districtPickerIcon {
     position: relative;

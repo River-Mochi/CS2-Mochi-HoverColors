@@ -18,12 +18,6 @@
     margin-right: 9rem;
 }
 
-.mapBoundaryButtonActive {
-    border-top-color: rgba(84, 215, 255, 0.88) !important;
-    border-right-color: rgba(84, 215, 255, 0.88) !important;
-    border-bottom-color: rgba(84, 215, 255, 0.88) !important;
-    border-left-color: rgba(84, 215, 255, 0.88) !important;
-}
 
 .mapBoundaryIcon {
     width: 23rem;
@@ -238,8 +232,7 @@
     transition-delay: 0ms;
 }
 
-.mapBoundarySmallEye:hover,
-.mapBoundarySmallEye:focus {
+.mapBoundarySmallEye:hover {
     background-color: rgba(82, 112, 129, 0.70) !important;
 }
 
@@ -295,8 +288,7 @@
     cursor: pointer;
 }
 
-.mapBoundaryReset:hover,
-.mapBoundaryReset:focus {
+.mapBoundaryReset:hover {
     background-color: rgba(72, 99, 114, 0.92) !important;
 }
 
