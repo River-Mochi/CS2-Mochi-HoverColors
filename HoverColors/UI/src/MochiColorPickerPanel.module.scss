@@ -38,7 +38,8 @@
 }
 
 // Editor has no city launcher to measure, so the same draggable panel starts at a fixed
-// viewport position instead. position: fixed rather than absolute, because the Editor root is not a
+// viewport position near the bottom-right instead, inset from the screen edges.
+// position: fixed rather than absolute, because the Editor root is not a
 // positioned ancestor.
 //
 // Carries no z-index, like .panelAnchor. A z-index here outranks the vanilla colour-picker balloon
@@ -47,8 +48,8 @@
 // transform still gives this element its own stacking context, so tooltips stay contained.
 .panelAnchorEditor {
   position: fixed;
-  top: 64rem;
-  left: 16rem;
+  right: 32rem;
+  bottom: 64rem;
   margin-top: 0;
 }
 
