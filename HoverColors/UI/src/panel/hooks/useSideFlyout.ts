@@ -21,6 +21,7 @@ export const useSideFlyout = (
     widthRem: number,
     heightRem: number,
     stableTop = false,
+    menuRef?: React.RefObject<HTMLDivElement>,
 ): Placement => {
     const [placement, setPlacement] = React.useState<Placement>({ side: "right" });
 
@@ -36,7 +37,8 @@ export const useSideFlyout = (
             const gap = Math.max(3, 3 * rem);
             const edge = 4;
             const width = widthRem * rem;
-            const height = heightRem * rem;
+            const measuredHeight = menuRef?.current?.getBoundingClientRect().height;
+            const height = measuredHeight && measuredHeight > 0 ? measuredHeight : heightRem * rem;
             const right = panel.right + gap;
             const left = panel.left - width - gap;
             let side: Side;
@@ -84,9 +86,18 @@ export const useSideFlyout = (
             });
         };
         place();
+        // Cohtml may report the previous layout during the first mount/expand pass.
+        // Recheck after layout settles, without a permanent per-frame update.
+        let frame = requestAnimationFrame(() => {
+            place();
+            frame = requestAnimationFrame(place);
+        });
         window.addEventListener("resize", place);
-        return () => window.removeEventListener("resize", place);
-    }, [open, actionsRef, panelRef, widthRem, heightRem, stableTop]);
+        return () => {
+            cancelAnimationFrame(frame);
+            window.removeEventListener("resize", place);
+        };
+    }, [open, actionsRef, panelRef, widthRem, heightRem, stableTop, menuRef]);
 
     return placement;
 };

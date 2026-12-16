@@ -210,7 +210,7 @@ export const MochiPanelActionBar = ({
     const toggleMenu = (menu: AreaMenu) => setOpenMenu(current => current === menu ? null : menu);
     const actionsRef = React.useRef<HTMLDivElement>(null);
     const districtMenuWidthRem = 280;
-    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true);
+    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef);
     React.useEffect(() => {
         // Drawing requires repeated world clicks: Surface and Extractor settings
         // remain open until explicitly closed. Only brightness dismisses outside.

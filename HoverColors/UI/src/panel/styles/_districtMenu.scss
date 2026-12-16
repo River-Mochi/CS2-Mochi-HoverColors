@@ -532,11 +532,12 @@
 
 .districtTab:first-child,
 .districtTabActive:first-child {
-    flex-grow: 0.85;
+    flex-grow: 0.78;
+    margin-right: 5rem;
 }
 
 .districtTabActive {
-    border-bottom-color: #54d7ff;
+    border-bottom-color: #65b9d4;
     background-color: rgba(81, 138, 167, 0.45);
 }
 
