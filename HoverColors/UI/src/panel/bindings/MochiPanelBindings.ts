@@ -48,6 +48,7 @@ export const fillB$ = bindValue<number>(CHANNEL, "FillB", 1);
 // before the real setting arrives.
 export const outlineThicknessScale$ = bindValue<number>(CHANNEL, "OutlineThicknessScale", 1);
 export const surfaceBorderThicknessScale$ = bindValue<number>(CHANNEL, "SurfaceBorderThicknessScale", 1);
+export const surfaceControlPointScale$ = bindValue<number>(CHANNEL, "SurfaceControlPointScale", 1);
 export const extractorBorderThicknessScale$ = bindValue<number>(CHANNEL, "ExtractorBorderThicknessScale", 1);
 export const guidelineDashedThicknessScale$ = bindValue<number>(CHANNEL, "GuidelineDashedThicknessScale", 0.7);
 export const roadAngleTooltipsHidden$ = bindValue<boolean>(CHANNEL, "RoadAngleTooltipsHidden", false);

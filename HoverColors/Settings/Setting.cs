@@ -184,6 +184,9 @@ namespace HoverColors
         public float SurfaceBorderThicknessScale { get; set; }
 
         [SettingsUIHidden]
+        public float SurfaceControlPointScale { get; set; } = 1f;
+
+        [SettingsUIHidden]
         public float ExtractorBorderThicknessScale { get; set; }
 
         [SettingsUIHidden]

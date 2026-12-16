@@ -49,6 +49,101 @@
     margin-top: 2rem;
 }
 
+// Compact independent node-size control, aligned with the Surface slider.
+.surfacePointsRow {
+    display: flex;
+    align-items: center;
+    min-height: 21rem;
+    margin-left: 36rem;
+    margin-right: 32rem;
+    margin-top: 1rem;
+    margin-bottom: 2rem;
+}
+
+.surfacePointsLabel {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    font-size: 10rem;
+    color: rgba(254, 255, 255, 0.96);
+    white-space: nowrap;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    text-overflow: ellipsis;
+}
+
+.surfacePointsStepper {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    width: 72rem;
+    height: 20rem;
+    margin-left: 3rem;
+    background-color: rgba(54, 78, 94, 0.45);
+    border-top-left-radius: 4rem;
+    border-top-right-radius: 4rem;
+    border-bottom-left-radius: 4rem;
+    border-bottom-right-radius: 4rem;
+}
+
+.surfacePointsStepButton {
+    width: 17rem;
+    height: 20rem;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    font-size: 16rem;
+    font-weight: 700;
+    line-height: 20rem;
+    color: rgba(248, 253, 255, 0.93);
+    background-color: transparent;
+    cursor: pointer;
+
+    &:hover {
+        color: #ffffff;
+        background-color: rgba(81, 138, 167, 0.45);
+    }
+}
+
+.surfacePointsValue {
+    width: 38rem;
+    height: 20rem;
+    flex-shrink: 0;
+    display: block;
+    font-size: 11rem;
+    line-height: 20rem;
+    text-align: center;
+    white-space: nowrap;
+    color: rgba(248, 253, 255, 0.93);
+    pointer-events: none;
+}
+
+.surfacePointsReset {
+    margin-left: 3rem;
+}
+
+.surfacePointsResetIcon {
+    width: 13rem;
+    height: 13rem;
+    pointer-events: none;
+}
+
+.surfacePointsInactive {
+    opacity: 0.4;
+    cursor: default;
+
+    &:hover {
+        background-color: transparent;
+    }
+}
+
+
 .areaThicknessControl {
     display: flex;
     flex-direction: column;

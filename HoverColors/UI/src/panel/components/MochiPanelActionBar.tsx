@@ -21,7 +21,7 @@ import { useSideFlyout } from "../hooks/useSideFlyout";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { MapBoundaryControls } from "./MapBoundaryControls";
 import { DistrictNameControls } from "./DistrictNameControls";
-import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$ } from "../bindings/MochiPanelBindings";
+import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$, surfaceControlPointScale$ } from "../bindings/MochiPanelBindings";
 import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
 import extractorIconFallback from "../../../images/LotTool-game.svg";
 import districtIconFallback from "../../../images/Districts.svg";
@@ -148,6 +148,12 @@ export const MochiPanelActionBar = ({
     handleDistrictColorChange,
     handleResetDistrict,
 }: MochiPanelActionBarProps) => {
+    const surfaceControlPointScale = useValue(surfaceControlPointScale$);
+    const surfacePointPercent = Math.max(0, Math.min(100, Math.round(surfaceControlPointScale * 100)));
+    const stepSurfacePoints = (delta: number) => {
+        const value = Math.max(0, Math.min(100, surfacePointPercent + delta));
+        if (value !== surfacePointPercent) trigger(CHANNEL, "SetSurfaceControlPointScale", value / 100);
+    };
     const invisibleNetworkVisibility = useValue(invisibleNetworkVisibility$);
     const invisibleNetworkIntensity = useValue(invisibleNetworkIntensity$);
     const [intensityOpen, setIntensityOpen] = React.useState(false);
@@ -221,6 +227,33 @@ export const MochiPanelActionBar = ({
                     </Button>
                 </SideTooltip>
 
+            </div>
+
+            <div className={styles.surfacePointsRow}>
+                <SideTooltip tooltip={tt(text.tooltipSurfacePoints)} side="right">
+                    <span className={styles.surfacePointsLabel}>{text.labelSurfacePoints}</span>
+                </SideTooltip>
+                <div className={styles.surfacePointsStepper}>
+                    <Button variant="icon" focusKey={focusDisabled}
+                        className={`${styles.surfacePointsStepButton} ${surfacePointPercent === 0 ? styles.surfacePointsInactive : ""}`}
+                        aria-label={text.labelSurfacePoints + " -10%"}
+                        aria-disabled={surfacePointPercent === 0}
+                        onSelect={() => stepSurfacePoints(-10)}>-</Button>
+                    <span className={styles.surfacePointsValue}>{surfacePointPercent}%</span>
+                    <Button variant="icon" focusKey={focusDisabled}
+                        className={`${styles.surfacePointsStepButton} ${surfacePointPercent === 100 ? styles.surfacePointsInactive : ""}`}
+                        aria-label={text.labelSurfacePoints + " +10%"}
+                        aria-disabled={surfacePointPercent === 100}
+                        onSelect={() => stepSurfacePoints(10)}>+</Button>
+                </div>
+                <SideTooltip tooltip={tt(text.tooltipResetSurfacePoints)} side="right">
+                    <Button variant="icon" focusKey={focusDisabled}
+                        className={`${styles.surfacePointsStepButton} ${styles.surfacePointsReset} ${surfacePointPercent === 100 ? styles.surfacePointsInactive : ""}`}
+                        aria-label={text.tooltipResetSurfacePoints}
+                        onSelect={() => { if (surfacePointPercent !== 100) trigger(CHANNEL, "SetSurfaceControlPointScale", 1); }}>
+                        <img src={intensityResetIcon} className={styles.surfacePointsResetIcon} alt="" />
+                    </Button>
+                </SideTooltip>
             </div>
 
             <div className={styles.extractorControlsRow}>

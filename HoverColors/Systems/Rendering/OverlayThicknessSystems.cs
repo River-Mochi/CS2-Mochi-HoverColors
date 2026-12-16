@@ -95,7 +95,7 @@ namespace HoverColors.Systems
         private bool m_HideLot;
 
         public bool IsActive => m_Active;
-        public bool NeedsHighPriorityColor => m_Scale < 0.999f || m_AngleArcWidth > 0f;
+        public bool NeedsHighPriorityColor => m_Scale < 0.999f || m_AngleArcWidth > 0f || m_SurfaceCircleScale < 0.999f;
 
         public OverlayCurveSpan(OverlayRenderSystem overlay)
         {
@@ -108,7 +108,8 @@ namespace HoverColors.Systems
         {
             m_Active = false;
             scale = math.clamp(scale, 0.1f, 1f);
-            surfaceCircleScale = math.clamp(surfaceCircleScale, 0.1f, 1f);
+            surfaceCircleScale = float.IsNaN(surfaceCircleScale) || float.IsInfinity(surfaceCircleScale)
+                ? 1f : math.clamp(surfaceCircleScale, 0f, 1f);
             m_AngleArcWidth = angleArcWidth;
             if ((scale >= 0.999f && surfaceCircleScale >= 0.999f && angleArcWidth <= 0f)
                 || !OverlayCurveAccess.TryGetLists(m_Overlay, out NativeList<OverlayRenderSystem.CurveData> projected,
@@ -342,19 +343,18 @@ namespace HoverColors.Systems
                                 rightAngleSecond = i + 1;
                             }
                         }
-                        if (Scale < 0.999f && (curve.m_DashLengths.x > 0f || highSolid))
+                        if (SurfaceCircleScale < 0.999f && !projected && HasHighPriorityColor
+                            && IsFilledNodeCircle(curve, AreaSnapDistance * 0.5f)
+                            && MatchesHighPriorityColor(curve))
+                        {
+                            // Surface active/hovered control points emitted by GuideLinesSystem.
+                            ScaleNodeCircle(ref curve, SurfaceCircleScale);
+                        }
+                        else if (Scale < 0.999f && (curve.m_DashLengths.x > 0f || highSolid))
                         {
                             // Solid high-priority angle guides share the dashed swatch. Exclude
                             // projected curves so road-width previews retain their real width.
                             curve.m_Size.x *= Scale;
-                        }
-                        else if (SurfaceCircleScale < 0.999f && IsCircle(curve)
-                            && math.abs(curve.m_Size.x - AreaSnapDistance * 0.5f) <= 0.001f)
-                        {
-                            // The Area tool's active control-point circle comes from
-                            // GuideLinesSystem, separate from AreaBorderRenderSystem's joint dots.
-                            curve.m_Size *= SurfaceCircleScale;
-                            curve.m_DashLengths.y *= SurfaceCircleScale;
                         }
                         else if (!angleArc)
                         {
@@ -371,9 +371,18 @@ namespace HoverColors.Systems
                         continue;
                     }
 
-                    if (!ScaleAreaCircles && IsCircle(curve))
+                    if (IsCircle(curve))
                     {
-                        // Keep Lot joint dots at vanilla size so their handles remain easy to see.
+                        // AreaBorderRenderSystem emits Surface joint dots as unprojected,
+                        // filled white circles (alpha 0.5). Never scale them with the line,
+                        // and leave other area/lot circles and warning outlines alone.
+                        if (ScaleAreaCircles && SurfaceCircleScale < 0.999f && !projected
+                            && IsFilledNodeCircle(curve, AreaSnapDistance * 0.3f)
+                            && IsWhiteJoint(curve))
+                        {
+                            ScaleNodeCircle(ref curve, SurfaceCircleScale);
+                            curves[i] = curve;
+                        }
                         continue;
                     }
 
@@ -388,19 +397,47 @@ namespace HoverColors.Systems
                         continue;
                     }
 
+                    if (Scale >= 0.999f) continue;
                     curve.m_Size.x *= Scale;
-                    if (IsCircle(curve))
-                    {
-                        // AreaBorderRenderSystem's joint dots are filled circles. Their two size
-                        // axes and dash extent all use the authored diameter.
-                        curve.m_Size.y *= Scale;
-                        curve.m_DashLengths.y *= Scale;
-                    }
 
                     // The original quad/matrix and bounds remain a superset of the thinner shape.
                     // Scaling only m_Size avoids changing snap geometry or overlay culling.
                     curves[i] = curve;
                 }
+            }
+
+            private static bool IsFilledNodeCircle(OverlayRenderSystem.CurveData curve, float diameter)
+            {
+                return diameter > 0f && IsCircle(curve)
+                    && math.abs(curve.m_Size.x - diameter) <= 0.001f
+                    && math.abs(curve.m_Size.y - diameter) <= 0.001f
+                    && math.abs(curve.m_DashLengths.y - diameter) <= 0.001f
+                    && curve.m_DashLengths.x == 0f && curve.m_OutlineWidth == 0f
+                    && curve.m_Roundness.x == 1f && curve.m_Roundness.y == 1f
+                    && curve.m_FillStyle == 0f && curve.m_DepthFadeStyle == 0f
+                    && curve.m_OutlineColor.Equals(curve.m_FillColor);
+            }
+
+            private static bool IsWhiteJoint(OverlayRenderSystem.CurveData curve)
+            {
+                return math.abs(curve.m_FillColor.r - 1f) <= 0.001f
+                    && math.abs(curve.m_FillColor.g - 1f) <= 0.001f
+                    && math.abs(curve.m_FillColor.b - 1f) <= 0.001f
+                    && math.abs(curve.m_FillColor.a - 0.5f) <= 0.001f;
+            }
+
+            private static void ScaleNodeCircle(ref OverlayRenderSystem.CurveData curve, float scale)
+            {
+                if (scale <= 0f)
+                {
+                    // Avoid zero-width shader geometry or changing hit testing.
+                    curve.m_FillColor.a = 0f;
+                    curve.m_OutlineColor.a = 0f;
+                    return;
+                }
+
+                curve.m_Size *= scale;
+                curve.m_DashLengths.y *= scale;
             }
 
             private bool IsAngleStroke(OverlayRenderSystem.CurveData curve)
@@ -559,9 +596,13 @@ namespace HoverColors.Systems
         protected override void OnUpdate()
         {
             float surfaceScale = Mod.Settings?.SurfaceBorderThicknessScale ?? 1f;
+            float controlPointScale = Mod.Settings?.SurfaceControlPointScale ?? 1f;
             float extractorScale = Mod.Settings?.ExtractorBorderThicknessScale ?? 1f;
-            if (surfaceScale >= 0.999f && extractorScale >= 0.999f)
+            if (extractorScale >= 0.999f && ((surfaceScale >= 0.999f && controlPointScale >= 0.999f)
+                || m_ToolSystem == null || m_AreaToolSystem == null
+                || !ReferenceEquals(m_ToolSystem.activeTool, m_AreaToolSystem)))
             {
+                // A node preference alone must not inspect overlay buffers for unrelated tools.
                 m_Span?.Capture(1f);
                 return;
             }
@@ -578,9 +619,9 @@ namespace HoverColors.Systems
             bool hasActiveArea = OverlayCurveAccess.TryGetActiveAreaGeometry(
                 EntityManager, m_ToolSystem, m_AreaToolSystem, m_PrefabSystem,
                 out AreaGeometryData geometry);
-            if (hasActiveArea && geometry.m_Type == AreaType.Surface && surfaceScale < 0.999f)
+            if (hasActiveArea && geometry.m_Type == AreaType.Surface)
             {
-                m_Span?.Capture(surfaceScale, geometry.m_SnapDistance);
+                m_Span?.Capture(surfaceScale, geometry.m_SnapDistance, controlPointScale);
                 return;
             }
 
@@ -642,7 +683,7 @@ namespace HoverColors.Systems
         protected override void OnUpdate()
         {
             float dashedScale = Mod.Settings?.GuidelineDashedThicknessScale ?? 1f;
-            float surfaceScale = Mod.Settings?.SurfaceBorderThicknessScale ?? 1f;
+            float controlPointScale = Mod.Settings?.SurfaceControlPointScale ?? 1f;
             float angleArcWidth = 0f;
             bool allowAngleColor = Mod.Settings?.GuidelineVanillaToggleActive == false;
             // Read the active area geometry once for both its arc and control-point circle.
@@ -673,9 +714,9 @@ namespace HoverColors.Systems
                 angleArcWidth = math.max(0f, math.min(areaGeometry.m_SnapDistance, 16f) * 0.125f);
             }
 
-            if (surfaceScale < 0.999f && hasActiveArea && areaGeometry.m_Type == AreaType.Surface)
+            if (controlPointScale < 0.999f && hasActiveArea && areaGeometry.m_Type == AreaType.Surface)
             {
-                m_Span?.Capture(dashedScale, areaGeometry.m_SnapDistance, surfaceScale,
+                m_Span?.Capture(dashedScale, areaGeometry.m_SnapDistance, controlPointScale,
                     angleArcWidth: angleArcWidth);
                 return;
             }
@@ -710,8 +751,8 @@ namespace HoverColors.Systems
                 return;
             }
 
-            // Surface control-point circles can need scaling even with Dashes at 1.0.
-            // Only dashed/angle-guide scaling needs the High priority color lookup.
+            // Surface control-point circles need the native High priority color
+            // match even when Dashes are at 1.0.
             if (!span.NeedsHighPriorityColor || m_GuidelineSettingsQuery.IsEmptyIgnoreFilter)
             {
                 span.Apply(dashedOnly: true);

@@ -48,6 +48,7 @@ namespace HoverColors.UI
         private ValueBinding<float> m_FillBBinding = null!;
         private ValueBinding<float> m_OutlineThicknessScaleBinding = null!;
         private ValueBinding<float> m_SurfaceBorderThicknessScaleBinding = null!;
+        private ValueBinding<float> m_SurfaceControlPointScaleBinding = null!;
         private ValueBinding<float> m_ExtractorBorderThicknessScaleBinding = null!;
         private ValueBinding<float> m_GuidelineDashedThicknessScaleBinding = null!;
         private ValueBinding<bool> m_RoadAngleTooltipsHiddenBinding = null!;
@@ -198,6 +199,7 @@ namespace HoverColors.UI
             m_SurfaceBorderThicknessScaleBinding = AddValueBinding(
                 "SurfaceBorderThicknessScale",
                 settings?.SurfaceBorderThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
+            m_SurfaceControlPointScaleBinding = AddValueBinding("SurfaceControlPointScale", settings?.SurfaceControlPointScale ?? 1f);
             m_ExtractorBorderThicknessScaleBinding = AddValueBinding(
                 "ExtractorBorderThicknessScale",
                 settings?.ExtractorBorderThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
@@ -300,6 +302,7 @@ namespace HoverColors.UI
             UpdateIfChanged(
                 m_SurfaceBorderThicknessScaleBinding,
                 settings?.SurfaceBorderThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
+            UpdateIfChanged(m_SurfaceControlPointScaleBinding, settings?.SurfaceControlPointScale ?? 1f);
             UpdateIfChanged(
                 m_ExtractorBorderThicknessScaleBinding,
                 settings?.ExtractorBorderThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);

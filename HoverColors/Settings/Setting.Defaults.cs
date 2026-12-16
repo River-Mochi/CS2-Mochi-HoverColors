@@ -47,6 +47,7 @@ namespace HoverColors
             OutlineThicknessScale = kModDefaultOutlineThicknessScale;
             OutlineThicknessInitialized = true;
             SurfaceBorderThicknessScale = kMaxOverlayThicknessScale;
+            SurfaceControlPointScale = 1f;
             ExtractorBorderThicknessScale = kMaxOverlayThicknessScale;
             GuidelineDashedThicknessScale = 0.7f;
             RoadAngleTooltipsHidden = false;

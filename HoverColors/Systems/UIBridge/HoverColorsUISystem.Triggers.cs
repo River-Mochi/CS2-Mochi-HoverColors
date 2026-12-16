@@ -34,6 +34,7 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding(Mod.ModId, "ResetOutlineThickness", ResetOutlineThickness));
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetSurfaceBorderThickness", SetSurfaceBorderThickness));
             AddBinding(new TriggerBinding(Mod.ModId, "ResetSurfaceBorderThickness", ResetSurfaceBorderThickness));
+            AddBinding(new TriggerBinding<float>(Mod.ModId, "SetSurfaceControlPointScale", SetSurfaceControlPointScale));
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetExtractorBorderThickness", SetExtractorBorderThickness));
             AddBinding(new TriggerBinding(Mod.ModId, "ResetExtractorBorderThickness", ResetExtractorBorderThickness));
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetGuidelineDashedThickness", SetGuidelineDashedThickness));
@@ -281,6 +282,17 @@ namespace HoverColors.UI
         private void ResetSurfaceBorderThickness()
         {
             SetSurfaceBorderThickness(HoverColorsSettings.kMaxOverlayThicknessScale);
+        }
+
+        private void SetSurfaceControlPointScale(float scale)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || float.IsNaN(scale) || float.IsInfinity(scale)) return;
+
+            scale = (float)Math.Round(Math.Max(0f, Math.Min(1f, scale)) * 10.0) / 10f;
+            if (ApproxEqual(settings.SurfaceControlPointScale, scale)) return;
+            settings.SurfaceControlPointScale = scale;
+            ApplySaveAndSync(settings);
         }
 
         private void SetExtractorBorderThickness(float scale)
