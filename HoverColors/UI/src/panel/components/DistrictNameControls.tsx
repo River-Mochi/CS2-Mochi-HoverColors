@@ -16,7 +16,7 @@ import { Scrollable } from "cs2/ui";
 import sortAZIcon from "../../../images/sort-arrow-az.svg";
 import sortZAIcon from "../../../images/sort-arrow-za.svg";
 import resetIcon from "../../../images/intensity-reset.svg";
-import markerIcon from "../../../images/District-marker.svg";
+import markerFallbackIcon from "../../../images/DistrictMarkerFallback.svg";
 import randomIcon from "../../../images/district-random.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
@@ -67,7 +67,13 @@ export const DistrictIconAction = ({ label, icon, onClick, inactive = false, com
         <button type="button" aria-label={label} aria-disabled={inactive}
             className={`${styles.districtIconAction} ${inactive ? styles.districtIconInactive : ""} ${compact ? styles.districtIconCompact : ""}`}
             onClick={inactive ? undefined : onClick}>
-            <img src={icon === "reset" ? resetIcon : icon === "marker" ? markerIcon : randomIcon} alt="" />
+            {icon === "marker" ? (
+                <img src="Media/Game/Icons/MapMarker.svg" alt="" style={{ width: "18rem", height: "18rem" }}
+                    onError={event => {
+                        if (event.currentTarget.getAttribute("src") !== markerFallbackIcon)
+                            event.currentTarget.src = markerFallbackIcon;
+                    }} />
+            ) : <img src={icon === "reset" ? resetIcon : randomIcon} alt="" />}
         </button>
     </SideTooltip>
 );
