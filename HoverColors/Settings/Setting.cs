@@ -228,6 +228,16 @@ namespace HoverColors
         [SettingsUIHidden]
         public float DistrictA { get; set; }
 
+        [SettingsUIHidden]
+        public float DistrictBorderWidthScale { get; set; } = 1f;
+
+        // A negative opacity inherits the authored or existing global color opacity.
+        [SettingsUIHidden]
+        public float DistrictBorderOpacityOverride { get; set; } = -1f;
+
+        [SettingsUIHidden]
+        public float DistrictFillOpacityOverride { get; set; } = -1f;
+
         // -----------------------------------------------------------------------
         // Player-editable preset slots (slots 1 + 2 on the in-city panel)
         // Not decorated for Options UI. Each slot stores the same values as the

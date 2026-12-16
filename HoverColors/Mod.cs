@@ -156,6 +156,8 @@ namespace HoverColors
             // Recolor the native label mesh before Rendering (and City Watchdog visibility).
             world.GetOrCreateSystemManaged<DistrictNameColorSystem>();
             updateSystem.UpdateAfter<DistrictNameColorSystem, AreaBufferSystem>(SystemUpdatePhase.PreCulling);
+            world.GetOrCreateSystemManaged<DistrictOutlineWidthSystem>();
+            updateSystem.UpdateAfter<DistrictOutlineWidthSystem, AreaBufferSystem>(SystemUpdatePhase.PreCulling);
 
             if (DistrictTriangleBufferProbeSystem.Requested)
             {
@@ -178,6 +180,8 @@ namespace HoverColors
 
         public void OnDispose()
         {
+            try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictOutlineWidthSystem>()?.RestoreVanilla(); }
+            catch (System.Exception ex) { s_Log.Warn($"[DistrictWidth] Teardown restoration failed: {ex.Message}"); }
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictNameColorSystem>()?.RestoreVanilla(); }
             catch (System.Exception ex) { s_Log.Warn($"[DistrictNames] Teardown restoration failed: {ex}"); }
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<NativeMarkerIntensityExperiment>()?.Restore(); }
@@ -196,6 +200,8 @@ namespace HoverColors
                 LogUtils.Warn(() => $"{ModTag} Could not restore map borders on shutdown: {ex.Message}");
             }
 
+            try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<HoverColorsUISystem>()?.FlushDistrictAreaSettings(); }
+            catch (System.Exception ex) { s_Log.Warn($"[DistrictArea] Settings flush failed: {ex.Message}"); }
             RoadEngineerBridge.Release();
             Settings?.UnregisterInOptionsUI();
             Settings = null;

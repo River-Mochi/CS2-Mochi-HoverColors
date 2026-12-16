@@ -59,6 +59,8 @@ namespace HoverColors.Systems
         private float m_LastG;
         private float m_LastB;
         private float m_LastA;
+        private float m_LastFillOpacity;
+        private float m_LastBorderOpacity;
 
         protected override void OnCreate()
         {
@@ -96,43 +98,40 @@ namespace HoverColors.Systems
             float b = enabled ? Mathf.Clamp01(settings.DistrictB) : CapturedDistrictFillColor.b;
             float a = enabled ? Mathf.Clamp01(settings.DistrictA) : CapturedDistrictFillColor.a;
 
+            float fillOpacity = settings.DistrictFillOpacityOverride;
+            float borderOpacity = settings.DistrictBorderOpacityOverride;
             if (m_Applied
                 && enabled == m_LastEnabled
                 && ApproximatelyEqual(r, m_LastR)
                 && ApproximatelyEqual(g, m_LastG)
                 && ApproximatelyEqual(b, m_LastB)
-                && ApproximatelyEqual(a, m_LastA))
+                && ApproximatelyEqual(a, m_LastA)
+                && ApproximatelyEqual(fillOpacity, m_LastFillOpacity)
+                && ApproximatelyEqual(borderOpacity, m_LastBorderOpacity))
             {
-                return;
-            }
-
-            if (!enabled)
-            {
-                ApplyDistrictColors(
-                    CapturedDistrictFillColor,
-                    CapturedDistrictEdgeColor,
-                    CapturedDistrictSelectionFillColor,
-                    CapturedDistrictSelectionEdgeColor);
-                MarkDistrictAreasUpdated();
-
-                m_LastEnabled = false;
-                m_LastR = r;
-                m_LastG = g;
-                m_LastB = b;
-                m_LastA = a;
-                m_Applied = true;
                 return;
             }
 
             Color customColor = new(r, g, b, a);
-            ApplyDistrictColors(customColor, customColor, customColor, customColor);
+            Color fill = enabled ? customColor : CapturedDistrictFillColor;
+            Color edge = enabled ? customColor : CapturedDistrictEdgeColor;
+            if (fillOpacity >= 0f) fill.a = Mathf.Clamp01(fillOpacity);
+            if (borderOpacity >= 0f) edge.a = Mathf.Clamp01(borderOpacity);
+
+            // Independent opacity controls affect the regular overlay, not selection colors.
+            ApplyDistrictColors(
+                fill, edge,
+                enabled ? customColor : CapturedDistrictSelectionFillColor,
+                enabled ? customColor : CapturedDistrictSelectionEdgeColor);
             MarkDistrictAreasUpdated();
 
-            m_LastEnabled = true;
+            m_LastEnabled = enabled;
             m_LastR = r;
             m_LastG = g;
             m_LastB = b;
             m_LastA = a;
+            m_LastFillOpacity = fillOpacity;
+            m_LastBorderOpacity = borderOpacity;
             m_Applied = true;
         }
 

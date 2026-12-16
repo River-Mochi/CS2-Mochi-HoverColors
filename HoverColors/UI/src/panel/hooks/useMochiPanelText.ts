@@ -88,6 +88,8 @@ export const useMochiPanelText = () => {
             tooltipMapBoundaryDashes: l("HoverColors.UI.Tooltip.MapBoundaryDashes"),
             tooltipMapBoundaryReset: l("HoverColors.UI.Tooltip.MapBoundaryReset"),
             tooltipResetDistrictColors: l("HoverColors.UI.Tooltip.ResetDistrictColors"),
+            districtRandomArea: l("HoverColors.UI.DistrictNames.RandomArea"),
+            districtEditArea: l("HoverColors.UI.DistrictNames.EditArea"),
             districtMenuAllDistricts: l("HoverColors.UI.DistrictMenu.AllDistricts"),
             districtMenuResetAll: l("HoverColors.UI.DistrictMenu.ResetAll"),
         };

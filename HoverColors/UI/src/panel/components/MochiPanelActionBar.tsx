@@ -20,7 +20,7 @@ import { compactSwatchStyle, holdBarStyle } from "../helpers/MochiPanelColorUtil
 import { useSideFlyout } from "../hooks/useSideFlyout";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { MapBoundaryControls } from "./MapBoundaryControls";
-import { DistrictNameControls } from "./DistrictNameControls";
+import { DistrictIconAction, DistrictNameControls, randomDistrictColor } from "./DistrictNameControls";
 import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$ } from "../bindings/MochiPanelBindings";
 import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
 import extractorIconFallback from "../../../images/LotTool-game.svg";
@@ -151,8 +151,8 @@ export const MochiPanelActionBar = ({
     const [intensityOpen, setIntensityOpen] = React.useState(false);
     const intensityRef = React.useRef<HTMLDivElement>(null);
     const actionsRef = React.useRef<HTMLDivElement>(null);
-    const districtMenuWidthRem = 230;
-    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 292);
+    const districtMenuWidthRem = 254;
+    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 376);
     React.useEffect(() => {
         if (!intensityOpen) return;
         const closeOutside = (event: MouseEvent) => {
@@ -359,6 +359,7 @@ export const MochiPanelActionBar = ({
                 <div ref={districtMenuRef} className={styles.districtMenu} style={districtFlyout.style}>
                     <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={districtMenuWidthRem} preferOppositeSide>
                     <div className={styles.districtMenuRow}>
+                        <SideTooltip tooltip={tt(text.districtEditArea)} side="right">
                         <div
                             ref={districtColorSwatchRef}
                             className={styles.districtMenuSwatch}
@@ -387,12 +388,12 @@ export const MochiPanelActionBar = ({
                                 focusKey={focusDisabled}
                                 className={styles.districtColorField}
                                 value={districtColor}
-                                alpha={true}
+                                alpha={false}
                                 popupDirection={districtPickerDirection}
                                 hideHint={true}
                                 hexInput={true}
                                 colorWheel={false}
-                                onChange={handleDistrictColorChange}
+                                onChange={(color: Color) => handleDistrictColorChange({ ...color, a: districtColor.a })}
                                 onOpenPicker={() => {
                                     cancelDistrictHold();
                                     setDistrictPickerOpen(true);
@@ -402,22 +403,18 @@ export const MochiPanelActionBar = ({
                             />
                         </div>
 
+                        </SideTooltip>
                         <span className={styles.districtMenuName}>
                             {text.districtMenuAllDistricts}
                         </span>
 
-                        <SideTooltip tooltip={tt(text.tooltipResetDistrictColors)} side="right">
-                            <Button
-                                className={styles.districtMenuReset}
-                                onSelect={handleResetDistrict}
-                                focusKey={focusDisabled}
-                            >
-                                {text.districtMenuResetAll}
-                            </Button>
-                        </SideTooltip>
+                        <DistrictIconAction tt={tt} icon="random" label={text.districtRandomArea}
+                            onClick={() => handleDistrictColorChange(randomDistrictColor(districtColor))} />
+                        <DistrictIconAction tt={tt} icon="reset" label={text.tooltipResetDistrictColors}
+                            onClick={handleResetDistrict} />
                     </div>
                     <DistrictNameControls ColorField={ColorField} focusDisabled={focusDisabled}
-                        onPickerOpenChange={setDistrictPickerOpen} tt={tt} />
+                        areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt} />
                     </SideTooltipProvider>
                 </div>
             )}

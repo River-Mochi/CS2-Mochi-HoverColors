@@ -139,6 +139,9 @@ namespace HoverColors
             DistrictG = district.g;
             DistrictB = district.b;
             DistrictA = district.a;
+            DistrictBorderWidthScale = 1f;
+            DistrictBorderOpacityOverride = -1f;
+            DistrictFillOpacityOverride = -1f;
 
             // Restore the original tile/map border color, visibility and geometry as well.
             ResetMapBoundarySettings();

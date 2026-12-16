@@ -8,12 +8,14 @@
 
 import React from "react";
 import { bindValue, trigger, useValue } from "cs2/api";
-import { Button } from "cs2/ui";
 import { Color, Entity } from "cs2/bindings";
 import { CHANNEL } from "../bindings/MochiPanelBindings";
-import { compactSwatchStyle } from "../helpers/MochiPanelColorUtils";
 import { usePanelLocalization } from "../../localization";
 import { SideTooltip } from "../tooltip/SideTooltip";
+import { MochiSlider } from "./MochiSlider";
+import resetIcon from "../../../images/intensity-reset.svg";
+import markerIcon from "../../../images/District-marker.svg";
+import randomIcon from "../../../images/district-random.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
 interface DistrictNameRow {
@@ -27,20 +29,51 @@ interface DistrictNameRow {
 
 const rows$ = bindValue<DistrictNameRow[]>(CHANNEL, "DistrictNameRows", []);
 const available$ = bindValue<boolean>(CHANNEL, "DistrictNamesAvailable", false);
+const borderWidth$ = bindValue<number>(CHANNEL, "DistrictBorderWidth", 1);
+const borderOpacity$ = bindValue<number>(CHANNEL, "DistrictBorderOpacity", 0.5);
+const fillOpacity$ = bindValue<number>(CHANNEL, "DistrictFillOpacity", 0.25);
+
+type TooltipFn = (text: string) => React.ReactNode | undefined;
 
 interface Props {
     ColorField: React.ComponentType<any>;
     focusDisabled: any;
+    areaColor: Color;
     onPickerOpenChange: (open: boolean) => void;
-    tt: (text: string) => React.ReactNode | undefined;
+    tt: TooltipFn;
 }
 
-const DistrictNameColorRow = ({ row, ColorField, focusDisabled, onPickerOpenChange, tt }: Props & { row: DistrictNameRow }) => {
+const palette = [0x6ee7e0, 0xffb76d, 0xff9fbd, 0xb3db7b, 0xaac2ff, 0xe0aeff, 0x70ccff, 0xffdf78, 0xff9b8e];
+export const randomDistrictColor = (current: Color): Color => {
+    const candidates = palette.filter(value => {
+        const r = (value >> 16) / 255, g = ((value >> 8) & 255) / 255, b = (value & 255) / 255;
+        return Math.abs(r - current.r) + Math.abs(g - current.g) + Math.abs(b - current.b) > 0.25;
+    });
+    const choices = candidates.length ? candidates : palette;
+    const value = choices[Math.floor(Math.random() * choices.length)];
+    return { r: (value >> 16) / 255, g: ((value >> 8) & 255) / 255, b: (value & 255) / 255, a: current.a };
+};
+
+export const DistrictIconAction = ({ label, icon, onClick, inactive = false, tt }: {
+    label: string; icon: "reset" | "marker" | "random"; onClick: () => void; inactive?: boolean; tt: TooltipFn;
+}) => (
+    <SideTooltip tooltip={tt(label)} side="right">
+        <button type="button" aria-label={label} aria-disabled={inactive}
+            className={`${styles.districtIconAction} ${inactive ? styles.districtIconInactive : ""}`}
+            onClick={inactive ? undefined : onClick}>
+            <img src={icon === "reset" ? resetIcon : icon === "marker" ? markerIcon : randomIcon} alt="" />
+        </button>
+    </SideTooltip>
+);
+
+const rgb = (color: Color) => `rgb(${Math.round(color.r * 255)}, ${Math.round(color.g * 255)}, ${Math.round(color.b * 255)})`;
+
+const DistrictNameColorRow = ({ row, ColorField, focusDisabled, areaColor, onPickerOpenChange, tt }: Props & { row: DistrictNameRow }) => {
     const l = usePanelLocalization();
-    const swatchRef = React.useRef<HTMLDivElement>(null);
+    const nameRef = React.useRef<HTMLDivElement>(null);
     const [direction, setDirection] = React.useState<"up" | "down">("up");
     const updateDirection = () => {
-        const rect = swatchRef.current?.getBoundingClientRect();
+        const rect = nameRef.current?.getBoundingClientRect();
         if (rect) setDirection(window.innerHeight - rect.bottom > rect.top ? "down" : "up");
     };
     const change = (color: Color) => {
@@ -55,41 +88,32 @@ const DistrictNameColorRow = ({ row, ColorField, focusDisabled, onPickerOpenChan
     const name = row.global
         ? l(row.type === 5 ? "HoverColors.UI.DistrictNames.AllParks" : "HoverColors.UI.DistrictNames.AllDistricts")
         : row.name;
+    const dimName = 0.2126 * row.color.r + 0.7152 * row.color.g + 0.0722 * row.color.b < 0.36;
 
     return (
-        <div className={styles.districtMenuRow}>
-            <div ref={swatchRef} className={styles.districtMenuSwatch}
-                onMouseDown={updateDirection} onMouseOver={updateDirection}>
-                <span className={styles.districtMenuSwatchPreview}
-                    style={compactSwatchStyle(row.color, false)} aria-hidden="true" />
-                <ColorField
-                    focusKey={focusDisabled}
-                    className={styles.districtColorField}
-                    value={row.color}
-                    alpha={false}
-                    popupDirection={direction}
-                    hideHint={true}
-                    hexInput={true}
-                    colorWheel={false}
-                    onChange={change}
-                    onOpenPicker={() => onPickerOpenChange(true)}
-                    onClosePicker={() => onPickerOpenChange(false)}
-                />
-            </div>
-            {row.global ? (
-                <span className={styles.districtMenuName}>{name}</span>
-            ) : (
-                <SideTooltip tooltip={tt(name + " · " + l("HoverColors.UI.DistrictNames.Focus"))} side="right">
-                    <Button className={styles.districtNameFocus} focusKey={focusDisabled}
-                        onSelect={() => trigger("camera", "focusEntity", row.entity)}>
-                        {name}
-                    </Button>
+        <div className={`${styles.districtMenuRow} ${styles.districtNameRow}`}>
+            {!row.global && row.type !== 5 && (
+                <SideTooltip tooltip={tt(l("HoverColors.UI.DistrictNames.SharedArea"))} side="right">
+                    <span className={styles.districtAreaStrip} style={{ backgroundColor: rgb(areaColor) }} aria-hidden="true" />
                 </SideTooltip>
             )}
-            <Button className={styles.districtMenuReset} focusKey={focusDisabled}
-                disabled={!row.custom} onSelect={reset}>
-                {l("HoverColors.UI.DistrictMenu.ResetAll")}
-            </Button>
+            <SideTooltip tooltip={tt(name + " · " + l("HoverColors.UI.DistrictNames.EditColor"))} side="right">
+                <div ref={nameRef} className={styles.districtNamePicker} onMouseDown={updateDirection} onMouseOver={updateDirection}>
+                    <span className={`${styles.districtNamePreview} ${dimName ? styles.districtNamePreviewDark : ""}`}
+                        style={{ color: rgb(row.color) }}>{name}</span>
+                    <ColorField focusKey={focusDisabled} className={styles.districtColorField}
+                        value={row.color} alpha={false} popupDirection={direction} hideHint={true}
+                        hexInput={true} colorWheel={false} onChange={change}
+                        onOpenPicker={() => onPickerOpenChange(true)}
+                        onClosePicker={() => onPickerOpenChange(false)} />
+                </div>
+            </SideTooltip>
+            {!row.global && <DistrictIconAction tt={tt} icon="marker" onClick={() => trigger("camera", "focusEntity", row.entity)}
+                label={l("HoverColors.UI.DistrictNames.Focus") + ": " + name} />}
+            <DistrictIconAction tt={tt} icon="random" onClick={() => change(randomDistrictColor(row.color))}
+                label={l("HoverColors.UI.DistrictNames.RandomName")} />
+            <DistrictIconAction tt={tt} icon="reset" onClick={reset} inactive={!row.custom}
+                label={l("HoverColors.UI.DistrictNames.ResetName")} />
         </div>
     );
 };
@@ -98,22 +122,44 @@ export const DistrictNameControls = (props: Props) => {
     const l = usePanelLocalization();
     const rows = useValue(rows$);
     const available = useValue(available$);
-    React.useEffect(() => {
-        trigger(CHANNEL, "RefreshDistrictNameRows");
-    }, []);
+    const borderWidth = useValue(borderWidth$);
+    const borderOpacity = useValue(borderOpacity$);
+    const fillOpacity = useValue(fillOpacity$);
+    React.useEffect(() => { trigger(CHANNEL, "RefreshDistrictNameRows"); }, []);
+
+    const row = (item: DistrictNameRow) => (
+        <DistrictNameColorRow key={item.global ? "all-" + item.type : item.entity.index + ":" + item.entity.version}
+            row={item} {...props} />
+    );
+    const slider = (label: string, tip: string, binding: number, kind: string, width = false) => (
+        <div className={styles.districtSliderRow}>
+            <SideTooltip tooltip={props.tt(tip)} side="right">
+                <span className={styles.districtSliderLabel}>{label}</span>
+            </SideTooltip>
+            <MochiSlider className={styles.districtSliderTrack} focusKey={props.focusDisabled}
+                aria-label={label} value={width ? binding : Math.round(binding * 100)} start={width ? 0.5 : 0}
+                end={width ? 3 : 100} step={width ? 0.1 : 1}
+                onChange={(value: number) => trigger(CHANNEL, "SetDistrict" + kind, width ? value : value / 100)} />
+            <span className={styles.districtSliderValue}>{width ? binding.toFixed(1) + "×" : Math.round(binding * 100) + "%"}</span>
+            <DistrictIconAction tt={props.tt} icon="reset" label={l("HoverColors.UI.DistrictNames.ResetControl") + ": " + label}
+                onClick={() => trigger(CHANNEL, "ResetDistrict" + kind)} />
+        </div>
+    );
 
     return (
         <>
-            <div className={styles.districtNamesHeading}>{l("HoverColors.UI.DistrictNames.Title")}</div>
-            {!available ? (
-                <div className={styles.districtNamesStatus}>{l("HoverColors.UI.DistrictNames.Unavailable")}</div>
-            ) : rows.length === 0 ? (
-                <div className={styles.districtNamesStatus}>{l("HoverColors.UI.DistrictNames.Empty")}</div>
-            ) : rows.map(row => (
-                <DistrictNameColorRow
-                    key={row.global ? "all-" + row.type : row.entity.index + ":" + row.entity.version}
-                    row={row} {...props} />
-            ))}
+            {rows.filter(item => item.global).map(row)}
+            {slider(l("HoverColors.UI.DistrictNames.Width"), l("HoverColors.UI.DistrictNames.WidthTip"), borderWidth, "BorderWidth", true)}
+            {slider(l("HoverColors.UI.DistrictNames.BorderOpacity"), l("HoverColors.UI.DistrictNames.BorderOpacityTip"), borderOpacity, "BorderOpacity")}
+            {slider(l("HoverColors.UI.DistrictNames.FillOpacity"), l("HoverColors.UI.DistrictNames.FillOpacityTip"), fillOpacity, "FillOpacity")}
+            <div className={styles.districtNameList}>
+                <div className={styles.districtNamesHeading}>{l("HoverColors.UI.DistrictNames.Title")}</div>
+                {!available ? (
+                    <div className={styles.districtNamesStatus}>{l("HoverColors.UI.DistrictNames.Unavailable")}</div>
+                ) : !rows.some(item => !item.global) ? (
+                    <div className={styles.districtNamesStatus}>{l("HoverColors.UI.DistrictNames.Empty")}</div>
+                ) : rows.filter(item => !item.global).map(row)}
+            </div>
         </>
     );
 };

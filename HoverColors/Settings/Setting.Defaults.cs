@@ -63,6 +63,9 @@ namespace HoverColors
             DistrictG = 128f / 255f;
             DistrictB = 128f / 255f;
             DistrictA = 64f / 255f;
+            DistrictBorderWidthScale = 1f;
+            DistrictBorderOpacityOverride = -1f;
+            DistrictFillOpacityOverride = -1f;
 
             // Map borders start exactly vanilla, independently of District overrides.
             ResetMapBoundarySettings();

@@ -26,6 +26,7 @@ namespace HoverColors.UI
 
         private void RegisterDistrictNameBindings()
         {
+            RegisterDistrictAreaControls();
             m_DistrictNames = World.GetOrCreateSystemManaged<DistrictNameColorSystem>();
             m_DistrictNamesAvailable = AddValueBinding("DistrictNamesAvailable", false);
             m_DistrictNameRows = new RawValueBinding(Mod.ModId, "DistrictNameRows", WriteDistrictNameRows);
@@ -55,6 +56,7 @@ namespace HoverColors.UI
 
         private void RefreshDistrictNameRows(bool force = false)
         {
+            RefreshDistrictAreaControls();
             bool available = m_DistrictNames.Available;
             UpdateIfChanged(m_DistrictNamesAvailable, available);
 
