@@ -282,7 +282,7 @@ export const MochiPanelActionBar = ({
                                 </SideTooltip>
                             </div>
                             {open && (
-                                <div className={`${styles.areaSettingsMenu} ${surface ? styles.areaSettingsLeft : styles.areaSettingsCenter}`}>
+                                <div className={`${styles.areaSettingsMenu} ${styles.areaSettingsLeft}`}>
                                     <div className={styles.areaSettingsHeader}>
                                         <span className={styles.areaSettingsTitle}>{label}</span>
                                         <SideTooltip tooltip={tt(text.ariaClosePanel)} side="right">
@@ -334,7 +334,7 @@ export const MochiPanelActionBar = ({
                     </SideTooltip>
                     </div>
                     {intensityOpen && (
-                        <div className={styles.invisibleNetworkIntensityMenu}>
+                        <div className={`${styles.invisibleNetworkIntensityMenu} ${districtMenuOpen ? styles.intensityBelow : ""}`}>
                             <div className={styles.invisibleNetworkIntensityHeader}>
                                 <span>{text.invisibleNetworkIntensity}</span>
                                 <span>{invisibleNetworkIntensity}%</span>

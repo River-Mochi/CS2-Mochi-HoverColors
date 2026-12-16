@@ -47,6 +47,7 @@
 // so they remain inside the main panel width instead of overhanging their group.
 .areaSplitRow {
     position: relative;
+    width: 100%;
     display: flex;
     align-items: center;
     min-height: 34rem;
@@ -379,8 +380,8 @@
 .invisibleNetworkIntensityMenu {
     position: absolute;
     bottom: 100%;
-    left: 100%;
-    margin-left: -192rem;
+    left: 38rem;
+    margin-left: 0;
     margin-bottom: 4rem;
     width: 192rem;
     box-sizing: border-box;
@@ -396,6 +397,13 @@
     border-bottom-left-radius: 4rem;
     border-bottom-right-radius: 4rem;
     z-index: 20;
+}
+
+.intensityBelow {
+    bottom: auto;
+    top: 100%;
+    margin-top: 65rem;
+    margin-bottom: 0;
 }
 
 .invisibleNetworkIntensityHeader {

@@ -567,7 +567,10 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
 
     const handleClosePanel = () => trigger(CHANNEL, "SetPanelOpen", false);
     const handleToggleHighlights = () => trigger(CHANNEL, "ToggleHighlights");
-    const handleToggleCollapse = () => trigger(CHANNEL, "SetPanelCollapsed", !panelCollapsed);
+    const handleToggleCollapse = () => {
+        if (!panelCollapsed && districtMenuOpen) handleCloseDistrictMenu();
+        trigger(CHANNEL, "SetPanelCollapsed", !panelCollapsed);
+    };
     const handleResetOutline = () => trigger(CHANNEL, "ResetOutlineToVanilla");
     const handleResetFill = () => trigger(CHANNEL, "ResetFillToVanilla");
     const handleResetOutlineThickness = () => trigger(CHANNEL, "ResetOutlineThickness");

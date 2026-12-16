@@ -76,7 +76,7 @@
 // partials compile in.
 .controlRow .fillControlBody {
     justify-content: flex-start;
-    padding-left: 4rem; // lines the swatch up with the Outline swatch one row above
+    padding-left: 0; // align with the first guideline swatch
 }
 
 .fillSliderRow {

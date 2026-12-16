@@ -264,13 +264,13 @@ export const DistrictNameControls = (props: ControlsProps) => {
                     </div>
                 </SideTooltip>
                 <SideTooltip tooltip={props.tt(previewTip)} side="right">
-                    <button type="button" className={styles.districtIconAction} aria-label={previewTip}
+                    <button type="button" className={`${styles.districtIconAction} ${styles.districtHeaderHover}`} aria-label={previewTip}
                         aria-pressed={props.previewOpen} onClick={props.onTogglePreview}>
                         <img src={props.previewOpen ? eyeOnIcon : eyeOffIcon} alt="" />
                     </button>
                 </SideTooltip>
                 <SideTooltip tooltip={props.tt(sortTip)} side="right">
-                    <button type="button" className={styles.districtIconAction} aria-label={sortTip}
+                    <button type="button" className={`${styles.districtIconAction} ${styles.districtHeaderHover}`} aria-label={sortTip}
                         onClick={() => setDescending(value => !value)}>
                         <img src={descending ? sortZAIcon : sortAZIcon} alt="" />
                     </button>
