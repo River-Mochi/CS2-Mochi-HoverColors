@@ -507,7 +507,12 @@
     padding-bottom: 0;
     font-size: 11rem;
     color: rgba(240, 249, 255, 0.86);
-    background-color: rgba(53, 78, 94, 0.24);
+    background-color: rgba(53, 78, 94, 0.55);
+    margin-right: 2rem;
+    border-top-left-radius: 5rem;
+    border-top-right-radius: 5rem;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
     border-top-width: 0;
     border-right-width: 0;
     border-bottom-width: 2rem;
@@ -522,7 +527,7 @@
 
 .districtTabActive {
     border-bottom-color: #54d7ff;
-    background-color: rgba(81, 138, 167, 0.35);
+    background-color: rgba(81, 138, 167, 0.45);
 }
 
 .districtTabLabel {
