@@ -202,18 +202,17 @@ export const MochiPanelActionBar = ({
     const invisibleNetworkIntensity = useValue(invisibleNetworkIntensity$);
     const [openMenu, setOpenMenu] = React.useState<AreaMenu | null>(null);
     const intensityOpen = openMenu === "intensity";
-    const surfaceRef = React.useRef<HTMLDivElement>(null);
-    const extractorRef = React.useRef<HTMLDivElement>(null);
     const intensityRef = React.useRef<HTMLDivElement>(null);
     const toggleMenu = (menu: AreaMenu) => setOpenMenu(current => current === menu ? null : menu);
     const actionsRef = React.useRef<HTMLDivElement>(null);
     const districtMenuWidthRem = 280;
     const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 400);
     React.useEffect(() => {
-        if (!openMenu) return;
-        const anchor = openMenu === "surface" ? surfaceRef : openMenu === "extractor" ? extractorRef : intensityRef;
+        // Drawing requires repeated world clicks: Surface and Extractor settings
+        // remain open until explicitly closed. Only brightness dismisses outside.
+        if (openMenu !== "intensity") return;
         const closeOutside = (event: MouseEvent) => {
-            if (!anchor.current?.contains(event.target as Node)) setOpenMenu(null);
+            if (!intensityRef.current?.contains(event.target as Node)) setOpenMenu(null);
         };
         document.addEventListener("mousedown", closeOutside);
         return () => document.removeEventListener("mousedown", closeOutside);
@@ -251,7 +250,7 @@ export const MochiPanelActionBar = ({
                     const changeWidth = surface ? handleSurfaceBorderThicknessChange : handleExtractorBorderThicknessChange;
                     const resetWidth = surface ? handleResetSurfaceBorderThickness : handleResetExtractorBorderThickness;
                     return (
-                        <div key={menu} ref={surface ? surfaceRef : extractorRef} className={styles.areaSplitGroup}>
+                        <div key={menu} className={styles.areaSplitGroup}>
                             <div className={styles.areaSplitButtons}>
                                 <SideTooltip tooltip={tt(toggleTip)} side="below">
                                     <Button
@@ -279,6 +278,16 @@ export const MochiPanelActionBar = ({
                             <span className={styles.areaSplitLabel}>{label}</span>
                             {open && (
                                 <div className={`${styles.areaSettingsMenu} ${surface ? styles.areaSettingsLeft : styles.areaSettingsRight}`}>
+                                    <div className={styles.areaSettingsHeader}>
+                                        <span className={styles.areaSettingsTitle}>{label}</span>
+                                        <SideTooltip tooltip={tt(text.ariaClosePanel)} side="right">
+                                            <Button variant="icon" focusKey={focusDisabled}
+                                                className={`${styles.areaSettingStepButton} ${styles.areaSettingsClose}`}
+                                                aria-label={text.ariaClosePanel} onSelect={() => setOpenMenu(null)}>
+                                                <img src="Media/Glyphs/Close.svg" alt="" />
+                                            </Button>
+                                        </SideTooltip>
+                                    </div>
                                     <AreaStepper label={text.labelAreaThickness} tooltip={thicknessTip} resetTooltip={resetThicknessTip}
                                         value={widthTenths} min={1} max={10} step={1} format={value => (value / 10).toFixed(1)}
                                         change={value => changeWidth(value / 10)} reset={resetWidth} tt={tt} focusDisabled={focusDisabled} />
