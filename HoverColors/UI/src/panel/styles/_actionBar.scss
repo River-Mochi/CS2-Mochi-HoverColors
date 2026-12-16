@@ -131,6 +131,13 @@
     text-overflow: ellipsis;
 }
 
+.areaSettingsClose {
+    border-top-left-radius: 4rem;
+    border-top-right-radius: 4rem;
+    border-bottom-left-radius: 4rem;
+    border-bottom-right-radius: 4rem;
+}
+
 .areaSettingsClose img {
     width: 15rem;
     height: 15rem;
@@ -397,13 +404,6 @@
     border-bottom-left-radius: 4rem;
     border-bottom-right-radius: 4rem;
     z-index: 20;
-}
-
-.intensityBelow {
-    bottom: auto;
-    top: 100%;
-    margin-top: 65rem;
-    margin-bottom: 0;
 }
 
 .invisibleNetworkIntensityHeader {

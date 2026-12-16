@@ -222,7 +222,7 @@ export const MochiPanelActionBar = ({
         return () => document.removeEventListener("mousedown", closeOutside);
     }, [openMenu]);
     React.useEffect(() => {
-        if (!areasExpanded || districtMenuOpen) setOpenMenu(null);
+        setOpenMenu(null);
     }, [areasExpanded, districtMenuOpen]);
     React.useEffect(() => {
         if (editorMode) setOpenMenu(current => current === "intensity" ? null : current);
@@ -334,7 +334,7 @@ export const MochiPanelActionBar = ({
                     </SideTooltip>
                     </div>
                     {intensityOpen && (
-                        <div className={`${styles.invisibleNetworkIntensityMenu} ${districtMenuOpen ? styles.intensityBelow : ""}`}>
+                        <div className={styles.invisibleNetworkIntensityMenu}>
                             <div className={styles.invisibleNetworkIntensityHeader}>
                                 <span>{text.invisibleNetworkIntensity}</span>
                                 <span>{invisibleNetworkIntensity}%</span>
