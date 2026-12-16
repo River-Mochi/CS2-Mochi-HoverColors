@@ -12,6 +12,7 @@ namespace HoverColors.Systems
     using System.Collections.Generic;
     using System.Reflection;
     using System.Runtime.InteropServices;
+    using Colossal.Mathematics;
     using Colossal.Serialization.Entities;
     using Game;
     using Game.Areas;
@@ -183,7 +184,7 @@ namespace HoverColors.Systems
             if (park && m_ParkColor.HasValue) return m_ParkColor.Value;
             if (!park)
             {
-                var settings = Mod.Settings;
+                HoverColorsSettings? settings = Mod.Settings;
                 if (settings != null && settings.DistrictColorEnabled)
                     return new Color(settings.DistrictR, settings.DistrictG, settings.DistrictB, 1f);
                 return DistrictColorSystem.CapturedDistrictFillColor;
@@ -194,7 +195,7 @@ namespace HoverColors.Systems
         internal Color GetGlobalColor(AreaType type, Game.Prefabs.AreaColorData defaults)
         {
             if (type == AreaType.OverlayDistrict) return m_ParkColor ?? (Color)defaults.m_FillColor;
-            var settings = Mod.Settings;
+            HoverColorsSettings? settings = Mod.Settings;
             if (settings != null && settings.DistrictColorEnabled)
                 return new Color(settings.DistrictR, settings.DistrictG, settings.DistrictB, settings.DistrictA);
             Color result = DistrictColorSystem.CapturedDistrictFillColor;
@@ -292,7 +293,7 @@ namespace HoverColors.Systems
         protected override void OnUpdate()
         {
             if (!Available || m_RenderingSystem.hideOverlay) return;
-            var settings = Mod.Settings;
+            HoverColorsSettings? settings = Mod.Settings;
             float fill = settings?.DistrictFillOpacityOverride ?? -1f;
             float edge = settings?.DistrictBorderOpacityOverride ?? -1f;
             if (m_Colors.Count == 0 && !m_ParkColor.HasValue && fill < 0f && edge < 0f) return;
@@ -395,7 +396,7 @@ namespace HoverColors.Systems
                         DynamicBuffer<Node> nodes = EntityManager.GetBuffer<Node>(entity, true);
                         foreach (Triangle triangle in source)
                         {
-                            var points = AreaUtils.GetTriangle3(nodes, triangle);
+                            Triangle3 points = AreaUtils.GetTriangle3(nodes, triangle);
                             NativeTriangle actual = triangles[index++];
                             if (!actual.m_APos.Equals((Vector3)points.a) ||
                                 !actual.m_BPos.Equals((Vector3)points.b) ||
@@ -414,7 +415,7 @@ namespace HoverColors.Systems
                         float fa = -1f, ea = -1f;
                         if (park && (fill >= 0f || edge >= 0f))
                         {
-                            var colors = GetPrefabColors(entity);
+                            Game.Prefabs.AreaColorData colors = GetPrefabColors(entity);
                             if (fill >= 0f && colors.m_FillColor.a != 0) fa = Mathf.Clamp01(fill) * 255f / colors.m_FillColor.a;
                             if (edge >= 0f && colors.m_EdgeColor.a != 0) ea = Mathf.Clamp01(edge) * 255f / colors.m_EdgeColor.a;
                         }

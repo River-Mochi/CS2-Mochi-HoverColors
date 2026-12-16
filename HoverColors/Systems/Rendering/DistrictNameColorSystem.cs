@@ -12,9 +12,9 @@ namespace HoverColors.Systems
     using System;
     using System.Collections.Generic;
     using System.Reflection;
+    using Colossal.Serialization.Entities;
     using Game;
     using Game.Areas;
-    using Colossal.Serialization.Entities;
     using Game.Common;
     using Game.Prefabs;
     using Game.Rendering;
@@ -199,13 +199,13 @@ namespace HoverColors.Systems
         {
             if (type == AreaType.District)
             {
-                var district = World.GetExistingSystemManaged<DistrictColorSystem>();
+                DistrictColorSystem district = World.GetExistingSystemManaged<DistrictColorSystem>();
                 return district != null && district.TryGetDefaultDistrictPrefab(out Entity prefab) ? prefab : Entity.Null;
             }
             if (!m_ParkPrefabChecked)
             {
                 m_ParkPrefabChecked = true;
-                var prefabs = World.GetExistingSystemManaged<PrefabSystem>();
+                PrefabSystem? prefabs = World.GetExistingSystemManaged<PrefabSystem>();
                 using (NativeArray<Entity> entities = m_AreaPrefabQuery.ToEntityArray(Allocator.Temp))
                 {
                     foreach (Entity candidate in entities)
@@ -256,7 +256,7 @@ namespace HoverColors.Systems
                 Entity representative = empty ? DefaultPrefab(layer.Type) : rows[start].Entity;
                 Color32 globalColor = layer.Global ?? VanillaColor(representative);
                 globalColor.a = 255;
-                var areaDefaults = areas.GetPrefabColors(representative);
+                Game.Prefabs.AreaColorData areaDefaults = areas.GetPrefabColors(representative);
                 rows.Insert(start, new Row
                 {
                     Type = layer.Type, Entity = Entity.Null, Name = string.Empty,

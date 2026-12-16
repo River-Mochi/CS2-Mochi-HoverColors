@@ -120,8 +120,8 @@ namespace HoverColors.UI
             bool changed = m_NameRows.Count != m_NameScratch.Count;
             for (int i = 0; !changed && i < m_NameRows.Count; i++)
             {
-                var a = m_NameRows[i];
-                var b = m_NameScratch[i];
+                DistrictNameColorSystem.Row a = m_NameRows[i];
+                DistrictNameColorSystem.Row b = m_NameScratch[i];
                 changed = a.Entity != b.Entity || a.Type != b.Type || a.Name != b.Name ||
                     !a.Color.Equals(b.Color) || a.Custom != b.Custom || a.Global != b.Global || !a.AreaColor.Equals(b.AreaColor) || a.AreaCustom != b.AreaCustom ||
                     a.DefaultFillOpacity != b.DefaultFillOpacity || a.DefaultEdgeOpacity != b.DefaultEdgeOpacity;
@@ -135,7 +135,7 @@ namespace HoverColors.UI
         private void WriteDistrictNameRows(IJsonWriter writer)
         {
             writer.ArrayBegin((uint)m_NameRows.Count);
-            foreach (var row in m_NameRows)
+            foreach (DistrictNameColorSystem.Row row in m_NameRows)
             {
                 writer.TypeBegin("HoverColors.DistrictNameRow");
                 writer.PropertyName("entity"); writer.Write(row.Entity);

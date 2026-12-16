@@ -12,6 +12,7 @@ namespace HoverColors.Systems
     using System.Collections.Generic;
     using System.Reflection;
     using System.Runtime.InteropServices;
+    using Colossal.Mathematics;
     using Colossal.Serialization.Entities;
     using Game;
     using Game.Areas;
@@ -259,7 +260,7 @@ namespace HoverColors.Systems
                     DynamicBuffer<Triangle> source = EntityManager.GetBuffer<Triangle>(entity, true);
                     foreach (Triangle t in source)
                     {
-                        var points = AreaUtils.GetTriangle3(nodes, t);
+                        Triangle3 points = AreaUtils.GetTriangle3(nodes, t);
                         TriangleKey key = new TriangleKey(points.a, points.b, points.c);
                         ecsTriangles++;
                         if (m_Owners.TryGetValue(key, out Owner previous))
@@ -343,7 +344,7 @@ namespace HoverColors.Systems
                                 continue;
                             }
 
-                            var points = AreaUtils.GetTriangle3(nodes, t);
+                            Triangle3 points = AreaUtils.GetTriangle3(nodes, t);
                             ProbeTriangle actual = triangles[index];
                             if (!actual.m_APos.Equals((Vector3)points.a) ||
                                 !actual.m_BPos.Equals((Vector3)points.b) ||
