@@ -484,7 +484,7 @@ export const MochiPanelControlRows = ({
               <SideTooltip tooltip={tt(text.tooltipFillSwatch)} side="right">
                 <div
                   ref={fillSwatchRef}
-                  className={`${styles.outlineFieldShell} ${fillSwatchHovered ? styles.outlineFieldShellHovered : ""}`}
+                  className={`${styles.outlineFieldShell} ${styles.fillFieldShell} ${fillSwatchHovered ? styles.outlineFieldShellHovered : ""}`}
                   onMouseOver={() => {
                     if (!fillSwatchHovered) {
                       setFillSwatchHovered(true);

@@ -427,3 +427,13 @@
     transition-timing-function: ease-out;
     transition-delay: 0ms;
 }
+
+// The vanilla alpha swatch has a slightly wider visible edge than compact RGB previews.
+.fillFieldShell,
+.fillFieldShell .outlineField,
+.fillFieldShell .outlineField button {
+    width: 19rem !important;
+    min-width: 19rem !important;
+    max-width: 19rem !important;
+    box-sizing: border-box;
+}

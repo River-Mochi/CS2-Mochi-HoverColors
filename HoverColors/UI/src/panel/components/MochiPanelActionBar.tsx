@@ -271,7 +271,7 @@ export const MochiPanelActionBar = ({
                                 </SideTooltip>
                                 <SideTooltip tooltip={tt(settingsTip)} side="below">
                                     <Button
-                                        className={`${styles.actionButton} ${styles.invisibleNetworkArrow} ${customized ? styles.areaSettingsActive : ""}`}
+                                        className={`${styles.actionButton} ${styles.invisibleNetworkArrow} ${surface ? "" : styles.areaArrowCentered} ${customized ? styles.areaSettingsActive : ""}`}
                                         variant="icon" focusKey={focusDisabled} aria-label={settingsTip} aria-expanded={open}
                                         onSelect={() => toggleMenu(menu)}>
                                         <span className={styles.invisibleNetworkArrowIcon} aria-hidden="true">
@@ -322,7 +322,7 @@ export const MochiPanelActionBar = ({
                         </Button>
                     </SideTooltip>
                     <SideTooltip tooltip={tt(text.tooltipInvisibleNetworkBrightness)} side="below">
-                        <Button className={`${styles.actionButton} ${styles.invisibleNetworkArrow} ${invisibleNetworksBoosted ? styles.invisibleNetworksBoosted : ""}`}
+                        <Button className={`${styles.actionButton} ${styles.invisibleNetworkArrow} ${styles.areaArrowCentered} ${invisibleNetworksBoosted ? styles.invisibleNetworksBoosted : ""}`}
                             variant="icon" focusKey={focusDisabled}
                             aria-label={text.tooltipInvisibleNetworkBrightness} aria-expanded={intensityOpen}
                             onSelect={() => toggleMenu("intensity")}>

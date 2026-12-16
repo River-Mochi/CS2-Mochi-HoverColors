@@ -225,7 +225,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
         );
         return (
             <div className={styles.districtStepper}>
-                <div className={styles.districtStepperHeading}>
+                <div className={`${styles.districtStepperHeading} ${kind === "FillOpacity" ? styles.districtFillHeading : ""}`}>
                     <SideTooltip tooltip={props.tt(tip)} side="right">
                         <span className={styles.districtStepperLabel}>{label}</span>
                     </SideTooltip>

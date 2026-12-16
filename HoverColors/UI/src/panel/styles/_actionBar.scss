@@ -60,7 +60,7 @@
     flex-basis: auto;
     min-width: 0;
     align-items: center;
-    margin-right: 6rem;
+    margin-right: 10rem;
 }
 
 .areaSplitSpacer {
@@ -324,6 +324,10 @@
     pointer-events: none;
 }
 
+.areaArrowCentered .invisibleNetworkArrowIcon {
+    left: 0;
+}
+
 .invisibleNetworkArrowNormal,
 .invisibleNetworkArrowBold {
     position: absolute;
@@ -375,7 +379,8 @@
 .invisibleNetworkIntensityMenu {
     position: absolute;
     bottom: 100%;
-    right: 0;
+    left: 100%;
+    margin-left: -192rem;
     margin-bottom: 4rem;
     width: 192rem;
     box-sizing: border-box;
