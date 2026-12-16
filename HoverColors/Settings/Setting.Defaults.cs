@@ -49,6 +49,7 @@ namespace HoverColors
             SurfaceBorderThicknessScale = kMaxOverlayThicknessScale;
             SurfaceControlPointScale = 1f;
             ExtractorBorderThicknessScale = kMaxOverlayThicknessScale;
+            ExtractorControlPointScale = 1f;
             GuidelineDashedThicknessScale = 0.7f;
             RoadAngleTooltipsHidden = false;
             AngleArcR = kDefaultAngleArcR;

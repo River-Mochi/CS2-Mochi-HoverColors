@@ -21,7 +21,7 @@ import { useSideFlyout } from "../hooks/useSideFlyout";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { MapBoundaryControls } from "./MapBoundaryControls";
 import { DistrictNameControls } from "./DistrictNameControls";
-import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$, surfaceControlPointScale$ } from "../bindings/MochiPanelBindings";
+import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$, surfaceControlPointScale$, extractorControlPointScale$ } from "../bindings/MochiPanelBindings";
 import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
 import extractorIconFallback from "../../../images/LotTool-game.svg";
 import districtIconFallback from "../../../images/Districts.svg";
@@ -198,6 +198,8 @@ export const MochiPanelActionBar = ({
 }: MochiPanelActionBarProps) => {
     const surfaceControlPointScale = useValue(surfaceControlPointScale$);
     const surfacePointPercent = Math.max(0, Math.min(100, Math.round(surfaceControlPointScale * 100)));
+    const extractorControlPointScale = useValue(extractorControlPointScale$);
+    const extractorPointPercent = Math.max(0, Math.min(100, Math.round(extractorControlPointScale * 100)));
     const invisibleNetworkVisibility = useValue(invisibleNetworkVisibility$);
     const invisibleNetworkIntensity = useValue(invisibleNetworkIntensity$);
     const [openMenu, setOpenMenu] = React.useState<AreaMenu | null>(null);
@@ -241,7 +243,9 @@ export const MochiPanelActionBar = ({
                     const scale = surface ? surfaceBorderThicknessScale : extractorBorderThicknessScale;
                     const widthTenths = Math.max(1, Math.min(10, Math.round(scale * 10)));
                     const suppressed = surface ? surfaceToolAreasSuppressed : specializedIndustryAreasSuppressed;
-                    const customized = widthTenths !== 10 || (surface && surfacePointPercent !== 100);
+                    const pointPercent = surface ? surfacePointPercent : extractorPointPercent;
+                    const pointsTrigger = surface ? "SetSurfaceControlPointScale" : "SetExtractorControlPointScale";
+                    const customized = widthTenths !== 10 || pointPercent !== 100;
                     const label = surface ? text.labelSurfaceBorder : text.labelExtractorBorder;
                     const toggleTip = surface ? text.tooltipSurfaceToggle : text.tooltipSpecializedIndustryToggle;
                     const settingsTip = surface ? text.tooltipSurfaceSettings : text.tooltipExtractorSettings;
@@ -275,9 +279,8 @@ export const MochiPanelActionBar = ({
                                     </Button>
                                 </SideTooltip>
                             </div>
-                            <span className={styles.areaSplitLabel}>{label}</span>
                             {open && (
-                                <div className={`${styles.areaSettingsMenu} ${surface ? styles.areaSettingsLeft : styles.areaSettingsRight}`}>
+                                <div className={`${styles.areaSettingsMenu} ${surface ? styles.areaSettingsLeft : styles.areaSettingsCenter}`}>
                                     <div className={styles.areaSettingsHeader}>
                                         <span className={styles.areaSettingsTitle}>{label}</span>
                                         <SideTooltip tooltip={tt(text.ariaClosePanel)} side="right">
@@ -291,32 +294,18 @@ export const MochiPanelActionBar = ({
                                     <AreaStepper label={text.labelAreaThickness} tooltip={thicknessTip} resetTooltip={resetThicknessTip}
                                         value={widthTenths} min={1} max={10} step={1} format={value => (value / 10).toFixed(1)}
                                         change={value => changeWidth(value / 10)} reset={resetWidth} tt={tt} focusDisabled={focusDisabled} />
-                                    {surface && <AreaStepper label={text.labelSurfacePoints} tooltip={text.tooltipSurfacePoints} resetTooltip={text.tooltipResetSurfacePoints}
-                                        value={surfacePointPercent} min={0} max={100} step={10} format={value => value + "%"}
-                                        change={value => trigger(CHANNEL, "SetSurfaceControlPointScale", value / 100)}
-                                        reset={() => trigger(CHANNEL, "SetSurfaceControlPointScale", 1)} tt={tt} focusDisabled={focusDisabled} />}
+                                    <AreaStepper label={text.labelSurfacePoints} tooltip={text.tooltipSurfacePoints} resetTooltip={text.tooltipResetSurfacePoints}
+                                        value={pointPercent} min={0} max={100} step={10} format={value => value + "%"}
+                                        change={value => trigger(CHANNEL, pointsTrigger, value / 100)}
+                                        reset={() => trigger(CHANNEL, pointsTrigger, 1)} tt={tt} focusDisabled={focusDisabled} />
                                 </div>
                             )}
                         </div>
                     );
                 })}
-            </div>
-
-            <div className={styles.districtActionsRow}>
-                <MapBoundaryControls
-                    text={text}
-                    tt={tt}
-                    ColorField={ColorField}
-                    focusDisabled={focusDisabled}
-                    useDarkerPanel={useDarkerPanel}
-                    districtMenuOpen={districtMenuOpen}
-                    actionsRef={actionsRef}
-                    panelElementRef={panelElementRef}
-                    onOpen={() => { setOpenMenu(null); onMapOpen(); }}
-                    onPickerOpenChange={onMapPickerOpenChange}
-                />
                 {!editorMode && (
-                    <div ref={intensityRef} className={styles.invisibleNetworkSplit}>
+                    <div ref={intensityRef} className={styles.areaSplitGroup}>
+                    <div className={styles.areaSplitButtons}>
                     <SideTooltip tooltip={tt(text.tooltipInvisibleNetworks)} side="below">
                         <Button
                             className={`${styles.actionButton} ${styles.surfaceButton} ${styles.invisibleNetworksButton} ${invisibleNetworksVisible ? styles.invisibleNetworksVisible : ""}`}
@@ -340,6 +329,7 @@ export const MochiPanelActionBar = ({
                             </span>
                         </Button>
                     </SideTooltip>
+                    </div>
                     {intensityOpen && (
                         <div className={styles.invisibleNetworkIntensityMenu}>
                             <div className={styles.invisibleNetworkIntensityHeader}>
@@ -363,6 +353,21 @@ export const MochiPanelActionBar = ({
                     )}
                     </div>
                 )}
+            </div>
+
+            <div className={styles.districtActionsRow}>
+                <MapBoundaryControls
+                    text={text}
+                    tt={tt}
+                    ColorField={ColorField}
+                    focusDisabled={focusDisabled}
+                    useDarkerPanel={useDarkerPanel}
+                    districtMenuOpen={districtMenuOpen}
+                    actionsRef={actionsRef}
+                    panelElementRef={panelElementRef}
+                    onOpen={() => { setOpenMenu(null); onMapOpen(); }}
+                    onPickerOpenChange={onMapPickerOpenChange}
+                />
                 <div className={styles.districtActionSpacer} />
                 <div className={styles.districtActionLauncher}>
                     <SideTooltip tooltip={tt(text.tooltipDistrictColors)} side="below">

@@ -43,15 +43,16 @@
     min-height: 36rem;
 }
 
-// Surface and Extractor use the same compact split-button pattern as Invisible Networks.
+// Three controls share one row. Popups are positioned against the full row
+// so they remain inside the main panel width instead of overhanging their group.
 .areaSplitRow {
+    position: relative;
     display: flex;
     align-items: center;
-    min-height: 44rem;
+    min-height: 34rem;
 }
 
 .areaSplitGroup {
-    position: relative;
     display: flex;
     flex-direction: column;
     flex-grow: 1;
@@ -65,19 +66,6 @@
     display: flex;
     align-items: center;
     flex-shrink: 0;
-}
-
-.areaSplitLabel {
-    display: block;
-    width: 100%;
-    text-align: center;
-    font-size: 10rem;
-    color: rgba(254, 255, 255, 0.96);
-    margin-top: 3rem;
-    white-space: nowrap;
-    overflow-x: hidden;
-    overflow-y: hidden;
-    text-overflow: ellipsis;
 }
 
 // Anchor above the split button so the same arrow always remains clickable.
@@ -105,8 +93,9 @@
     left: 0;
 }
 
-.areaSettingsRight {
-    right: 0;
+.areaSettingsCenter {
+    left: 50%;
+    margin-left: -96rem;
 }
 
 // Persistent editing popup: keep the explicit close control visible while drawing.
@@ -304,14 +293,6 @@
     align-items: center;
 }
 
-.invisibleNetworkSplit {
-    position: relative;
-    display: flex;
-    align-items: center;
-    margin-left: 6rem;
-    flex-shrink: 0;
-}
-
 .invisibleNetworksButton {
     margin-left: 0;
 }
@@ -382,9 +363,11 @@
 
 .invisibleNetworkIntensityMenu {
     position: absolute;
-    bottom: 36rem;
-    left: 0;
-    width: 165rem;
+    bottom: 100%;
+    right: 0;
+    margin-bottom: 4rem;
+    width: 192rem;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     padding-top: 6rem;

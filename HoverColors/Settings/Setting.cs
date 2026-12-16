@@ -190,6 +190,9 @@ namespace HoverColors
         public float ExtractorBorderThicknessScale { get; set; }
 
         [SettingsUIHidden]
+        public float ExtractorControlPointScale { get; set; } = 1f;
+
+        [SettingsUIHidden]
         public float GuidelineDashedThicknessScale { get; set; }
 
         // Legacy serialized preference; RRE now owns the live filter.

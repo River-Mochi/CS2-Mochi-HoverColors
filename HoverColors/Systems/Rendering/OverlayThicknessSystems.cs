@@ -86,8 +86,8 @@ namespace HoverColors.Systems
         private bool m_Active;
         private float m_Scale;
         private float m_AreaSnapDistance;
-        private float m_SurfaceCircleScale;
-        private bool m_ScaleAreaCircles;
+        private float m_ControlPointScale;
+        private bool m_IncludeInfoviewLotWidths;
         private float m_AngleArcWidth;
         private float4 m_LotHoveredColor;
         private float4 m_LotOutlineColor;
@@ -95,7 +95,7 @@ namespace HoverColors.Systems
         private bool m_HideLot;
 
         public bool IsActive => m_Active;
-        public bool NeedsHighPriorityColor => m_Scale < 0.999f || m_AngleArcWidth > 0f || m_SurfaceCircleScale < 0.999f;
+        public bool NeedsHighPriorityColor => m_Scale < 0.999f || m_AngleArcWidth > 0f || m_ControlPointScale < 0.999f;
 
         public OverlayCurveSpan(OverlayRenderSystem overlay)
         {
@@ -103,15 +103,15 @@ namespace HoverColors.Systems
             m_Start = new NativeArray<int2>(1, Allocator.Persistent);
         }
 
-        public void Capture(float scale, float areaSnapDistance = 0f, float surfaceCircleScale = 1f,
-            bool scaleAreaCircles = true, float angleArcWidth = 0f)
+        public void Capture(float scale, float areaSnapDistance = 0f, float controlPointScale = 1f,
+            bool includeInfoviewLotWidths = false, float angleArcWidth = 0f)
         {
             m_Active = false;
             scale = math.clamp(scale, 0.1f, 1f);
-            surfaceCircleScale = float.IsNaN(surfaceCircleScale) || float.IsInfinity(surfaceCircleScale)
-                ? 1f : math.clamp(surfaceCircleScale, 0f, 1f);
+            controlPointScale = float.IsNaN(controlPointScale) || float.IsInfinity(controlPointScale)
+                ? 1f : math.clamp(controlPointScale, 0f, 1f);
             m_AngleArcWidth = angleArcWidth;
-            if ((scale >= 0.999f && surfaceCircleScale >= 0.999f && angleArcWidth <= 0f)
+            if ((scale >= 0.999f && controlPointScale >= 0.999f && angleArcWidth <= 0f)
                 || !OverlayCurveAccess.TryGetLists(m_Overlay, out NativeList<OverlayRenderSystem.CurveData> projected,
                     out NativeList<OverlayRenderSystem.CurveData> absolute, out JobHandle dependencies))
             {
@@ -120,8 +120,8 @@ namespace HoverColors.Systems
 
             m_Scale = scale;
             m_AreaSnapDistance = areaSnapDistance;
-            m_SurfaceCircleScale = surfaceCircleScale;
-            m_ScaleAreaCircles = scaleAreaCircles;
+            m_ControlPointScale = controlPointScale;
+            m_IncludeInfoviewLotWidths = includeInfoviewLotWidths;
             m_LastJob = new CaptureLengthsJob
             {
                 Projected = projected,
@@ -149,8 +149,8 @@ namespace HoverColors.Systems
                 Scale = m_Scale,
                 DashedOnly = dashedOnly,
                 AreaSnapDistance = m_AreaSnapDistance,
-                SurfaceCircleScale = m_SurfaceCircleScale,
-                ScaleAreaCircles = m_ScaleAreaCircles,
+                ControlPointScale = m_ControlPointScale,
+                IncludeInfoviewLotWidths = m_IncludeInfoviewLotWidths,
                 HighPriorityColor = highPriorityColor,
                 HasHighPriorityColor = hasHighPriorityColor,
                 AngleArcWidth = m_AngleArcWidth,
@@ -303,8 +303,8 @@ namespace HoverColors.Systems
             public float Scale;
             public bool DashedOnly;
             public float AreaSnapDistance;
-            public float SurfaceCircleScale;
-            public bool ScaleAreaCircles;
+            public float ControlPointScale;
+            public bool IncludeInfoviewLotWidths;
             public float4 HighPriorityColor;
             public bool HasHighPriorityColor;
             public float AngleArcWidth;
@@ -343,12 +343,12 @@ namespace HoverColors.Systems
                                 rightAngleSecond = i + 1;
                             }
                         }
-                        if (SurfaceCircleScale < 0.999f && !projected && HasHighPriorityColor
+                        if (ControlPointScale < 0.999f && !projected && HasHighPriorityColor
                             && IsFilledNodeCircle(curve, AreaSnapDistance * 0.5f)
                             && MatchesHighPriorityColor(curve))
                         {
-                            // Surface active/hovered control points emitted by GuideLinesSystem.
-                            ScaleNodeCircle(ref curve, SurfaceCircleScale);
+                            // Surface/Lot active control points emitted by GuideLinesSystem.
+                            ScaleNodeCircle(ref curve, ControlPointScale);
                         }
                         else if (Scale < 0.999f && (curve.m_DashLengths.x > 0f || highSolid))
                         {
@@ -373,14 +373,14 @@ namespace HoverColors.Systems
 
                     if (IsCircle(curve))
                     {
-                        // AreaBorderRenderSystem emits Surface joint dots as unprojected,
-                        // filled white circles (alpha 0.5). Never scale them with the line,
-                        // and leave other area/lot circles and warning outlines alone.
-                        if (ScaleAreaCircles && SurfaceCircleScale < 0.999f && !projected
+                        // Surface and Lot joint dots use unprojected, filled white circles
+                        // (alpha 0.5). Only the active area passes a custom point scale;
+                        // line widths and warning outlines remain independent.
+                        if (ControlPointScale < 0.999f && !projected
                             && IsFilledNodeCircle(curve, AreaSnapDistance * 0.3f)
                             && IsWhiteJoint(curve))
                         {
-                            ScaleNodeCircle(ref curve, SurfaceCircleScale);
+                            ScaleNodeCircle(ref curve, ControlPointScale);
                             curves[i] = curve;
                         }
                         continue;
@@ -389,7 +389,7 @@ namespace HoverColors.Systems
                     bool authoredWidth = math.abs(curve.m_Size.x - AreaSnapDistance * 0.3f) <= 0.001f
                         || math.abs(curve.m_Size.x - AreaSnapDistance * 0.2f) <= 0.001f;
                     // AreaBorderRenderSystem doubles the Lot snap distance for infoview borders.
-                    bool infoviewLotWidth = !ScaleAreaCircles
+                    bool infoviewLotWidth = IncludeInfoviewLotWidths
                         && (math.abs(curve.m_Size.x - AreaSnapDistance * 0.6f) <= 0.001f
                             || math.abs(curve.m_Size.x - AreaSnapDistance * 0.4f) <= 0.001f);
                     if (!authoredWidth && !infoviewLotWidth)
@@ -596,9 +596,10 @@ namespace HoverColors.Systems
         protected override void OnUpdate()
         {
             float surfaceScale = Mod.Settings?.SurfaceBorderThicknessScale ?? 1f;
-            float controlPointScale = Mod.Settings?.SurfaceControlPointScale ?? 1f;
+            float surfacePoints = Mod.Settings?.SurfaceControlPointScale ?? 1f;
             float extractorScale = Mod.Settings?.ExtractorBorderThicknessScale ?? 1f;
-            if (extractorScale >= 0.999f && ((surfaceScale >= 0.999f && controlPointScale >= 0.999f)
+            float extractorPoints = Mod.Settings?.ExtractorControlPointScale ?? 1f;
+            if (extractorScale >= 0.999f && ((surfaceScale >= 0.999f && surfacePoints >= 0.999f && extractorPoints >= 0.999f)
                 || m_ToolSystem == null || m_AreaToolSystem == null
                 || !ReferenceEquals(m_ToolSystem.activeTool, m_AreaToolSystem)))
             {
@@ -621,18 +622,24 @@ namespace HoverColors.Systems
                 out AreaGeometryData geometry);
             if (hasActiveArea && geometry.m_Type == AreaType.Surface)
             {
-                m_Span?.Capture(surfaceScale, geometry.m_SnapDistance, controlPointScale);
+                m_Span?.Capture(surfaceScale, geometry.m_SnapDistance, surfacePoints);
+                return;
+            }
+
+            if (hasActiveArea && geometry.m_Type == AreaType.Lot)
+            {
+                // Only resize extractor nodes during actual Lot area editing.
+                m_Span?.Capture(extractorScale, geometry.m_SnapDistance, extractorPoints,
+                    includeInfoviewLotWidths: true);
                 return;
             }
 
             if (extractorScale < 0.999f)
             {
-                // ObjectToolSystem draws the Lot hover border before switching to AreaToolSystem
-                // for node editing. Match the game's Lot width even when no Area prefab is active.
-                float lotSnapDistance = hasActiveArea && geometry.m_Type == AreaType.Lot
-                    ? geometry.m_SnapDistance
-                    : AreaUtils.GetMinNodeDistance(AreaType.Lot);
-                m_Span?.Capture(extractorScale, lotSnapDistance, scaleAreaCircles: false);
+                // Keep the existing Lot hover width when no Lot area prefab is active.
+                // Do not apply the node preference here.
+                m_Span?.Capture(extractorScale, AreaUtils.GetMinNodeDistance(AreaType.Lot),
+                    includeInfoviewLotWidths: true);
                 return;
             }
 
@@ -683,7 +690,6 @@ namespace HoverColors.Systems
         protected override void OnUpdate()
         {
             float dashedScale = Mod.Settings?.GuidelineDashedThicknessScale ?? 1f;
-            float controlPointScale = Mod.Settings?.SurfaceControlPointScale ?? 1f;
             float angleArcWidth = 0f;
             bool allowAngleColor = Mod.Settings?.GuidelineVanillaToggleActive == false;
             // Read the active area geometry once for both its arc and control-point circle.
@@ -714,11 +720,18 @@ namespace HoverColors.Systems
                 angleArcWidth = math.max(0f, math.min(areaGeometry.m_SnapDistance, 16f) * 0.125f);
             }
 
-            if (controlPointScale < 0.999f && hasActiveArea && areaGeometry.m_Type == AreaType.Surface)
+            if (hasActiveArea)
             {
-                m_Span?.Capture(dashedScale, areaGeometry.m_SnapDistance, controlPointScale,
-                    angleArcWidth: angleArcWidth);
-                return;
+                float controlPointScale = areaGeometry.m_Type == AreaType.Surface
+                    ? Mod.Settings?.SurfaceControlPointScale ?? 1f
+                    : areaGeometry.m_Type == AreaType.Lot
+                        ? Mod.Settings?.ExtractorControlPointScale ?? 1f : 1f;
+                if (controlPointScale < 0.999f)
+                {
+                    m_Span?.Capture(dashedScale, areaGeometry.m_SnapDistance, controlPointScale,
+                        angleArcWidth: angleArcWidth);
+                    return;
+                }
             }
 
             m_Span?.Capture(dashedScale, angleArcWidth: angleArcWidth);
