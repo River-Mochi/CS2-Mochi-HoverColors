@@ -305,8 +305,9 @@ export const MochiPanelActionBar = ({
                         </div>
                     );
                 })}
+                <div className={styles.areaSplitSpacer} />
                 {!editorMode && (
-                    <div ref={intensityRef} className={styles.areaSplitGroup}>
+                    <div ref={intensityRef} className={`${styles.areaSplitGroup} ${styles.areaSplitRight}`}>
                     <div className={styles.areaSplitButtons}>
                     <SideTooltip tooltip={tt(text.tooltipInvisibleNetworks)} side="below">
                         <Button

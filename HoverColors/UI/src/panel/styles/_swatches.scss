@@ -59,8 +59,8 @@
 }
 
 .angleArcColorShell {
-    margin-left: 3rem;
-    margin-right: 3rem;
+    margin-left: 4rem;
+    margin-right: 0;
 }
 
 .guidelineColorField {
@@ -149,8 +149,8 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    width: 24rem; // match owner swatch size
-    height: 24rem; // match preset slot height visually while staying square
+    width: 20rem; // match guideline and owner swatch widths
+    height: 24rem; // match preset slot height
     box-sizing: border-box;
     padding-top: 0;
     padding-right: 0;
@@ -225,7 +225,7 @@
 
 // Clips the vanilla swatch to rounded corners. Width must match the shell.
 .outlineField {
-    width: 24rem !important;
+    width: 20rem !important;
     height: 24rem !important;
     display: block !important;
     position: relative !important;
@@ -244,7 +244,7 @@
 }
 
 .outlineField button {
-    width: 24rem !important;
+    width: 20rem !important;
     height: 24rem !important;
     padding-top: 0 !important;
     padding-right: 0 !important;
@@ -330,7 +330,7 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    width: 24rem;
+    width: 20rem;
     height: 24rem;
     box-sizing: border-box;
     padding-top: 0;

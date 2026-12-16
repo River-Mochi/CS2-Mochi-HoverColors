@@ -730,7 +730,7 @@ export const MochiPanelControlRows = ({
             <SideTooltip tooltip={tt(text.tooltipAngleArcColor)} side="right">
               <div
                 ref={angleArcPickerRef}
-                className={`${styles.guidelineColorShell} ${styles.guidelineDashedColorShell} ${angleArcHovered ? styles.guidelineColorShellHovered : ""}`}
+                className={`${styles.guidelineColorShell} ${styles.angleArcColorShell} ${angleArcHovered ? styles.guidelineColorShellHovered : ""}`}
                 style={compactShellStyle(angleArcColor, angleArcHovered)}
                 onMouseOver={() => {
                   if (!angleArcHovered) {
