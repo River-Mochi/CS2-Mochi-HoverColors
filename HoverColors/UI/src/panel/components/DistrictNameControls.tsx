@@ -27,13 +27,21 @@ interface DistrictNameRow {
     color: Color;
     custom: boolean;
     global: boolean;
+    areaColor: Color;
+    areaCustom: boolean;
+    defaultFillOpacity: number;
+    defaultEdgeOpacity: number;
 }
 
 const rows$ = bindValue<DistrictNameRow[]>(CHANNEL, "DistrictNameRows", []);
+const parksAvailable$ = bindValue<boolean>(CHANNEL, "ParkDistrictsAvailable", false);
+const areasAvailable$ = bindValue<boolean>(CHANNEL, "IndividualDistrictAreasAvailable", false);
 const available$ = bindValue<boolean>(CHANNEL, "DistrictNamesAvailable", false);
 const borderWidth$ = bindValue<number>(CHANNEL, "DistrictBorderWidth", 1);
 const borderOpacity$ = bindValue<number>(CHANNEL, "DistrictBorderOpacity", 0.5);
 const fillOpacity$ = bindValue<number>(CHANNEL, "DistrictFillOpacity", 0.25);
+const fillOverride$ = bindValue<boolean>(CHANNEL, "DistrictFillOverrideActive", false);
+const edgeOverride$ = bindValue<boolean>(CHANNEL, "DistrictEdgeOverrideActive", false);
 
 type TooltipFn = (text: string) => React.ReactNode | undefined;
 
@@ -46,7 +54,8 @@ interface Props {
 }
 
 interface ControlsProps extends Props {
-    areaControls: React.ReactNode;
+    onGlobalAreaChange: (color: Color) => void;
+    onGlobalAreaReset: () => void;
     onClose: () => void;
 }
 
@@ -66,7 +75,7 @@ export const DistrictIconAction = ({ label, icon, onClick, inactive = false, com
 }) => (
     <SideTooltip tooltip={tt(label)} side="right">
         <button type="button" aria-label={label} aria-disabled={inactive}
-            className={`${styles.districtIconAction} ${inactive ? styles.districtIconInactive : ""} ${compact ? styles.districtIconCompact : ""}`}
+            className={`${styles.districtIconAction} ${icon === "close" ? styles.districtCloseAction : ""} ${inactive ? styles.districtIconInactive : ""} ${compact ? styles.districtIconCompact : ""}`}
             onClick={inactive ? undefined : onClick}>
             {icon === "marker" ? (
                 <img src="Media/Game/Icons/MapMarker.svg" alt="" style={{ width: "18rem", height: "18rem" }}
@@ -81,78 +90,114 @@ export const DistrictIconAction = ({ label, icon, onClick, inactive = false, com
 
 const rgb = (color: Color) => `rgb(${Math.round(color.r * 255)}, ${Math.round(color.g * 255)}, ${Math.round(color.b * 255)})`;
 
-const DistrictNameColorRow = ({ row, ColorField, focusDisabled, areaColor, onPickerOpenChange, tt }: Props & { row: DistrictNameRow }) => {
-    const l = usePanelLocalization();
-    const nameRef = React.useRef<HTMLDivElement>(null);
+// Both global color rows share the same swatch layout. Individual rows
+// give the strip a larger click target without taking width from names.
+const DistrictPicker = ({ color, change, ColorField, focusDisabled, onPickerOpenChange, label, tt, global = false, name, unavailable = false }: Props & {
+    color: Color; change: (color: Color) => void; label: string; global?: boolean; name?: string; unavailable?: boolean;
+}) => {
+    const ref = React.useRef<HTMLDivElement>(null);
     const [direction, setDirection] = React.useState<"up" | "down">("up");
     const updateDirection = () => {
-        const rect = nameRef.current?.getBoundingClientRect();
+        const rect = ref.current?.getBoundingClientRect();
         if (rect) setDirection(window.innerHeight - rect.bottom > rect.top ? "down" : "up");
     };
-    const change = (color: Color) => {
-        if (row.global) trigger(CHANNEL, "SetAllDistrictNameColors", row.type, color.r, color.g, color.b);
-        else trigger(CHANNEL, "SetDistrictNameColor", row.entity, color.r, color.g, color.b);
-    };
+    const dimName = 0.2126 * color.r + 0.7152 * color.g + 0.0722 * color.b < 0.36;
+    return (
+        <SideTooltip tooltip={tt(label)} side="right">
+            <div ref={ref} onMouseDown={updateDirection} onMouseOver={updateDirection}
+                className={name !== undefined ? styles.districtNamePicker : global ? styles.districtGlobalSwatch : styles.districtAreaPicker}>
+                {name !== undefined ? (
+                    <span className={`${styles.districtNamePreview} ${dimName ? styles.districtNamePreviewDark : ""}`} style={{ color: rgb(color) }}>{name}</span>
+                ) : <span className={global ? styles.districtGlobalSwatchPreview : styles.districtAreaStrip} style={{ backgroundColor: rgb(color) }} />}
+                {!unavailable && <ColorField focusKey={focusDisabled} className={styles.districtColorField}
+                    value={color} alpha={false} popupDirection={direction} hideHint={true}
+                    hexInput={true} colorWheel={false} onChange={change}
+                    onOpenPicker={() => onPickerOpenChange(true)} onClosePicker={() => onPickerOpenChange(false)} />}
+            </div>
+        </SideTooltip>
+    );
+};
+
+const DistrictNameColorRow = ({ row, ...props }: ControlsProps & { row: DistrictNameRow; areasAvailable: boolean }) => {
+    const l = usePanelLocalization();
+    const changeName = (color: Color) => trigger(CHANNEL, "SetDistrictNameColor", row.entity, color.r, color.g, color.b);
+    const changeArea = (color: Color) => trigger(CHANNEL, "SetIndividualDistrictAreaColor", row.entity, color.r, color.g, color.b);
     const reset = () => {
-        if (row.global) trigger(CHANNEL, "ResetAllDistrictNameColors", row.type);
-        else trigger(CHANNEL, "ResetDistrictNameColor", row.entity);
+        trigger(CHANNEL, "ResetDistrictNameColor", row.entity);
+        trigger(CHANNEL, "ResetIndividualDistrictAreaColor", row.entity);
     };
-
-    const name = row.global
-        ? l(row.type === 5 ? "HoverColors.UI.DistrictNames.AllParks" : "HoverColors.UI.DistrictNames.AllDistricts")
-        : row.name;
-    const dimName = 0.2126 * row.color.r + 0.7152 * row.color.g + 0.0722 * row.color.b < 0.36;
-
     return (
         <div className={`${styles.districtMenuRow} ${styles.districtNameRow}`}>
-            {!row.global && row.type !== 5 && (
-                <SideTooltip tooltip={tt(l("HoverColors.UI.DistrictNames.SharedArea"))} side="right">
-                    <span className={styles.districtAreaStrip} style={{ backgroundColor: rgb(areaColor) }} aria-hidden="true" />
-                </SideTooltip>
-            )}
-            <SideTooltip tooltip={tt(name + " · " + l("HoverColors.UI.DistrictNames.EditColor"))} side="right">
-                <div ref={nameRef} className={styles.districtNamePicker} onMouseDown={updateDirection} onMouseOver={updateDirection}>
-                    <span className={`${styles.districtNamePreview} ${dimName ? styles.districtNamePreviewDark : ""}`}
-                        style={{ color: rgb(row.color) }}>{name}</span>
-                    <ColorField focusKey={focusDisabled} className={styles.districtColorField}
-                        value={row.color} alpha={false} popupDirection={direction} hideHint={true}
-                        hexInput={true} colorWheel={false} onChange={change}
-                        onOpenPicker={() => onPickerOpenChange(true)}
-                        onClosePicker={() => onPickerOpenChange(false)} />
-                </div>
-            </SideTooltip>
-            <DistrictIconAction tt={tt} icon="random"
-                onClick={() => row.global ? trigger(CHANNEL, "RandomizeAllDistrictNameColors", row.type) : change(randomDistrictColor(row.color))}
-                label={l(row.global ? "HoverColors.UI.DistrictNames.RandomAllNames" : "HoverColors.UI.DistrictNames.RandomName")} />
-            <DistrictIconAction tt={tt} icon="reset" onClick={reset} inactive={!row.custom}
-                label={l(row.global ? "HoverColors.UI.DistrictNames.ResetAllNames" : "HoverColors.UI.DistrictNames.ResetName")} />
-            {!row.global && <DistrictIconAction tt={tt} icon="marker" onClick={() => trigger("camera", "focusEntity", row.entity)}
-                label={l("HoverColors.UI.DistrictNames.Focus") + ": " + name} />}
+            <DistrictPicker {...props} color={row.areaColor} change={changeArea}
+                label={l(props.areasAvailable ? "HoverColors.UI.DistrictNames.EditIndividualArea" : "HoverColors.UI.DistrictNames.AreaUnavailable")}
+                unavailable={!props.areasAvailable} />
+            <DistrictPicker {...props} color={row.color} change={changeName} name={row.name}
+                label={row.name + " · " + l("HoverColors.UI.DistrictNames.EditColor")} />
+            <DistrictIconAction tt={props.tt} icon="random"
+                onClick={() => {
+                    changeName(randomDistrictColor(row.color));
+                    if (props.areasAvailable) changeArea(randomDistrictColor(row.areaColor));
+                }} label={l("HoverColors.UI.DistrictNames.RandomBoth")} />
+            <DistrictIconAction tt={props.tt} icon="reset" onClick={reset} inactive={!row.custom && !row.areaCustom}
+                label={l("HoverColors.UI.DistrictNames.ResetBoth")} />
+            <DistrictIconAction tt={props.tt} icon="marker" onClick={() => trigger("camera", "focusEntity", row.entity)}
+                label={l("HoverColors.UI.DistrictNames.Focus") + ": " + row.name} />
         </div>
     );
 };
 
-// Clicking the same sort icon flips the order. Keep parks (if present) after ordinary districts.
 export const DistrictNameControls = (props: ControlsProps) => {
     const l = usePanelLocalization();
     const rows = useValue(rows$);
     const available = useValue(available$);
+    const areasAvailable = useValue(areasAvailable$);
+    const parksAvailable = useValue(parksAvailable$);
     const borderWidth = useValue(borderWidth$);
     const borderOpacity = useValue(borderOpacity$);
     const fillOpacity = useValue(fillOpacity$);
+    const fillOverride = useValue(fillOverride$);
+    const edgeOverride = useValue(edgeOverride$);
     const [descending, setDescending] = React.useState(false);
+    const [parks, setParks] = React.useState(false);
     React.useEffect(() => { trigger(CHANNEL, "RefreshDistrictNameRows"); }, []);
-
+    React.useEffect(() => { if (!parksAvailable) setParks(false); }, [parksAvailable]);
+    const type = parks && parksAvailable ? 5 : 1;
     const individualRows = React.useMemo(() => {
-        const list = rows.filter(item => !item.global);
-        // The backend already sorts names within each area type.
-        if (!descending) return list;
-        return list.filter(item => item.type !== 5).reverse().concat(list.filter(item => item.type === 5).reverse());
-    }, [rows, descending]);
-
-    const row = (item: DistrictNameRow) => (
-        <DistrictNameColorRow key={item.global ? "all-" + item.type : item.entity.index + ":" + item.entity.version}
-            row={item} {...props} />
+        const list = rows.filter(item => !item.global && item.type === type);
+        return descending ? list.reverse() : list;
+    }, [rows, descending, type]);
+    const global = rows.find(item => item.global && item.type === type);
+    const globalArea = type === 1 ? props.areaColor : global?.areaColor;
+    const changeGlobalArea = (color: Color) => {
+        if (type === 1) {
+            trigger(CHANNEL, "ResetAllDistrictAreaColors", type);
+            props.onGlobalAreaChange({ ...color, a: props.areaColor.a });
+        } else trigger(CHANNEL, "SetAllParkAreaColors", color.r, color.g, color.b);
+    };
+    const resetGlobalArea = () => {
+        trigger(CHANNEL, "ResetAllDistrictAreaColors", type);
+        if (type === 1) props.onGlobalAreaReset();
+    };
+    const globalRow = (name: boolean, color: Color) => (
+        <div className={styles.districtMenuRow}>
+            <DistrictPicker {...props} global color={color}
+                label={l(name ? "HoverColors.UI.DistrictNames.EditColor" : "HoverColors.UI.DistrictNames.EditArea")}
+                change={name ? c => trigger(CHANNEL, "SetAllDistrictNameColors", type, c.r, c.g, c.b) : changeGlobalArea}
+                unavailable={!name && type === 5 && !areasAvailable} />
+            <span className={styles.districtMenuName}>{l(name
+                ? type === 5 ? "HoverColors.UI.DistrictNames.AllParks" : "HoverColors.UI.DistrictNames.AllDistricts"
+                : type === 5 ? "HoverColors.UI.DistrictNames.AllParkAreas" : "HoverColors.UI.DistrictMenu.AllDistricts")}</span>
+            <DistrictIconAction tt={props.tt} icon="random" label={l(name ? "HoverColors.UI.DistrictNames.RandomAllNames" : "HoverColors.UI.DistrictNames.RandomAllAreas")}
+                inactive={!name && !areasAvailable}
+                onClick={() => {
+                    if (name) trigger(CHANNEL, "RandomizeAllDistrictNameColors", type);
+                    else trigger(CHANNEL, "RandomizeAllDistrictAreaColors", type);
+                }} />
+            <DistrictIconAction tt={props.tt} icon="reset"
+                inactive={name ? !global?.custom : type === 5 && !global?.areaCustom}
+                label={l(name ? "HoverColors.UI.DistrictNames.ResetAllNames" : "HoverColors.UI.DistrictNames.ResetAllAreas")}
+                onClick={name ? () => trigger(CHANNEL, "ResetAllDistrictNameColors", type) : resetGlobalArea} />
+        </div>
     );
 
     const stepper = (label: string, tip: string, binding: number, kind: string, width = false) => {
@@ -190,15 +235,14 @@ export const DistrictNameControls = (props: ControlsProps) => {
         );
     };
 
-    const globalRows = rows.filter(item => item.global);
-    const listHeight = Math.min(218 - Math.max(0, globalRows.length - 1) * 28, individualRows.length * 28);
+    const listHeight = Math.min(218, individualRows.length * 28);
     const sortTip = l(descending ? "HoverColors.UI.DistrictNames.SortAZ" : "HoverColors.UI.DistrictNames.SortZA");
     return (
         <>
             <div className={styles.districtHeader}>
                 <SideTooltip tooltip={props.tt(l("HoverColors.UI.DistrictNames.SessionOnly"))} side="right">
                     <div className={styles.districtHeaderTitle}>
-                        <span>{l("HoverColors.UI.DistrictNames.Title")}</span>
+                        <span>{l(type === 5 ? "HoverColors.UI.DistrictNames.Parks" : "HoverColors.UI.DistrictNames.Title")}</span>
                         <span className={styles.districtCount}>{individualRows.length}</span>
                     </div>
                 </SideTooltip>
@@ -211,12 +255,16 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 <DistrictIconAction tt={props.tt} icon="close" label={l("HoverColors.UI.DistrictNames.Close")}
                     onClick={props.onClose} />
             </div>
-            {globalRows.map(row)}
-            {props.areaControls}
+            {parksAvailable && <div className={styles.districtTabs}>
+                <button type="button" className={type === 1 ? styles.districtTabActive : styles.districtTab} onClick={() => setParks(false)}>{l("HoverColors.UI.DistrictNames.Title")}</button>
+                <button type="button" className={type === 5 ? styles.districtTabActive : styles.districtTab} onClick={() => setParks(true)}>{l("HoverColors.UI.DistrictNames.Parks")}</button>
+            </div>}
+            {global && globalRow(true, global.color)}
+            {globalArea && globalRow(false, globalArea)}
             <div className={styles.districtStepperRow}>
                 {stepper(l("HoverColors.UI.DistrictNames.Width"), l("HoverColors.UI.DistrictNames.WidthTip"), borderWidth, "BorderWidth", true)}
-                {stepper(l("HoverColors.UI.DistrictNames.BorderOpacity"), l("HoverColors.UI.DistrictNames.BorderOpacityTip"), borderOpacity, "BorderOpacity")}
-                {stepper(l("HoverColors.UI.DistrictNames.FillOpacity"), l("HoverColors.UI.DistrictNames.FillOpacityTip"), fillOpacity, "FillOpacity")}
+                {stepper(l("HoverColors.UI.DistrictNames.BorderOpacity"), l("HoverColors.UI.DistrictNames.BorderOpacityTip"), type === 5 && !edgeOverride ? global?.defaultEdgeOpacity ?? borderOpacity : borderOpacity, "BorderOpacity")}
+                {stepper(l("HoverColors.UI.DistrictNames.FillOpacity"), l("HoverColors.UI.DistrictNames.FillOpacityTip"), type === 5 && !fillOverride ? global?.defaultFillOpacity ?? fillOpacity : fillOpacity, "FillOpacity")}
             </div>
             <div className={styles.districtNameList}>
                 {!available ? (
@@ -226,7 +274,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 ) : (
                     <Scrollable vertical horizontal={false} trackVisibility="scrollable" className={styles.districtNameScroll}
                         style={{ height: `${listHeight}rem` }}>
-                        {individualRows.map(row)}
+                        {individualRows.map(item => <DistrictNameColorRow key={item.entity.index + ":" + item.entity.version} row={item} {...props} areasAvailable={areasAvailable} />)}
                     </Scrollable>
                 )}
             </div>

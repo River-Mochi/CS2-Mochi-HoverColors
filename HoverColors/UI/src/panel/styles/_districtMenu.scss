@@ -19,8 +19,8 @@
     top: 0;
     margin-left: 12rem;
 
-    width: 254rem;
-    max-height: 376rem;
+    width: 280rem;
+    max-height: 400rem;
 
     padding-top: 6rem;
     padding-right: 6rem;
@@ -34,8 +34,8 @@
     background-color: rgba(17, 27, 35, 0.94);
     box-shadow: 0 7rem 18rem rgba(0, 0, 0, 0.28);
     z-index: 80;
-    overflow-y: auto;
-    overflow-x: hidden;
+    overflow-y: visible;
+    overflow-x: visible;
 }
 
 .districtMenuRow {
@@ -76,9 +76,8 @@
     min-width: 0;
     flex-grow: 1;
     flex-shrink: 1;
-    flex-basis: auto;
+    flex-basis: 0;
     margin-left: 7rem;
-    max-width: 170rem;
     color: rgba(254, 255, 255, 0.92);
     font-size: 12rem;
     font-weight: 650;
@@ -231,7 +230,7 @@
 }
 
 .districtNameScroll .districtNameRow {
-    margin-right: 4rem;
+    margin-right: 3rem;
 }
 
 .districtNamePicker {
@@ -242,6 +241,7 @@
     min-width: 0;
     flex-grow: 1;
     flex-shrink: 1;
+    flex-basis: 0;
     cursor: pointer;
 
     &:hover {
@@ -252,7 +252,9 @@
 .districtNamePreview {
     display: block;
     min-width: 0;
-    padding-left: 6rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding-left: 4rem;
     padding-right: 3rem;
     font-size: 12rem;
     font-weight: 650;
@@ -383,7 +385,7 @@
 }
 
 .districtStepButton {
-    width: 19rem;
+    width: 17rem;
     height: 23rem;
     display: flex;
     align-items: center;
@@ -415,18 +417,98 @@
 }
 
 .districtStepValue {
-    // Center the value between symmetric, fixed-width buttons. Cohtml did
-    // not consistently expand the inline flex value to the available width.
-    position: absolute;
+    // Explicit width prevents Cohtml from laying the percent glyph on a new line.
     display: block;
-    top: 0;
-    bottom: 0;
-    left: 19rem;
-    right: 19rem;
+    width: 38rem;
+    flex-grow: 0;
+    flex-shrink: 0;
+    height: 23rem;
     line-height: 23rem;
     text-align: center;
     pointer-events: none;
     font-size: 11rem;
     color: rgba(248, 253, 255, 0.93);
     white-space: nowrap;
+}
+
+.districtCloseAction img {
+    filter: brightness(0) invert(1);
+    opacity: 0.70;
+    width: 16rem;
+    height: 16rem;
+    transform: scale(1);
+    transition-property: opacity, transform;
+    transition-duration: 120ms, 120ms;
+}
+
+.districtCloseAction:hover img {
+    opacity: 1;
+    transform: scale(1.10);
+}
+
+.districtAreaPicker,
+.districtGlobalSwatch {
+    position: relative;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 15rem;
+    height: 24rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    &:hover {
+        background-color: rgba(81, 138, 167, 0.45);
+    }
+}
+
+.districtAreaStrip {
+    width: 5rem;
+    height: 19rem;
+    pointer-events: none;
+}
+
+.districtGlobalSwatch {
+    width: 17rem;
+}
+
+.districtGlobalSwatchPreview {
+    width: 14rem;
+    height: 19rem;
+    pointer-events: none;
+    border-top-left-radius: 3rem;
+    border-top-right-radius: 3rem;
+    border-bottom-right-radius: 3rem;
+    border-bottom-left-radius: 3rem;
+}
+
+.districtTabs {
+    display: flex;
+    margin-bottom: 4rem;
+    height: 24rem;
+}
+
+.districtTab,
+.districtTabActive {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-shrink: 1;
+    font-size: 11rem;
+    color: rgba(240, 249, 255, 0.86);
+    background-color: rgba(53, 78, 94, 0.24);
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 2rem;
+    border-bottom-style: solid;
+    border-bottom-color: transparent;
+    border-left-width: 0;
+    cursor: pointer;
+    &:hover {
+        background-color: rgba(81, 138, 167, 0.45);
+    }
+}
+
+.districtTabActive {
+    border-bottom-color: #54d7ff;
+    background-color: rgba(81, 138, 167, 0.35);
 }

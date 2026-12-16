@@ -16,11 +16,11 @@ import { Color } from "cs2/bindings";
 import { SideTooltip, SideTooltipProvider } from "../tooltip/SideTooltip";
 import { MochiSlider } from "./MochiSlider";
 import { PanelSectionToggle } from "./MochiPanelPieces";
-import { compactSwatchStyle, holdBarStyle } from "../helpers/MochiPanelColorUtils";
+import { holdBarStyle } from "../helpers/MochiPanelColorUtils";
 import { useSideFlyout } from "../hooks/useSideFlyout";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { MapBoundaryControls } from "./MapBoundaryControls";
-import { DistrictIconAction, DistrictNameControls, randomDistrictColor } from "./DistrictNameControls";
+import { DistrictNameControls } from "./DistrictNameControls";
 import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$ } from "../bindings/MochiPanelBindings";
 import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
 import extractorIconFallback from "../../../images/LotTool-game.svg";
@@ -153,8 +153,8 @@ export const MochiPanelActionBar = ({
     const [intensityOpen, setIntensityOpen] = React.useState(false);
     const intensityRef = React.useRef<HTMLDivElement>(null);
     const actionsRef = React.useRef<HTMLDivElement>(null);
-    const districtMenuWidthRem = 254;
-    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 376);
+    const districtMenuWidthRem = 280;
+    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 400);
     React.useEffect(() => {
         if (!intensityOpen) return;
         const closeOutside = (event: MouseEvent) => {
@@ -171,11 +171,6 @@ export const MochiPanelActionBar = ({
     const invisibleNetworksLabel = !invisibleNetworksVisible
         ? text.ariaInvisibleNetworksHidden
         : invisibleNetworksBoosted ? text.ariaInvisibleNetworksStronger : text.ariaInvisibleNetworksVanilla;
-
-    const districtShellStyle = React.useCallback(
-        (color: Color, hovered: boolean) => compactSwatchStyle(color, hovered, useDarkerPanel),
-        [useDarkerPanel],
-    );
 
     return (
         <div ref={actionsRef} className={styles.actions}>
@@ -361,63 +356,9 @@ export const MochiPanelActionBar = ({
                 <div ref={districtMenuRef} className={styles.districtMenu} style={districtFlyout.style}>
                     <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={districtMenuWidthRem} preferOppositeSide>
                     <DistrictNameControls ColorField={ColorField} focusDisabled={focusDisabled}
-                        areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt} onClose={onDistrictClose} areaControls={
-                    <div className={styles.districtMenuRow}>
-                        <SideTooltip tooltip={tt(text.districtEditArea)} side="right">
-                        <div
-                            ref={districtColorSwatchRef}
-                            className={styles.districtMenuSwatch}
-                            style={districtShellStyle(districtColor, districtSwatchHovered)}
-                            onMouseOver={() => {
-                                if (!districtSwatchHovered) {
-                                    setDistrictSwatchHovered(true);
-                                }
-                                updateDistrictPickerDirection();
-                            }}
-                            onMouseMove={() => {
-                                if (!districtSwatchHovered) {
-                                    setDistrictSwatchHovered(true);
-                                }
-                            }}
-                            onMouseLeave={() => setDistrictSwatchHovered(false)}
-                            onMouseDown={updateDistrictPickerDirection}
-                        >
-                            <span
-                                className={styles.districtMenuSwatchPreview}
-                                style={compactSwatchStyle(districtColor, false)}
-                                aria-hidden="true"
-                            />
-
-                            <ColorField
-                                focusKey={focusDisabled}
-                                className={styles.districtColorField}
-                                value={districtColor}
-                                alpha={false}
-                                popupDirection={districtPickerDirection}
-                                hideHint={true}
-                                hexInput={true}
-                                colorWheel={false}
-                                onChange={(color: Color) => handleDistrictColorChange({ ...color, a: districtColor.a })}
-                                onOpenPicker={() => {
-                                    cancelDistrictHold();
-                                    setDistrictPickerOpen(true);
-                                    updateDistrictPickerDirection();
-                                }}
-                                onClosePicker={() => setDistrictPickerOpen(false)}
-                            />
-                        </div>
-
-                        </SideTooltip>
-                        <span className={styles.districtMenuName}>
-                            {text.districtMenuAllDistricts}
-                        </span>
-
-                        <DistrictIconAction tt={tt} icon="random" label={text.districtRandomArea}
-                            onClick={() => handleDistrictColorChange(randomDistrictColor(districtColor))} />
-                        <DistrictIconAction tt={tt} icon="reset" label={text.tooltipResetDistrictColors}
-                            onClick={handleResetDistrict} />
-                    </div>
-                    } />
+                        areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt}
+                        onClose={onDistrictClose} onGlobalAreaChange={handleDistrictColorChange}
+                        onGlobalAreaReset={handleResetDistrict} />
                     </SideTooltipProvider>
                 </div>
             )}

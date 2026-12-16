@@ -118,11 +118,13 @@ namespace HoverColors.Systems
             if (fillOpacity >= 0f) fill.a = Mathf.Clamp01(fillOpacity);
             if (borderOpacity >= 0f) edge.a = Mathf.Clamp01(borderOpacity);
 
-            // Independent opacity controls affect the regular overlay, not selection colors.
-            ApplyDistrictColors(
-                fill, edge,
-                enabled ? customColor : CapturedDistrictSelectionFillColor,
-                enabled ? customColor : CapturedDistrictSelectionEdgeColor);
+            // AreaBorderRenderSystem draws a second native selection/hover stroke.
+            // Keep its vanilla RGB when no shared override, but obey explicit opacity.
+            Color selectionFill = enabled ? customColor : CapturedDistrictSelectionFillColor;
+            Color selectionEdge = enabled ? customColor : CapturedDistrictSelectionEdgeColor;
+            if (fillOpacity >= 0f) selectionFill.a = Mathf.Clamp01(fillOpacity);
+            if (borderOpacity >= 0f) selectionEdge.a = Mathf.Clamp01(borderOpacity);
+            ApplyDistrictColors(fill, edge, selectionFill, selectionEdge);
             MarkDistrictAreasUpdated();
 
             m_LastEnabled = enabled;

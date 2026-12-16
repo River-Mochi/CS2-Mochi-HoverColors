@@ -23,9 +23,22 @@ namespace HoverColors.Systems
         private AreaBufferSystem m_AreaBuffer = null!;
         private FieldInfo? m_AreaData;
         private FieldInfo? m_Material;
-        private Material? m_OwnedMaterial;
-        private Vector4 m_Original;
-        private Vector4 m_LastWritten;
+        private sealed class MaterialState
+        {
+            public Material? Material;
+            public Vector4 Original;
+            public Vector4 LastWritten;
+
+            public void Restore()
+            {
+                if (Material != null && Material.GetVector(s_AreaParameters).Equals(LastWritten))
+                    Material.SetVector(s_AreaParameters, Original);
+                Material = null;
+            }
+        }
+
+        private readonly AreaType[] m_Types = { AreaType.District, AreaType.OverlayDistrict };
+        private readonly MaterialState[] m_States = { new MaterialState(), new MaterialState() };
         private bool m_InCity;
         private bool m_Failed;
 
@@ -67,20 +80,24 @@ namespace HoverColors.Systems
             try
             {
                 Array? data = m_AreaData?.GetValue(m_AreaBuffer) as Array;
-                object? layer = data?.GetValue((int)AreaType.District);
-                Material? material = layer == null ? null : m_Material?.GetValue(layer) as Material;
-                if (material != m_OwnedMaterial) RestoreVanilla();
-                if (material == null) return;
+                for (int i = 0; i < m_Types.Length; i++)
+                {
+                    MaterialState state = m_States[i];
+                    object? layer = data?.GetValue((int)m_Types[i]);
+                    Material? material = layer == null ? null : m_Material?.GetValue(layer) as Material;
+                    if (material != state.Material) state.Restore();
+                    if (material == null) continue;
 
-                Vector4 current = material.GetVector(s_AreaParameters);
-                if (!(current.x > 0f && current.y > 0f) || float.IsInfinity(current.x) || float.IsInfinity(current.y)) return;
-                if (m_OwnedMaterial == null || !current.Equals(m_LastWritten))
-                    m_Original = current;
+                    Vector4 current = material.GetVector(s_AreaParameters);
+                    if (!(current.x > 0f && current.y > 0f) || float.IsInfinity(current.x) || float.IsInfinity(current.y)) continue;
+                    if (state.Material == null || !current.Equals(state.LastWritten))
+                        state.Original = current;
 
-                Vector4 target = new Vector4(m_Original.x * scale, m_Original.y * scale, m_Original.z, m_Original.w);
-                if (!current.Equals(target)) material.SetVector(s_AreaParameters, target);
-                m_OwnedMaterial = material;
-                m_LastWritten = target;
+                    Vector4 target = new Vector4(state.Original.x * scale, state.Original.y * scale, state.Original.z, state.Original.w);
+                    if (!current.Equals(target)) material.SetVector(s_AreaParameters, target);
+                    state.Material = material;
+                    state.LastWritten = target;
+                }
             }
             catch (Exception ex)
             {
@@ -92,10 +109,7 @@ namespace HoverColors.Systems
 
         internal void RestoreVanilla()
         {
-            if (m_OwnedMaterial != null &&
-                m_OwnedMaterial.GetVector(s_AreaParameters).Equals(m_LastWritten))
-                m_OwnedMaterial.SetVector(s_AreaParameters, m_Original);
-            m_OwnedMaterial = null;
+            foreach (MaterialState state in m_States) state.Restore();
         }
     }
 }

@@ -1,0 +1,416 @@
+// <copyright file="DistrictAreaColorSystem.cs" company="River-Mochi">
+// Copyright (C) 2026 River-Mochi.
+// Licensed under the GNU General Public License v3.0 or later,
+// with the Cities: Skylines II Linking Exception.
+// See LICENSE and LICENSE-EXCEPTION in the project root.
+// Copyright and license notices MUST be preserved.
+// ================= </copyright> ======================
+
+namespace HoverColors.Systems
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Reflection;
+    using System.Runtime.InteropServices;
+    using Colossal.Serialization.Entities;
+    using Game;
+    using Game.Areas;
+    using Game.Common;
+    using Game.Rendering;
+    using Game.Tools;
+    using Unity.Collections;
+    using Unity.Collections.LowLevel.Unsafe;
+    using Unity.Entities;
+    using Unity.Jobs;
+    using UnityEngine;
+
+    // Recolors vanilla CPU triangles immediately before their normal GPU upload.
+    public partial class DistrictAreaColorSystem : GameSystemBase
+    {
+        [StructLayout(LayoutKind.Sequential)]
+        private struct NativeTriangle
+        {
+            public Vector3 m_APos;
+            public Vector3 m_BPos;
+            public Vector3 m_CPos;
+            public Vector2 m_APrevXZ;
+            public Vector2 m_BPrevXZ;
+            public Vector2 m_CPrevXZ;
+            public Vector2 m_ANextXZ;
+            public Vector2 m_BNextXZ;
+            public Vector2 m_CNextXZ;
+            public Vector2 m_YMinMax;
+            public Vector4 m_FillColor;
+            public Vector4 m_EdgeColor;
+            public float m_Highlight;
+        }
+
+        private AreaBufferSystem m_AreaBuffer = null!;
+        private FieldInfo m_AreaData = null!;
+        private FieldInfo m_BufferData = null!;
+        private FieldInfo m_Dirty = null!;
+        private FieldInfo m_DataDirty = null!;
+        private FieldInfo m_Dependencies = null!;
+        private FieldInfo m_Query = null!;
+        private Func<object, NativeArray<NativeTriangle>> m_ReadBuffer = null!;
+        private readonly Dictionary<Entity, Color> m_Colors = new Dictionary<Entity, Color>();
+        private readonly System.Random m_Random = new System.Random();
+        private readonly List<Entity> m_Removed = new List<Entity>();
+        private readonly List<Range> m_Ranges = new List<Range>();
+        private readonly AreaType[] m_Types = { AreaType.District, AreaType.OverlayDistrict };
+        private Game.Tools.ToolSystem m_ToolSystem = null!;
+        private RenderingSystem m_RenderingSystem = null!;
+        private EntityQuery m_SelectionQuery;
+        private readonly HashSet<Entity> m_Selected = new HashSet<Entity>();
+        private Color? m_ParkColor;
+        private bool m_Ready;
+        private bool m_Failed;
+        private bool m_LayoutUnsupported;
+        private bool m_Reported;
+        private bool m_MismatchReported;
+
+        private struct Range
+        {
+            public int Start;
+            public int End;
+            public Color Target;
+            public bool Recolor;
+            public float FillAlpha;
+            public float EdgeAlpha;
+        }
+
+        internal bool Available => m_Ready && !m_Failed && !m_LayoutUnsupported;
+
+        protected override void OnCreate()
+        {
+            base.OnCreate();
+            m_AreaBuffer = World.GetOrCreateSystemManaged<AreaBufferSystem>();
+            m_ToolSystem = World.GetOrCreateSystemManaged<Game.Tools.ToolSystem>();
+            m_RenderingSystem = World.GetOrCreateSystemManaged<RenderingSystem>();
+            m_SelectionQuery = GetEntityQuery(ComponentType.ReadOnly<SelectionInfo>(), ComponentType.ReadOnly<SelectionElement>());
+            try
+            {
+                const BindingFlags fields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                m_AreaData = typeof(AreaBufferSystem).GetField("m_AreaTypeData", fields)
+                    ?? throw new InvalidOperationException("Missing area type data.");
+                Type type = m_AreaData.FieldType.GetElementType()
+                    ?? throw new InvalidOperationException("Missing area type.");
+                m_BufferData = type.GetField("m_BufferData", fields) ?? throw new InvalidOperationException("Missing buffer data.");
+                m_Dirty = type.GetField("m_BufferDirty", fields) ?? throw new InvalidOperationException("Missing pending buffer flag.");
+                m_DataDirty = type.GetField("m_BufferDataDirty", fields) ?? throw new InvalidOperationException("Missing rebuild request flag.");
+                m_Dependencies = type.GetField("m_DataDependencies", fields) ?? throw new InvalidOperationException("Missing dependencies.");
+                m_Query = type.GetField("m_AreaQuery", fields) ?? throw new InvalidOperationException("Missing area query.");
+                if (m_Dirty.FieldType != typeof(bool) || m_DataDirty.FieldType != typeof(bool) ||
+                    m_Dependencies.FieldType != typeof(JobHandle) ||
+                    m_Query.FieldType != typeof(EntityQuery) ||
+                    !m_BufferData.FieldType.IsGenericType ||
+                    m_BufferData.FieldType.GetGenericTypeDefinition() != typeof(NativeList<>))
+                    throw new InvalidOperationException("Unexpected area-buffer API.");
+
+                Type nativeTriangle = m_BufferData.FieldType.GetGenericArguments()[0];
+                // Guard every field type, offset and full size; do not guess if the game layout changes.
+                FieldInfo[] mirrorFields = typeof(NativeTriangle).GetFields(fields);
+                if (nativeTriangle.GetFields(fields).Length != mirrorFields.Length ||
+                    Marshal.SizeOf(nativeTriangle) != Marshal.SizeOf(typeof(NativeTriangle)))
+                    throw new InvalidOperationException("Unexpected triangle size/fields.");
+                foreach (FieldInfo field in mirrorFields)
+                {
+                    FieldInfo? actual = nativeTriangle.GetField(field.Name, fields);
+                    if (actual == null || actual.FieldType != field.FieldType ||
+                        Marshal.OffsetOf(nativeTriangle, field.Name) != Marshal.OffsetOf(typeof(NativeTriangle), field.Name))
+                        throw new InvalidOperationException("Unexpected triangle field: " + field.Name);
+                }
+
+                MethodInfo reader = typeof(DistrictAreaColorSystem).GetMethod(
+                    nameof(ReadNativeList), BindingFlags.Static | BindingFlags.NonPublic)
+                    ?? throw new InvalidOperationException("Missing list reader.");
+                m_ReadBuffer = (Func<object, NativeArray<NativeTriangle>>)reader.MakeGenericMethod(nativeTriangle)
+                    .CreateDelegate(typeof(Func<object, NativeArray<NativeTriangle>>));
+                Mod.s_Log.Info($"[DistrictAreas] Native triangle layout verified: {Marshal.SizeOf(nativeTriangle)} bytes.");
+            }
+            catch (Exception ex)
+            {
+                m_LayoutUnsupported = true;
+                Mod.s_Log.Warn($"[DistrictAreas] Area coloring disabled: {ex}");
+            }
+        }
+
+        // Alias vanilla storage only until its normal upload. Never dispose or retain it.
+        private static NativeArray<NativeTriangle> ReadNativeList<T>(object boxed) where T : unmanaged
+        {
+            NativeList<T> list = (NativeList<T>)boxed;
+            if (!list.IsCreated) return default;
+            if (UnsafeUtility.SizeOf<T>() != UnsafeUtility.SizeOf<NativeTriangle>())
+                throw new InvalidOperationException("Native triangle element size mismatch.");
+            return list.AsArray().Reinterpret<NativeTriangle>(UnsafeUtility.SizeOf<T>());
+        }
+
+        protected override void OnGamePreload(Purpose purpose, GameMode mode)
+        {
+            m_Ready = false;
+            m_Failed = false;
+            m_Colors.Clear();
+            m_ParkColor = null;
+            m_Ranges.Clear();
+            m_Reported = false;
+            m_MismatchReported = false;
+        }
+
+        protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
+        {
+            m_Ready = mode == GameMode.Game;
+        }
+
+        private bool IsPark(Entity entity) => EntityManager.HasComponent<LeisureDistrict>(entity);
+        private bool IsEditable(Entity entity) => entity != Entity.Null && EntityManager.Exists(entity) &&
+            EntityManager.HasComponent<Area>(entity) && !EntityManager.HasComponent<Temp>(entity) &&
+            !EntityManager.HasComponent<Deleted>(entity) &&
+            (EntityManager.HasComponent<District>(entity) || IsPark(entity));
+
+        internal bool HasOverride(Entity entity) => m_Colors.ContainsKey(entity);
+        internal bool HasOverrides(int type)
+        {
+            if (type == (int)AreaType.OverlayDistrict && m_ParkColor.HasValue) return true;
+            foreach (Entity entity in m_Colors.Keys)
+                if (EntityManager.Exists(entity) && IsPark(entity) == (type == (int)AreaType.OverlayDistrict)) return true;
+            return false;
+        }
+
+        internal Color GetColor(Entity entity, bool global)
+        {
+            bool park = IsPark(entity);
+            if (!global && m_Colors.TryGetValue(entity, out Color color)) return color;
+            if (park && m_ParkColor.HasValue) return m_ParkColor.Value;
+            if (!park)
+            {
+                var settings = Mod.Settings;
+                if (settings != null && settings.DistrictColorEnabled)
+                    return new Color(settings.DistrictR, settings.DistrictG, settings.DistrictB, 1f);
+                return DistrictColorSystem.CapturedDistrictFillColor;
+            }
+            return GetPrefabColors(entity).m_FillColor;
+        }
+
+        internal Game.Prefabs.AreaColorData GetPrefabColors(Entity entity)
+        {
+            if (EntityManager.HasComponent<Game.Prefabs.PrefabRef>(entity))
+            {
+                Entity prefab = EntityManager.GetComponentData<Game.Prefabs.PrefabRef>(entity).m_Prefab;
+                if (EntityManager.Exists(prefab) && EntityManager.HasComponent<Game.Prefabs.AreaColorData>(prefab))
+                    return EntityManager.GetComponentData<Game.Prefabs.AreaColorData>(prefab);
+            }
+            return Game.Prefabs.AreaColorData.GetDefaults();
+        }
+
+        private static bool Valid(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+        internal void SetColor(Entity entity, float r, float g, float b)
+        {
+            if (!Available || !IsEditable(entity) || !Valid(r) || !Valid(g) || !Valid(b)) return;
+            m_Colors[entity] = new Color(Mathf.Clamp01(r), Mathf.Clamp01(g), Mathf.Clamp01(b), 1f);
+            m_AreaBuffer.SetAreaTypeDirty(IsPark(entity) ? AreaType.OverlayDistrict : AreaType.District);
+        }
+
+        internal void ResetColor(Entity entity)
+        {
+            if (m_Colors.Remove(entity) && EntityManager.Exists(entity))
+                m_AreaBuffer.SetAreaTypeDirty(IsPark(entity) ? AreaType.OverlayDistrict : AreaType.District);
+        }
+
+        internal void ResetAll(int type)
+        {
+            if (type != (int)AreaType.District && type != (int)AreaType.OverlayDistrict) return;
+            bool park = type == (int)AreaType.OverlayDistrict;
+            m_Removed.Clear();
+            foreach (Entity entity in m_Colors.Keys)
+                if (!EntityManager.Exists(entity) || IsPark(entity) == park) m_Removed.Add(entity);
+            foreach (Entity entity in m_Removed) m_Colors.Remove(entity);
+            if (park) m_ParkColor = null;
+            m_AreaBuffer.SetAreaTypeDirty((AreaType)type);
+        }
+
+        internal void SetParkColor(float r, float g, float b)
+        {
+            if (!Available || !Valid(r) || !Valid(g) || !Valid(b)) return;
+            ResetAll((int)AreaType.OverlayDistrict);
+            m_ParkColor = new Color(Mathf.Clamp01(r), Mathf.Clamp01(g), Mathf.Clamp01(b), 1f);
+        }
+
+        internal void Randomize(int type)
+        {
+            if (!Available || (type != (int)AreaType.District && type != (int)AreaType.OverlayDistrict)) return;
+            Array data = (Array)m_AreaData.GetValue(m_AreaBuffer)!;
+            object layer = data.GetValue(type)!;
+            EntityQuery query = (EntityQuery)m_Query.GetValue(layer)!;
+            Color32[] palette =
+            {
+                new Color32(110, 231, 224, 255), new Color32(255, 183, 109, 255),
+                new Color32(255, 159, 189, 255), new Color32(179, 219, 123, 255),
+                new Color32(170, 194, 255, 255), new Color32(224, 174, 255, 255),
+                new Color32(112, 204, 255, 255), new Color32(255, 223, 120, 255),
+                new Color32(255, 155, 142, 255)
+            };
+            for (int i = palette.Length - 1; i > 0; i--)
+            {
+                int j = m_Random.Next(i + 1);
+                Color32 swap = palette[i];
+                palette[i] = palette[j];
+                palette[j] = swap;
+            }
+            int index = 0;
+            using (NativeArray<Entity> entities = query.ToEntityArray(Allocator.Temp))
+            {
+                foreach (Entity entity in entities)
+                    if (IsEditable(entity) && IsPark(entity) == (type == (int)AreaType.OverlayDistrict))
+                        m_Colors[entity] = palette[index++ % palette.Length];
+            }
+            m_AreaBuffer.SetAreaTypeDirty((AreaType)type);
+        }
+
+        internal void RestoreVanilla()
+        {
+            m_Colors.Clear();
+            m_ParkColor = null;
+            m_Ready = false;
+            m_AreaBuffer.SetAreaTypeDirty(AreaType.District);
+            m_AreaBuffer.SetAreaTypeDirty(AreaType.OverlayDistrict);
+        }
+
+        protected override void OnUpdate()
+        {
+            if (!Available || m_RenderingSystem.hideOverlay) return;
+            var settings = Mod.Settings;
+            float fill = settings?.DistrictFillOpacityOverride ?? -1f;
+            float edge = settings?.DistrictBorderOpacityOverride ?? -1f;
+            if (m_Colors.Count == 0 && !m_ParkColor.HasValue && fill < 0f && edge < 0f) return;
+            try
+            {
+                AreaTypeMask visible = m_AreaBuffer.infoviewAreas | m_AreaBuffer.districtVisibilityAreas;
+                if (m_ToolSystem.activeTool != null) visible |= m_ToolSystem.activeTool.requireAreas;
+                if ((visible & (AreaUtils.GetTypeMask(AreaType.District) | AreaUtils.GetTypeMask(AreaType.OverlayDistrict))) == AreaTypeMask.None) return;
+                m_Removed.Clear();
+                foreach (Entity entity in m_Colors.Keys)
+                    if (!EntityManager.Exists(entity) || EntityManager.HasComponent<Deleted>(entity)) m_Removed.Add(entity);
+                foreach (Entity entity in m_Removed) m_Colors.Remove(entity);
+                m_Selected.Clear();
+                if (!m_SelectionQuery.IsEmptyIgnoreFilter)
+                {
+                    Entity selected = m_SelectionQuery.GetSingletonEntity();
+                    foreach (SelectionElement element in EntityManager.GetBuffer<SelectionElement>(selected, true))
+                        m_Selected.Add(element.m_Entity);
+                }
+                Array data = (Array)m_AreaData.GetValue(m_AreaBuffer)!;
+                foreach (AreaType type in m_Types)
+                {
+                    bool park = type == AreaType.OverlayDistrict;
+                    if (((uint)visible & (1u << (int)type)) == 0 ||
+                        (!HasOverrides((int)type) && !(park && (fill >= 0f || edge >= 0f)))) continue;
+                    object layer = data.GetValue((int)type)!;
+                    if ((bool)m_DataDirty.GetValue(layer)! || !(bool)m_Dirty.GetValue(layer)!) continue;
+                    ((JobHandle)m_Dependencies.GetValue(layer)!).Complete();
+                    NativeArray<NativeTriangle> triangles = m_ReadBuffer(m_BufferData.GetValue(layer)!);
+                    if (!triangles.IsCreated || triangles.Length == 0) continue;
+                    EntityQuery query = (EntityQuery)m_Query.GetValue(layer)!;
+                    if (!BuildRanges(type, query, triangles, fill, edge))
+                    {
+                        if (!m_MismatchReported)
+                        {
+                            m_MismatchReported = true;
+                            Mod.s_Log.Warn("[DistrictAreas] Native area range mismatch; leaving this buffer vanilla.");
+                        }
+                        continue;
+                    }
+                    // No writes until the entire native mapping passed validation.
+                    int count = 0;
+                    foreach (Range range in m_Ranges)
+                    {
+                        if (!range.Recolor && range.FillAlpha < 0f && range.EdgeAlpha < 0f) continue;
+                        for (int i = range.Start; i < range.End; i++)
+                        {
+                            NativeTriangle triangle = triangles[i];
+                            if (triangle.m_Highlight != 0f) continue;
+                            if (range.Recolor)
+                            {
+                                triangle.m_FillColor.x = range.Target.r;
+                                triangle.m_FillColor.y = range.Target.g;
+                                triangle.m_FillColor.z = range.Target.b;
+                                triangle.m_EdgeColor.x = range.Target.r;
+                                triangle.m_EdgeColor.y = range.Target.g;
+                                triangle.m_EdgeColor.z = range.Target.b;
+                            }
+                            if (range.FillAlpha >= 0f) triangle.m_FillColor.w = Mathf.Clamp01(triangle.m_FillColor.w * range.FillAlpha);
+                            if (range.EdgeAlpha >= 0f) triangle.m_EdgeColor.w = Mathf.Clamp01(triangle.m_EdgeColor.w * range.EdgeAlpha);
+                            triangles[i] = triangle;
+                            count++;
+                        }
+                    }
+                    if (!m_Reported && count > 0)
+                    {
+                        m_Reported = true;
+                        Mod.s_Log.Info($"[DistrictAreas] {type}: recolored {count}/{triangles.Length} native triangles.");
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                m_Failed = true;
+                m_AreaBuffer.SetAreaTypeDirty(AreaType.District);
+                m_AreaBuffer.SetAreaTypeDirty(AreaType.OverlayDistrict);
+                Mod.s_Log.Warn($"[DistrictAreas] Native coloring disabled: {ex}");
+            }
+        }
+
+        private bool BuildRanges(AreaType type, EntityQuery query, NativeArray<NativeTriangle> triangles, float fill, float edge)
+        {
+            m_Ranges.Clear();
+            int index = 0;
+            bool park = type == AreaType.OverlayDistrict;
+            EntityTypeHandle handle = GetEntityTypeHandle();
+            using (NativeArray<ArchetypeChunk> chunks = query.ToArchetypeChunkArray(Allocator.Temp))
+            {
+                foreach (ArchetypeChunk chunk in chunks)
+                {
+                    foreach (Entity entity in chunk.GetNativeArray(handle))
+                    {
+                        if (EntityManager.HasComponent<Hidden>(entity) || EntityManager.HasComponent<HiddenInInfoview>(entity) ||
+                            (EntityManager.GetComponentData<Area>(entity).m_Flags & AreaFlags.Slave) != 0) continue;
+                        bool temp = EntityManager.HasComponent<Temp>(entity);
+                        if (temp && (EntityManager.GetComponentData<Temp>(entity).m_Flags & TempFlags.Hidden) != 0) continue;
+                        DynamicBuffer<Triangle> source = EntityManager.GetBuffer<Triangle>(entity, true);
+                        if (source.Length > triangles.Length - index) return false;
+                        int start = index;
+                        DynamicBuffer<Node> nodes = EntityManager.GetBuffer<Node>(entity, true);
+                        foreach (Triangle triangle in source)
+                        {
+                            var points = AreaUtils.GetTriangle3(nodes, triangle);
+                            NativeTriangle actual = triangles[index++];
+                            if (!actual.m_APos.Equals((Vector3)points.a) ||
+                                !actual.m_BPos.Equals((Vector3)points.b) ||
+                                !actual.m_CPos.Equals((Vector3)points.c)) return false;
+                        }
+                        // Keep temporary previews and native selection highlight intact.
+                        if (temp || m_Selected.Contains(entity) || !IsEditable(entity) || (park && !IsPark(entity))) continue;
+                        bool recolor = m_Colors.TryGetValue(entity, out Color target);
+                        if (!recolor && park && m_ParkColor.HasValue)
+                        {
+                            target = m_ParkColor.Value;
+                            recolor = true;
+                        }
+                        // Ordinary district alpha is already controlled by the prefab system.
+                        // Park alpha is scaled relative to its own vanilla prefab, retaining dimming.
+                        float fa = -1f, ea = -1f;
+                        if (park && (fill >= 0f || edge >= 0f))
+                        {
+                            var colors = GetPrefabColors(entity);
+                            if (fill >= 0f && colors.m_FillColor.a != 0) fa = Mathf.Clamp01(fill) * 255f / colors.m_FillColor.a;
+                            if (edge >= 0f && colors.m_EdgeColor.a != 0) ea = Mathf.Clamp01(edge) * 255f / colors.m_EdgeColor.a;
+                        }
+                        if (recolor || fa >= 0f || ea >= 0f)
+                            m_Ranges.Add(new Range { Start = start, End = index, Target = target.linear,
+                                Recolor = recolor, FillAlpha = fa, EdgeAlpha = ea });
+                    }
+                }
+            }
+            return index == triangles.Length;
+        }
+    }
+}

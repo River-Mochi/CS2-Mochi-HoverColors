@@ -35,6 +35,10 @@ namespace HoverColors.Systems
             public Color32 Color;
             public bool Custom;
             public bool Global;
+            public Color AreaColor;
+            public bool AreaCustom;
+            public float DefaultFillOpacity;
+            public float DefaultEdgeOpacity;
         }
 
         // What one label anchor should become. Vanilla is the prefab AreaNameData color that
@@ -182,7 +186,7 @@ namespace HoverColors.Systems
             return AreaNameData.GetDefaults().m_Color;
         }
 
-        internal void GetRows(List<Row> rows)
+        internal void GetRows(List<Row> rows, DistrictAreaColorSystem areas)
         {
             rows.Clear();
             if (!Available) return;
@@ -201,7 +205,8 @@ namespace HoverColors.Systems
                         {
                             Entity = entity, Type = layer.Type,
                             Name = m_NameSystem.GetRenderedLabelName(entity),
-                            Color = color, Custom = custom
+                            Color = color, Custom = custom,
+                            AreaColor = areas.GetColor(entity, false), AreaCustom = areas.HasOverride(entity)
                         });
                     }
                 }
@@ -213,10 +218,14 @@ namespace HoverColors.Systems
                 }));
                 Color32 globalColor = layer.Global ?? VanillaColor(rows[start].Entity);
                 globalColor.a = 255;
+                var areaDefaults = areas.GetPrefabColors(rows[start].Entity);
                 rows.Insert(start, new Row
                 {
                     Type = layer.Type, Entity = Entity.Null, Name = string.Empty,
-                    Color = globalColor, Global = true, Custom = layer.Active
+                    Color = globalColor, Global = true, Custom = layer.Active,
+                    AreaColor = areas.GetColor(rows[start].Entity, true), AreaCustom = areas.HasOverrides((int)layer.Type),
+                    DefaultFillOpacity = areaDefaults.m_FillColor.a / 255f,
+                    DefaultEdgeOpacity = areaDefaults.m_EdgeColor.a / 255f
                 });
             }
         }
