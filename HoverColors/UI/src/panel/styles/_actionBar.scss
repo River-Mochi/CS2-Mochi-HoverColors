@@ -34,38 +34,93 @@
 }
 
 .surfaceControlsRow,
-.extractorControlsRow,
 .districtActionsRow {
     display: flex;
     align-items: center;
 }
 
-.surfaceControlsRow,
-.extractorControlsRow {
+.surfaceControlsRow {
     min-height: 36rem;
 }
 
-.extractorControlsRow {
-    margin-top: 2rem;
-}
-
-// Compact independent node-size control, aligned with the Surface slider.
-.surfacePointsRow {
+// Surface and Extractor use the same compact split-button pattern as Invisible Networks.
+.areaSplitRow {
     display: flex;
     align-items: center;
-    min-height: 21rem;
-    margin-left: 36rem;
-    margin-right: 32rem;
-    margin-top: 1rem;
-    margin-bottom: 2rem;
+    min-height: 44rem;
 }
 
-.surfacePointsLabel {
+.areaSplitGroup {
+    position: relative;
+    display: flex;
+    flex-direction: column;
     flex-grow: 1;
     flex-shrink: 1;
     flex-basis: 0;
     min-width: 0;
+    align-items: center;
+}
+
+.areaSplitButtons {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.areaSplitLabel {
+    display: block;
+    width: 100%;
+    text-align: center;
     font-size: 10rem;
+    color: rgba(254, 255, 255, 0.96);
+    margin-top: 3rem;
+    white-space: nowrap;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    text-overflow: ellipsis;
+}
+
+// Anchor above the split button so the same arrow always remains clickable.
+.areaSettingsMenu {
+    position: absolute;
+    bottom: 100%;
+    margin-bottom: 4rem;
+    width: 192rem;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding-top: 6rem;
+    padding-right: 6rem;
+    padding-bottom: 6rem;
+    padding-left: 6rem;
+    background-color: rgba(36, 54, 66, 0.98);
+    border-top-left-radius: 4rem;
+    border-top-right-radius: 4rem;
+    border-bottom-left-radius: 4rem;
+    border-bottom-right-radius: 4rem;
+    z-index: 20;
+}
+
+.areaSettingsLeft {
+    left: 0;
+}
+
+.areaSettingsRight {
+    right: 0;
+}
+
+.areaSettingRow {
+    display: flex;
+    align-items: center;
+    min-height: 24rem;
+}
+
+.areaSettingLabel {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    font-size: 11rem;
     color: rgba(254, 255, 255, 0.96);
     white-space: nowrap;
     overflow-x: hidden;
@@ -73,12 +128,12 @@
     text-overflow: ellipsis;
 }
 
-.surfacePointsStepper {
+.areaSettingStepper {
     display: flex;
     align-items: center;
     flex-shrink: 0;
-    width: 72rem;
-    height: 20rem;
+    width: 76rem;
+    height: 22rem;
     margin-left: 3rem;
     background-color: rgba(54, 78, 94, 0.45);
     border-top-left-radius: 4rem;
@@ -87,9 +142,10 @@
     border-bottom-right-radius: 4rem;
 }
 
-.surfacePointsStepButton {
-    width: 17rem;
-    height: 20rem;
+.areaSettingStepButton {
+    width: 19rem;
+    min-width: 19rem;
+    height: 22rem;
     flex-shrink: 0;
     display: flex;
     align-items: center;
@@ -100,7 +156,7 @@
     padding-left: 0;
     font-size: 16rem;
     font-weight: 700;
-    line-height: 20rem;
+    line-height: 22rem;
     color: rgba(248, 253, 255, 0.93);
     background-color: transparent;
     cursor: pointer;
@@ -111,30 +167,24 @@
     }
 }
 
-.surfacePointsValue {
+.areaSettingValue {
     width: 38rem;
-    height: 20rem;
+    height: 22rem;
     flex-shrink: 0;
     display: block;
     font-size: 11rem;
-    line-height: 20rem;
+    line-height: 22rem;
     text-align: center;
     white-space: nowrap;
     color: rgba(248, 253, 255, 0.93);
     pointer-events: none;
 }
 
-.surfacePointsReset {
+.areaSettingReset {
     margin-left: 3rem;
 }
 
-.surfacePointsResetIcon {
-    width: 13rem;
-    height: 13rem;
-    pointer-events: none;
-}
-
-.surfacePointsInactive {
+.areaSettingInactive {
     opacity: 0.4;
     cursor: default;
 
@@ -142,7 +192,6 @@
         background-color: transparent;
     }
 }
-
 
 .areaThicknessControl {
     display: flex;

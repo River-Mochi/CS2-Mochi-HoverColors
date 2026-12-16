@@ -25,7 +25,6 @@ import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$, surfa
 import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
 import extractorIconFallback from "../../../images/LotTool-game.svg";
 import districtIconFallback from "../../../images/Districts.svg";
-import outlineThicknessIconSrc from "../../../images/outline-thickness.svg";
 import invisibleNetworksOffIcon from "../../../images/invisible-network-muted.svg";
 import invisibleNetworksOnIcon from "../../../images/invisible-network-bright.svg";
 import chevronDownIcon from "../../../images/chevron-down.svg";
@@ -57,6 +56,55 @@ type PickerDirection = "up" | "down";
 type TooltipFn = (text: string) => React.ReactNode | undefined;
 type ColorFieldComponent = React.ComponentType<any>;
 type PanelText = ReturnType<typeof useMochiPanelText>;
+
+type AreaMenu = "surface" | "extractor" | "intensity";
+
+interface AreaStepperProps {
+    label: string;
+    tooltip: string;
+    resetTooltip: string;
+    value: number;
+    min: number;
+    max: number;
+    step: number;
+    format: (value: number) => string;
+    change: (value: number) => void;
+    reset: () => void;
+    tt: TooltipFn;
+    focusDisabled: any;
+}
+
+const AreaStepper = ({ label, tooltip, resetTooltip, value, min, max, step, format, change, reset, tt, focusDisabled }: AreaStepperProps) => {
+    const atMin = value <= min;
+    const atMax = value >= max;
+    const adjust = (delta: number) => change(Math.max(min, Math.min(max, value + delta)));
+    return (
+        <div className={styles.areaSettingRow}>
+            <SideTooltip tooltip={tt(tooltip)} side="right">
+                <span className={styles.areaSettingLabel}>{label}</span>
+            </SideTooltip>
+            <div className={styles.areaSettingStepper}>
+                <Button variant="icon" focusKey={focusDisabled}
+                    className={`${styles.areaSettingStepButton} ${atMin ? styles.areaSettingInactive : ""}`}
+                    aria-label={label + " -"} aria-disabled={atMin}
+                    onSelect={() => { if (!atMin) adjust(-step); }}>-</Button>
+                <span className={styles.areaSettingValue}>{format(value)}</span>
+                <Button variant="icon" focusKey={focusDisabled}
+                    className={`${styles.areaSettingStepButton} ${atMax ? styles.areaSettingInactive : ""}`}
+                    aria-label={label + " +"} aria-disabled={atMax}
+                    onSelect={() => { if (!atMax) adjust(step); }}>+</Button>
+            </div>
+            <SideTooltip tooltip={tt(resetTooltip)} side="right">
+                <Button variant="icon" focusKey={focusDisabled}
+                    className={`${styles.areaSettingStepButton} ${styles.areaSettingReset} ${styles.invisibleNetworkReset} ${atMax ? styles.areaSettingInactive : ""}`}
+                    aria-label={resetTooltip} aria-disabled={atMax}
+                    onSelect={() => { if (!atMax) reset(); }}>
+                    <img src={intensityResetIcon} className={styles.invisibleNetworkResetIcon} alt="" />
+                </Button>
+            </SideTooltip>
+        </div>
+    );
+};
 
 interface MochiPanelActionBarProps {
     editorMode: boolean;
@@ -150,28 +198,32 @@ export const MochiPanelActionBar = ({
 }: MochiPanelActionBarProps) => {
     const surfaceControlPointScale = useValue(surfaceControlPointScale$);
     const surfacePointPercent = Math.max(0, Math.min(100, Math.round(surfaceControlPointScale * 100)));
-    const stepSurfacePoints = (delta: number) => {
-        const value = Math.max(0, Math.min(100, surfacePointPercent + delta));
-        if (value !== surfacePointPercent) trigger(CHANNEL, "SetSurfaceControlPointScale", value / 100);
-    };
     const invisibleNetworkVisibility = useValue(invisibleNetworkVisibility$);
     const invisibleNetworkIntensity = useValue(invisibleNetworkIntensity$);
-    const [intensityOpen, setIntensityOpen] = React.useState(false);
+    const [openMenu, setOpenMenu] = React.useState<AreaMenu | null>(null);
+    const intensityOpen = openMenu === "intensity";
+    const surfaceRef = React.useRef<HTMLDivElement>(null);
+    const extractorRef = React.useRef<HTMLDivElement>(null);
     const intensityRef = React.useRef<HTMLDivElement>(null);
+    const toggleMenu = (menu: AreaMenu) => setOpenMenu(current => current === menu ? null : menu);
     const actionsRef = React.useRef<HTMLDivElement>(null);
     const districtMenuWidthRem = 280;
     const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 400);
     React.useEffect(() => {
-        if (!intensityOpen) return;
+        if (!openMenu) return;
+        const anchor = openMenu === "surface" ? surfaceRef : openMenu === "extractor" ? extractorRef : intensityRef;
         const closeOutside = (event: MouseEvent) => {
-            if (!intensityRef.current?.contains(event.target as Node)) setIntensityOpen(false);
+            if (!anchor.current?.contains(event.target as Node)) setOpenMenu(null);
         };
         document.addEventListener("mousedown", closeOutside);
         return () => document.removeEventListener("mousedown", closeOutside);
-    }, [intensityOpen]);
+    }, [openMenu]);
     React.useEffect(() => {
-        if (!areasExpanded || editorMode || districtMenuOpen) setIntensityOpen(false);
-    }, [areasExpanded, editorMode, districtMenuOpen]);
+        if (!areasExpanded || districtMenuOpen) setOpenMenu(null);
+    }, [areasExpanded, districtMenuOpen]);
+    React.useEffect(() => {
+        if (editorMode) setOpenMenu(current => current === "intensity" ? null : current);
+    }, [editorMode]);
     const invisibleNetworksVisible = invisibleNetworkVisibility !== 0;
     const invisibleNetworksBoosted = invisibleNetworkIntensity > 50;
     const invisibleNetworksLabel = !invisibleNetworksVisible
@@ -183,122 +235,62 @@ export const MochiPanelActionBar = ({
             <PanelSectionToggle label={text.sectionAreas} expanded={areasExpanded} onToggle={handleToggleAreas} focusDisabled={focusDisabled} />
             {areasExpanded && (
                 <>
-            <div className={styles.surfaceControlsRow}>
-                <SideTooltip tooltip={tt(text.tooltipResetSurfaceBorderThickness)} side="left">
-                    <Button
-                        className={styles.controlIconButton}
-                        variant="icon"
-                        onSelect={handleResetSurfaceBorderThickness}
-                        focusKey={focusDisabled}
-                    >
-                        <img src={outlineThicknessIconSrc} className={`${styles.controlIcon} ${styles.idleIcon}`} alt="" />
-                    </Button>
-                </SideTooltip>
-
-                <SideTooltip tooltip={tt(text.tooltipSurfaceBorderThickness)} side="right">
-                    <div className={styles.areaThicknessControl}>
-                        <div className={styles.areaThicknessTrack}>
-                            <MochiSlider
-                                focusKey={focusDisabled}
-                                className={styles.areaThicknessSlider}
-                                value={surfaceBorderThicknessScale}
-                                start={0.1}
-                                end={1}
-                                gamepadStep={0.1}
-                                onChange={handleSurfaceBorderThicknessChange}
-                            />
-                            <span className={styles.areaThicknessValue}>{surfaceBorderThicknessScale.toFixed(1)}</span>
+            <div className={styles.areaSplitRow}>
+                {(["surface", "extractor"] as const).map(menu => {
+                    const surface = menu === "surface";
+                    const open = openMenu === menu;
+                    const scale = surface ? surfaceBorderThicknessScale : extractorBorderThicknessScale;
+                    const widthTenths = Math.max(1, Math.min(10, Math.round(scale * 10)));
+                    const suppressed = surface ? surfaceToolAreasSuppressed : specializedIndustryAreasSuppressed;
+                    const customized = widthTenths !== 10 || (surface && surfacePointPercent !== 100);
+                    const label = surface ? text.labelSurfaceBorder : text.labelExtractorBorder;
+                    const toggleTip = surface ? text.tooltipSurfaceToggle : text.tooltipSpecializedIndustryToggle;
+                    const settingsTip = surface ? text.tooltipSurfaceSettings : text.tooltipExtractorSettings;
+                    const thicknessTip = surface ? text.tooltipSurfaceBorderThickness : text.tooltipExtractorBorderThickness;
+                    const resetThicknessTip = surface ? text.tooltipResetSurfaceBorderThickness : text.tooltipResetExtractorBorderThickness;
+                    const changeWidth = surface ? handleSurfaceBorderThicknessChange : handleExtractorBorderThicknessChange;
+                    const resetWidth = surface ? handleResetSurfaceBorderThickness : handleResetExtractorBorderThickness;
+                    return (
+                        <div key={menu} ref={surface ? surfaceRef : extractorRef} className={styles.areaSplitGroup}>
+                            <div className={styles.areaSplitButtons}>
+                                <SideTooltip tooltip={tt(toggleTip)} side="below">
+                                    <Button
+                                        className={`${styles.actionButton} ${styles.surfaceButton} ${suppressed ? styles.surfaceButtonActive : ""}`}
+                                        variant="icon" focusKey={focusDisabled} aria-label={toggleTip} aria-pressed={suppressed}
+                                        onSelect={surface ? handleToggleSurfaceToolAreas : handleToggleSpecializedIndustryAreas}>
+                                        <AreaToolIcon src={surface ? "Media/Game/Icons/SurfaceAreaTool.svg" : "Media/Game/Icons/LotTool.svg"}
+                                            fallbackSrc={surface ? surfaceIconFallback : extractorIconFallback}
+                                            className={`${styles.controlIcon} ${styles.idleIcon} ${styles.areaToggleIcon}`} />
+                                        {suppressed && <span className={styles.activeToggleBar} aria-hidden="true" />}
+                                    </Button>
+                                </SideTooltip>
+                                <SideTooltip tooltip={tt(settingsTip)} side="below">
+                                    <Button
+                                        className={`${styles.actionButton} ${styles.invisibleNetworkArrow} ${customized ? styles.areaSettingsActive : ""}`}
+                                        variant="icon" focusKey={focusDisabled} aria-label={settingsTip} aria-expanded={open}
+                                        onSelect={() => toggleMenu(menu)}>
+                                        <span className={styles.invisibleNetworkArrowIcon} aria-hidden="true">
+                                            <img src={open ? chevronUpIcon : chevronDownIcon} className={styles.invisibleNetworkArrowNormal} alt="" />
+                                            <img src={open ? chevronUpBoldIcon : chevronDownBoldIcon} className={styles.invisibleNetworkArrowBold} alt="" />
+                                        </span>
+                                    </Button>
+                                </SideTooltip>
+                            </div>
+                            <span className={styles.areaSplitLabel}>{label}</span>
+                            {open && (
+                                <div className={`${styles.areaSettingsMenu} ${surface ? styles.areaSettingsLeft : styles.areaSettingsRight}`}>
+                                    <AreaStepper label={text.labelAreaThickness} tooltip={thicknessTip} resetTooltip={resetThicknessTip}
+                                        value={widthTenths} min={1} max={10} step={1} format={value => (value / 10).toFixed(1)}
+                                        change={value => changeWidth(value / 10)} reset={resetWidth} tt={tt} focusDisabled={focusDisabled} />
+                                    {surface && <AreaStepper label={text.labelSurfacePoints} tooltip={text.tooltipSurfacePoints} resetTooltip={text.tooltipResetSurfacePoints}
+                                        value={surfacePointPercent} min={0} max={100} step={10} format={value => value + "%"}
+                                        change={value => trigger(CHANNEL, "SetSurfaceControlPointScale", value / 100)}
+                                        reset={() => trigger(CHANNEL, "SetSurfaceControlPointScale", 1)} tt={tt} focusDisabled={focusDisabled} />}
+                                </div>
+                            )}
                         </div>
-                        <span className={styles.areaThicknessLabel}>{text.labelSurfaceBorder}</span>
-                    </div>
-                </SideTooltip>
-
-                <SideTooltip tooltip={tt(text.tooltipSurfaceToggle)} side="below">
-                    <Button
-                        className={`${styles.actionButton} ${styles.surfaceButton} ${surfaceToolAreasSuppressed ? styles.surfaceButtonActive : ""}`}
-                        variant="icon"
-                        onSelect={handleToggleSurfaceToolAreas}
-                        focusKey={focusDisabled}
-                        aria-label={text.tooltipSurfaceToggle}
-                        aria-pressed={surfaceToolAreasSuppressed}
-                    >
-                        <AreaToolIcon src="Media/Game/Icons/SurfaceAreaTool.svg" fallbackSrc={surfaceIconFallback} className={`${styles.controlIcon} ${styles.idleIcon} ${styles.areaToggleIcon}`} />
-                        {surfaceToolAreasSuppressed && <span className={styles.activeToggleBar} aria-hidden="true" />}
-                    </Button>
-                </SideTooltip>
-
-            </div>
-
-            <div className={styles.surfacePointsRow}>
-                <SideTooltip tooltip={tt(text.tooltipSurfacePoints)} side="right">
-                    <span className={styles.surfacePointsLabel}>{text.labelSurfacePoints}</span>
-                </SideTooltip>
-                <div className={styles.surfacePointsStepper}>
-                    <Button variant="icon" focusKey={focusDisabled}
-                        className={`${styles.surfacePointsStepButton} ${surfacePointPercent === 0 ? styles.surfacePointsInactive : ""}`}
-                        aria-label={text.labelSurfacePoints + " -10%"}
-                        aria-disabled={surfacePointPercent === 0}
-                        onSelect={() => stepSurfacePoints(-10)}>-</Button>
-                    <span className={styles.surfacePointsValue}>{surfacePointPercent}%</span>
-                    <Button variant="icon" focusKey={focusDisabled}
-                        className={`${styles.surfacePointsStepButton} ${surfacePointPercent === 100 ? styles.surfacePointsInactive : ""}`}
-                        aria-label={text.labelSurfacePoints + " +10%"}
-                        aria-disabled={surfacePointPercent === 100}
-                        onSelect={() => stepSurfacePoints(10)}>+</Button>
-                </div>
-                <SideTooltip tooltip={tt(text.tooltipResetSurfacePoints)} side="right">
-                    <Button variant="icon" focusKey={focusDisabled}
-                        className={`${styles.surfacePointsStepButton} ${styles.surfacePointsReset} ${surfacePointPercent === 100 ? styles.surfacePointsInactive : ""}`}
-                        aria-label={text.tooltipResetSurfacePoints}
-                        onSelect={() => { if (surfacePointPercent !== 100) trigger(CHANNEL, "SetSurfaceControlPointScale", 1); }}>
-                        <img src={intensityResetIcon} className={styles.surfacePointsResetIcon} alt="" />
-                    </Button>
-                </SideTooltip>
-            </div>
-
-            <div className={styles.extractorControlsRow}>
-                <SideTooltip tooltip={tt(text.tooltipResetExtractorBorderThickness)} side="left">
-                    <Button
-                        className={styles.controlIconButton}
-                        variant="icon"
-                        onSelect={handleResetExtractorBorderThickness}
-                        focusKey={focusDisabled}
-                    >
-                        <img src={outlineThicknessIconSrc} className={`${styles.controlIcon} ${styles.idleIcon}`} alt="" />
-                    </Button>
-                </SideTooltip>
-
-                <SideTooltip tooltip={tt(text.tooltipExtractorBorderThickness)} side="right">
-                    <div className={styles.areaThicknessControl}>
-                        <div className={styles.areaThicknessTrack}>
-                            <MochiSlider
-                                focusKey={focusDisabled}
-                                className={styles.areaThicknessSlider}
-                                value={extractorBorderThicknessScale}
-                                start={0.1}
-                                end={1}
-                                gamepadStep={0.1}
-                                onChange={handleExtractorBorderThicknessChange}
-                            />
-                            <span className={styles.areaThicknessValue}>{extractorBorderThicknessScale.toFixed(1)}</span>
-                        </div>
-                        <span className={styles.areaThicknessLabel}>{text.labelExtractorBorder}</span>
-                    </div>
-                </SideTooltip>
-
-                <SideTooltip tooltip={tt(text.tooltipSpecializedIndustryToggle)} side="below">
-                    <Button
-                        className={`${styles.actionButton} ${styles.surfaceButton} ${specializedIndustryAreasSuppressed ? styles.surfaceButtonActive : ""}`}
-                        variant="icon"
-                        onSelect={handleToggleSpecializedIndustryAreas}
-                        focusKey={focusDisabled}
-                        aria-label={text.tooltipSpecializedIndustryToggle}
-                        aria-pressed={specializedIndustryAreasSuppressed}
-                    >
-                        <AreaToolIcon src="Media/Game/Icons/LotTool.svg" fallbackSrc={extractorIconFallback} className={`${styles.controlIcon} ${styles.idleIcon} ${styles.areaToggleIcon}`} />
-                        {specializedIndustryAreasSuppressed && <span className={styles.activeToggleBar} aria-hidden="true" />}
-                    </Button>
-                </SideTooltip>
+                    );
+                })}
             </div>
 
             <div className={styles.districtActionsRow}>
@@ -311,7 +303,7 @@ export const MochiPanelActionBar = ({
                     districtMenuOpen={districtMenuOpen}
                     actionsRef={actionsRef}
                     panelElementRef={panelElementRef}
-                    onOpen={onMapOpen}
+                    onOpen={() => { setOpenMenu(null); onMapOpen(); }}
                     onPickerOpenChange={onMapPickerOpenChange}
                 />
                 {!editorMode && (
@@ -332,7 +324,7 @@ export const MochiPanelActionBar = ({
                         <Button className={`${styles.actionButton} ${styles.invisibleNetworkArrow} ${invisibleNetworksBoosted ? styles.invisibleNetworksBoosted : ""}`}
                             variant="icon" focusKey={focusDisabled}
                             aria-label={text.tooltipInvisibleNetworkBrightness} aria-expanded={intensityOpen}
-                            onSelect={() => setIntensityOpen(open => !open)}>
+                            onSelect={() => toggleMenu("intensity")}>
                             <span className={styles.invisibleNetworkArrowIcon} aria-hidden="true">
                                 <img src={intensityOpen ? chevronUpIcon : chevronDownIcon} className={styles.invisibleNetworkArrowNormal} alt="" />
                                 <img src={intensityOpen ? chevronUpBoldIcon : chevronDownBoldIcon} className={styles.invisibleNetworkArrowBold} alt="" />
