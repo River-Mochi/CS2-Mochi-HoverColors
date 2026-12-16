@@ -12,7 +12,9 @@ import { Color, Entity } from "cs2/bindings";
 import { CHANNEL } from "../bindings/MochiPanelBindings";
 import { usePanelLocalization } from "../../localization";
 import { SideTooltip } from "../tooltip/SideTooltip";
-import { MochiSlider } from "./MochiSlider";
+import { Scrollable } from "cs2/ui";
+import sortAZIcon from "../../../images/sort-arrow-az.svg";
+import sortZAIcon from "../../../images/sort-arrow-za.svg";
 import resetIcon from "../../../images/intensity-reset.svg";
 import markerIcon from "../../../images/District-marker.svg";
 import randomIcon from "../../../images/district-random.svg";
@@ -43,6 +45,10 @@ interface Props {
     tt: TooltipFn;
 }
 
+interface ControlsProps extends Props {
+    areaControls: React.ReactNode;
+}
+
 const palette = [0x6ee7e0, 0xffb76d, 0xff9fbd, 0xb3db7b, 0xaac2ff, 0xe0aeff, 0x70ccff, 0xffdf78, 0xff9b8e];
 export const randomDistrictColor = (current: Color): Color => {
     const candidates = palette.filter(value => {
@@ -54,12 +60,12 @@ export const randomDistrictColor = (current: Color): Color => {
     return { r: (value >> 16) / 255, g: ((value >> 8) & 255) / 255, b: (value & 255) / 255, a: current.a };
 };
 
-export const DistrictIconAction = ({ label, icon, onClick, inactive = false, tt }: {
-    label: string; icon: "reset" | "marker" | "random"; onClick: () => void; inactive?: boolean; tt: TooltipFn;
+export const DistrictIconAction = ({ label, icon, onClick, inactive = false, compact = false, tt }: {
+    label: string; icon: "reset" | "marker" | "random"; onClick: () => void; inactive?: boolean; compact?: boolean; tt: TooltipFn;
 }) => (
     <SideTooltip tooltip={tt(label)} side="right">
         <button type="button" aria-label={label} aria-disabled={inactive}
-            className={`${styles.districtIconAction} ${inactive ? styles.districtIconInactive : ""}`}
+            className={`${styles.districtIconAction} ${inactive ? styles.districtIconInactive : ""} ${compact ? styles.districtIconCompact : ""}`}
             onClick={inactive ? undefined : onClick}>
             <img src={icon === "reset" ? resetIcon : icon === "marker" ? markerIcon : randomIcon} alt="" />
         </button>
@@ -108,57 +114,103 @@ const DistrictNameColorRow = ({ row, ColorField, focusDisabled, areaColor, onPic
                         onClosePicker={() => onPickerOpenChange(false)} />
                 </div>
             </SideTooltip>
+            <DistrictIconAction tt={tt} icon="random"
+                onClick={() => row.global ? trigger(CHANNEL, "RandomizeAllDistrictNameColors", row.type) : change(randomDistrictColor(row.color))}
+                label={l(row.global ? "HoverColors.UI.DistrictNames.RandomAllNames" : "HoverColors.UI.DistrictNames.RandomName")} />
+            <DistrictIconAction tt={tt} icon="reset" onClick={reset} inactive={!row.custom}
+                label={l(row.global ? "HoverColors.UI.DistrictNames.ResetAllNames" : "HoverColors.UI.DistrictNames.ResetName")} />
             {!row.global && <DistrictIconAction tt={tt} icon="marker" onClick={() => trigger("camera", "focusEntity", row.entity)}
                 label={l("HoverColors.UI.DistrictNames.Focus") + ": " + name} />}
-            <DistrictIconAction tt={tt} icon="random" onClick={() => change(randomDistrictColor(row.color))}
-                label={l("HoverColors.UI.DistrictNames.RandomName")} />
-            <DistrictIconAction tt={tt} icon="reset" onClick={reset} inactive={!row.custom}
-                label={l("HoverColors.UI.DistrictNames.ResetName")} />
         </div>
     );
 };
 
-export const DistrictNameControls = (props: Props) => {
+// Clicking the same sort icon flips the order. Keep parks (if present) after ordinary districts.
+export const DistrictNameControls = (props: ControlsProps) => {
     const l = usePanelLocalization();
     const rows = useValue(rows$);
     const available = useValue(available$);
     const borderWidth = useValue(borderWidth$);
     const borderOpacity = useValue(borderOpacity$);
     const fillOpacity = useValue(fillOpacity$);
+    const [descending, setDescending] = React.useState(false);
     React.useEffect(() => { trigger(CHANNEL, "RefreshDistrictNameRows"); }, []);
+
+    const individualRows = React.useMemo(() => {
+        const list = rows.filter(item => !item.global);
+        // The backend already sorts names within each area type.
+        if (!descending) return list;
+        return list.filter(item => item.type !== 5).reverse().concat(list.filter(item => item.type === 5).reverse());
+    }, [rows, descending]);
 
     const row = (item: DistrictNameRow) => (
         <DistrictNameColorRow key={item.global ? "all-" + item.type : item.entity.index + ":" + item.entity.version}
             row={item} {...props} />
     );
-    const slider = (label: string, tip: string, binding: number, kind: string, width = false) => (
-        <div className={styles.districtSliderRow}>
-            <SideTooltip tooltip={props.tt(tip)} side="right">
-                <span className={styles.districtSliderLabel}>{label}</span>
-            </SideTooltip>
-            <MochiSlider className={styles.districtSliderTrack} focusKey={props.focusDisabled}
-                aria-label={label} value={width ? binding : Math.round(binding * 100)} start={width ? 0.5 : 0}
-                end={width ? 3 : 100} step={width ? 0.1 : 1}
-                onChange={(value: number) => trigger(CHANNEL, "SetDistrict" + kind, width ? value : value / 100)} />
-            <span className={styles.districtSliderValue}>{width ? binding.toFixed(1) + "×" : Math.round(binding * 100) + "%"}</span>
-            <DistrictIconAction tt={props.tt} icon="reset" label={l("HoverColors.UI.DistrictNames.ResetControl") + ": " + label}
-                onClick={() => trigger(CHANNEL, "ResetDistrict" + kind)} />
-        </div>
-    );
 
+    const stepper = (label: string, tip: string, binding: number, kind: string, width = false) => {
+        const value = Math.round(binding * 100);
+        const min = width ? 50 : 0;
+        const max = width ? 300 : 100;
+        const step = (delta: number) => trigger(CHANNEL, "SetDistrict" + kind, Math.min(max, Math.max(min, value + delta)) / 100);
+        const stepButton = (delta: number, inactive: boolean) => (
+            <button type="button" aria-label={label + (delta < 0 ? " −10%" : " +10%")} aria-disabled={inactive}
+                className={`${styles.districtStepButton} ${inactive ? styles.districtIconInactive : ""}`}
+                onClick={inactive ? undefined : () => step(delta)}>{delta < 0 ? "-" : "+"}</button>
+        );
+        return (
+            <div className={styles.districtStepper}>
+                <div className={styles.districtStepperHeading}>
+                    <SideTooltip tooltip={props.tt(tip)} side="right">
+                        <span className={styles.districtStepperLabel}>{label}</span>
+                    </SideTooltip>
+                    <DistrictIconAction compact tt={props.tt} icon="reset"
+                        label={l("HoverColors.UI.DistrictNames.ResetControl") + ": " + label}
+                        onClick={() => trigger(CHANNEL, "ResetDistrict" + kind)} />
+                </div>
+                <div className={styles.districtStepControl}>
+                    {stepButton(-10, value <= min)}
+                    <span className={styles.districtStepValue}>{value}%</span>
+                    {stepButton(10, value >= max)}
+                </div>
+            </div>
+        );
+    };
+
+    const globalRows = rows.filter(item => item.global);
+    const listHeight = Math.min(218 - Math.max(0, globalRows.length - 1) * 28, individualRows.length * 28);
+    const sortTip = l(descending ? "HoverColors.UI.DistrictNames.SortAZ" : "HoverColors.UI.DistrictNames.SortZA");
     return (
         <>
-            {rows.filter(item => item.global).map(row)}
-            {slider(l("HoverColors.UI.DistrictNames.Width"), l("HoverColors.UI.DistrictNames.WidthTip"), borderWidth, "BorderWidth", true)}
-            {slider(l("HoverColors.UI.DistrictNames.BorderOpacity"), l("HoverColors.UI.DistrictNames.BorderOpacityTip"), borderOpacity, "BorderOpacity")}
-            {slider(l("HoverColors.UI.DistrictNames.FillOpacity"), l("HoverColors.UI.DistrictNames.FillOpacityTip"), fillOpacity, "FillOpacity")}
+            <div className={styles.districtHeader}>
+                <SideTooltip tooltip={props.tt(l("HoverColors.UI.DistrictNames.SessionOnly"))} side="right">
+                    <span className={styles.districtHeaderTitle}>{l("HoverColors.UI.DistrictNames.Title")} ({individualRows.length})</span>
+                </SideTooltip>
+                <SideTooltip tooltip={props.tt(sortTip)} side="right">
+                    <button type="button" className={styles.districtIconAction} aria-label={sortTip}
+                        onClick={() => setDescending(value => !value)}>
+                        <img src={descending ? sortZAIcon : sortAZIcon} alt="" />
+                    </button>
+                </SideTooltip>
+            </div>
+            {globalRows.map(row)}
+            {props.areaControls}
+            <div className={styles.districtStepperRow}>
+                {stepper(l("HoverColors.UI.DistrictNames.Width"), l("HoverColors.UI.DistrictNames.WidthTip"), borderWidth, "BorderWidth", true)}
+                {stepper(l("HoverColors.UI.DistrictNames.BorderOpacity"), l("HoverColors.UI.DistrictNames.BorderOpacityTip"), borderOpacity, "BorderOpacity")}
+                {stepper(l("HoverColors.UI.DistrictNames.FillOpacity"), l("HoverColors.UI.DistrictNames.FillOpacityTip"), fillOpacity, "FillOpacity")}
+            </div>
             <div className={styles.districtNameList}>
-                <div className={styles.districtNamesHeading}>{l("HoverColors.UI.DistrictNames.Title")}</div>
                 {!available ? (
                     <div className={styles.districtNamesStatus}>{l("HoverColors.UI.DistrictNames.Unavailable")}</div>
-                ) : !rows.some(item => !item.global) ? (
+                ) : individualRows.length === 0 ? (
                     <div className={styles.districtNamesStatus}>{l("HoverColors.UI.DistrictNames.Empty")}</div>
-                ) : rows.filter(item => !item.global).map(row)}
+                ) : (
+                    <Scrollable vertical horizontal={false} trackVisibility="scrollable" className={styles.districtNameScroll}
+                        style={{ height: `${listHeight}rem` }}>
+                        {individualRows.map(row)}
+                    </Scrollable>
+                )}
             </div>
         </>
     );

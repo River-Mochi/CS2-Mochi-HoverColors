@@ -46,6 +46,11 @@ namespace HoverColors.UI
                 m_DistrictNames.SetColor(type, Entity.Null, r, g, b);
                 RefreshDistrictNameRows(true);
             }));
+            AddBinding(new TriggerBinding<int>(Mod.ModId, "RandomizeAllDistrictNameColors", type =>
+            {
+                m_DistrictNames.RandomizeColors(type);
+                RefreshDistrictNameRows(true);
+            }));
             AddBinding(new TriggerBinding<int>(Mod.ModId, "ResetAllDistrictNameColors", type =>
             {
                 m_DistrictNames.ResetColor(type, Entity.Null);

@@ -358,6 +358,8 @@ export const MochiPanelActionBar = ({
             {districtMenuOpen && (
                 <div ref={districtMenuRef} className={styles.districtMenu} style={districtFlyout.style}>
                     <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={districtMenuWidthRem} preferOppositeSide>
+                    <DistrictNameControls ColorField={ColorField} focusDisabled={focusDisabled}
+                        areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt} areaControls={
                     <div className={styles.districtMenuRow}>
                         <SideTooltip tooltip={tt(text.districtEditArea)} side="right">
                         <div
@@ -413,8 +415,7 @@ export const MochiPanelActionBar = ({
                         <DistrictIconAction tt={tt} icon="reset" label={text.tooltipResetDistrictColors}
                             onClick={handleResetDistrict} />
                     </div>
-                    <DistrictNameControls ColorField={ColorField} focusDisabled={focusDisabled}
-                        areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt} />
+                    } />
                     </SideTooltipProvider>
                 </div>
             )}

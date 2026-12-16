@@ -170,12 +170,29 @@
     border-top-width: 1rem;
     border-top-style: solid;
     border-top-color: rgba(163, 192, 210, 0.25);
-    max-height: 218rem;
-    overflow-y: auto;
-    overflow-x: hidden;
+    flex-shrink: 0;
 }
 
-.districtNamesHeading,
+.districtHeader {
+    display: flex;
+    align-items: center;
+    min-height: 25rem;
+    margin-bottom: 3rem;
+    padding-left: 4rem;
+}
+
+.districtHeaderTitle {
+    flex-grow: 1;
+    font-size: 12rem;
+    font-weight: 650;
+    color: rgba(240, 249, 255, 0.92);
+}
+
+.districtNameScroll {
+    width: 100%;
+    max-height: 218rem;
+}
+
 .districtNamesStatus {
     padding-top: 3rem;
     padding-bottom: 4rem;
@@ -279,30 +296,99 @@
     }
 }
 
-.districtSliderRow {
+.districtIconCompact {
+    width: 15rem;
+    height: 15rem;
+    margin-left: 1rem;
+    padding-top: 1rem;
+    padding-right: 1rem;
+    padding-bottom: 1rem;
+    padding-left: 1rem;
+    img {
+        width: 11rem;
+        height: 11rem;
+    }
+}
+
+.districtStepperRow {
     display: flex;
     align-items: center;
-    min-height: 25rem;
+    margin-top: 4rem;
+    margin-bottom: 4rem;
 }
 
-.districtSliderLabel {
-    width: 85rem;
-    flex-shrink: 0;
-    font-size: 11rem;
-    color: rgba(248, 253, 255, 0.89);
-}
-
-.districtSliderTrack {
+.districtStepper {
     flex-grow: 1;
     flex-shrink: 1;
+    flex-basis: 0;
     min-width: 0;
+    margin-left: 2rem;
+    margin-right: 2rem;
 }
 
-.districtSliderValue {
-    width: 36rem;
-    margin-left: 4rem;
+.districtStepperHeading {
+    height: 17rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.districtStepperLabel {
+    min-width: 0;
+    font-size: 10rem;
+    color: rgba(248, 253, 255, 0.89);
+    white-space: nowrap;
+    overflow-x: hidden;
+    text-overflow: ellipsis;
+}
+
+.districtStepControl {
+    height: 23rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: rgba(54, 78, 94, 0.45);
+    border-top-left-radius: 4rem;
+    border-top-right-radius: 4rem;
+    border-bottom-right-radius: 4rem;
+    border-bottom-left-radius: 4rem;
+}
+
+.districtStepButton {
+    width: 19rem;
+    height: 23rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
+    background-color: transparent;
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    font-size: 14rem;
+    color: rgba(248, 253, 255, 0.93);
+    cursor: pointer;
+    &:hover {
+        background-color: rgba(81, 138, 167, 0.45);
+    }
+}
+
+.districtStepButton.districtIconInactive {
+    cursor: default;
+    &:hover {
+        background-color: transparent;
+    }
+}
+
+.districtStepValue {
+    flex-grow: 1;
+    text-align: center;
     font-size: 11rem;
-    text-align: right;
-    color: rgba(248, 253, 255, 0.9);
+    color: rgba(248, 253, 255, 0.93);
+    white-space: nowrap;
 }

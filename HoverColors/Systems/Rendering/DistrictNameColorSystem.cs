@@ -88,6 +88,7 @@ namespace HoverColors.Systems
             new Layer(AreaType.District),
             new Layer(AreaType.OverlayDistrict)
         };
+        private readonly System.Random m_ColorRandom = new System.Random();
         private readonly List<Entity> m_Removed = new List<Entity>();
         private AreaBufferSystem m_AreaBuffer = null!;
         private NameSystem m_NameSystem = null!;
@@ -215,7 +216,7 @@ namespace HoverColors.Systems
                 rows.Insert(start, new Row
                 {
                     Type = layer.Type, Entity = Entity.Null, Name = string.Empty,
-                    Color = globalColor, Global = true, Custom = layer.Global.HasValue
+                    Color = globalColor, Global = true, Custom = layer.Active
                 });
             }
         }
@@ -240,7 +241,8 @@ namespace HoverColors.Systems
             Color32 color = new Color(Mathf.Clamp01(r), Mathf.Clamp01(g), Mathf.Clamp01(b), 1f);
             if (entity == Entity.Null)
             {
-                if (layer.Global.HasValue && layer.Global.Value.Equals(color)) return;
+                if (layer.Global.HasValue && layer.Global.Value.Equals(color) && layer.Overrides.Count == 0) return;
+                layer.Overrides.Clear();
                 layer.Global = color;
             }
             else
@@ -252,13 +254,50 @@ namespace HoverColors.Systems
             layer.Dirty = true;
         }
 
+        // A single explicit player action, not a per-frame operation. Uses its own RNG,
+        // leaving the game's simulation RNG untouched.
+        internal void RandomizeColors(int type)
+        {
+            Layer? layer = GetLayer(type);
+            if (!Available || layer == null) return;
+            Color32[] palette =
+            {
+                new Color32(110, 231, 224, 255), new Color32(255, 183, 109, 255),
+                new Color32(255, 159, 189, 255), new Color32(179, 219, 123, 255),
+                new Color32(170, 194, 255, 255), new Color32(224, 174, 255, 255),
+                new Color32(112, 204, 255, 255), new Color32(255, 223, 120, 255),
+                new Color32(255, 155, 142, 255)
+            };
+            for (int i = palette.Length - 1; i > 0; i--)
+            {
+                int j = m_ColorRandom.Next(i + 1);
+                Color32 swap = palette[i];
+                palette[i] = palette[j];
+                palette[j] = swap;
+            }
+
+            layer.Global = null;
+            layer.Overrides.Clear();
+            int index = 0;
+            using (NativeArray<Entity> entities = layer.Query.ToEntityArray(Allocator.Temp))
+            {
+                foreach (Entity entity in entities)
+                {
+                    if (!IsEditable(entity, layer)) continue;
+                    layer.Overrides[entity] = palette[index++ % palette.Length];
+                }
+            }
+            layer.Dirty = true;
+        }
+
         internal void ResetColor(int type, Entity entity)
         {
             Layer? layer = GetLayer(type);
             if (!Available || layer == null) return;
             if (entity == Entity.Null)
             {
-                if (!layer.Global.HasValue) return;
+                if (!layer.Active) return;
+                layer.Overrides.Clear();
                 layer.Global = null;
             }
             else if (!layer.Overrides.Remove(entity)) return;
