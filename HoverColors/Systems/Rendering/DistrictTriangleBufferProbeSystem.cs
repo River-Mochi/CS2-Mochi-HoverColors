@@ -88,6 +88,7 @@ namespace HoverColors.Systems
         private FieldInfo m_AreaData = null!;
         private FieldInfo m_BufferData = null!;
         private FieldInfo m_Dirty = null!;
+        private FieldInfo m_DataDirty = null!;
         private FieldInfo m_Dependencies = null!;
         private FieldInfo m_Query = null!;
         private Func<object, NativeArray<ProbeTriangle>> m_ReadBuffer = null!;
@@ -109,9 +110,11 @@ namespace HoverColors.Systems
                     ?? throw new InvalidOperationException("Missing area type.");
                 m_BufferData = type.GetField("m_BufferData", fields) ?? throw new InvalidOperationException("Missing buffer data.");
                 m_Dirty = type.GetField("m_BufferDirty", fields) ?? throw new InvalidOperationException("Missing pending buffer flag.");
+                m_DataDirty = type.GetField("m_BufferDataDirty", fields) ?? throw new InvalidOperationException("Missing rebuild request flag.");
                 m_Dependencies = type.GetField("m_DataDependencies", fields) ?? throw new InvalidOperationException("Missing dependencies.");
                 m_Query = type.GetField("m_AreaQuery", fields) ?? throw new InvalidOperationException("Missing area query.");
-                if (m_Dirty.FieldType != typeof(bool) || m_Dependencies.FieldType != typeof(JobHandle) ||
+                if (m_Dirty.FieldType != typeof(bool) || m_DataDirty.FieldType != typeof(bool) ||
+                    m_Dependencies.FieldType != typeof(JobHandle) ||
                     m_Query.FieldType != typeof(EntityQuery) ||
                     !m_BufferData.FieldType.IsGenericType ||
                     m_BufferData.FieldType.GetGenericTypeDefinition() != typeof(NativeList<>))
@@ -195,8 +198,13 @@ namespace HoverColors.Systems
                         Mod.s_Log.Info($"[DistrictTriangles] {type}: no areas.");
                         m_Captured[i] = true;
                     }
-                    else if ((bool)m_Dirty.GetValue(layer)!)
+                    else if (!(bool)m_DataDirty.GetValue(layer)! && (bool)m_Dirty.GetValue(layer)!)
                     {
+                        // m_BufferDataDirty false + m_BufferDirty true means AreaBufferSystem
+                        // consumed our SetAreaTypeDirty this frame and scheduled a fresh rebuild.
+                        // Reading on a frame where the request is still pending would alias a
+                        // buffer from before the request, because AreaRenderSystem only disposes
+                        // it when that area type is actually drawn.
                         // Complete the native producer, but do not clear/replace the game's JobHandle.
                         JobHandle dependencies = (JobHandle)m_Dependencies.GetValue(layer)!;
                         dependencies.Complete();
@@ -204,13 +212,15 @@ namespace HoverColors.Systems
                         if (triangles.IsCreated)
                         {
                             Report(type, query, triangles);
+                            ReportRangeMapping(type, query, triangles);
                             m_Captured[i] = true;
                         }
                     }
 
                     if (!m_Captured[i] && UnityEngine.Time.realtimeSinceStartup >= m_Deadline)
                     {
-                        Mod.s_Log.Info($"[DistrictTriangles] {type}: no pending CPU buffer observed within 5 seconds.");
+                        Mod.s_Log.Info($"[DistrictTriangles] {type}: no freshly rebuilt CPU buffer observed within 5 seconds " +
+                            "(overlay hidden, or the rebuild was skipped).");
                         m_Captured[i] = true;
                     }
                     done &= m_Captured[i];
@@ -279,6 +289,92 @@ namespace HoverColors.Systems
             Mod.s_Log.Info($"[DistrictTriangles] {type}: areas={editableAreas}, ECS={ecsTriangles}, native={triangles.Length}, " +
                 $"editableMatches={editableHits}, excluded={excluded}, ambiguous={ambiguous}, unmatched={unmatched}, highlighted={highlighted}.");
             m_Owners.Clear();
+        }
+
+        // Second, independent test: can a district's triangles be addressed by index alone?
+        //
+        // Vanilla's ResetChunkDataJob walks m_AreaQuery's chunks in order and gives each chunk the
+        // running total of the triangles of every entity before it, skipping whole chunks that
+        // carry Hidden or HiddenInInfoview and skipping entities that are AreaFlags.Slave or
+        // Temp|TempFlags.Hidden. FillMeshDataJob then writes each entity's triangles consecutively
+        // from that offset, in the same entity order. A plain sequential walk with the same skips
+        // should therefore reproduce every index exactly. This verifies that claim position by
+        // position; nothing is written.
+        private void ReportRangeMapping(AreaType type, EntityQuery query, NativeArray<ProbeTriangle> triangles)
+        {
+            EntityTypeHandle entityHandle = GetEntityTypeHandle();
+            int index = 0;
+            int areas = 0, tempAreas = 0, skipped = 0, mismatches = 0, overrun = 0;
+            int firstMismatch = -1;
+            Entity firstMismatchEntity = Entity.Null;
+
+            using (NativeArray<ArchetypeChunk> chunks = query.ToArchetypeChunkArray(Allocator.Temp))
+            {
+                foreach (ArchetypeChunk chunk in chunks)
+                {
+                    NativeArray<Entity> entities = chunk.GetNativeArray(entityHandle);
+                    foreach (Entity entity in entities)
+                    {
+                        if (EntityManager.HasComponent<Hidden>(entity) ||
+                            EntityManager.HasComponent<HiddenInInfoview>(entity) ||
+                            (EntityManager.GetComponentData<Area>(entity).m_Flags & AreaFlags.Slave) != 0)
+                        {
+                            skipped++;
+                            continue;
+                        }
+                        bool temp = EntityManager.HasComponent<Temp>(entity);
+                        if (temp && (EntityManager.GetComponentData<Temp>(entity).m_Flags & TempFlags.Hidden) != 0)
+                        {
+                            skipped++;
+                            continue;
+                        }
+
+                        areas++;
+                        if (temp) tempAreas++;
+
+                        DynamicBuffer<Node> nodes = EntityManager.GetBuffer<Node>(entity, true);
+                        DynamicBuffer<Triangle> source = EntityManager.GetBuffer<Triangle>(entity, true);
+                        foreach (Triangle t in source)
+                        {
+                            if (index >= triangles.Length)
+                            {
+                                overrun++;
+                                index++;
+                                continue;
+                            }
+
+                            var points = AreaUtils.GetTriangle3(nodes, t);
+                            ProbeTriangle actual = triangles[index];
+                            if (!actual.m_APos.Equals((Vector3)points.a) ||
+                                !actual.m_BPos.Equals((Vector3)points.b) ||
+                                !actual.m_CPos.Equals((Vector3)points.c))
+                            {
+                                mismatches++;
+                                if (firstMismatch < 0)
+                                {
+                                    firstMismatch = index;
+                                    firstMismatchEntity = entity;
+                                }
+                            }
+                            index++;
+                        }
+                    }
+                }
+            }
+
+            // Selection highlight lives on the triangle itself, so a non-zero count here means the
+            // service-district selection pass was active while the sample was taken.
+            int highlighted = 0;
+            for (int i = 0; i < triangles.Length; i++)
+            {
+                if (triangles[i].m_Highlight != 0f) highlighted++;
+            }
+
+            bool exact = mismatches == 0 && overrun == 0 && index == triangles.Length;
+            Mod.s_Log.Info($"[DistrictTriangles] {type} range map: {(exact ? "EXACT" : "MISMATCH")} " +
+                $"expected={index}, native={triangles.Length}, areas={areas}, temp={tempAreas}, skipped={skipped}, " +
+                $"mismatches={mismatches}, overrun={overrun}, highlighted={highlighted}" +
+                (firstMismatch >= 0 ? $", firstMismatchIndex={firstMismatch}, firstMismatchEntity={firstMismatchEntity.Index}" : string.Empty) + ".");
         }
     }
 }

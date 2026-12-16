@@ -37,10 +37,20 @@ namespace HoverColors.Systems
             public bool Global;
         }
 
+        // What one label anchor should become. Vanilla is the prefab AreaNameData color that
+        // vanilla already multiplied into every glyph vertex of that label.
+        private struct AnchorTarget
+        {
+            public Color32 Target;
+            public Color32 Vanilla;
+            public bool Recolor;
+        }
+
         private sealed class Layer
         {
             public readonly AreaType Type;
             public EntityQuery Query;
+            public EntityQuery AnchorQuery;
             public readonly Dictionary<Entity, Color32> Overrides = new Dictionary<Entity, Color32>();
             public Color32? Global;
             public bool Dirty;
@@ -49,7 +59,7 @@ namespace HoverColors.Systems
             public readonly List<Color32> Original = new List<Color32>();
             public readonly List<Color32> Colors = new List<Color32>();
             public readonly List<Vector3> Anchors = new List<Vector3>();
-            public readonly Dictionary<Vector3, Color32?> Targets = new Dictionary<Vector3, Color32?>();
+            public readonly Dictionary<Vector3, AnchorTarget> Targets = new Dictionary<Vector3, AnchorTarget>();
 
             public Layer(AreaType type) { Type = type; }
             public bool Active => Global.HasValue || Overrides.Count != 0;
@@ -84,9 +94,10 @@ namespace HoverColors.Systems
         private FieldInfo? m_AreaDataField;
         private FieldInfo? m_PendingField;
         private bool m_CityReady;
+        private bool m_LayoutUnsupported;
         private bool m_Failed;
 
-        internal bool Available => m_CityReady && !m_Failed && m_PendingField != null;
+        internal bool Available => m_CityReady && !m_Failed && !m_LayoutUnsupported && m_PendingField != null;
 
         protected override void OnCreate()
         {
@@ -95,6 +106,8 @@ namespace HoverColors.Systems
             m_NameSystem = World.GetOrCreateSystemManaged<NameSystem>();
             m_Layers[0].Query = CreateQuery<District>();
             m_Layers[1].Query = CreateQuery<OverlayDistrict>();
+            m_Layers[0].AnchorQuery = CreateAnchorQuery<District>();
+            m_Layers[1].AnchorQuery = CreateAnchorQuery<OverlayDistrict>();
 
             // Read-only compatibility check. Vanilla's public GetNameMesh consumes this pending flag.
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -102,7 +115,7 @@ namespace HoverColors.Systems
             m_PendingField = m_AreaDataField?.FieldType.GetElementType()?.GetField("m_HasNameMeshData", flags);
             if (m_PendingField?.FieldType != typeof(bool))
             {
-                m_Failed = true;
+                m_LayoutUnsupported = true;
                 Mod.s_Log.Warn("[DistrictNames] Unsupported vanilla name-buffer layout; name coloring disabled.");
             }
         }
@@ -113,16 +126,33 @@ namespace HoverColors.Systems
                 ComponentType.ReadOnly<Node>(), ComponentType.ReadOnly<Triangle>(),
                 ComponentType.ReadOnly<LabelVertex>(), ComponentType.Exclude<Deleted>());
 
+        // Ambiguity guard only. This mirrors AreaBufferSystem's own m_AreaQuery (no LabelVertex,
+        // no PrefabRef) so an area that currently has no glyphs still claims its label anchor and
+        // a coincident neighbour is still detected.
+        private EntityQuery CreateAnchorQuery<T>() where T : unmanaged, IComponentData =>
+            GetEntityQuery(ComponentType.ReadOnly<Area>(), ComponentType.ReadOnly<T>(),
+                ComponentType.ReadOnly<Geometry>(), ComponentType.ReadOnly<Node>(),
+                ComponentType.ReadOnly<Triangle>(), ComponentType.Exclude<Deleted>());
+
+        // Runs before every transition: new game, load, editor, main menu. Overrides are
+        // session-only and per-city, so they are always dropped here and can never leak into the
+        // next city or into the Editor. A recoverable runtime failure also gets a fresh chance;
+        // only an unsupported vanilla layout stays disabled for the whole session.
         protected override void OnGamePreload(Purpose purpose, GameMode mode)
         {
-            if (purpose != Purpose.NewGame && purpose != Purpose.LoadGame && mode == GameMode.Game) return;
             m_CityReady = false;
+            m_Failed = false;
             foreach (Layer layer in m_Layers) layer.Clear();
         }
 
+        // Only normal gameplay gets the district list; the Editor keeps vanilla label colors.
         protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
         {
             m_CityReady = mode == GameMode.Game;
+            if (!m_CityReady)
+            {
+                foreach (Layer layer in m_Layers) layer.Clear();
+            }
         }
 
         private Layer? GetLayer(int type) =>
@@ -292,15 +322,31 @@ namespace HoverColors.Systems
                         BuildTargets(layer);
                         layer.Colors.Clear();
                         int matched = 0;
+
+                        // Every glyph vertex of one label shares its UV2 anchor and the quads of a
+                        // label are written consecutively inside a submesh, so the dictionary is
+                        // only consulted when the run changes (roughly once per district).
+                        Vector3 runAnchor = default;
+                        AnchorTarget runTarget = default;
+                        bool haveRun = false;
                         for (int i = 0; i < layer.Original.Count; i++)
                         {
+                            Vector3 anchor = layer.Anchors[i];
+                            if (!haveRun || anchor != runAnchor)
+                            {
+                                runAnchor = anchor;
+                                haveRun = true;
+                                if (!layer.Targets.TryGetValue(anchor, out runTarget))
+                                {
+                                    runTarget = default;
+                                }
+                            }
+
                             Color32 color = layer.Original[i];
-                            if (layer.Targets.TryGetValue(layer.Anchors[i], out Color32? target) && target.HasValue)
+                            if (runTarget.Recolor)
                             {
                                 matched++;
-                                color.r = target.Value.r;
-                                color.g = target.Value.g;
-                                color.b = target.Value.b;
+                                color = Retarget(color, runTarget.Vanilla, runTarget.Target);
                             }
                             layer.Colors.Add(color);
                         }
@@ -333,25 +379,70 @@ namespace HoverColors.Systems
         private void BuildTargets(Layer layer)
         {
             layer.Targets.Clear();
-            using (NativeArray<Entity> entities = layer.Query.ToEntityArray(Allocator.Temp))
+
+            // AnchorQuery is vanilla's own area set, so an area with no glyphs still claims its
+            // anchor. Any coincident anchor is treated as ambiguous and left vanilla, which is what
+            // keeps selection highlights and tool previews untouched: a selected district and its
+            // Temp clone share one label position.
+            using (NativeArray<Entity> entities = layer.AnchorQuery.ToEntityArray(Allocator.Temp))
             {
                 foreach (Entity entity in entities)
                 {
-                    // Hidden names have no vertices. Still treat any coincident anchor as ambiguous
-                    // conservatively, including tool previews and non-park overlay areas.
                     float3 center = AreaUtils.CalculateLabelPosition(EntityManager.GetComponentData<Geometry>(entity));
                     Vector3 anchor = new Vector3(center.x, center.y, center.z);
-                    if (layer.Targets.ContainsKey(anchor))
+                    if (layer.Targets.TryGetValue(anchor, out AnchorTarget existing))
                     {
-                        layer.Targets[anchor] = null;
+                        if (existing.Recolor)
+                        {
+                            existing.Recolor = false;
+                            layer.Targets[anchor] = existing;
+                        }
                         continue;
                     }
-                    Color32? target = null;
+
+                    AnchorTarget target = default;
                     if (IsEditable(entity, layer))
-                        target = layer.Overrides.TryGetValue(entity, out Color32 color) ? color : layer.Global;
+                    {
+                        Color32? wanted = layer.Overrides.TryGetValue(entity, out Color32 color) ? color : layer.Global;
+                        if (wanted.HasValue)
+                        {
+                            target.Recolor = true;
+                            target.Target = wanted.Value;
+                            target.Vanilla = VanillaColor(entity);
+                        }
+                    }
                     layer.Targets.Add(anchor, target);
                 }
             }
+        }
+
+        // Vanilla bakes the label color into every glyph vertex as (glyph * areaColor) >> 8, so the
+        // stored color still carries TextMeshPro's own per-vertex modulation (face, outline, tags).
+        // Dividing the old area color back out and multiplying the new one in keeps that modulation
+        // instead of flattening it. Alpha is whatever vanilla wrote, so per-type fades survive.
+        private static Color32 Retarget(Color32 original, Color32 vanilla, Color32 target)
+        {
+            // When a vanilla channel is zero it carried no glyph information at all. Recover the
+            // best glyph estimate from the channels that did, or assume an unmodulated glyph.
+            int glyph = -1;
+            if (vanilla.r != 0) glyph = Math.Max(glyph, (original.r << 8) / vanilla.r);
+            if (vanilla.g != 0) glyph = Math.Max(glyph, (original.g << 8) / vanilla.g);
+            if (vanilla.b != 0) glyph = Math.Max(glyph, (original.b << 8) / vanilla.b);
+            glyph = glyph < 0 ? byte.MaxValue : Math.Min(glyph, byte.MaxValue);
+
+            return new Color32(
+                Channel(original.r, vanilla.r, target.r, glyph),
+                Channel(original.g, vanilla.g, target.g, glyph),
+                Channel(original.b, vanilla.b, target.b, glyph),
+                original.a);
+        }
+
+        private static byte Channel(byte original, byte vanilla, byte target, int glyph)
+        {
+            int value = vanilla != 0
+                ? original * target / vanilla   // == (glyph * target) >> 8
+                : glyph * target >> 8;
+            return (byte)Math.Min(Math.Max(value, 0), byte.MaxValue);
         }
 
         internal void RestoreVanilla()
