@@ -62,14 +62,13 @@ namespace HoverColors.UI
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null) return;
 
-            float legacyAlpha = Mathf.Clamp01(settings.DistrictA);
             float fill = settings.DistrictFillOpacityOverride;
             float edge = settings.DistrictBorderOpacityOverride;
             UpdateIfChanged(m_DistrictBorderWidth, DistrictOutlineWidthSystem.Normalize(settings.DistrictBorderWidthScale));
             UpdateIfChanged(m_DistrictFillOpacity, fill >= 0f ? Mathf.Clamp01(fill) :
-                settings.DistrictColorEnabled ? legacyAlpha : DistrictColorSystem.CapturedDistrictFillColor.a);
+                DistrictColorSystem.CapturedDistrictFillColor.a);
             UpdateIfChanged(m_DistrictBorderOpacity, edge >= 0f ? Mathf.Clamp01(edge) :
-                settings.DistrictColorEnabled ? legacyAlpha : DistrictColorSystem.CapturedDistrictEdgeColor.a);
+                DistrictColorSystem.CapturedDistrictEdgeColor.a);
 
             if (m_DistrictAreaSaveDue > 0f && UnityEngine.Time.unscaledTime >= m_DistrictAreaSaveDue)
                 FlushDistrictAreaSettings();

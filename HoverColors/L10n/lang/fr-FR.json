@@ -67,5 +67,8 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Afficher/masquer le bord de la carte.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Épaisseur : 1 à 200 unités. Réinit. = jeu par défaut.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Tirets/espaces : 0,5 à 2×. Adaptés aux lignes épaisses.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Rétablir les bordures du jeu."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Rétablir les bordures du jeu.",
+  "HoverColors.UI.DistrictNames.ShowPreview": "Afficher les zones de district",
+  "HoverColors.UI.DistrictNames.HidePreview": "Masquer les zones de district",
+  "HoverColors.UI.DistrictNames.EditAreaHover": "Couleur commune · Alpha : contour au survol"
 }

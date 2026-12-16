@@ -517,6 +517,7 @@ namespace HoverColors.UI
             if (settings == null) return;
 
             UnityEngine.Color district = DistrictColorSystem.CapturedDistrictFillColor;
+            district.a = DistrictColorSystem.CapturedDistrictSelectionEdgeColor.a;
             bool changed = settings.DistrictColorEnabled
                 || !SameColor(settings.DistrictR, settings.DistrictG, settings.DistrictB, settings.DistrictA,
                     district.r, district.g, district.b, district.a);

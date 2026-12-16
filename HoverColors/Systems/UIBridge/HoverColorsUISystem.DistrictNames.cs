@@ -113,9 +113,9 @@ namespace HoverColors.UI
             if (!force && now < m_NextDistrictListRefresh) return;
             m_NextDistrictListRefresh = now + 0.5f;
 
-            m_DistrictNames.GetRows(m_NameScratch, m_DistrictAreas);
-            bool parks = m_NameScratch.Exists(row => row.Type == Game.Areas.AreaType.OverlayDistrict) ||
-                (available && Colossal.PSI.Common.PlatformManager.instance.IsDlcOwned(Game.Dlc.Dlc.ParkAdventures));
+            bool parksOwned = available && Colossal.PSI.Common.PlatformManager.instance.IsDlcOwned(Game.Dlc.Dlc.ParkAdventures);
+            m_DistrictNames.GetRows(m_NameScratch, m_DistrictAreas, parksOwned);
+            bool parks = parksOwned || m_NameScratch.Exists(row => !row.Global && row.Type == Game.Areas.AreaType.OverlayDistrict);
             UpdateIfChanged(m_ParkDistrictsAvailable, parks);
             bool changed = m_NameRows.Count != m_NameScratch.Count;
             for (int i = 0; !changed && i < m_NameRows.Count; i++)

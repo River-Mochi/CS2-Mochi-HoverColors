@@ -67,5 +67,8 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "แสดง/ซ่อนขอบแผนที่",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "ความหนาเส้น: 1–200 หน่วย รีเซ็ตเพื่อคืนค่าเกม",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "เส้นประและช่องว่าง: 0.5–2 เท่า ปรับตามเส้นที่หนาขึ้น",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "คืนค่าเส้นขอบแผนที่ของเกม"
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "คืนค่าเส้นขอบแผนที่ของเกม",
+  "HoverColors.UI.DistrictNames.ShowPreview": "แสดงพื้นที่เขต",
+  "HoverColors.UI.DistrictNames.HidePreview": "ซ่อนพื้นที่เขต",
+  "HoverColors.UI.DistrictNames.EditAreaHover": "สีพื้นที่ร่วม · อัลฟา: เส้นขอบเมื่อชี้เมาส์"
 }

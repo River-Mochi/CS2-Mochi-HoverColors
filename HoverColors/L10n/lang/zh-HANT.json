@@ -67,5 +67,8 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "顯示/隱藏地圖外緣。",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "線寬：1–200 遊戲單位。重設還原遊戲預設值。",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "虛線及間隔：0.5–2 倍。寬線條會相應加大間距。",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "還原遊戲預設地圖邊界。"
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "還原遊戲預設地圖邊界。",
+  "HoverColors.UI.DistrictNames.ShowPreview": "顯示區域覆蓋層",
+  "HoverColors.UI.DistrictNames.HidePreview": "隱藏區域覆蓋層",
+  "HoverColors.UI.DistrictNames.EditAreaHover": "共用區域色彩 · 透明度：懸停邊框"
 }

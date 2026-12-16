@@ -106,5 +106,8 @@
   "HoverColors.UI.DistrictNames.AllParkAreas": "All park areas",
   "HoverColors.UI.DistrictNames.Parks": "Park districts",
   "HoverColors.UI.DistrictNames.RandomAllAreas": "Randomize individual area colors",
-  "HoverColors.UI.DistrictNames.ResetAllAreas": "Reset all areas to game colors"
+  "HoverColors.UI.DistrictNames.ResetAllAreas": "Reset all areas to game colors",
+  "HoverColors.UI.DistrictNames.ShowPreview": "Show district overlays",
+  "HoverColors.UI.DistrictNames.HidePreview": "Hide district overlays",
+  "HoverColors.UI.DistrictNames.EditAreaHover": "Shared area color · Alpha: hover outline"
 }

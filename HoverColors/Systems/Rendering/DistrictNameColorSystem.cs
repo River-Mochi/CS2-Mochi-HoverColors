@@ -99,6 +99,9 @@ namespace HoverColors.Systems
         private FieldInfo? m_AreaDataField;
         private FieldInfo? m_PendingField;
         private bool m_CityReady;
+        private EntityQuery m_AreaPrefabQuery;
+        private Entity m_ParkPrefab;
+        private bool m_ParkPrefabChecked;
         private bool m_LayoutUnsupported;
         private bool m_Failed;
 
@@ -109,6 +112,8 @@ namespace HoverColors.Systems
             base.OnCreate();
             m_AreaBuffer = World.GetOrCreateSystemManaged<AreaBufferSystem>();
             m_NameSystem = World.GetOrCreateSystemManaged<NameSystem>();
+            m_AreaPrefabQuery = GetEntityQuery(ComponentType.ReadOnly<AreaGeometryData>(),
+                ComponentType.ReadOnly<Game.Prefabs.AreaColorData>(), ComponentType.ReadOnly<AreaNameData>());
             m_Layers[0].Query = CreateQuery<District>();
             m_Layers[1].Query = CreateQuery<OverlayDistrict>();
             m_Layers[0].AnchorQuery = CreateAnchorQuery<District>();
@@ -146,6 +151,8 @@ namespace HoverColors.Systems
         protected override void OnGamePreload(Purpose purpose, GameMode mode)
         {
             m_CityReady = false;
+            m_ParkPrefab = Entity.Null;
+            m_ParkPrefabChecked = false;
             m_Failed = false;
             foreach (Layer layer in m_Layers) layer.Clear();
         }
@@ -177,6 +184,8 @@ namespace HoverColors.Systems
 
         private Color32 VanillaColor(Entity entity)
         {
+            if (entity == Entity.Null || !EntityManager.Exists(entity)) return AreaNameData.GetDefaults().m_Color;
+            if (EntityManager.HasComponent<AreaNameData>(entity)) return EntityManager.GetComponentData<AreaNameData>(entity).m_Color;
             if (EntityManager.HasComponent<PrefabRef>(entity))
             {
                 Entity prefab = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
@@ -186,7 +195,34 @@ namespace HoverColors.Systems
             return AreaNameData.GetDefaults().m_Color;
         }
 
-        internal void GetRows(List<Row> rows, DistrictAreaColorSystem areas)
+        private Entity DefaultPrefab(AreaType type)
+        {
+            if (type == AreaType.District)
+            {
+                var district = World.GetExistingSystemManaged<DistrictColorSystem>();
+                return district != null && district.TryGetDefaultDistrictPrefab(out Entity prefab) ? prefab : Entity.Null;
+            }
+            if (!m_ParkPrefabChecked)
+            {
+                m_ParkPrefabChecked = true;
+                var prefabs = World.GetExistingSystemManaged<PrefabSystem>();
+                using (NativeArray<Entity> entities = m_AreaPrefabQuery.ToEntityArray(Allocator.Temp))
+                {
+                    foreach (Entity candidate in entities)
+                    {
+                        if (EntityManager.GetComponentData<AreaGeometryData>(candidate).m_Type != AreaType.OverlayDistrict) continue;
+                        if (prefabs != null && prefabs.TryGetPrefab(candidate, out PrefabBase prefab) && prefab is LeisureDistrictPrefab)
+                        {
+                            m_ParkPrefab = candidate;
+                            break;
+                        }
+                    }
+                }
+            }
+            return m_ParkPrefab;
+        }
+
+        internal void GetRows(List<Row> rows, DistrictAreaColorSystem areas, bool parksOwned)
         {
             rows.Clear();
             if (!Available) return;
@@ -210,20 +246,22 @@ namespace HoverColors.Systems
                         });
                     }
                 }
-                if (rows.Count == start) continue;
+                bool empty = rows.Count == start;
+                if (empty && layer.Type == AreaType.OverlayDistrict && !parksOwned) continue;
                 rows.Sort(start, rows.Count - start, Comparer<Row>.Create((a, b) =>
                 {
                     int order = StringComparer.CurrentCultureIgnoreCase.Compare(a.Name, b.Name);
                     return order != 0 ? order : a.Entity.Index.CompareTo(b.Entity.Index);
                 }));
-                Color32 globalColor = layer.Global ?? VanillaColor(rows[start].Entity);
+                Entity representative = empty ? DefaultPrefab(layer.Type) : rows[start].Entity;
+                Color32 globalColor = layer.Global ?? VanillaColor(representative);
                 globalColor.a = 255;
-                var areaDefaults = areas.GetPrefabColors(rows[start].Entity);
+                var areaDefaults = areas.GetPrefabColors(representative);
                 rows.Insert(start, new Row
                 {
                     Type = layer.Type, Entity = Entity.Null, Name = string.Empty,
                     Color = globalColor, Global = true, Custom = layer.Active,
-                    AreaColor = areas.GetColor(rows[start].Entity, true), AreaCustom = areas.HasOverrides((int)layer.Type),
+                    AreaColor = areas.GetGlobalColor(layer.Type, areaDefaults), AreaCustom = areas.HasOverrides((int)layer.Type),
                     DefaultFillOpacity = areaDefaults.m_FillColor.a / 255f,
                     DefaultEdgeOpacity = areaDefaults.m_EdgeColor.a / 255f
                 });

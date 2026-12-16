@@ -67,5 +67,8 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "マップ外周を表示/非表示。",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "線幅：1～200。リセットでゲーム標準に戻す。",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "破線と間隔：0.5～2倍。線幅が広い場合はそれに合わせる。",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "マップ境界線を標準に戻す。"
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "マップ境界線を標準に戻す。",
+  "HoverColors.UI.DistrictNames.ShowPreview": "地区の表示をオン",
+  "HoverColors.UI.DistrictNames.HidePreview": "地区の表示をオフ",
+  "HoverColors.UI.DistrictNames.EditAreaHover": "共通エリア色 · アルファ：ホバー時の境界線"
 }

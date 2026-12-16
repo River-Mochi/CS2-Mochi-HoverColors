@@ -67,5 +67,8 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "맵 외곽선 표시/숨기기.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "선 두께: 1–200. 초기화하면 게임 기본값으로 복원.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "점선/간격: 0.5–2배. 두꺼운 선에 맞춰 조정.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "맵 경계선을 게임 기본으로 복원."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "맵 경계선을 게임 기본으로 복원.",
+  "HoverColors.UI.DistrictNames.ShowPreview": "구역 영역 표시",
+  "HoverColors.UI.DistrictNames.HidePreview": "구역 영역 숨기기",
+  "HoverColors.UI.DistrictNames.EditAreaHover": "공통 영역 색상 · 알파: 마우스 오버 윤곽선"
 }

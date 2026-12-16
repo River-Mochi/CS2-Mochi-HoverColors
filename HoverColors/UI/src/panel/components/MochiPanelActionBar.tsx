@@ -129,6 +129,7 @@ interface MochiPanelActionBarProps {
     districtMenuOpen: boolean;
     onDistrictClose: () => void;
     districtAreasOpen: boolean;
+    onToggleDistrictPreview: () => void;
     panelElementRef: React.RefObject<HTMLDivElement>;
     districtColor: Color;
     districtPickerDirection: PickerDirection;
@@ -176,6 +177,7 @@ export const MochiPanelActionBar = ({
     districtMenuOpen,
     onDistrictClose,
     districtAreasOpen,
+    onToggleDistrictPreview,
     panelElementRef,
     districtColor,
     districtPickerDirection,
@@ -208,7 +210,7 @@ export const MochiPanelActionBar = ({
     const toggleMenu = (menu: AreaMenu) => setOpenMenu(current => current === menu ? null : menu);
     const actionsRef = React.useRef<HTMLDivElement>(null);
     const districtMenuWidthRem = 280;
-    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 400);
+    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true);
     React.useEffect(() => {
         // Drawing requires repeated world clicks: Surface and Extractor settings
         // remain open until explicitly closed. Only brightness dismisses outside.
@@ -396,7 +398,8 @@ export const MochiPanelActionBar = ({
                     <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={districtMenuWidthRem} preferOppositeSide>
                     <DistrictNameControls ColorField={ColorField} focusDisabled={focusDisabled}
                         areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt}
-                        onClose={onDistrictClose} onGlobalAreaChange={handleDistrictColorChange}
+                        onClose={onDistrictClose} previewOpen={districtAreasOpen} onTogglePreview={onToggleDistrictPreview}
+                        onGlobalAreaChange={handleDistrictColorChange}
                         onGlobalAreaReset={handleResetDistrict} />
                     </SideTooltipProvider>
                 </div>

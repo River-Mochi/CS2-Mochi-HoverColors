@@ -67,5 +67,8 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Mostrar/ocultar borda do mapa.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Espessura: 1–200 unidades. Repor = padrão do jogo.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Traços e espaços: 0,5–2×. Adaptam-se a linhas largas.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Repõe os limites originais do mapa."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Repõe os limites originais do mapa.",
+  "HoverColors.UI.DistrictNames.ShowPreview": "Mostrar áreas dos distritos",
+  "HoverColors.UI.DistrictNames.HidePreview": "Ocultar áreas dos distritos",
+  "HoverColors.UI.DistrictNames.EditAreaHover": "Cor comum da área · Alfa: contorno ao passar o rato"
 }

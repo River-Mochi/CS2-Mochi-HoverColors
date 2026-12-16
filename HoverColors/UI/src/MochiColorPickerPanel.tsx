@@ -839,6 +839,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                                 districtMenuOpen={districtMenuOpen}
                                 onDistrictClose={handleCloseDistrictMenu}
                                 districtAreasOpen={areasToolOpen}
+                                onToggleDistrictPreview={areasToolOpen ? closeAreasToolPanel : openAreasToolPanel}
                                 panelElementRef={panelElementRef}
                                 districtColor={districtColor}
                                 districtPickerDirection={districtPickerDirection}

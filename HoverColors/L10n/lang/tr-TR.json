@@ -67,5 +67,8 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Harita kenarını göster/gizle.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Çizgi kalınlığı: 1–200 birim. Sıfırla = oyun varsayılanı.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Kesik/aralık: 0,5–2×. Geniş çizgilere göre ölçeklenir.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Harita sınırlarını varsayılana döndür."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Harita sınırlarını varsayılana döndür.",
+  "HoverColors.UI.DistrictNames.ShowPreview": "Bölge alanlarını göster",
+  "HoverColors.UI.DistrictNames.HidePreview": "Bölge alanlarını gizle",
+  "HoverColors.UI.DistrictNames.EditAreaHover": "Ortak alan rengi · Alfa: üzerine gelince kenar çizgisi"
 }

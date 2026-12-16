@@ -20,6 +20,7 @@ export const useSideFlyout = (
     panelRef: React.RefObject<HTMLDivElement>,
     widthRem: number,
     heightRem: number,
+    stableTop = false,
 ): Placement => {
     const [placement, setPlacement] = React.useState<Placement>({ side: "right" });
 
@@ -49,8 +50,8 @@ export const useSideFlyout = (
                 x = side === "right" ? right : left;
                 // Align the bottoms; when near the top, keep the menu inside the viewport.
                 if (panel.bottom - height >= edge) {
-                    y = Math.min(panel.bottom, window.innerHeight - edge);
-                    transform = "translateY(-100%)";
+                    y = Math.min(panel.bottom, window.innerHeight - edge) - (stableTop ? height : 0);
+                    transform = stableTop ? "none" : "translateY(-100%)";
                 } else {
                     y = edge;
                 }
@@ -66,9 +67,9 @@ export const useSideFlyout = (
                     availableHeight = Math.max(0, below);
                 } else {
                     side = "above";
-                    y = panel.top - gap;
                     availableHeight = Math.max(0, above);
-                    transform = "translateY(-100%)";
+                    y = panel.top - gap - (stableTop ? Math.min(height, availableHeight) : 0);
+                    transform = stableTop ? "none" : "translateY(-100%)";
                 }
             }
             setPlacement({
@@ -85,7 +86,7 @@ export const useSideFlyout = (
         place();
         window.addEventListener("resize", place);
         return () => window.removeEventListener("resize", place);
-    }, [open, actionsRef, panelRef, widthRem, heightRem]);
+    }, [open, actionsRef, panelRef, widthRem, heightRem, stableTop]);
 
     return placement;
 };

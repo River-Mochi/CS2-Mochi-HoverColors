@@ -45,7 +45,7 @@ namespace HoverColors.Systems
         public static Color CapturedDistrictFillColor { get; private set; } = s_FallbackDistrictFill;
         public static Color CapturedDistrictEdgeColor { get; private set; } = s_FallbackDistrictEdge;
         private static Color CapturedDistrictSelectionFillColor { get; set; } = s_FallbackDistrictSelectionFill;
-        private static Color CapturedDistrictSelectionEdgeColor { get; set; } = s_FallbackDistrictSelectionEdge;
+        internal static Color CapturedDistrictSelectionEdgeColor { get; set; } = s_FallbackDistrictSelectionEdge;
         public static bool HasCapturedDistrictDefaults { get; private set; }
 
         private PrefabSystem? m_PrefabSystem;
@@ -96,7 +96,7 @@ namespace HoverColors.Systems
             float r = enabled ? Mathf.Clamp01(settings.DistrictR) : CapturedDistrictFillColor.r;
             float g = enabled ? Mathf.Clamp01(settings.DistrictG) : CapturedDistrictFillColor.g;
             float b = enabled ? Mathf.Clamp01(settings.DistrictB) : CapturedDistrictFillColor.b;
-            float a = enabled ? Mathf.Clamp01(settings.DistrictA) : CapturedDistrictFillColor.a;
+            float a = enabled ? Mathf.Clamp01(settings.DistrictA) : CapturedDistrictSelectionEdgeColor.a;
 
             float fillOpacity = settings.DistrictFillOpacityOverride;
             float borderOpacity = settings.DistrictBorderOpacityOverride;
@@ -115,15 +115,16 @@ namespace HoverColors.Systems
             Color customColor = new(r, g, b, a);
             Color fill = enabled ? customColor : CapturedDistrictFillColor;
             Color edge = enabled ? customColor : CapturedDistrictEdgeColor;
-            if (fillOpacity >= 0f) fill.a = Mathf.Clamp01(fillOpacity);
-            if (borderOpacity >= 0f) edge.a = Mathf.Clamp01(borderOpacity);
+            fill.a = fillOpacity >= 0f ? Mathf.Clamp01(fillOpacity) : CapturedDistrictFillColor.a;
+            edge.a = borderOpacity >= 0f ? Mathf.Clamp01(borderOpacity) : CapturedDistrictEdgeColor.a;
 
             // AreaBorderRenderSystem draws a second native selection/hover stroke.
-            // Keep its vanilla RGB when no shared override, but obey explicit opacity.
+            // Shared picker alpha controls the native hover/selection edge, independently
+            // of the normal fill and outline steppers.
             Color selectionFill = enabled ? customColor : CapturedDistrictSelectionFillColor;
             Color selectionEdge = enabled ? customColor : CapturedDistrictSelectionEdgeColor;
-            if (fillOpacity >= 0f) selectionFill.a = Mathf.Clamp01(fillOpacity);
-            if (borderOpacity >= 0f) selectionEdge.a = Mathf.Clamp01(borderOpacity);
+            selectionFill.a = fillOpacity >= 0f ? Mathf.Clamp01(fillOpacity) : CapturedDistrictSelectionFillColor.a;
+            selectionEdge.a = enabled ? a : CapturedDistrictSelectionEdgeColor.a;
             ApplyDistrictColors(fill, edge, selectionFill, selectionEdge);
             MarkDistrictAreasUpdated();
 
@@ -191,7 +192,7 @@ namespace HoverColors.Systems
             settings.DistrictR = CapturedDistrictFillColor.r;
             settings.DistrictG = CapturedDistrictFillColor.g;
             settings.DistrictB = CapturedDistrictFillColor.b;
-            settings.DistrictA = CapturedDistrictFillColor.a;
+            settings.DistrictA = CapturedDistrictSelectionEdgeColor.a;
             m_SeededSettingsFromCapture = true;
         }
 

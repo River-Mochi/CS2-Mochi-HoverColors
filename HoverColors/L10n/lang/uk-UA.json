@@ -67,5 +67,8 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Показати або приховати зовнішню межу карти.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Товщина межі: 1–200 ігрових одиниць. Скидання повертає початкову товщину.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Інтервал штрихів: 0,5–2×. Для широких ліній залежить від товщини.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Повернути межам карти ігрові налаштування."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Повернути межам карти ігрові налаштування.",
+  "HoverColors.UI.DistrictNames.ShowPreview": "Показати зони районів",
+  "HoverColors.UI.DistrictNames.HidePreview": "Приховати зони районів",
+  "HoverColors.UI.DistrictNames.EditAreaHover": "Спільний колір зони · Альфа: контур при наведенні"
 }

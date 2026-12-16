@@ -191,8 +191,22 @@ namespace HoverColors.Systems
             return GetPrefabColors(entity).m_FillColor;
         }
 
+        internal Color GetGlobalColor(AreaType type, Game.Prefabs.AreaColorData defaults)
+        {
+            if (type == AreaType.OverlayDistrict) return m_ParkColor ?? (Color)defaults.m_FillColor;
+            var settings = Mod.Settings;
+            if (settings != null && settings.DistrictColorEnabled)
+                return new Color(settings.DistrictR, settings.DistrictG, settings.DistrictB, settings.DistrictA);
+            Color result = DistrictColorSystem.CapturedDistrictFillColor;
+            result.a = DistrictColorSystem.CapturedDistrictSelectionEdgeColor.a;
+            return result;
+        }
+
         internal Game.Prefabs.AreaColorData GetPrefabColors(Entity entity)
         {
+            if (entity == Entity.Null || !EntityManager.Exists(entity)) return Game.Prefabs.AreaColorData.GetDefaults();
+            if (EntityManager.HasComponent<Game.Prefabs.AreaColorData>(entity))
+                return EntityManager.GetComponentData<Game.Prefabs.AreaColorData>(entity);
             if (EntityManager.HasComponent<Game.Prefabs.PrefabRef>(entity))
             {
                 Entity prefab = EntityManager.GetComponentData<Game.Prefabs.PrefabRef>(entity).m_Prefab;

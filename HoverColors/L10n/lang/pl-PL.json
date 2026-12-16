@@ -67,5 +67,8 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Pokaż/ukryj krawędź mapy.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Grubość: 1–200 jednostek. Reset = wartość gry.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Kreski i odstępy: 0,5–2×. Skala rośnie przy grubszych liniach.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Przywróć domyślne granice mapy."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Przywróć domyślne granice mapy.",
+  "HoverColors.UI.DistrictNames.ShowPreview": "Pokaż obszary dzielnic",
+  "HoverColors.UI.DistrictNames.HidePreview": "Ukryj obszary dzielnic",
+  "HoverColors.UI.DistrictNames.EditAreaHover": "Wspólny kolor obszaru · Alfa: obrys po najechaniu"
 }

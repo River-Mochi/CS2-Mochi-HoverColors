@@ -67,5 +67,8 @@
   "HoverColors.UI.Tooltip.MapBoundaryMapVisible": "Kartenrand ein-/ausblenden.",
   "HoverColors.UI.Tooltip.MapBoundaryWidth": "Linienbreite: 1–200 Einheiten. Reset = Spielstandard.",
   "HoverColors.UI.Tooltip.MapBoundaryDashes": "Striche/Abstände: 0,5–2×. Passt sich breiten Linien an.",
-  "HoverColors.UI.Tooltip.MapBoundaryReset": "Kartengrenzen auf Spielstandard zurücksetzen."
+  "HoverColors.UI.Tooltip.MapBoundaryReset": "Kartengrenzen auf Spielstandard zurücksetzen.",
+  "HoverColors.UI.DistrictNames.ShowPreview": "Bezirksflächen anzeigen",
+  "HoverColors.UI.DistrictNames.HidePreview": "Bezirksflächen ausblenden",
+  "HoverColors.UI.DistrictNames.EditAreaHover": "Gemeinsame Flächenfarbe · Alpha: Hover-Umriss"
 }

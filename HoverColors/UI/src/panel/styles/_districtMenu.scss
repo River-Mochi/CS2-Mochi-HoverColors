@@ -193,15 +193,16 @@
 
 .districtCount {
     display: block;
-    margin-left: 6rem;
-    min-width: 23rem;
+    margin-left: 3rem;
+    min-width: 14rem;
+    flex-shrink: 0;
     padding-top: 2rem;
     padding-bottom: 2rem;
-    padding-left: 5rem;
-    padding-right: 5rem;
+    padding-left: 3rem;
+    padding-right: 3rem;
     box-sizing: border-box;
     text-align: center;
-    font-size: 12rem;
+    font-size: 10rem;
     font-weight: 700;
     background-color: rgba(75, 139, 165, 0.36);
     border-top-left-radius: 8rem;
@@ -417,10 +418,11 @@
 }
 
 .districtStepValue {
-    // Explicit width prevents Cohtml from laying the percent glyph on a new line.
+    // One text node, centered between the two fixed buttons.
     display: block;
-    width: 38rem;
-    flex-grow: 0;
+    min-width: 0;
+    flex-basis: 0;
+    flex-grow: 1;
     flex-shrink: 0;
     height: 23rem;
     line-height: 23rem;
@@ -484,8 +486,10 @@
 
 .districtTabs {
     display: flex;
-    margin-bottom: 4rem;
-    height: 24rem;
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    height: 26rem;
 }
 
 .districtTab,
@@ -493,6 +497,14 @@
     flex-grow: 1;
     flex-basis: 0;
     flex-shrink: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 3rem;
+    padding-right: 3rem;
+    padding-top: 0;
+    padding-bottom: 0;
     font-size: 11rem;
     color: rgba(240, 249, 255, 0.86);
     background-color: rgba(53, 78, 94, 0.24);
@@ -511,4 +523,11 @@
 .districtTabActive {
     border-bottom-color: #54d7ff;
     background-color: rgba(81, 138, 167, 0.35);
+}
+
+.districtTabLabel {
+    min-width: 0;
+    overflow-x: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
