@@ -79,6 +79,7 @@ interface MochiPanelActionBarProps {
     surfaceToolAreasSuppressed: boolean;
     specializedIndustryAreasSuppressed: boolean;
     districtMenuOpen: boolean;
+    onDistrictClose: () => void;
     districtAreasOpen: boolean;
     panelElementRef: React.RefObject<HTMLDivElement>;
     districtColor: Color;
@@ -125,6 +126,7 @@ export const MochiPanelActionBar = ({
     surfaceToolAreasSuppressed,
     specializedIndustryAreasSuppressed,
     districtMenuOpen,
+    onDistrictClose,
     districtAreasOpen,
     panelElementRef,
     districtColor,
@@ -359,7 +361,7 @@ export const MochiPanelActionBar = ({
                 <div ref={districtMenuRef} className={styles.districtMenu} style={districtFlyout.style}>
                     <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={districtMenuWidthRem} preferOppositeSide>
                     <DistrictNameControls ColorField={ColorField} focusDisabled={focusDisabled}
-                        areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt} areaControls={
+                        areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt} onClose={onDistrictClose} areaControls={
                     <div className={styles.districtMenuRow}>
                         <SideTooltip tooltip={tt(text.districtEditArea)} side="right">
                         <div

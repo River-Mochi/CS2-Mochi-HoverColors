@@ -238,7 +238,9 @@ namespace HoverColors.Systems
             Layer? layer = GetLayer(type);
             if (!Available || layer == null || float.IsNaN(r) || float.IsNaN(g) || float.IsNaN(b) ||
                 float.IsInfinity(r) || float.IsInfinity(g) || float.IsInfinity(b)) return;
-            Color32 color = new Color(Mathf.Clamp01(r), Mathf.Clamp01(g), Mathf.Clamp01(b), 1f);
+            // Color pickers and palettes supply display (sRGB) colors. The native
+            // glyph mesh is rendered in linear space, so store the linear equivalent.
+            Color32 color = new Color(Mathf.Clamp01(r), Mathf.Clamp01(g), Mathf.Clamp01(b), 1f).linear;
             if (entity == Entity.Null)
             {
                 if (layer.Global.HasValue && layer.Global.Value.Equals(color) && layer.Overrides.Count == 0) return;
@@ -284,7 +286,7 @@ namespace HoverColors.Systems
                 foreach (Entity entity in entities)
                 {
                     if (!IsEditable(entity, layer)) continue;
-                    layer.Overrides[entity] = palette[index++ % palette.Length];
+                    layer.Overrides[entity] = ((Color)palette[index++ % palette.Length]).linear;
                 }
             }
             layer.Dirty = true;

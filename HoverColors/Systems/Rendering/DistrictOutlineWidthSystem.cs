@@ -30,7 +30,7 @@ namespace HoverColors.Systems
         private bool m_Failed;
 
         internal static float Normalize(float value) =>
-            float.IsNaN(value) || float.IsInfinity(value) || value <= 0f ? 1f : Mathf.Clamp(value, 0.5f, 3f);
+            float.IsNaN(value) || float.IsInfinity(value) || value <= 0f ? 1f : Mathf.Clamp(value, 0.3f, 3f);
 
         protected override void OnCreate()
         {

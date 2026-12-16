@@ -99,7 +99,9 @@ namespace HoverColors.UI
                 writer.PropertyName("entity"); writer.Write(row.Entity);
                 writer.PropertyName("type"); writer.Write((int)row.Type);
                 writer.PropertyName("name"); writer.Write(row.Name);
-                writer.PropertyName("color"); writer.Write((Color)row.Color);
+                // Native label RGB is used in the linear render path; the panel
+                // displays sRGB. Keep the picker and preview in display space.
+                writer.PropertyName("color"); writer.Write(((Color)row.Color).gamma);
                 writer.PropertyName("custom"); writer.Write(row.Custom);
                 writer.PropertyName("global"); writer.Write(row.Global);
                 writer.TypeEnd();

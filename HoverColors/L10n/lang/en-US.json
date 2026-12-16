@@ -91,5 +91,6 @@
   "HoverColors.UI.DistrictNames.SortAZ": "Sort A–Z",
   "HoverColors.UI.DistrictNames.SortZA": "Sort Z–A",
   "HoverColors.UI.DistrictNames.RandomAllNames": "Randomize individual name colors",
-  "HoverColors.UI.DistrictNames.ResetAllNames": "Reset all name colors"
+  "HoverColors.UI.DistrictNames.ResetAllNames": "Reset all name colors",
+  "HoverColors.UI.DistrictNames.Close": "Close district panel"
 }

@@ -166,6 +166,8 @@
 
 .districtNameList {
     margin-top: 5rem;
+    // Use some of the outer gutter for the vanilla scrollbar, not the row buttons.
+    margin-right: -4rem;
     padding-top: 4rem;
     border-top-width: 1rem;
     border-top-style: solid;
@@ -182,10 +184,31 @@
 }
 
 .districtHeaderTitle {
+    display: flex;
+    align-items: center;
     flex-grow: 1;
     font-size: 12rem;
     font-weight: 650;
     color: rgba(240, 249, 255, 0.92);
+}
+
+.districtCount {
+    display: block;
+    margin-left: 6rem;
+    min-width: 23rem;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    padding-left: 5rem;
+    padding-right: 5rem;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: 12rem;
+    font-weight: 700;
+    background-color: rgba(75, 139, 165, 0.36);
+    border-top-left-radius: 8rem;
+    border-top-right-radius: 8rem;
+    border-bottom-left-radius: 8rem;
+    border-bottom-right-radius: 8rem;
 }
 
 .districtNameScroll {
@@ -205,6 +228,10 @@
     min-height: 26rem;
     background-color: rgba(53, 78, 94, 0.15);
     margin-bottom: 2rem;
+}
+
+.districtNameScroll .districtNameRow {
+    margin-right: 4rem;
 }
 
 .districtNamePicker {
@@ -343,6 +370,7 @@
 }
 
 .districtStepControl {
+    position: relative;
     height: 23rem;
     display: flex;
     align-items: center;
@@ -370,7 +398,8 @@
     padding-right: 0;
     padding-bottom: 0;
     padding-left: 0;
-    font-size: 14rem;
+    font-size: 17rem;
+    font-weight: 700;
     color: rgba(248, 253, 255, 0.93);
     cursor: pointer;
     &:hover {
@@ -386,8 +415,17 @@
 }
 
 .districtStepValue {
-    flex-grow: 1;
+    // Center the value between symmetric, fixed-width buttons. Cohtml did
+    // not consistently expand the inline flex value to the available width.
+    position: absolute;
+    display: block;
+    top: 0;
+    bottom: 0;
+    left: 19rem;
+    right: 19rem;
+    line-height: 23rem;
     text-align: center;
+    pointer-events: none;
     font-size: 11rem;
     color: rgba(248, 253, 255, 0.93);
     white-space: nowrap;

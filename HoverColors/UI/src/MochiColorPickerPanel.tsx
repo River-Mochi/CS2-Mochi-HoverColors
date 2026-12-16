@@ -438,55 +438,27 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
         };
     }, [districtPickerOpen, mapBoundaryPickerOpen, fillPickerOpen, guidelineDashedPickerOpen, angleArcPickerOpen, guidelineLinesPickerOpen, guidelinePreviewPickerOpen, outlinePickerOpen, ownerPickerOpen]);
 
-    React.useEffect(() => {
-        if (!districtMenuOpen || typeof document === "undefined") {
-            return;
-        }
-
-        const onMouseDown = (event: MouseEvent) => {
-            const target = event.target as Element | null;
-            if (
-                target == null
-                || districtPickerRef.current?.contains(target)
-                || districtMenuRef.current?.contains(target)
-                || target.closest(".color-picker-container_Sj5")
-            ) {
-                return;
-            }
-
-            setDistrictMenuOpen(false);
-        };
-
-        document.addEventListener("mousedown", onMouseDown);
-        return () => document.removeEventListener("mousedown", onMouseDown);
-    }, [districtMenuOpen]);
-
     const handleResetDistrict = React.useCallback(() => {
         trigger(CHANNEL, "ResetDistrictToVanilla");
         setDistrictPickerOpen(false);
     }, []);
 
-    // If vanilla closes Areas (X, Esc, or another toolbar menu), close HC's
-    // District flyout as well. Do not close while the initial selection is pending.
-    const areasWereOpen = React.useRef(false);
-    React.useEffect(() => {
-        if (areasWereOpen.current && !areasToolOpen) {
-            setDistrictMenuOpen(false);
-            setDistrictPickerOpen(false);
-        }
-        areasWereOpen.current = areasToolOpen;
-    }, [areasToolOpen]);
+    // A real editing panel: world clicks and changes to the active vanilla tool
+    // must not dismiss it. Explicit close only, and clear Areas only if it is still selected.
+    const handleCloseDistrictMenu = React.useCallback(() => {
+        closeAreasToolPanel();
+        setDistrictMenuOpen(false);
+        setDistrictPickerOpen(false);
+    }, [closeAreasToolPanel]);
 
     const handleOpenDistrictMenu = React.useCallback(() => {
-        if (districtMenuOpen || areasToolOpen) {
-            closeAreasToolPanel();
-            setDistrictMenuOpen(false);
-            setDistrictPickerOpen(false);
+        if (districtMenuOpen) {
+            handleCloseDistrictMenu();
         } else {
             openAreasToolPanel();
             setDistrictMenuOpen(true);
         }
-    }, [districtMenuOpen, areasToolOpen, openAreasToolPanel, closeAreasToolPanel]);
+    }, [districtMenuOpen, openAreasToolPanel, handleCloseDistrictMenu]);
 
     const {
         districtHoldProgress,
@@ -865,6 +837,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                                 surfaceToolAreasSuppressed={surfaceToolAreasSuppressed}
                                 specializedIndustryAreasSuppressed={specializedIndustryAreasSuppressed}
                                 districtMenuOpen={districtMenuOpen}
+                                onDistrictClose={handleCloseDistrictMenu}
                                 districtAreasOpen={areasToolOpen}
                                 panelElementRef={panelElementRef}
                                 districtColor={districtColor}

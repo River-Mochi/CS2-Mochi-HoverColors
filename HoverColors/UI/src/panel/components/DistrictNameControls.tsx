@@ -47,6 +47,7 @@ interface Props {
 
 interface ControlsProps extends Props {
     areaControls: React.ReactNode;
+    onClose: () => void;
 }
 
 const palette = [0x6ee7e0, 0xffb76d, 0xff9fbd, 0xb3db7b, 0xaac2ff, 0xe0aeff, 0x70ccff, 0xffdf78, 0xff9b8e];
@@ -61,7 +62,7 @@ export const randomDistrictColor = (current: Color): Color => {
 };
 
 export const DistrictIconAction = ({ label, icon, onClick, inactive = false, compact = false, tt }: {
-    label: string; icon: "reset" | "marker" | "random"; onClick: () => void; inactive?: boolean; compact?: boolean; tt: TooltipFn;
+    label: string; icon: "reset" | "marker" | "random" | "close"; onClick: () => void; inactive?: boolean; compact?: boolean; tt: TooltipFn;
 }) => (
     <SideTooltip tooltip={tt(label)} side="right">
         <button type="button" aria-label={label} aria-disabled={inactive}
@@ -73,7 +74,7 @@ export const DistrictIconAction = ({ label, icon, onClick, inactive = false, com
                         if (event.currentTarget.getAttribute("src") !== markerFallbackIcon)
                             event.currentTarget.src = markerFallbackIcon;
                     }} />
-            ) : <img src={icon === "reset" ? resetIcon : randomIcon} alt="" />}
+            ) : <img src={icon === "close" ? "Media/Glyphs/Close.svg" : icon === "reset" ? resetIcon : randomIcon} alt="" />}
         </button>
     </SideTooltip>
 );
@@ -156,11 +157,17 @@ export const DistrictNameControls = (props: ControlsProps) => {
 
     const stepper = (label: string, tip: string, binding: number, kind: string, width = false) => {
         const value = Math.round(binding * 100);
-        const min = width ? 50 : 0;
+        const min = width ? 30 : 0;
+        const stepSize = width ? 10 : 5;
         const max = width ? 300 : 100;
-        const step = (delta: number) => trigger(CHANNEL, "SetDistrict" + kind, Math.min(max, Math.max(min, value + delta)) / 100);
+        const step = (delta: number) => {
+            // A vanilla reset can produce a non-grid value (e.g. 99%). Preserve it
+            // until a click, then step to the next clean 5% / 10% increment.
+            const next = delta < 0 ? (Math.ceil(value / stepSize) - 1) * stepSize : (Math.floor(value / stepSize) + 1) * stepSize;
+            trigger(CHANNEL, "SetDistrict" + kind, Math.min(max, Math.max(min, next)) / 100);
+        };
         const stepButton = (delta: number, inactive: boolean) => (
-            <button type="button" aria-label={label + (delta < 0 ? " −10%" : " +10%")} aria-disabled={inactive}
+            <button type="button" aria-label={label + (delta < 0 ? " -" : " +") + stepSize + "%"} aria-disabled={inactive}
                 className={`${styles.districtStepButton} ${inactive ? styles.districtIconInactive : ""}`}
                 onClick={inactive ? undefined : () => step(delta)}>{delta < 0 ? "-" : "+"}</button>
         );
@@ -175,9 +182,9 @@ export const DistrictNameControls = (props: ControlsProps) => {
                         onClick={() => trigger(CHANNEL, "ResetDistrict" + kind)} />
                 </div>
                 <div className={styles.districtStepControl}>
-                    {stepButton(-10, value <= min)}
+                    {stepButton(-stepSize, value <= min)}
                     <span className={styles.districtStepValue}>{value}%</span>
-                    {stepButton(10, value >= max)}
+                    {stepButton(stepSize, value >= max)}
                 </div>
             </div>
         );
@@ -190,7 +197,10 @@ export const DistrictNameControls = (props: ControlsProps) => {
         <>
             <div className={styles.districtHeader}>
                 <SideTooltip tooltip={props.tt(l("HoverColors.UI.DistrictNames.SessionOnly"))} side="right">
-                    <span className={styles.districtHeaderTitle}>{l("HoverColors.UI.DistrictNames.Title")} ({individualRows.length})</span>
+                    <div className={styles.districtHeaderTitle}>
+                        <span>{l("HoverColors.UI.DistrictNames.Title")}</span>
+                        <span className={styles.districtCount}>{individualRows.length}</span>
+                    </div>
                 </SideTooltip>
                 <SideTooltip tooltip={props.tt(sortTip)} side="right">
                     <button type="button" className={styles.districtIconAction} aria-label={sortTip}
@@ -198,6 +208,8 @@ export const DistrictNameControls = (props: ControlsProps) => {
                         <img src={descending ? sortZAIcon : sortAZIcon} alt="" />
                     </button>
                 </SideTooltip>
+                <DistrictIconAction tt={props.tt} icon="close" label={l("HoverColors.UI.DistrictNames.Close")}
+                    onClick={props.onClose} />
             </div>
             {globalRows.map(row)}
             {props.areaControls}
