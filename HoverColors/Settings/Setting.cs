@@ -18,8 +18,8 @@ namespace HoverColors
     using Game.Modding;     // IMod
     using Game.Settings;    // ModSetting, attributes
     using Game.UI;          // Unit.kPercentage
-    using HoverColors.Systems;
-    using Unity.Entities;
+    // using HoverColors.Systems;
+   // using Unity.Entities;
 
     [FileLocation("ModsSettings/HoverColors/HoverColors")]
     [SettingsUITabOrder(Actions, KeyBindings, About)]

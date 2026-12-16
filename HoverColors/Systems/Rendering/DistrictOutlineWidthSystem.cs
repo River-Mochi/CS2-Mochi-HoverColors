@@ -38,7 +38,7 @@ namespace HoverColors.Systems
         }
 
         private readonly AreaType[] m_Types = { AreaType.District, AreaType.OverlayDistrict };
-        private readonly MaterialState[] m_States = { new MaterialState(), new MaterialState() };
+        private readonly MaterialState[] m_States = { new(), new MaterialState() };
         private bool m_InCity;
         private bool m_Failed;
 
@@ -93,7 +93,7 @@ namespace HoverColors.Systems
                     if (state.Material == null || !current.Equals(state.LastWritten))
                         state.Original = current;
 
-                    Vector4 target = new Vector4(state.Original.x * scale, state.Original.y * scale, state.Original.z, state.Original.w);
+                    Vector4 target = new(state.Original.x * scale, state.Original.y * scale, state.Original.z, state.Original.w);
                     if (!current.Equals(target)) material.SetVector(s_AreaParameters, target);
                     state.Material = material;
                     state.LastWritten = target;

@@ -106,10 +106,10 @@ namespace HoverColors.Systems
             text.AppendLine($"Camera={Camera.main?.name}; mask={Camera.main?.cullingMask}; groups={groups.GetGroupCount()}; managedSlots={managed.BatchCount}");
             text.AppendLine("GPU entries below describe metadata and source inputs, not a readback of GPU memory. Instance ownership is sampled (three per group).");
 
-            HashSet<int> materialIds = new HashSet<int>();
-            HashSet<int> targetMaterialIds = new HashSet<int>();
-            HashSet<string> targetSurfaceIds = new HashSet<string>();
-            Dictionary<int, string> propertyNames = new Dictionary<int, string>();
+            HashSet<int> materialIds = new();
+            HashSet<int> targetMaterialIds = new();
+            HashSet<string> targetSurfaceIds = new();
+            Dictionary<int, string> propertyNames = new();
             int count = 0;
             int groupCount = 0;
             for (int group = 0; group < groups.GetGroupCount(); ++group)
@@ -200,7 +200,7 @@ namespace HoverColors.Systems
             }
             text.AppendLine($"Candidate batches={Math.Min(count, kMaxBatches)}; candidateGroups={Math.Min(groupCount, kMaxBatches)}; capReached={count >= kMaxBatches || groupCount > kMaxBatches}; material dump cap={kMaxMaterials}; property cap={kMaxProperties}");
             // Scan all layers to detect sharing with objects outside the candidate set.
-            Dictionary<string, int> sharing = new Dictionary<string, int>();
+            Dictionary<string, int> sharing = new();
             for (int group = 0; group < groups.GetGroupCount(); ++group)
             {
                 if (!groups.IsValidGroup(group)) continue;

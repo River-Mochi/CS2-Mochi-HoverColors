@@ -23,8 +23,8 @@ namespace HoverColors.UI
         private ValueBinding<bool> m_DistrictNamesAvailable = null!;
         private ValueBinding<bool> m_ParkDistrictsAvailable = null!;
         private ValueBinding<bool> m_IndividualDistrictAreasAvailable = null!;
-        private readonly List<DistrictNameColorSystem.Row> m_NameRows = new List<DistrictNameColorSystem.Row>();
-        private readonly List<DistrictNameColorSystem.Row> m_NameScratch = new List<DistrictNameColorSystem.Row>();
+        private readonly List<DistrictNameColorSystem.Row> m_NameRows = new();
+        private readonly List<DistrictNameColorSystem.Row> m_NameScratch = new();
         private float m_NextDistrictListRefresh;
         private ValueBinding<bool> m_DistrictFillOverrideActive = null!;
         private ValueBinding<bool> m_DistrictEdgeOverrideActive = null!;

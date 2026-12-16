@@ -16,7 +16,7 @@ namespace HoverColors.Systems
     using Colossal.Serialization.Entities;
     using Game;
     using Game.Areas;
-    using Game.Common;
+    // using Game.Common;
     using Game.Rendering;
     using Game.Tools;
     using Unity.Collections;
@@ -261,7 +261,7 @@ namespace HoverColors.Systems
                     foreach (Triangle t in source)
                     {
                         Triangle3 points = AreaUtils.GetTriangle3(nodes, t);
-                        TriangleKey key = new TriangleKey(points.a, points.b, points.c);
+                        TriangleKey key = new(points.a, points.b, points.c);
                         ecsTriangles++;
                         if (m_Owners.TryGetValue(key, out Owner previous))
                         {
@@ -281,7 +281,7 @@ namespace HoverColors.Systems
             {
                 ProbeTriangle triangle = triangles[i];
                 if (triangle.m_Highlight != 0f) highlighted++;
-                TriangleKey key = new TriangleKey(triangle.m_APos, triangle.m_BPos, triangle.m_CPos);
+                TriangleKey key = new(triangle.m_APos, triangle.m_BPos, triangle.m_CPos);
                 if (!m_Owners.TryGetValue(key, out Owner owner)) unmatched++;
                 else if (owner.Ambiguous) ambiguous++;
                 else if (!owner.Editable) excluded++;

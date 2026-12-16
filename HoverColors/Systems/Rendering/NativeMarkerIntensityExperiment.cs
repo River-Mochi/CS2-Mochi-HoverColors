@@ -52,7 +52,7 @@ namespace HoverColors.Systems
         private int m_Stage = -1;
         private int m_LastStageSample;
         private int m_ReadyAttempts;
-        private readonly HashSet<int> m_SampledTextures = new HashSet<int>();
+        private readonly HashSet<int> m_SampledTextures = new();
         private static readonly FieldInfo? s_BufferField = typeof(ManagedBatches<OptionalProperties>).GetField("m_GpuBuffer", BindingFlags.Instance | BindingFlags.NonPublic);
         private bool m_Finished;
 
@@ -210,7 +210,7 @@ namespace HoverColors.Systems
             NativeBatchInstances<CullingData, GroupData, BatchData, InstanceData> instances = m_Manager.GetNativeBatchInstances(true, out JobHandle instanceDependency);
             groupDependency.Complete();
             instanceDependency.Complete();
-            HashSet<string> sampled = new HashSet<string>();
+            HashSet<string> sampled = new();
             int markerGroups = 0, activeInstances = 0, missingColor = 0, unmatchedInstances = 0, targetBatches = 0;
             int colorId = Shader.PropertyToID("_BaseColor");
             for (int group = 0; group < groups.GetGroupCount() && sampled.Count < 3; ++group)

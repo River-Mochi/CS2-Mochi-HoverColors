@@ -25,10 +25,10 @@ namespace HoverColors.Systems
 
         private readonly BatchManagerSystem m_Manager;
         private readonly int m_ColorId = Shader.PropertyToID("_BaseColor");
-        private readonly HashSet<CustomBatch> m_Touched = new HashSet<CustomBatch>();
-        private readonly HashSet<CustomBatch> m_CurrentTargets = new HashSet<CustomBatch>();
-        private readonly HashSet<int> m_ChangedGroups = new HashSet<int>();
-        private readonly Dictionary<string, Color> m_Colors = new Dictionary<string, Color>();
+        private readonly HashSet<CustomBatch> m_Touched = new();
+        private readonly HashSet<CustomBatch> m_CurrentTargets = new();
+        private readonly HashSet<int> m_ChangedGroups = new();
+        private readonly Dictionary<string, Color> m_Colors = new();
 
         internal NativeMarkerBatchDefaults(BatchManagerSystem manager)
         {
@@ -77,7 +77,7 @@ namespace HoverColors.Systems
                     {
                         // SetDefaults converts serialized colors to linear in a linear project.
                         // Scale in GPU color space, then encode back for that conversion.
-                        // Do not clamp HDR components: that would change channel ratios.
+                        // Do not clamp HDR components: it would change channel ratios.
                         bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
                         Color gpuColor = linear ? previous.linear : previous;
                         gpuColor.r *= rgbMultiplier;

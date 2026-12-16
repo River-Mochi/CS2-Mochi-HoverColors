@@ -54,15 +54,15 @@ namespace HoverColors.Systems
         private FieldInfo m_Dependencies = null!;
         private FieldInfo m_Query = null!;
         private Func<object, NativeArray<NativeTriangle>> m_ReadBuffer = null!;
-        private readonly Dictionary<Entity, Color> m_Colors = new Dictionary<Entity, Color>();
-        private readonly System.Random m_Random = new System.Random();
-        private readonly List<Entity> m_Removed = new List<Entity>();
-        private readonly List<Range> m_Ranges = new List<Range>();
+        private readonly Dictionary<Entity, Color> m_Colors = new();
+        private readonly System.Random m_Random = new();
+        private readonly List<Entity> m_Removed = new();
+        private readonly List<Range> m_Ranges = new();
         private readonly AreaType[] m_Types = { AreaType.District, AreaType.OverlayDistrict };
         private Game.Tools.ToolSystem m_ToolSystem = null!;
         private RenderingSystem m_RenderingSystem = null!;
         private EntityQuery m_SelectionQuery;
-        private readonly HashSet<Entity> m_Selected = new HashSet<Entity>();
+        private readonly HashSet<Entity> m_Selected = new();
         private Color? m_ParkColor;
         private bool m_Ready;
         private bool m_Failed;
@@ -258,10 +258,10 @@ namespace HoverColors.Systems
             EntityQuery query = (EntityQuery)m_Query.GetValue(layer)!;
             Color32[] palette =
             {
-                new Color32(110, 231, 224, 255), new Color32(255, 183, 109, 255),
-                new Color32(255, 159, 189, 255), new Color32(179, 219, 123, 255),
-                new Color32(170, 194, 255, 255), new Color32(224, 174, 255, 255),
-                new Color32(112, 204, 255, 255), new Color32(255, 223, 120, 255),
+                new(110, 231, 224, 255), new Color32(255, 183, 109, 255),
+                new(255, 159, 189, 255), new Color32(179, 219, 123, 255),
+                new(170, 194, 255, 255), new Color32(224, 174, 255, 255),
+                new(112, 204, 255, 255), new Color32(255, 223, 120, 255),
                 new Color32(255, 155, 142, 255)
             };
             for (int i = palette.Length - 1; i > 0; i--)

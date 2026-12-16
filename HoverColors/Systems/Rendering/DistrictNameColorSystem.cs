@@ -376,7 +376,8 @@ namespace HoverColors.Systems
                     // Only read/upload the mesh when vanilla has rebuilt it, or the user changed a color.
                     Array? data = m_AreaDataField?.GetValue(m_AreaBuffer) as Array;
                     object? areaData = data?.GetValue((int)layer.Type);
-                    if (areaData == null) throw new InvalidOperationException("Missing area buffer data.");
+                    if (areaData == null)
+                        throw new InvalidOperationException("Missing area buffer data.");
                     bool pending = (bool)m_PendingField!.GetValue(areaData)!;
                     if (!pending && !layer.Dirty) continue;
 
