@@ -56,9 +56,15 @@ export const usePanelDrag = (
     const panelDragPendingOffsetRef = useRef(panelOffset);
     const panelDragRef = useRef<PanelDragState | null>(null);
 
+    const hadSavedPositionRef = useRef(savedPosition !== null);
     useEffect(() => {
-        if (context === "editor" || savedPosition === null || panelDragRef.current !== null) return;
-        const restored = { x: savedPosition.left - origin.left, y: savedPosition.top - origin.top };
+        if (context === "editor" || panelDragRef.current !== null) return;
+        const hadSavedPosition = hadSavedPositionRef.current;
+        hadSavedPositionRef.current = savedPosition !== null;
+        if (savedPosition === null && !hadSavedPosition) return;
+        const restored = savedPosition === null
+            ? { x: 0, y: 0 }
+            : { x: savedPosition.left - origin.left, y: savedPosition.top - origin.top };
         sessionPanelOffsets[context] = restored;
         panelDragPendingOffsetRef.current = restored;
         setPanelOffset(restored);
@@ -166,6 +172,7 @@ export const usePanelDrag = (
     }, []);
 
     const handlePanelDragStart = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
+        if (event.button !== 0) return;
         event.preventDefault();
         event.stopPropagation();
 
