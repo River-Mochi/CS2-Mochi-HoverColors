@@ -149,7 +149,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "重設為原版顏色" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "恢復遊戲自己的外觀：輪廓、擁有者高亮、填充、輪廓粗細、輔助線和區域。\n" +
+                    "恢復遊戲自己的外觀：輪廓、擁有者高亮、填充、輪廓粗細、輔助線和地區。\n" +
                     "\n" +
                     "其他設定保持不變：推土機/道路、工具預覽、預設、面板和快捷鍵。\n" +
                     "\n" +
