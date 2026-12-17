@@ -163,6 +163,7 @@ namespace HoverColors
             GuidelineBackupPreviewA = GuidelinePreviewA;
 
             PanelTooltipsEnabled = true;
+            HoverHighlightsSuppressed = false;
             BoostInvisibleNetworks = false;
             InvisibleNetworkIntensityPercent = 50;
             SurfaceToolAreasSuppressed = true;
