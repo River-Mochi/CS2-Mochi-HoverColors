@@ -58,7 +58,7 @@ namespace HoverColors
                     "**3. Мій колір:** використовує ваш колір усюди.\n" +
                     "\n" +
                     "- Допомагає, якщо власний колір погано видно під час знесення.\n" +
-                    "- Заливка й окрема напрямна нової дороги залежать від кольору попереднього вигляду в розділі «Напрямні».\n" +
+                    "- Заливка й окрема напрямна нової дороги залежать від кольору попереднього перегляду в розділі «Напрямні».\n" +
                     "- Ваш збережений колір не змінюється."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Рекомендовано" },
@@ -174,7 +174,7 @@ namespace HoverColors
 
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Показати або приховати невидимі мережі" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Необов’язкова клавіша для показу або приховування штрихів невидимих мереж. Типово не призначена." },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Необов’язкова клавіша для показу або приховування штрихів невидимих мереж. За замовчуванням не призначена." },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleInvisibleNetworksActionName), "Показати або приховати невидимі мережі" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "Перемикати пресети 1+2" },
