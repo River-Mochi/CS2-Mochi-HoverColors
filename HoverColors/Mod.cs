@@ -93,8 +93,8 @@ namespace HoverColors
             localizationManager.AddSource("tr-TR", new LocaleTR(setting));
             localizationManager.AddSource("uk-UA", new LocaleUK(setting));
 
-            // Normal CS2 settings startup. If loading fails, do not continue with
-            // a partially initialized mod.
+            // Vanilla LoadSettings handles malformed setting fragments and missing files.
+            // City colors are deserialized separately; settings only seed cities without HC data.
             AssetDatabase.global.LoadSettings(
                 ModId,
                 setting,

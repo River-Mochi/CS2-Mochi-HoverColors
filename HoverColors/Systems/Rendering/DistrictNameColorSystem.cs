@@ -97,9 +97,7 @@ namespace HoverColors.Systems
         private FieldInfo? m_AreaDataField;
         private FieldInfo? m_PendingField;
         private bool m_CityReady;
-        private EntityQuery m_AreaPrefabQuery;
         private Entity m_ParkPrefab;
-        private bool m_ParkPrefabChecked;
         private bool m_LayoutUnsupported;
         private bool m_Failed;
 
@@ -111,8 +109,6 @@ namespace HoverColors.Systems
             m_AreaBuffer = World.GetOrCreateSystemManaged<AreaBufferSystem>();
             m_NameSystem = World.GetOrCreateSystemManaged<NameSystem>();
             m_CityColors = World.GetOrCreateSystemManaged<HCDistrictCityColors>();
-            m_AreaPrefabQuery = GetEntityQuery(ComponentType.ReadOnly<AreaGeometryData>(),
-                ComponentType.ReadOnly<Game.Prefabs.AreaColorData>(), ComponentType.ReadOnly<AreaNameData>());
             m_Layers[0].Query = CreateQuery<District>();
             m_Layers[1].Query = CreateQuery<OverlayDistrict>();
             m_Layers[0].AnchorQuery = CreateAnchorQuery<District>();
@@ -165,7 +161,6 @@ namespace HoverColors.Systems
         {
             m_CityReady = false;
             m_ParkPrefab = Entity.Null;
-            m_ParkPrefabChecked = false;
             m_Failed = false;
             foreach (Layer layer in m_Layers) layer.Clear();
         }
@@ -293,21 +288,14 @@ namespace HoverColors.Systems
                 DistrictColorSystem district = World.GetExistingSystemManaged<DistrictColorSystem>();
                 return district != null && district.TryGetDefaultDistrictPrefab(out Entity prefab) ? prefab : Entity.Null;
             }
-            if (!m_ParkPrefabChecked)
+            if (m_ParkPrefab == Entity.Null || !EntityManager.Exists(m_ParkPrefab))
             {
-                m_ParkPrefabChecked = true;
                 PrefabSystem? prefabs = World.GetExistingSystemManaged<PrefabSystem>();
-                using (NativeArray<Entity> entities = m_AreaPrefabQuery.ToEntityArray(Allocator.Temp))
+                if (prefabs != null &&
+                    prefabs.TryGetPrefab(new PrefabID(nameof(LeisureDistrictPrefab), "ParkArea"), out PrefabBase prefab) &&
+                    prefabs.TryGetEntity(prefab, out Entity candidate))
                 {
-                    foreach (Entity candidate in entities)
-                    {
-                        if (EntityManager.GetComponentData<AreaGeometryData>(candidate).m_Type != AreaType.OverlayDistrict) continue;
-                        if (prefabs != null && prefabs.TryGetPrefab(candidate, out PrefabBase prefab) && prefab is LeisureDistrictPrefab)
-                        {
-                            m_ParkPrefab = candidate;
-                            break;
-                        }
-                    }
+                    m_ParkPrefab = candidate;
                 }
             }
             return m_ParkPrefab;
