@@ -497,7 +497,12 @@
 // Districts are not unlocked yet.
 .actionButton.districtPickerButtonLocked,
 .panelDarker .actionButton.districtPickerButtonLocked {
-    background-color: rgba(255, 204, 0, 0.28);
+    background-color: rgba(255, 204, 0, 0.28) !important;
+
+    &:hover,
+    &:active {
+        background-color: rgba(255, 204, 0, 0.38) !important;
+    }
 }
 
 .districtPickerIcon {

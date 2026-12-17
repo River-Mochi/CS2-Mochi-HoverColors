@@ -91,6 +91,10 @@ namespace HoverColors.Systems
             }
 
             TryCaptureDefaults();
+            if (!TryGetDefaultDistrictPrefab(out _))
+            {
+                return;
+            }
 
             bool enabled = m_CityColors.TryGet(HCDistrictCityColors.Slot.DistrictArea, out Color32 stored);
             Color city = stored;

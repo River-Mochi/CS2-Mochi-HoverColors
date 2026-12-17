@@ -190,7 +190,6 @@ export const DistrictNameControls = (props: ControlsProps) => {
     };
     const resetGlobalArea = () => {
         trigger(CHANNEL, "ResetAllDistrictAreaColors", type);
-        if (type === 1) props.onGlobalAreaReset();
     };
     const globalRow = (name: boolean, color: Color) => (
         <div className={styles.districtMenuRow}>

@@ -93,6 +93,7 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding<int>(Mod.ModId, "ResetAllDistrictAreaColors", type =>
             {
                 m_DistrictAreas.ResetAll(type);
+                SyncValueBindings();
                 RefreshDistrictNameRows(true);
             }));
             AddBinding(new TriggerBinding<float, float, float>(Mod.ModId, "SetAllParkAreaColors", (r, g, b) =>
@@ -129,7 +130,8 @@ namespace HoverColors.UI
                 return false;
             }
 
-            return EntityManager.HasEnabledComponent<Locked>(m_DistrictPrefab);
+            return EntityManager.HasComponent<Locked>(m_DistrictPrefab) &&
+                EntityManager.HasEnabledComponent<Locked>(m_DistrictPrefab);
         }
 
         private void RefreshDistrictNameRows(bool force = false)
