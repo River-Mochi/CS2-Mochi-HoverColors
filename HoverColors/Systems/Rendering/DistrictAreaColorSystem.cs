@@ -19,6 +19,7 @@ namespace HoverColors.Systems
     using Game.Common;
     using Game.Rendering;
     using Game.Tools;
+    using HoverColors.Components;
     using Unity.Collections;
     using Unity.Collections.LowLevel.Unsafe;
     using Unity.Entities;
@@ -54,9 +55,9 @@ namespace HoverColors.Systems
         private FieldInfo m_Dependencies = null!;
         private FieldInfo m_Query = null!;
         private Func<object, NativeArray<NativeTriangle>> m_ReadBuffer = null!;
-        private readonly Dictionary<Entity, Color> m_Colors = new();
+        // Individual colors live in HCDistrictColor on the district entity; there is no copy here.
+        private EntityQuery m_ColorQuery;
         private readonly System.Random m_Random = new();
-        private readonly List<Entity> m_Removed = new();
         private readonly List<Range> m_Ranges = new();
         private readonly AreaType[] m_Types = { AreaType.District, AreaType.OverlayDistrict };
         private Game.Tools.ToolSystem m_ToolSystem = null!;
@@ -89,6 +90,7 @@ namespace HoverColors.Systems
             m_ToolSystem = World.GetOrCreateSystemManaged<Game.Tools.ToolSystem>();
             m_RenderingSystem = World.GetOrCreateSystemManaged<RenderingSystem>();
             m_SelectionQuery = GetEntityQuery(ComponentType.ReadOnly<SelectionInfo>(), ComponentType.ReadOnly<SelectionElement>());
+            m_ColorQuery = CreateColorQuery();
             try
             {
                 const BindingFlags fields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -136,6 +138,16 @@ namespace HoverColors.Systems
             }
         }
 
+        // Kept out of OnCreate: SystemAPI regenerates its containing method without the
+        // nullable context, and OnCreate uses nullable reflection types.
+        private EntityQuery CreateColorQuery()
+        {
+            return SystemAPI.QueryBuilder()
+                .WithAll<HCDistrictColor>()
+                .WithNone<Deleted, Temp>()
+                .Build();
+        }
+
         // Alias vanilla storage only until its normal upload. Never dispose or retain it.
         private static NativeArray<NativeTriangle> ReadNativeList<T>(object boxed) where T : unmanaged
         {
@@ -150,7 +162,6 @@ namespace HoverColors.Systems
         {
             m_Ready = false;
             m_Failed = false;
-            m_Colors.Clear();
             m_ParkColor = null;
             m_Ranges.Clear();
             m_Reported = false;
@@ -160,6 +171,20 @@ namespace HoverColors.Systems
         protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
         {
             m_Ready = mode == GameMode.Game;
+
+            // Saved colors are applied on the next vanilla buffer upload, so request one.
+            if (!m_Ready)
+            {
+                return;
+            }
+
+            foreach (AreaType type in m_Types)
+            {
+                if (HasOverrides((int)type))
+                {
+                    m_AreaBuffer.SetAreaTypeDirty(type);
+                }
+            }
         }
 
         private bool IsPark(Entity entity) => EntityManager.HasComponent<LeisureDistrict>(entity);
@@ -168,19 +193,61 @@ namespace HoverColors.Systems
             !EntityManager.HasComponent<Deleted>(entity) &&
             (EntityManager.HasComponent<District>(entity) || IsPark(entity));
 
-        internal bool HasOverride(Entity entity) => m_Colors.ContainsKey(entity);
+        private bool TryGetAreaColor(Entity entity, out Color32 color)
+        {
+            color = default;
+            if (!SystemAPI.HasComponent<HCDistrictColor>(entity))
+            {
+                return false;
+            }
+
+            HCDistrictColor data = SystemAPI.GetComponent<HCDistrictColor>(entity);
+            color = data.m_Area;
+            return data.HasArea;
+        }
+
+        // Writes one district's area color, keeping its name color. A default color removes it.
+        private bool StoreAreaColor(Entity entity, Color32 color)
+        {
+            HCDistrictColor data = SystemAPI.HasComponent<HCDistrictColor>(entity)
+                ? SystemAPI.GetComponent<HCDistrictColor>(entity)
+                : default;
+            if (HCDistrictColor.Same(data.m_Area, color))
+            {
+                return false;
+            }
+
+            data.m_Area = color;
+            HCDistrictColor.Store(EntityManager, entity, data);
+            return true;
+        }
+
+        internal bool HasOverride(Entity entity) => TryGetAreaColor(entity, out _);
+
         internal bool HasOverrides(int type)
         {
-            if (type == (int)AreaType.OverlayDistrict && m_ParkColor.HasValue) return true;
-            foreach (Entity entity in m_Colors.Keys)
-                if (EntityManager.Exists(entity) && IsPark(entity) == (type == (int)AreaType.OverlayDistrict)) return true;
+            bool park = type == (int)AreaType.OverlayDistrict;
+            if (park && m_ParkColor.HasValue)
+            {
+                return true;
+            }
+
+            using NativeArray<Entity> entities = m_ColorQuery.ToEntityArray(Allocator.Temp);
+            foreach (Entity entity in entities)
+            {
+                if (IsPark(entity) == park && HasOverride(entity))
+                {
+                    return true;
+                }
+            }
+
             return false;
         }
 
         internal Color GetColor(Entity entity, bool global)
         {
             bool park = IsPark(entity);
-            if (!global && m_Colors.TryGetValue(entity, out Color color)) return color;
+            if (!global && TryGetAreaColor(entity, out Color32 color)) return color;
             if (park && m_ParkColor.HasValue) return m_ParkColor.Value;
             if (!park)
             {
@@ -221,24 +288,36 @@ namespace HoverColors.Systems
         internal void SetColor(Entity entity, float r, float g, float b)
         {
             if (!Available || !IsEditable(entity) || !Valid(r) || !Valid(g) || !Valid(b)) return;
-            m_Colors[entity] = new Color(Mathf.Clamp01(r), Mathf.Clamp01(g), Mathf.Clamp01(b), 1f);
-            m_AreaBuffer.SetAreaTypeDirty(IsPark(entity) ? AreaType.OverlayDistrict : AreaType.District);
+            Color32 color = new Color(Mathf.Clamp01(r), Mathf.Clamp01(g), Mathf.Clamp01(b), 1f);
+            if (StoreAreaColor(entity, color))
+            {
+                m_AreaBuffer.SetAreaTypeDirty(IsPark(entity) ? AreaType.OverlayDistrict : AreaType.District);
+            }
         }
 
         internal void ResetColor(Entity entity)
         {
-            if (m_Colors.Remove(entity) && EntityManager.Exists(entity))
+            if (HasOverride(entity) && StoreAreaColor(entity, default))
+            {
                 m_AreaBuffer.SetAreaTypeDirty(IsPark(entity) ? AreaType.OverlayDistrict : AreaType.District);
+            }
         }
 
         internal void ResetAll(int type)
         {
             if (type != (int)AreaType.District && type != (int)AreaType.OverlayDistrict) return;
             bool park = type == (int)AreaType.OverlayDistrict;
-            m_Removed.Clear();
-            foreach (Entity entity in m_Colors.Keys)
-                if (!EntityManager.Exists(entity) || IsPark(entity) == park) m_Removed.Add(entity);
-            foreach (Entity entity in m_Removed) m_Colors.Remove(entity);
+            using (NativeArray<Entity> entities = m_ColorQuery.ToEntityArray(Allocator.Temp))
+            {
+                foreach (Entity entity in entities)
+                {
+                    if (IsPark(entity) == park)
+                    {
+                        StoreAreaColor(entity, default);
+                    }
+                }
+            }
+
             if (park) m_ParkColor = null;
             m_AreaBuffer.SetAreaTypeDirty((AreaType)type);
         }
@@ -276,14 +355,14 @@ namespace HoverColors.Systems
             {
                 foreach (Entity entity in entities)
                     if (IsEditable(entity) && IsPark(entity) == (type == (int)AreaType.OverlayDistrict))
-                        m_Colors[entity] = palette[index++ % palette.Length];
+                        StoreAreaColor(entity, palette[index++ % palette.Length]);
             }
             m_AreaBuffer.SetAreaTypeDirty((AreaType)type);
         }
 
+        // Restores visuals only. Saved district colors stay on their entities.
         internal void RestoreVanilla()
         {
-            m_Colors.Clear();
             m_ParkColor = null;
             m_Ready = false;
             m_AreaBuffer.SetAreaTypeDirty(AreaType.District);
@@ -296,16 +375,12 @@ namespace HoverColors.Systems
             HoverColorsSettings? settings = Mod.Settings;
             float fill = settings?.DistrictFillOpacityOverride ?? -1f;
             float edge = settings?.DistrictBorderOpacityOverride ?? -1f;
-            if (m_Colors.Count == 0 && !m_ParkColor.HasValue && fill < 0f && edge < 0f) return;
+            if (m_ColorQuery.IsEmptyIgnoreFilter && !m_ParkColor.HasValue && fill < 0f && edge < 0f) return;
             try
             {
                 AreaTypeMask visible = m_AreaBuffer.infoviewAreas | m_AreaBuffer.districtVisibilityAreas;
                 if (m_ToolSystem.activeTool != null) visible |= m_ToolSystem.activeTool.requireAreas;
                 if ((visible & (AreaUtils.GetTypeMask(AreaType.District) | AreaUtils.GetTypeMask(AreaType.OverlayDistrict))) == AreaTypeMask.None) return;
-                m_Removed.Clear();
-                foreach (Entity entity in m_Colors.Keys)
-                    if (!EntityManager.Exists(entity) || EntityManager.HasComponent<Deleted>(entity)) m_Removed.Add(entity);
-                foreach (Entity entity in m_Removed) m_Colors.Remove(entity);
                 m_Selected.Clear();
                 if (!m_SelectionQuery.IsEmptyIgnoreFilter)
                 {
@@ -317,10 +392,11 @@ namespace HoverColors.Systems
                 foreach (AreaType type in m_Types)
                 {
                     bool park = type == AreaType.OverlayDistrict;
-                    if (((uint)visible & (1u << (int)type)) == 0 ||
-                        (!HasOverrides((int)type) && !(park && (fill >= 0f || edge >= 0f)))) continue;
+                    if (((uint)visible & (1u << (int)type)) == 0) continue;
                     object layer = data.GetValue((int)type)!;
                     if ((bool)m_DataDirty.GetValue(layer)! || !(bool)m_Dirty.GetValue(layer)!) continue;
+                    // Scans the colored districts, so only reached when a buffer is awaiting upload.
+                    if (!HasOverrides((int)type) && !(park && (fill >= 0f || edge >= 0f))) continue;
                     ((JobHandle)m_Dependencies.GetValue(layer)!).Complete();
                     NativeArray<NativeTriangle> triangles = m_ReadBuffer(m_BufferData.GetValue(layer)!);
                     if (!triangles.IsCreated || triangles.Length == 0) continue;
@@ -404,7 +480,8 @@ namespace HoverColors.Systems
                         }
                         // Keep temporary previews and native selection highlight intact.
                         if (temp || m_Selected.Contains(entity) || !IsEditable(entity) || (park && !IsPark(entity))) continue;
-                        bool recolor = m_Colors.TryGetValue(entity, out Color target);
+                        bool recolor = TryGetAreaColor(entity, out Color32 stored);
+                        Color target = stored;
                         if (!recolor && park && m_ParkColor.HasValue)
                         {
                             target = m_ParkColor.Value;
