@@ -133,6 +133,7 @@ namespace HoverColors
             updateSystem.UpdateAt<AreaToolOverlaySystem>(
                 SystemUpdatePhase.Rendering);
 
+#if DEBUG
             if (NativeMarkerIntensityExperiment.Requested)
             {
                 // Sample the current batch metadata only after vanilla commits its GPU upload.
@@ -151,6 +152,10 @@ namespace HoverColors
                 updateSystem.UpdateAfter<NativeMarkerIntensitySystem, CompleteRenderingSystem>(SystemUpdatePhase.LateUpdate);
             }
 
+#else
+            updateSystem.UpdateAfter<NativeMarkerIntensitySystem, CompleteRenderingSystem>(SystemUpdatePhase.LateUpdate);
+#endif
+
             // Holds the city's saved "All" district colors. It must exist before the first load
             // so the game's serializer includes it.
             world.GetOrCreateSystemManaged<HCDistrictCityColors>();
@@ -168,12 +173,15 @@ namespace HoverColors
             world.GetOrCreateSystemManaged<DistrictOutlineWidthSystem>();
             updateSystem.UpdateAfter<DistrictOutlineWidthSystem, AreaBufferSystem>(SystemUpdatePhase.PreCulling);
 
+#if DEBUG
             if (DistrictTriangleBufferProbeSystem.Requested)
             {
                 world.GetOrCreateSystemManaged<DistrictTriangleBufferProbeSystem>();
                 updateSystem.UpdateAfter<DistrictTriangleBufferProbeSystem, DistrictNameColorSystem>(SystemUpdatePhase.PreCulling);
                 s_Log.Info("[DistrictTriangles] Read-only native area buffer probe armed.");
             }
+
+#endif
 
             // Apply changes immediately before the vanilla boundary mesh is generated.
             world.GetOrCreateSystemManaged<MapBoundaryColorSystem>();
@@ -195,8 +203,10 @@ namespace HoverColors
             catch (System.Exception ex) { s_Log.Warn($"[DistrictAreas] Teardown restoration failed: {ex.Message}"); }
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictNameColorSystem>()?.RestoreVanilla(); }
             catch (System.Exception ex) { s_Log.Warn($"[DistrictNames] Teardown restoration failed: {ex}"); }
+#if DEBUG
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<NativeMarkerIntensityExperiment>()?.Restore(); }
             catch (System.Exception ex) { s_Log.Warn($"[NativeMarkerAB] Teardown restoration failed: {ex}"); }
+#endif
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<NativeMarkerIntensitySystem>()?.Restore(); }
             catch (System.Exception ex) { s_Log.Warn($"[NativeMarkers] Teardown restoration failed: {ex}"); }
             // Hand the original boundary prefab back when disabling in a live city.
