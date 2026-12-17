@@ -53,12 +53,12 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
                     "Controla as cores temporárias do contorno com o bulldozer ou ferramentas de estrada.\n" +
                     "\n" +
-                    "**1. Recomendado** usa o amarelo de aviso para demolição. Com uma ferramenta de estrada/caminho, suaviza o azul vanilla nas novas prévias e nos segmentos sob a ferramenta. Ao passar normalmente sobre uma estrada existente, continua a usar a tua cor de Contorno. O grande preenchimento de estrada nova segue a cor de prévia das Guias.\n" +
+                    "**1. Recomendado** usa o amarelo de aviso para demolição. Com uma ferramenta de estrada/caminho, suaviza o azul vanilla nas novas pré-visualizações e nos segmentos sob a ferramenta. Ao passar normalmente sobre uma estrada existente, continua a usar a tua cor de Contorno. O preenchimento de toda a área de uma estrada nova segue a cor de pré-visualização das Guias.\n" +
                     "**2. Cores vanilla** repõe o azul vanilla normal com bulldozer ou estradas.\n" +
                     "**3. Manter a minha cor** usa a tua cor em todo o lado.\n" +
                     "\n" +
                     "Útil se a tua cor for difícil de ver ao demolir.\n" +
-                    "A guia separada da área da estrada também segue a cor de prévia das Guias.\n" +
+                    "A guia separada da área da estrada também segue a cor de pré-visualização das Guias.\n" +
                     "Não altera a cor guardada no seletor."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Recomendado" },
@@ -67,7 +67,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Ativar contorno de itens sobrepostos" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
-                    "<Ativado recomendado>\n" +
+                    "<Recomenda-se ativar>\n" +
                     "Mantém o contorno vermelho salmão vanilla quando um objeto ou rede não pode ser colocado por sobreposição.\n" +
                     "Limites de área, como raios de quinta da Indústria Especializada, não mudam.\n" +
                     "\n" +
@@ -76,7 +76,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Permitir cores personalizadas para NetLanes" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
-                    "<Ativado recomendado>\n" +
+                    "<Recomenda-se ativar>\n" +
                     "Usa a cor/transparência HC guardada em detalhes NetLane como vedações, sebes e marcações.\n" +
                     "\n" +
                     "- As estradas normais continuam a seguir Bulldozer + estradas.\n" +
@@ -151,10 +151,10 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Devolve o aspeto original do jogo: contorno, destaque do proprietário, preenchimento, espessura, guias e distritos.\n" +
                     "\n" +
-                    "Tudo o resto fica igual: Bulldozer/estradas, prévias, presets, painel e atalhos.\n" +
+                    "Tudo o resto fica igual: Bulldozer/estradas, pré-visualizações, presets, painel e atalhos.\n" +
                     "\n" +
-                    "Podes remover o mod sem reset; os destaques voltam sozinhos aos padrões do jogo.\n" +
-                    "Este botão só faz um reset rápido das cores."
+                    "Podes remover o mod sem repor as definições; os destaques voltam sozinhos aos padrões do jogo.\n" +
+                    "Este botão só faz uma reposição rápida das cores."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Repor as cores controladas pelo mod para o aspeto do jogo?\n" +
