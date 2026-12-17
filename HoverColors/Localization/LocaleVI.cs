@@ -149,11 +149,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Đặt lại màu vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Trả lại giao diện gốc của game: viền, tô sáng chủ sở hữu, fill, độ dày, hướng dẫn và quận.\n" +
+                    "Trả lại giao diện gốc của game: viền, tô sáng chủ sở hữu, màu tô, độ dày, hướng dẫn và quận.\n" +
                     "\n" +
                     "Mọi thứ khác giữ nguyên: Bulldozer/đường, xem trước, preset, bảng và phím tắt.\n" +
                     "\n" +
-                    "Có thể gỡ mod mà không cần reset; highlight tự trở về mặc định game.\n" +
+                    "Có thể gỡ mod mà không cần reset; tô sáng tự trở về mặc định game.\n" +
                     "Đây chỉ là nút reset nhanh màu sắc."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
