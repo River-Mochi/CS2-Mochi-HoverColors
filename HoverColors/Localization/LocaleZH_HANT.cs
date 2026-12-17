@@ -53,7 +53,7 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
                     "控制推土機或道路工具啟用時的暫時輪廓顏色。\n" +
                     "\n" +
-                    "**1. 推薦** 拆除時使用黃色警告色。使用道路/步道工具時，會柔化新預覽和工具下既有路段的原版藍色。一般滑過既有道路時仍使用你的「輪廓」顏色。新道路的大面積填充跟隨「輔助線」的預覽色。\n" +
+                    "**1. 推薦** 拆除時使用黃色警告色。使用道路/步道工具時，會柔化新預覽和工具下既有路段的原版藍色。一般滑過既有道路時仍使用你的「輪廓」顏色。新道路的大面積填色跟隨「輔助線」的預覽色。\n" +
                     "**2. 原版工具顏色** 使用推土機或道路工具時恢復正常原版藍色。\n" +
                     "**3. 保留我的自訂色** 到處使用你選的顏色。\n" +
                     "\n" +
@@ -149,7 +149,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "重設為原版顏色" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "恢復遊戲自己的外觀：輪廓、擁有者高亮、填充、輪廓粗細、輔助線和地區。\n" +
+                    "恢復遊戲自己的外觀：輪廓、所屬建築高亮、填充、輪廓粗細、輔助線和地區。\n" +
                     "\n" +
                     "其他設定保持不變：推土機/道路、工具預覽、預設、面板和快捷鍵。\n" +
                     "\n" +
@@ -179,7 +179,7 @@ namespace HoverColors
 
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "顯示或隱藏隱形網路" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "選用：顯示/隱藏隱形網路虛線。預設未綁定。" },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "選用：顯示/隱藏隱形網路虛線。預設未綁定快捷鍵。" },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleInvisibleNetworksActionName), "顯示或隱藏隱形網路" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "切換預設 1+2" },
