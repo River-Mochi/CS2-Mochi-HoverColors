@@ -36,7 +36,10 @@ namespace HoverColors
         internal const string kToggleInvisibleNetworksActionName = "ToggleInvisibleNetworks";
 
         public static readonly string ModVersion =
-            Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0";
+            Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version is string fileVersion
+                && System.Version.TryParse(fileVersion, out System.Version? version)
+                ? version.ToString(3)
+                : "1.0.0";
 
 #if DEBUG
         public const string BuildDisplayName = "Debug";
