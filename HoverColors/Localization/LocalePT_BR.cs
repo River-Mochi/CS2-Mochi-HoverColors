@@ -53,7 +53,7 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
                     "Controla as cores temporárias do contorno com bulldozer ou ferramentas de estrada.\n" +
                     "\n" +
-                    "**1. Recomendado** usa o amarelo de aviso para demolição. Com ferramenta de estrada/caminho, suaviza o azul vanilla nas novas prévias e nos segmentos sob a ferramenta. Ao passar normalmente sobre uma estrada existente, continua usando sua cor de Contorno. O preenchimento grande de estrada nova segue a cor de prévia das Guias.\n" +
+                    "**1. Recomendado** usa o amarelo de aviso para demolição. Com ferramenta de estrada/caminho, suaviza o azul vanilla nas novas prévias e nos segmentos sob a ferramenta. Ao passar normalmente sobre uma estrada existente, continua usando sua cor de Contorno. O preenchimento de toda a área de uma estrada nova segue a cor de prévia das Guias.\n" +
                     "**2. Cores vanilla** restaura o azul vanilla normal com bulldozer ou estradas.\n" +
                     "**3. Manter minha cor** usa sua cor em tudo.\n" +
                     "\n" +
@@ -67,7 +67,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Ativar contorno de itens sobrepostos" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
-                    "<Ativado recomendado>\n" +
+                    "<Recomendamos ativar>\n" +
                     "Mantém o contorno vermelho salmão vanilla quando um objeto ou rede não pode ser colocado por sobreposição.\n" +
                     "Limites de área, como raios de fazenda da Indústria Especializada, não mudam.\n" +
                     "\n" +
@@ -76,8 +76,8 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Permitir cores personalizadas para NetLanes" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
-                    "<Ativado recomendado>\n" +
-                    "Usa sua cor/transparência HC salva em detalhes NetLane como cercas, arbustos e marcações.\n" +
+                    "<Recomendamos ativar>\n" +
+                    "Usa sua cor/transparência HC salva em detalhes NetLane como cercas, sebes e marcações.\n" +
                     "\n" +
                     "- Estradas normais continuam seguindo Bulldozer + estradas.\n" +
                     "- Desative para usar o azul vanilla do jogo nessas ferramentas.\n" +
@@ -153,8 +153,8 @@ namespace HoverColors
                     "\n" +
                     "Todo o resto fica igual: Bulldozer/estradas, prévias, presets, painel e atalhos.\n" +
                     "\n" +
-                    "Você pode remover o mod sem reset; os destaques voltam sozinhos aos padrões do jogo.\n" +
-                    "Este botão só faz um reset rápido das cores."
+                    "Você pode remover o mod sem redefinir as configurações; os destaques voltam sozinhos aos padrões do jogo.\n" +
+                    "Este botão só faz uma redefinição rápida das cores."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Redefinir as cores controladas pelo mod para o visual do jogo?\n" +
