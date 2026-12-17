@@ -53,7 +53,7 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
                     "불도저나 도로 도구를 사용할 때 임시 외곽선 색을 조절합니다.\n" +
                     "\n" +
-                    "**1. 추천** 철거에는 노란 경고색을 사용합니다. 도로/보행로 도구 사용 중에는 새 미리보기와 도구 아래 기존 구간의 바닐라 파랑을 부드럽게 합니다. 기존 도로에 평소처럼 마우스를 올리면 내 외곽선 색을 계속 사용합니다. 새 도로의 넓은 채움은 가이드 미리보기 색을 따릅니다.\n" +
+                    "**1. 추천** 철거에는 노란 경고색을 사용합니다. 도로/보행로 도구 사용 중에는 새 미리보기와 도구 아래 기존 구간의 바닐라 파랑을 부드럽게 합니다. 기존 도로에 평소처럼 마우스를 올리면 내 외곽선 색을 계속 사용합니다. 새 도로 전체 영역의 채우기 색상은 가이드 미리보기 색을 따릅니다.\n" +
                     "**2. 바닐라 도구 색** 불도저/도로 도구 사용 중 기본 바닐라 파랑으로 돌아갑니다.\n" +
                     "**3. 내 색 유지** 선택한 색을 모든 곳에 사용합니다.\n" +
                     "\n" +
@@ -68,7 +68,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ 겹친 항목 외곽선 켜기" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<켜기 추천>\n" +
-                    "겹침 때문에 오브젝트/네트워크를 배치할 수 없을 때 기본 연어색 외곽선을 표시합니다.\n" +
+                    "겹침 때문에 오브젝트/네트워크를 배치할 수 없을 때 게임 기본 연분홍빛 빨간색 외곽선을 표시합니다.\n" +
                     "특수 산업 농장 반경 같은 영역 제한은 그대로 둡니다.\n" +
                     "\n" +
                     "모든 불도저 + 도로 모드에서 작동하며 저장한 색을 덮어쓰지 않습니다."
@@ -179,7 +179,7 @@ namespace HoverColors
 
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "보이지 않는 네트워크 표시 전환" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "선택 사항: 보이지 않는 네트워크 점선 표시 전환. 기본값은 미지정." },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "선택 사항: 보이지 않는 네트워크 점선 표시 전환. 기본적으로 단축키가 지정되지 않음." },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleInvisibleNetworksActionName), "보이지 않는 네트워크 표시 전환" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "프리셋 1+2 전환" },
