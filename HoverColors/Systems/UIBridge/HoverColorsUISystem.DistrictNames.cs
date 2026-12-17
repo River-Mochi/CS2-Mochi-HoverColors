@@ -145,17 +145,24 @@ namespace HoverColors.UI
             UpdateIfChanged(m_DistrictNamesAvailable, available);
             UpdateIfChanged(m_IndividualDistrictAreasAvailable, m_DistrictAreas.Available);
 
-            if (!available && m_NameRows.Count != 0)
+            if (!available)
             {
-                m_NameRows.Clear();
-                m_DistrictNameRows.Update();
+                UpdateIfChanged(m_ParkDistrictsAvailable, false);
+                m_NextDistrictListRefresh = 0f;
+                m_NameScratch.Clear();
+                if (m_NameRows.Count != 0)
+                {
+                    m_NameRows.Clear();
+                    m_DistrictNameRows.Update();
+                }
+                return;
             }
             if (!m_DistrictNameRows.active) return;
             float now = UnityEngine.Time.unscaledTime;
             if (!force && now < m_NextDistrictListRefresh) return;
             m_NextDistrictListRefresh = now + 0.5f;
 
-            bool parksOwned = available && Colossal.PSI.Common.PlatformManager.instance.IsDlcOwned(Game.Dlc.Dlc.ParkAdventures);
+            bool parksOwned = Colossal.PSI.Common.PlatformManager.instance.IsDlcOwned(Game.Dlc.Dlc.ParkAdventures);
             m_DistrictNames.GetRows(m_NameScratch, m_DistrictAreas, parksOwned);
             bool parks = parksOwned || m_NameScratch.Exists(row => !row.Global && row.Type == Game.Areas.AreaType.OverlayDistrict);
             UpdateIfChanged(m_ParkDistrictsAvailable, parks);
