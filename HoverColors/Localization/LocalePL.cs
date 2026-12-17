@@ -53,7 +53,7 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
                     "Steruje tymczasowymi kolorami obrysu przy buldożerze i narzędziach dróg.\n" +
                     "\n" +
-                    "**1. Zalecane** używa żółtego koloru ostrzeżenia przy burzeniu. Przy narzędziu drogi/ścieżki łagodzi błękit vanilla na nowych podglądach i segmentach pod narzędziem. Zwykłe wskazanie istniejącej drogi nadal używa twojego koloru obrysu. Duże wypełnienie nowej drogi korzysta z koloru podglądu Prowadnic.\n" +
+                    "**1. Zalecane** używa żółtego koloru ostrzeżenia przy burzeniu. Przy narzędziu drogi/ścieżki łagodzi błękit vanilla na nowych podglądach i segmentach pod narzędziem. Zwykłe wskazanie istniejącej drogi nadal używa twojego koloru obrysu. Wypełnienie całej powierzchni nowej drogi korzysta z koloru podglądu Prowadnic.\n" +
                     "**2. Kolory vanilla** przywraca normalny błękit vanilla przy buldożerze i drogach.\n" +
                     "**3. Zachowaj mój kolor** używa wybranego koloru wszędzie.\n" +
                     "\n" +
@@ -149,7 +149,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Przywróć kolory vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Przywraca wygląd gry: obrys, podświetlenie właściciela, wypełnienie, grubość, prowadnice i dzielnice.\n" +
+                    "Przywraca wygląd gry: obrys, podświetlenie budynku właściciela, wypełnienie, grubość, prowadnice i dzielnice.\n" +
                     "\n" +
                     "Wszystko inne zostaje: Buldożer/drogi, podglądy, presety, panel i skróty.\n" +
                     "\n" +
@@ -179,7 +179,7 @@ namespace HoverColors
 
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Pokaż lub ukryj niewidoczne sieci" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Opcjonalnie: pokaż/ukryj oznaczenia niewidocznych sieci. Domyślnie bez przypisania." },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Opcjonalnie: pokaż/ukryj przerywane linie niewidocznych sieci. Domyślnie bez przypisania." },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleInvisibleNetworksActionName), "Pokaż lub ukryj niewidoczne sieci" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "Przełącz presety 1+2" },
