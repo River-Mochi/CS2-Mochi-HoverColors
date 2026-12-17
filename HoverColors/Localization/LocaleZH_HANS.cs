@@ -57,7 +57,7 @@ namespace HoverColors
                     "**2. 原版工具颜色** 使用推土机或道路工具时恢复正常原版蓝色。\n" +
                     "**3. 保留我的自定义色** 到处使用你选的颜色。\n" +
                     "\n" +
-                    "如果拆除时自定义色不够清楚，这个模式会更好看清。\n" +
+                    "如果拆除时自定义色不够清楚，此模式能让轮廓更清晰。\n" +
                     "单独的道路占地辅助线也跟随“辅助线”预览色。\n" +
                     "不会覆盖颜色选择器里已保存的自定义色。"
                 },
@@ -149,7 +149,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "重置为原版颜色" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "恢复游戏自己的外观：轮廓、所有者高亮、填充、轮廓粗细、辅助线和地区。\n" +
+                    "恢复游戏自己的外观：轮廓、所属建筑高亮、填充、轮廓粗细、辅助线和地区。\n" +
                     "\n" +
                     "其他设置保持不变：推土机/道路、工具预览、预设、面板和快捷键。\n" +
                     "\n" +
@@ -179,7 +179,7 @@ namespace HoverColors
 
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "显示或隐藏隐形网络" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "可选：显示/隐藏隐形网络虚线。默认未绑定。" },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "可选：显示/隐藏隐形网络虚线。默认未绑定快捷键。" },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleInvisibleNetworksActionName), "显示或隐藏隐形网络" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "切换预设 1+2" },
