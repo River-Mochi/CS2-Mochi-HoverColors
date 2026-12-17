@@ -90,6 +90,12 @@ namespace HoverColors.Systems
             new Layer(AreaType.District),
             new Layer(AreaType.OverlayDistrict)
         };
+        private static readonly Comparer<Row> s_RowComparer = Comparer<Row>.Create((a, b) =>
+        {
+            int order = StringComparer.CurrentCultureIgnoreCase.Compare(a.Name, b.Name);
+            return order != 0 ? order : a.Entity.Index.CompareTo(b.Entity.Index);
+        });
+
         private readonly System.Random m_ColorRandom = new System.Random();
         private AreaBufferSystem m_AreaBuffer = null!;
         private HCDistrictCityColors m_CityColors = null!;
@@ -329,11 +335,10 @@ namespace HoverColors.Systems
                 }
                 bool empty = rows.Count == start;
                 if (empty && layer.Type == AreaType.OverlayDistrict && !parksOwned) continue;
-                rows.Sort(start, rows.Count - start, Comparer<Row>.Create((a, b) =>
+                if (rows.Count - start > 1)
                 {
-                    int order = StringComparer.CurrentCultureIgnoreCase.Compare(a.Name, b.Name);
-                    return order != 0 ? order : a.Entity.Index.CompareTo(b.Entity.Index);
-                }));
+                    rows.Sort(start, rows.Count - start, s_RowComparer);
+                }
                 Entity representative = empty ? DefaultPrefab(layer.Type) : rows[start].Entity;
                 Color32 globalColor = ShownAllColor(layer, representative);
                 globalColor.a = 255;
