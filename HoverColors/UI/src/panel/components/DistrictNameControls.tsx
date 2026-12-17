@@ -7,6 +7,7 @@
 // ================= </copyright> ======================
 
 import React from "react";
+import { useRepeatStep } from "../hooks/useRepeatStep";
 import { bindValue, trigger, useValue } from "cs2/api";
 import { Color, Entity } from "cs2/bindings";
 import { CHANNEL } from "../bindings/MochiPanelBindings";
@@ -150,6 +151,15 @@ const DistrictNameColorRow = ({ row, ...props }: ControlsProps & { row: District
     );
 };
 
+const RepeatDistrictButton = ({ label, inactive, action, children }: {
+    label: string; inactive: boolean; action: () => boolean; children: React.ReactNode;
+}) => {
+    const { select, ...mouse } = useRepeatStep(action, inactive);
+    return <button type="button" aria-label={label} aria-disabled={inactive}
+        className={`${styles.districtStepButton} ${inactive ? styles.districtIconInactive : ""}`}
+        {...mouse} onClick={select}>{children}</button>;
+};
+
 export const DistrictNameControls = (props: ControlsProps) => {
     const l = usePanelLocalization();
     const rows = useValue(rows$);
@@ -216,12 +226,14 @@ export const DistrictNameControls = (props: ControlsProps) => {
             // A vanilla reset can produce a non-grid value (e.g. 99%). Preserve it
             // until a click, then step to the next clean 5% / 10% increment.
             const next = delta < 0 ? (Math.ceil(value / stepSize) - 1) * stepSize : (Math.floor(value / stepSize) + 1) * stepSize;
-            trigger(CHANNEL, "SetDistrict" + kind, Math.min(max, Math.max(min, next)) / 100);
+            const clamped = Math.min(max, Math.max(min, next));
+            if (clamped === value) return false;
+            trigger(CHANNEL, "SetDistrict" + kind, clamped / 100);
+            return clamped > min && clamped < max;
         };
         const stepButton = (delta: number, inactive: boolean) => (
-            <button type="button" aria-label={label + (delta < 0 ? " -" : " +") + stepSize + "%"} aria-disabled={inactive}
-                className={`${styles.districtStepButton} ${inactive ? styles.districtIconInactive : ""}`}
-                onClick={inactive ? undefined : () => step(delta)}>{delta < 0 ? "-" : "+"}</button>
+            <RepeatDistrictButton label={label + (delta < 0 ? " -" : " +") + stepSize + "%"} inactive={inactive}
+                action={() => step(delta)}>{delta < 0 ? "-" : "+"}</RepeatDistrictButton>
         );
         return (
             <div className={styles.districtStepper}>

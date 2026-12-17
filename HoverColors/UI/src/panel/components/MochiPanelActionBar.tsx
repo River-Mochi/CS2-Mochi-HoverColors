@@ -10,6 +10,7 @@
 // Purpose: Surface boundary controls, area fill toggles, and the District color menu.
 
 import React from "react";
+import { useRepeatStep } from "../hooks/useRepeatStep";
 import { trigger, useValue } from "cs2/api";
 import { Button } from "cs2/ui";
 import { Color } from "cs2/bindings";
@@ -79,8 +80,12 @@ const AreaStepper = ({ label, tooltip, resetTooltip, value, min, max, step, form
     const atReset = value === resetValue;
     const adjust = (delta: number) => {
         const next = Math.max(min, Math.min(max, value + delta));
-        if (next !== value) change(next);
+        if (next === value) return false;
+        change(next);
+        return next > min && next < max;
     };
+    const { select: minusSelect, ...minusMouse } = useRepeatStep(() => adjust(-step), atMin);
+    const { select: plusSelect, ...plusMouse } = useRepeatStep(() => adjust(step), atMax);
     return (
         <div className={styles.areaSettingRow}>
             <SideTooltip tooltip={tt(tooltip)} side="right">
@@ -90,12 +95,12 @@ const AreaStepper = ({ label, tooltip, resetTooltip, value, min, max, step, form
                 <Button variant="icon" focusKey={focusDisabled}
                     className={`${styles.areaSettingStepButton} ${atMin ? styles.areaSettingInactive : ""}`}
                     aria-label={label + " -"} aria-disabled={atMin}
-                    onSelect={() => { if (!atMin) adjust(-step); }}>-</Button>
+                    {...minusMouse} onSelect={minusSelect}>-</Button>
                 <span className={styles.areaSettingValue}>{format(value)}</span>
                 <Button variant="icon" focusKey={focusDisabled}
                     className={`${styles.areaSettingStepButton} ${atMax ? styles.areaSettingInactive : ""}`}
                     aria-label={label + " +"} aria-disabled={atMax}
-                    onSelect={() => { if (!atMax) adjust(step); }}>+</Button>
+                    {...plusMouse} onSelect={plusSelect}>+</Button>
             </div>
             <SideTooltip tooltip={tt(resetTooltip)} side="right">
                 <Button variant="icon" focusKey={focusDisabled}
