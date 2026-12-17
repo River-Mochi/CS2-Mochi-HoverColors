@@ -28,6 +28,7 @@ namespace HoverColors.UI
         private RawValueBinding m_DistrictNameRows = null!;
         private ValueBinding<bool> m_DistrictNamesAvailable = null!;
         private ValueBinding<bool> m_ParkDistrictsAvailable = null!;
+        private ValueBinding<bool> m_ParkDistrictsLocked = null!;
         private ValueBinding<bool> m_IndividualDistrictAreasAvailable = null!;
         private readonly List<DistrictNameColorSystem.Row> m_NameRows = new();
         private readonly List<DistrictNameColorSystem.Row> m_NameScratch = new();
@@ -45,6 +46,7 @@ namespace HoverColors.UI
             m_DistrictAreas = World.GetOrCreateSystemManaged<DistrictAreaColorSystem>();
             m_DistrictNamesAvailable = AddValueBinding("DistrictNamesAvailable", false);
             m_ParkDistrictsAvailable = AddValueBinding("ParkDistrictsAvailable", false);
+            m_ParkDistrictsLocked = AddValueBinding("ParkDistrictsLocked", false);
             m_IndividualDistrictAreasAvailable = AddValueBinding("IndividualDistrictAreasAvailable", false);
             m_DistrictFillOverrideActive = AddValueBinding("DistrictFillOverrideActive", false);
             m_DistrictEdgeOverrideActive = AddValueBinding("DistrictEdgeOverrideActive", false);
@@ -148,6 +150,7 @@ namespace HoverColors.UI
             if (!available)
             {
                 UpdateIfChanged(m_ParkDistrictsAvailable, false);
+                UpdateIfChanged(m_ParkDistrictsLocked, false);
                 m_NextDistrictListRefresh = 0f;
                 m_NameScratch.Clear();
                 if (m_NameRows.Count != 0)
@@ -162,9 +165,8 @@ namespace HoverColors.UI
             if (!force && now < m_NextDistrictListRefresh) return;
             m_NextDistrictListRefresh = now + 0.5f;
 
-            bool parksOwned = Colossal.PSI.Common.PlatformManager.instance.IsDlcOwned(Game.Dlc.Dlc.ParkAdventures);
-            m_DistrictNames.GetRows(m_NameScratch, m_DistrictAreas, parksOwned);
-            bool parks = parksOwned || m_NameScratch.Exists(row => !row.Global && row.Type == Game.Areas.AreaType.OverlayDistrict);
+            m_DistrictNames.GetRows(m_NameScratch, m_DistrictAreas, out bool parks, out bool parksLocked);
+            UpdateIfChanged(m_ParkDistrictsLocked, parksLocked);
             UpdateIfChanged(m_ParkDistrictsAvailable, parks);
             bool changed = m_NameRows.Count != m_NameScratch.Count;
             for (int i = 0; !changed && i < m_NameRows.Count; i++)
