@@ -53,12 +53,12 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
                     "Điều khiển màu viền tạm thời khi dùng bulldozer hoặc công cụ đường.\n" +
                     "\n" +
-                    "**1. Khuyên dùng** dùng màu Cảnh báo vàng khi phá dỡ. Khi dùng công cụ đường/lối đi, màu xanh vanilla trên phần xem trước mới và đoạn đường dưới công cụ sẽ dịu hơn. Rê chuột bình thường trên đường có sẵn vẫn dùng màu Viền của bạn. Phần tô lớn của đường mới theo màu xem trước của Hướng dẫn.\n" +
+                    "**1. Khuyên dùng** dùng màu Cảnh báo vàng khi phá dỡ. Khi dùng công cụ đường/lối đi, màu xanh vanilla trên phần xem trước mới và đoạn đường dưới công cụ sẽ dịu hơn. Rê chuột bình thường trên đường có sẵn vẫn dùng màu Viền của bạn. Màu tô toàn bộ bề mặt đường mới theo màu xem trước trong mục Đường hướng dẫn.\n" +
                     "**2. Màu công cụ vanilla** trả lại xanh vanilla bình thường khi dùng bulldozer hoặc công cụ đường.\n" +
                     "**3. Giữ màu của tôi** dùng màu bạn chọn ở mọi nơi.\n" +
                     "\n" +
                     "Hữu ích nếu màu của bạn khó nhìn khi phá dỡ.\n" +
-                    "Hướng dẫn dấu chân đường riêng cũng theo màu xem trước của Hướng dẫn.\n" +
+                    "Đường hướng dẫn phạm vi chiếm đất của đường cũng theo màu xem trước trong mục Đường hướng dẫn.\n" +
                     "Không ghi đè màu đã lưu trong bộ chọn màu."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Khuyên dùng" },
@@ -149,7 +149,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Đặt lại màu vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Trả lại giao diện gốc của game: viền, tô sáng chủ sở hữu, màu tô, độ dày, hướng dẫn và quận.\n" +
+                    "Trả lại giao diện gốc của game: viền, tô sáng công trình chủ quản, màu tô, độ dày, hướng dẫn và quận.\n" +
                     "\n" +
                     "Mọi thứ khác giữ nguyên: Bulldozer/đường, xem trước, preset, bảng và phím tắt.\n" +
                     "\n" +
