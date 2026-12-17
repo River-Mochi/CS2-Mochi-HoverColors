@@ -312,20 +312,24 @@ namespace HoverColors.Systems
         {
             if (type != (int)AreaType.District && type != (int)AreaType.OverlayDistrict) return;
             bool park = type == (int)AreaType.OverlayDistrict;
+            bool changed = false;
             using (NativeArray<Entity> entities = m_ColorQuery.ToEntityArray(Allocator.Temp))
             {
                 foreach (Entity entity in entities)
                 {
                     if (IsPark(entity) == park)
                     {
-                        StoreAreaColor(entity, default);
+                        changed |= StoreAreaColor(entity, default);
                     }
                 }
             }
 
             // Reset All also returns this city and the preference to vanilla.
             m_CityColors.ResetToVanilla(HCDistrictCityColors.AreaSlot((AreaType)type));
-            m_AreaBuffer.SetAreaTypeDirty((AreaType)type);
+            if (changed)
+            {
+                m_AreaBuffer.SetAreaTypeDirty((AreaType)type);
+            }
         }
 
         internal void SetParkColor(float r, float g, float b)
@@ -367,13 +371,17 @@ namespace HoverColors.Systems
                 palette[j] = swap;
             }
             int index = 0;
+            bool changed = false;
             using (NativeArray<Entity> entities = query.ToEntityArray(Allocator.Temp))
             {
                 foreach (Entity entity in entities)
                     if (IsEditable(entity) && IsPark(entity) == (type == (int)AreaType.OverlayDistrict))
-                        StoreAreaColor(entity, palette[index++ % palette.Length]);
+                        changed |= StoreAreaColor(entity, palette[index++ % palette.Length]);
             }
-            m_AreaBuffer.SetAreaTypeDirty((AreaType)type);
+            if (changed)
+            {
+                m_AreaBuffer.SetAreaTypeDirty((AreaType)type);
+            }
         }
 
         // Restores visuals only. Saved district colors stay on their entities.
