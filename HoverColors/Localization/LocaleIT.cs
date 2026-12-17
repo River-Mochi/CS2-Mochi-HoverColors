@@ -53,7 +53,7 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
                     "Controlla i colori temporanei del contorno con bulldozer o strumenti strada.\n" +
                     "\n" +
-                    "**1. Consigliato** usa il giallo di avviso per demolire. Con uno strumento strada/sentiero, attenua il blu vanilla sulle nuove anteprime e sui segmenti sotto lo strumento. Il normale passaggio su strade esistenti usa ancora il tuo colore Contorno. Il grande riempimento delle nuove strade segue il campione anteprima delle Guide.\n" +
+                    "**1. Consigliato** usa il giallo di avviso per demolire. Con uno strumento strada/sentiero, attenua il blu vanilla sulle nuove anteprime e sui segmenti sotto lo strumento. Il normale passaggio del mouse sulle strade esistenti usa ancora il tuo colore Contorno. Il riempimento dell’intera superficie delle nuove strade segue il campione anteprima delle Guide.\n" +
                     "**2. Colori vanilla** ripristina il normale blu vanilla con bulldozer o strade.\n" +
                     "**3. Tieni il mio colore** usa il tuo colore ovunque.\n" +
                     "\n" +
@@ -67,7 +67,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Abilita contorno oggetti sovrapposti" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
-                    "<Abilitato consigliato>\n" +
+                    "<Si consiglia di attivare>\n" +
                     "Mantiene il contorno vanilla rosso salmone quando un oggetto o rete non può essere piazzato per sovrapposizione.\n" +
                     "I limiti area, come i raggi delle fattorie specializzate, restano invariati.\n" +
                     "\n" +
@@ -76,7 +76,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Permetti colori personalizzati per NetLanes" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
-                    "<Abilitato consigliato>\n" +
+                    "<Si consiglia di attivare>\n" +
                     "Usa colore/trasparenza HC salvati per dettagli NetLane come recinzioni, siepi e segnaletica.\n" +
                     "\n" +
                     "- Le strade normali seguono ancora Bulldozer + strade.\n" +
@@ -149,12 +149,12 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Ripristina colori vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Ripristina l’aspetto del gioco: contorno, evidenziazione proprietario, riempimento, spessore, guide e distretti.\n" +
+                    "Ripristina l’aspetto del gioco: contorno, evidenziazione dell’edificio proprietario, riempimento, spessore, guide e distretti.\n" +
                     "\n" +
                     "Tutto il resto resta uguale: Bulldozer/strade, anteprime, preset, pannello e tasti rapidi.\n" +
                     "\n" +
                     "Puoi rimuovere il mod senza reset; le evidenziazioni tornano da sole ai valori del gioco.\n" +
-                    "Questo è solo un reset rapido dei colori."
+                    "Questo è solo un ripristino rapido dei colori."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Ripristinare i colori controllati dal mod all’aspetto del gioco?\n" +
