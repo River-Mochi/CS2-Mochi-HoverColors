@@ -49,7 +49,7 @@
   "HoverColors.UI.Tooltip.Preset2": "2 - แตะเพื่อใช้ กดค้าง 0.5วิ เพื่อบันทึก\nปุ่ม K สลับ 1/2",
   "HoverColors.UI.Tooltip.ResetPresets": "⇔ สลับชุด A (1+2) / ชุด B (1+2)\nค่าที่บันทึกเอง 4 ชุด กด 1 หรือ 2 ค้างเพื่อบันทึก",
   "HoverColors.UI.Tooltip.RestorePresetDefaults": "↺ สลับค่ามาตรฐานของม็อดกับสีที่คุณบันทึก\n8 ช่อง: มาตรฐาน 4, ของคุณ 4",
-  "HoverColors.UI.Tooltip.DistrictColors": "สีพื้นที่เขต + สี/ความทึบเส้นขอบ\nกดค้าง 0.5วิ เพื่อคืนสีเกม",
+  "HoverColors.UI.Tooltip.DistrictColors": "สีพื้นที่เขต + สี/ความทึบเส้นขอบ",
   "HoverColors.UI.Tooltip.ResetDistrictColors": "รีเซ็ตทุกเขตเป็นสีน้ำเงินเริ่มต้นของเกม",
   "HoverColors.UI.DistrictMenu.AllDistricts": "ทุกเขต",
   "HoverColors.UI.DistrictMenu.ResetAll": "รีเซ็ต",

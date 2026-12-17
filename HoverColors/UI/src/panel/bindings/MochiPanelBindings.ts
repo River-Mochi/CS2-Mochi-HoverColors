@@ -63,6 +63,7 @@ export const districtR$ = bindValue<number>(CHANNEL, "DistrictR", 128 / 255);
 export const districtG$ = bindValue<number>(CHANNEL, "DistrictG", 128 / 255);
 export const districtB$ = bindValue<number>(CHANNEL, "DistrictB", 128 / 255);
 export const districtA$ = bindValue<number>(CHANNEL, "DistrictA", 64 / 255);
+export const districtsLocked$ = bindValue<boolean>(CHANNEL, "DistrictsLocked", false);
 
 // Map tile and outer-map boundary colors are independent of District overlays.
 export const mapBoundaryTileR$ = bindValue<number>(CHANNEL, "MapBoundaryTileR", 1);

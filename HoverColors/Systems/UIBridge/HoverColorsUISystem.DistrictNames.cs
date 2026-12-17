@@ -10,7 +10,9 @@
 namespace HoverColors.UI
 {
     using System.Collections.Generic;
+    using Colossal.Entities;
     using Colossal.UI.Binding;
+    using Game.Prefabs;
     using HoverColors.Systems;
     using Unity.Entities;
     using UnityEngine;
@@ -18,6 +20,10 @@ namespace HoverColors.UI
     public partial class HoverColorsUISystem
     {
         private DistrictNameColorSystem m_DistrictNames = null!;
+        private HCDistrictCityColors m_CityColors = null!;
+        private DistrictColorSystem m_DistrictPrefabColors = null!;
+        private ValueBinding<bool> m_DistrictsLocked = null!;
+        private Entity m_DistrictPrefab;
         private DistrictAreaColorSystem m_DistrictAreas = null!;
         private RawValueBinding m_DistrictNameRows = null!;
         private ValueBinding<bool> m_DistrictNamesAvailable = null!;
@@ -32,6 +38,9 @@ namespace HoverColors.UI
         private void RegisterDistrictNameBindings()
         {
             RegisterDistrictAreaControls();
+            m_CityColors = World.GetOrCreateSystemManaged<HCDistrictCityColors>();
+            m_DistrictPrefabColors = World.GetOrCreateSystemManaged<DistrictColorSystem>();
+            m_DistrictsLocked = AddValueBinding("DistrictsLocked", false);
             m_DistrictNames = World.GetOrCreateSystemManaged<DistrictNameColorSystem>();
             m_DistrictAreas = World.GetOrCreateSystemManaged<DistrictAreaColorSystem>();
             m_DistrictNamesAvailable = AddValueBinding("DistrictNamesAvailable", false);
@@ -94,8 +103,39 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding(Mod.ModId, "RefreshDistrictNameRows", () => RefreshDistrictNameRows(true)));
         }
 
+        private UnityEngine.Color CurrentDistrictColor()
+        {
+            if (m_CityColors.TryGet(HCDistrictCityColors.Slot.DistrictArea, out Color32 city))
+            {
+                return city;
+            }
+
+            UnityEngine.Color vanilla = DistrictColorSystem.CapturedDistrictFillColor;
+            vanilla.a = DistrictColorSystem.CapturedDistrictSelectionEdgeColor.a;
+            return vanilla;
+        }
+
+        // Vanilla's own lock state, so milestones, Unlock All and unlock mods are all respected.
+        private bool AreDistrictsLocked()
+        {
+            if (Game.SceneFlow.GameManager.instance?.gameMode != Game.GameMode.Game)
+            {
+                return false;
+            }
+
+            if ((m_DistrictPrefab == Entity.Null || !EntityManager.Exists(m_DistrictPrefab))
+                && !m_DistrictPrefabColors.TryGetDefaultDistrictPrefab(out m_DistrictPrefab))
+            {
+                return false;
+            }
+
+            return EntityManager.HasEnabledComponent<Locked>(m_DistrictPrefab);
+        }
+
         private void RefreshDistrictNameRows(bool force = false)
         {
+            // One enabled-bit read on the cached prefab.
+            UpdateIfChanged(m_DistrictsLocked, AreDistrictsLocked());
             RefreshDistrictAreaControls();
             UpdateIfChanged(m_DistrictFillOverrideActive, (Mod.Settings?.DistrictFillOpacityOverride ?? -1f) >= 0f);
             UpdateIfChanged(m_DistrictEdgeOverrideActive, (Mod.Settings?.DistrictBorderOpacityOverride ?? -1f) >= 0f);
@@ -141,9 +181,8 @@ namespace HoverColors.UI
                 writer.PropertyName("entity"); writer.Write(row.Entity);
                 writer.PropertyName("type"); writer.Write((int)row.Type);
                 writer.PropertyName("name"); writer.Write(row.Name);
-                // Native label RGB is used in the linear render path; the panel
-                // displays sRGB. Keep the picker and preview in display space.
-                writer.PropertyName("color"); writer.Write(((Color)row.Color).gamma);
+                // Row colors are already display (sRGB) values.
+                writer.PropertyName("color"); writer.Write((Color)row.Color);
                 writer.PropertyName("custom"); writer.Write(row.Custom);
                 writer.PropertyName("areaColor"); writer.Write(row.AreaColor);
                 writer.PropertyName("areaCustom"); writer.Write(row.AreaCustom);

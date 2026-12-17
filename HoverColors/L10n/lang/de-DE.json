@@ -49,7 +49,7 @@
   "HoverColors.UI.Tooltip.Preset2": "2 - tippen zum Nutzen, 0,5 s halten zum Speichern.\nTaste K wechselt 1 oder 2.",
   "HoverColors.UI.Tooltip.ResetPresets": "⇔ Zwischen Satz A (1+2) und Satz B (1+2) wechseln.\n4 eigene Voreinstellungen. 1 oder 2 halten zum Speichern.",
   "HoverColors.UI.Tooltip.RestorePresetDefaults": "↺ Zwischen Mod-Vorgaben und deinen gespeicherten Farben wechseln.\n8 Plätze: 4 Vorgaben, 4 deine.",
-  "HoverColors.UI.Tooltip.DistrictColors": "Bezirksfläche + Randfarbe/-deckkraft.\n0,5 s halten für Spielfarbe.",
+  "HoverColors.UI.Tooltip.DistrictColors": "Bezirksfläche + Randfarbe/-deckkraft.",
   "HoverColors.UI.Tooltip.ResetDistrictColors": "Alle Bezirke auf das Standardblau des Spiels zurücksetzen.",
   "HoverColors.UI.DistrictMenu.AllDistricts": "Alle Bezirke",
   "HoverColors.UI.DistrictMenu.ResetAll": "Zurücksetzen",

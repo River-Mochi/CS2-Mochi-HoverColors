@@ -49,7 +49,7 @@
   "HoverColors.UI.Tooltip.Preset2": "2 - kullanmak için dokun, 0,5 sn basılı tutup kaydet.\nK tuşu 1/2 değiştirir.",
   "HoverColors.UI.Tooltip.ResetPresets": "⇔ Grup A (1+2) / Grup B (1+2) değiştir.\n4 özel önayar. 1 veya 2'ye basılı tutup kaydet.",
   "HoverColors.UI.Tooltip.RestorePresetDefaults": "↺ Mod varsayılanlarıyla kayıtlı renklerin arasında geç.\n8 yuva: 4 varsayılan, 4 senin.",
-  "HoverColors.UI.Tooltip.DistrictColors": "Bölge kaplaması + sınır renk/opaklığı.\n0,5 sn basılı tut: oyun rengine dön.",
+  "HoverColors.UI.Tooltip.DistrictColors": "Bölge kaplaması + sınır renk/opaklığı.",
   "HoverColors.UI.Tooltip.ResetDistrictColors": "Tüm bölgeleri oyunun varsayılan mavisine döndür.",
   "HoverColors.UI.DistrictMenu.AllDistricts": "Tüm bölgeler",
   "HoverColors.UI.DistrictMenu.ResetAll": "Sıfırla",

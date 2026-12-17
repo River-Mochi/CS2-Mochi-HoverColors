@@ -7,7 +7,7 @@
 // ================= </copyright> ======================
 
 // Native district label coloring. No visibility changes or extra draws.
-// Individual colors are saved in HCDistrictColor; the "All" colors are still session-only.
+// Individual colors are saved in HCDistrictColor; the city's "All" colors in HCDistrictCityColors.
 namespace HoverColors.Systems
 {
     using System;
@@ -58,7 +58,6 @@ namespace HoverColors.Systems
             public EntityQuery Query;
             public EntityQuery AnchorQuery;
             public EntityQuery ColorQuery;
-            public Color32? Global;
             public bool Dirty;
             public bool ReportedMatch;
             public Mesh? Mesh;
@@ -80,7 +79,6 @@ namespace HoverColors.Systems
 
             public void Clear()
             {
-                Global = null;
                 Dirty = false;
                 ReportedMatch = false;
                 ReleaseSnapshot();
@@ -94,6 +92,7 @@ namespace HoverColors.Systems
         };
         private readonly System.Random m_ColorRandom = new System.Random();
         private AreaBufferSystem m_AreaBuffer = null!;
+        private HCDistrictCityColors m_CityColors = null!;
         private NameSystem m_NameSystem = null!;
         private FieldInfo? m_AreaDataField;
         private FieldInfo? m_PendingField;
@@ -111,14 +110,14 @@ namespace HoverColors.Systems
             base.OnCreate();
             m_AreaBuffer = World.GetOrCreateSystemManaged<AreaBufferSystem>();
             m_NameSystem = World.GetOrCreateSystemManaged<NameSystem>();
+            m_CityColors = World.GetOrCreateSystemManaged<HCDistrictCityColors>();
             m_AreaPrefabQuery = GetEntityQuery(ComponentType.ReadOnly<AreaGeometryData>(),
                 ComponentType.ReadOnly<Game.Prefabs.AreaColorData>(), ComponentType.ReadOnly<AreaNameData>());
             m_Layers[0].Query = CreateQuery<District>();
             m_Layers[1].Query = CreateQuery<OverlayDistrict>();
             m_Layers[0].AnchorQuery = CreateAnchorQuery<District>();
             m_Layers[1].AnchorQuery = CreateAnchorQuery<OverlayDistrict>();
-            m_Layers[0].ColorQuery = CreateColorQuery<District>();
-            m_Layers[1].ColorQuery = CreateColorQuery<OverlayDistrict>();
+            CreateColorQueries();
 
             // Read-only compatibility check. Vanilla's public GetNameMesh consumes this pending flag.
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -145,14 +144,23 @@ namespace HoverColors.Systems
                 ComponentType.ReadOnly<Geometry>(), ComponentType.ReadOnly<Node>(),
                 ComponentType.ReadOnly<Triangle>(), ComponentType.Exclude<Deleted>());
 
-        private EntityQuery CreateColorQuery<T>() where T : unmanaged, IComponentData =>
-            GetEntityQuery(ComponentType.ReadOnly<HCDistrictColor>(), ComponentType.ReadOnly<T>(),
-                ComponentType.Exclude<Deleted>(), ComponentType.Exclude<Temp>());
+        // Written out per area type: the SystemAPI source generator needs concrete type arguments.
+        private void CreateColorQueries()
+        {
+            m_Layers[0].ColorQuery = SystemAPI.QueryBuilder()
+                .WithAll<HCDistrictColor, District>()
+                .WithNone<Deleted, Temp>()
+                .Build();
+            m_Layers[1].ColorQuery = SystemAPI.QueryBuilder()
+                .WithAll<HCDistrictColor, OverlayDistrict>()
+                .WithNone<Deleted, Temp>()
+                .Build();
+        }
 
-        // Runs before every transition: new game, load, editor, main menu. The "All" colors are
-        // per-city session state, so they are always dropped here and can never leak into the
-        // next city or into the Editor. A recoverable runtime failure also gets a fresh chance;
-        // only an unsupported vanilla layout stays disabled for the whole session.
+        // Runs before every transition: new game, load, editor, main menu. Only the mesh snapshot
+        // is dropped; saved colors are replaced by the deserialization that follows. A recoverable
+        // runtime failure also gets a fresh chance; only an unsupported vanilla layout stays
+        // disabled for the whole session.
         protected override void OnGamePreload(Purpose purpose, GameMode mode)
         {
             m_CityReady = false;
@@ -169,7 +177,7 @@ namespace HoverColors.Systems
             foreach (Layer layer in m_Layers)
             {
                 if (!m_CityReady) layer.Clear();
-                else if (HasNameColor(layer)) layer.Dirty = true; // apply saved colors
+                else if (IsActive(layer)) layer.Dirty = true; // apply saved colors
             }
         }
 
@@ -189,16 +197,18 @@ namespace HoverColors.Systems
                   EntityManager.HasComponent<LeisureDistrict>(entity));
 
         // Saved colors are display (sRGB); the native glyph mesh is rendered in linear space.
-        private bool TryGetNameColor(Entity entity, out Color32 linear)
+        private static Color32 ToLinear(Color32 display) => ((Color)display).linear;
+
+        private bool TryGetNameColor(Entity entity, out Color32 display)
         {
-            linear = default;
+            display = default;
             if (!SystemAPI.HasComponent<HCDistrictColor>(entity))
             {
                 return false;
             }
 
             HCDistrictColor data = SystemAPI.GetComponent<HCDistrictColor>(entity);
-            linear = ((Color)data.m_Name).linear;
+            display = data.m_Name;
             return data.HasName;
         }
 
@@ -248,7 +258,20 @@ namespace HoverColors.Systems
             }
         }
 
-        private bool IsActive(Layer layer) => layer.Global.HasValue || HasNameColor(layer);
+        private bool IsActive(Layer layer) =>
+            m_CityColors.IsSet(HCDistrictCityColors.NameSlot(layer.Type)) || HasNameColor(layer);
+
+        // This city's "All" name color, or the vanilla label color, in display space.
+        private Color32 ShownAllColor(Layer layer, Entity representative) =>
+            m_CityColors.TryGet(HCDistrictCityColors.NameSlot(layer.Type), out Color32 color)
+                ? color
+                : (Color32)((Color)VanillaColor(representative)).gamma;
+
+        internal void MarkDirty(AreaType type)
+        {
+            Layer? layer = GetLayer((int)type);
+            if (layer != null) layer.Dirty = true;
+        }
 
         private Color32 VanillaColor(Entity entity)
         {
@@ -263,7 +286,7 @@ namespace HoverColors.Systems
             return AreaNameData.GetDefaults().m_Color;
         }
 
-        private Entity DefaultPrefab(AreaType type)
+        internal Entity DefaultPrefab(AreaType type)
         {
             if (type == AreaType.District)
             {
@@ -303,7 +326,7 @@ namespace HoverColors.Systems
                     {
                         if (!IsEditable(entity, layer)) continue;
                         bool custom = TryGetNameColor(entity, out Color32 color);
-                        if (!custom) color = layer.Global ?? VanillaColor(entity);
+                        if (!custom) color = ShownAllColor(layer, entity);
                         color.a = 255;
                         rows.Add(new Row
                         {
@@ -322,14 +345,17 @@ namespace HoverColors.Systems
                     return order != 0 ? order : a.Entity.Index.CompareTo(b.Entity.Index);
                 }));
                 Entity representative = empty ? DefaultPrefab(layer.Type) : rows[start].Entity;
-                Color32 globalColor = layer.Global ?? VanillaColor(representative);
+                Color32 globalColor = ShownAllColor(layer, representative);
                 globalColor.a = 255;
                 Game.Prefabs.AreaColorData areaDefaults = areas.GetPrefabColors(representative);
                 rows.Insert(start, new Row
                 {
                     Type = layer.Type, Entity = Entity.Null, Name = string.Empty,
-                    Color = globalColor, Global = true, Custom = IsActive(layer),
-                    AreaColor = areas.GetGlobalColor(layer.Type, areaDefaults), AreaCustom = areas.HasOverrides((int)layer.Type),
+                    Color = globalColor, Global = true,
+                    Custom = IsActive(layer) || HCDistrictCityColors.HasPreference(HCDistrictCityColors.NameSlot(layer.Type)),
+                    AreaColor = areas.GetGlobalColor(layer.Type, areaDefaults),
+                    AreaCustom = areas.HasOverrides((int)layer.Type) ||
+                        HCDistrictCityColors.HasPreference(HCDistrictCityColors.AreaSlot(layer.Type)),
                     DefaultFillOpacity = areaDefaults.m_FillColor.a / 255f,
                     DefaultEdgeOpacity = areaDefaults.m_EdgeColor.a / 255f
                 });
@@ -353,19 +379,22 @@ namespace HoverColors.Systems
             Layer? layer = GetLayer(type);
             if (!Available || layer == null || float.IsNaN(r) || float.IsNaN(g) || float.IsNaN(b) ||
                 float.IsInfinity(r) || float.IsInfinity(g) || float.IsInfinity(b)) return;
-            // Color pickers and palettes supply display (sRGB) colors. Individual colors are
-            // saved that way; the session-only "All" color is kept in linear space for the mesh.
-            Color display = new Color(Mathf.Clamp01(r), Mathf.Clamp01(g), Mathf.Clamp01(b), 1f);
+            // Color pickers and palettes supply display (sRGB) colors, which is what gets saved.
+            Color32 color = new Color(Mathf.Clamp01(r), Mathf.Clamp01(g), Mathf.Clamp01(b), 1f);
             if (entity == Entity.Null)
             {
-                Color32 linear = display.linear;
-                if (layer.Global.HasValue && HCDistrictColor.Same(layer.Global.Value, linear) && !HasNameColor(layer)) return;
-                ClearNameColors(layer);
-                layer.Global = linear;
+                Entity representative = DefaultPrefab(layer.Type);
+                Color32 shown = ShownAllColor(layer, representative);
+                shown.a = 255;
+
+                // Re-sending the shown color is not a choice, so it must not replace the
+                // preference. Individually colored districts keep their colors.
+                if (HCDistrictColor.Same(shown, color)) return;
+                m_CityColors.Set(HCDistrictCityColors.NameSlot(layer.Type), color);
             }
             else
             {
-                if (!IsEditable(entity, layer) || !StoreNameColor(entity, display)) return;
+                if (!IsEditable(entity, layer) || !StoreNameColor(entity, color)) return;
             }
             layer.Dirty = true;
         }
@@ -392,8 +421,7 @@ namespace HoverColors.Systems
                 palette[j] = swap;
             }
 
-            layer.Global = null;
-            ClearNameColors(layer);
+            // Only individual colors are assigned; the city's "All" color stays for new districts.
             int index = 0;
             using (NativeArray<Entity> entities = layer.Query.ToEntityArray(Allocator.Temp))
             {
@@ -412,9 +440,8 @@ namespace HoverColors.Systems
             if (!Available || layer == null) return;
             if (entity == Entity.Null)
             {
-                if (!IsActive(layer)) return;
                 ClearNameColors(layer);
-                layer.Global = null;
+                m_CityColors.ResetToVanilla(HCDistrictCityColors.NameSlot(layer.Type));
             }
             else if (!TryGetNameColor(entity, out _) || !StoreNameColor(entity, default)) return;
             layer.Dirty = true;
@@ -427,7 +454,8 @@ namespace HoverColors.Systems
             {
                 foreach (Layer layer in m_Layers)
                 {
-                    if (!layer.Dirty && layer.Mesh == null && !layer.Global.HasValue &&
+                    if (!layer.Dirty && layer.Mesh == null &&
+                        !m_CityColors.IsSet(HCDistrictCityColors.NameSlot(layer.Type)) &&
                         layer.ColorQuery.IsEmptyIgnoreFilter) continue;
 
                     // Only read/upload the mesh when vanilla has rebuilt it, or the user changed a color.
@@ -528,6 +556,9 @@ namespace HoverColors.Systems
         private void BuildTargets(Layer layer)
         {
             layer.Targets.Clear();
+            Color32? all = m_CityColors.TryGet(HCDistrictCityColors.NameSlot(layer.Type), out Color32 city)
+                ? ToLinear(city)
+                : null;
 
             // AnchorQuery is vanilla's own area set, so an area with no glyphs still claims its
             // anchor. Any coincident anchor is treated as ambiguous and left vanilla, which is what
@@ -552,7 +583,7 @@ namespace HoverColors.Systems
                     AnchorTarget target = default;
                     if (IsEditable(entity, layer))
                     {
-                        Color32? wanted = TryGetNameColor(entity, out Color32 color) ? color : layer.Global;
+                        Color32? wanted = TryGetNameColor(entity, out Color32 color) ? ToLinear(color) : all;
                         if (wanted.HasValue)
                         {
                             target.Recolor = true;
@@ -600,7 +631,7 @@ namespace HoverColors.Systems
             m_CityReady = false;
             foreach (Layer layer in m_Layers)
             {
-                if (layer.Global.HasValue || layer.Dirty || layer.Mesh != null)
+                if (layer.Dirty || layer.Mesh != null)
                 {
                     // Let vanilla regenerate rather than restoring a potentially stale mesh at teardown.
                     m_AreaBuffer.SetAreaTypeDirty(layer.Type);

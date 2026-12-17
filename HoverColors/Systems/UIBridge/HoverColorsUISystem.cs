@@ -322,10 +322,12 @@ namespace HoverColors.UI
             UpdateIfChanged(
                 m_PanelOpacityPercentBinding,
                 settings?.PanelOpacityPercent ?? HoverColorsSettings.kDefaultPanelOpacityPercent);
-            UpdateIfChanged(m_DistrictRBinding, settings?.DistrictR ?? 128f / 255f);
-            UpdateIfChanged(m_DistrictGBinding, settings?.DistrictG ?? 128f / 255f);
-            UpdateIfChanged(m_DistrictBBinding, settings?.DistrictB ?? 128f / 255f);
-            UpdateIfChanged(m_DistrictABinding, settings?.DistrictA ?? 64f / 255f);
+            // The District swatch shows this city's color, never the remembered preference.
+            UnityEngine.Color district = CurrentDistrictColor();
+            UpdateIfChanged(m_DistrictRBinding, district.r);
+            UpdateIfChanged(m_DistrictGBinding, district.g);
+            UpdateIfChanged(m_DistrictBBinding, district.b);
+            UpdateIfChanged(m_DistrictABinding, district.a);
             SyncMapBoundaryValueBindings(settings);
 
             UnityEngine.Color guidelineLinesColor = GuidelineColorSystem.GetGuidelineLinesColor(settings);

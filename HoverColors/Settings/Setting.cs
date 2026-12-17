@@ -234,6 +234,44 @@ namespace HoverColors
         [SettingsUIHidden]
         public float DistrictA { get; set; }
 
+        // Latest "All" name and park colors the player picked. Each city saves its own effective
+        // colors (HCDistrictCityColors); these only initialize cities without HC data.
+        [SettingsUIHidden]
+        public bool DistrictNameColorEnabled { get; set; }
+
+        [SettingsUIHidden]
+        public float DistrictNameR { get; set; }
+
+        [SettingsUIHidden]
+        public float DistrictNameG { get; set; }
+
+        [SettingsUIHidden]
+        public float DistrictNameB { get; set; }
+
+        [SettingsUIHidden]
+        public bool ParkAreaColorEnabled { get; set; }
+
+        [SettingsUIHidden]
+        public float ParkAreaR { get; set; }
+
+        [SettingsUIHidden]
+        public float ParkAreaG { get; set; }
+
+        [SettingsUIHidden]
+        public float ParkAreaB { get; set; }
+
+        [SettingsUIHidden]
+        public bool ParkNameColorEnabled { get; set; }
+
+        [SettingsUIHidden]
+        public float ParkNameR { get; set; }
+
+        [SettingsUIHidden]
+        public float ParkNameG { get; set; }
+
+        [SettingsUIHidden]
+        public float ParkNameB { get; set; }
+
         [SettingsUIHidden]
         public float DistrictBorderWidthScale { get; set; } = 1f;
 

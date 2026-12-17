@@ -49,7 +49,7 @@
   "HoverColors.UI.Tooltip.Preset2": "2 - 点按使用，长按0.5秒保存。\n热键 K 切换 1/2。",
   "HoverColors.UI.Tooltip.ResetPresets": "⇔ 切换 A组 (1+2) / B组 (1+2)。\n4个自定义预设。长按1或2保存。",
   "HoverColors.UI.Tooltip.RestorePresetDefaults": "↺ 切换模组默认预设和你保存的颜色。\n8个槽位：4个默认，4个你的。",
-  "HoverColors.UI.Tooltip.DistrictColors": "地区覆盖 + 边界颜色/不透明度。\n长按0.5秒恢复游戏颜色。",
+  "HoverColors.UI.Tooltip.DistrictColors": "地区覆盖 + 边界颜色/不透明度。",
   "HoverColors.UI.Tooltip.ResetDistrictColors": "将所有地区恢复为游戏默认蓝色。",
   "HoverColors.UI.DistrictMenu.AllDistricts": "所有地区",
   "HoverColors.UI.DistrictMenu.ResetAll": "重置",

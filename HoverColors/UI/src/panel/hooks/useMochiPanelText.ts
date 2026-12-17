@@ -78,6 +78,7 @@ export const useMochiPanelText = () => {
             ariaInvisibleNetworksVanilla: l("HoverColors.UI.Aria.InvisibleNetworksVanilla"),
             ariaInvisibleNetworksStronger: l("HoverColors.UI.Aria.InvisibleNetworksStronger"),
             tooltipDistrictColors: l("HoverColors.UI.Tooltip.DistrictColors"),
+            tooltipDistrictsLocked: l("HoverColors.UI.Tooltip.DistrictsLocked"),
             mapBoundaryTitle: l("HoverColors.UI.MapBoundary.Title"),
             mapBoundaryTile: l("HoverColors.UI.MapBoundary.Tile"),
             mapBoundaryMap: l("HoverColors.UI.MapBoundary.Map"),

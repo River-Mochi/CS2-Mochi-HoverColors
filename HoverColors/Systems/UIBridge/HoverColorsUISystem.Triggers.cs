@@ -454,7 +454,8 @@ namespace HoverColors.UI
         {
             // The normal game toolbar is not available in the Editor.
             if (Game.SceneFlow.GameManager.instance == null
-                || Game.SceneFlow.GameManager.instance.gameMode != Game.GameMode.Game)
+                || Game.SceneFlow.GameManager.instance.gameMode != Game.GameMode.Game
+                || AreDistrictsLocked())
             {
                 return;
             }
@@ -487,52 +488,25 @@ namespace HoverColors.UI
 
         private void SetDistrictColor(float r, float g, float b, float a)
         {
-            HoverColorsSettings? settings = Mod.Settings;
-            if (settings == null) return;
+            UnityEngine.Color32 color = new UnityEngine.Color(Clamp01(r), Clamp01(g), Clamp01(b), Clamp01(a));
 
-            r = Clamp01(r);
-            g = Clamp01(g);
-            b = Clamp01(b);
-            a = Clamp01(a);
-
-            bool changed = !settings.DistrictColorEnabled
-                || !SameColor(settings.DistrictR, settings.DistrictG, settings.DistrictB, settings.DistrictA, r, g, b, a);
-
-            if (!changed)
+            // Re-sending the shown color is not a choice, so it must not replace the preference.
+            // Individually colored districts keep their colors.
+            if (Components.HCDistrictColor.Same(CurrentDistrictColor(), color))
             {
                 return;
             }
 
-            settings.DistrictColorEnabled = true;
-            settings.DistrictR = r;
-            settings.DistrictG = g;
-            settings.DistrictB = b;
-            settings.DistrictA = a;
-            ApplySaveAndSync(settings);
+            m_CityColors.Set(HCDistrictCityColors.Slot.DistrictArea, color);
+            SyncValueBindings();
+            RefreshDistrictNameRows(true);
         }
 
         private void ResetDistrictToVanilla()
         {
-            HoverColorsSettings? settings = Mod.Settings;
-            if (settings == null) return;
-
-            UnityEngine.Color district = DistrictColorSystem.CapturedDistrictFillColor;
-            district.a = DistrictColorSystem.CapturedDistrictSelectionEdgeColor.a;
-            bool changed = settings.DistrictColorEnabled
-                || !SameColor(settings.DistrictR, settings.DistrictG, settings.DistrictB, settings.DistrictA,
-                    district.r, district.g, district.b, district.a);
-
-            if (!changed)
-            {
-                return;
-            }
-
-            settings.DistrictColorEnabled = false;
-            settings.DistrictR = district.r;
-            settings.DistrictG = district.g;
-            settings.DistrictB = district.b;
-            settings.DistrictA = district.a;
-            ApplySaveAndSync(settings);
+            m_CityColors.ResetToVanilla(HCDistrictCityColors.Slot.DistrictArea);
+            SyncValueBindings();
+            RefreshDistrictNameRows(true);
         }
 
         private void ResetToVanilla()

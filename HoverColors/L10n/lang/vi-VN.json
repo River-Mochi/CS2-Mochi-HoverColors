@@ -49,7 +49,7 @@
   "HoverColors.UI.Tooltip.Preset2": "2 - chạm để dùng, giữ 0,5s để lưu.\nK chuyển 1/2.",
   "HoverColors.UI.Tooltip.ResetPresets": "⇔ Đổi Bộ A (1+2) / Bộ B (1+2).\n4 bộ tùy chỉnh. Giữ 1 hoặc 2 để lưu.",
   "HoverColors.UI.Tooltip.RestorePresetDefaults": "↺ Đổi giữa mặc định mod và màu bạn đã lưu.\n8 ô: 4 mặc định, 4 của bạn.",
-  "HoverColors.UI.Tooltip.DistrictColors": "Lớp phủ quận + màu/độ đục đường ranh.\nGiữ 0,5s để về màu game.",
+  "HoverColors.UI.Tooltip.DistrictColors": "Lớp phủ quận + màu/độ đục đường ranh.",
   "HoverColors.UI.Tooltip.ResetDistrictColors": "Đặt lại mọi quận về màu xanh mặc định của game.",
   "HoverColors.UI.DistrictMenu.AllDistricts": "Tất cả quận",
   "HoverColors.UI.DistrictMenu.ResetAll": "Đặt lại",

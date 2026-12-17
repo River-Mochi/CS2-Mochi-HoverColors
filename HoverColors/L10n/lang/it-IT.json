@@ -49,7 +49,7 @@
   "HoverColors.UI.Tooltip.Preset2": "2 - tocca per usare, tieni 0,5 s per salvare.\nK alterna 1 o 2.",
   "HoverColors.UI.Tooltip.ResetPresets": "⇔ Cambia Gruppo A (1+2) e Gruppo B (1+2).\n4 impostazioni personali. Tieni 1 o 2 per salvare.",
   "HoverColors.UI.Tooltip.RestorePresetDefaults": "↺ Cambia tra impostazioni del mod e colori salvati.\n8 spazi: 4 predefiniti, 4 tuoi.",
-  "HoverColors.UI.Tooltip.DistrictColors": "Sovrapposizione distretto + colore/opacità bordo.\nTieni 0,5 s per il colore del gioco.",
+  "HoverColors.UI.Tooltip.DistrictColors": "Sovrapposizione distretto + colore/opacità bordo.",
   "HoverColors.UI.Tooltip.ResetDistrictColors": "Ripristina tutti i distretti al blu predefinito del gioco.",
   "HoverColors.UI.DistrictMenu.AllDistricts": "Tutti i distretti",
   "HoverColors.UI.DistrictMenu.ResetAll": "Ripristina",

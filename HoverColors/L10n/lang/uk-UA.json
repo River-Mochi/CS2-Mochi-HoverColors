@@ -49,7 +49,7 @@
   "HoverColors.UI.Tooltip.Preset2": "Набір 2 — натисніть для вибору, утримуйте 0,5 с для збереження.\nКлавіша K перемикає 1 і 2.",
   "HoverColors.UI.Tooltip.ResetPresets": "⇔ Перемикання наборів A (1+2) і B (1+2).\n4 власні пресети. Утримуйте 1 або 2 для збереження.",
   "HoverColors.UI.Tooltip.RestorePresetDefaults": "↺ Перемикання між типовими й збереженими кольорами.\n8 слотів: 4 типові, 4 ваші.",
-  "HoverColors.UI.Tooltip.DistrictColors": "Колір і непрозорість заливки та меж районів.\nУтримуйте 0,5 с, щоб повернути колір гри.",
+  "HoverColors.UI.Tooltip.DistrictColors": "Колір і непрозорість заливки та меж районів.",
   "HoverColors.UI.Tooltip.ResetDistrictColors": "Повернути всім районам типовий синій колір гри.",
   "HoverColors.UI.DistrictMenu.AllDistricts": "Усі райони",
   "HoverColors.UI.DistrictMenu.ResetAll": "Скинути",

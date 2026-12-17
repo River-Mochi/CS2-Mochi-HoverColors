@@ -141,6 +141,13 @@ namespace HoverColors
             DistrictG = district.g;
             DistrictB = district.b;
             DistrictA = district.a;
+            DistrictNameColorEnabled = false;
+            ParkAreaColorEnabled = false;
+            ParkNameColorEnabled = false;
+            // The loaded city saves its own "All" colors, so hand those back too.
+            // Individual district colors are left to the panel's Reset All buttons.
+            Unity.Entities.World.DefaultGameObjectInjectionWorld?
+                .GetExistingSystemManaged<HCDistrictCityColors>()?.ClearCity();
             DistrictBorderWidthScale = 1f;
             DistrictBorderOpacityOverride = -1f;
             DistrictFillOpacityOverride = -1f;

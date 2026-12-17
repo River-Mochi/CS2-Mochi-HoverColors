@@ -64,7 +64,7 @@ namespace HoverColors.Systems
         private RenderingSystem m_RenderingSystem = null!;
         private EntityQuery m_SelectionQuery;
         private readonly HashSet<Entity> m_Selected = new();
-        private Color? m_ParkColor;
+        private HCDistrictCityColors m_CityColors = null!;
         private bool m_Ready;
         private bool m_Failed;
         private bool m_LayoutUnsupported;
@@ -91,6 +91,7 @@ namespace HoverColors.Systems
             m_RenderingSystem = World.GetOrCreateSystemManaged<RenderingSystem>();
             m_SelectionQuery = GetEntityQuery(ComponentType.ReadOnly<SelectionInfo>(), ComponentType.ReadOnly<SelectionElement>());
             m_ColorQuery = CreateColorQuery();
+            m_CityColors = World.GetOrCreateSystemManaged<HCDistrictCityColors>();
             try
             {
                 const BindingFlags fields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -162,7 +163,6 @@ namespace HoverColors.Systems
         {
             m_Ready = false;
             m_Failed = false;
-            m_ParkColor = null;
             m_Ranges.Clear();
             m_Reported = false;
             m_MismatchReported = false;
@@ -227,7 +227,7 @@ namespace HoverColors.Systems
         internal bool HasOverrides(int type)
         {
             bool park = type == (int)AreaType.OverlayDistrict;
-            if (park && m_ParkColor.HasValue)
+            if (park && m_CityColors.IsSet(HCDistrictCityColors.Slot.ParkArea))
             {
                 return true;
             }
@@ -248,23 +248,28 @@ namespace HoverColors.Systems
         {
             bool park = IsPark(entity);
             if (!global && TryGetAreaColor(entity, out Color32 color)) return color;
-            if (park && m_ParkColor.HasValue) return m_ParkColor.Value;
-            if (!park)
+            if (park)
             {
-                HoverColorsSettings? settings = Mod.Settings;
-                if (settings != null && settings.DistrictColorEnabled)
-                    return new Color(settings.DistrictR, settings.DistrictG, settings.DistrictB, 1f);
-                return DistrictColorSystem.CapturedDistrictFillColor;
+                return m_CityColors.TryGet(HCDistrictCityColors.Slot.ParkArea, out Color32 parkColor)
+                    ? parkColor
+                    : GetPrefabColors(entity).m_FillColor;
             }
-            return GetPrefabColors(entity).m_FillColor;
+
+            if (m_CityColors.TryGet(HCDistrictCityColors.Slot.DistrictArea, out Color32 districtColor))
+            {
+                Color opaque = districtColor;
+                opaque.a = 1f;
+                return opaque;
+            }
+
+            return DistrictColorSystem.CapturedDistrictFillColor;
         }
 
+        // The "All districts" / "All parks" swatch: this city's color, or vanilla.
         internal Color GetGlobalColor(AreaType type, Game.Prefabs.AreaColorData defaults)
         {
-            if (type == AreaType.OverlayDistrict) return m_ParkColor ?? (Color)defaults.m_FillColor;
-            HoverColorsSettings? settings = Mod.Settings;
-            if (settings != null && settings.DistrictColorEnabled)
-                return new Color(settings.DistrictR, settings.DistrictG, settings.DistrictB, settings.DistrictA);
+            if (m_CityColors.TryGet(HCDistrictCityColors.AreaSlot(type), out Color32 color)) return color;
+            if (type == AreaType.OverlayDistrict) return defaults.m_FillColor;
             Color result = DistrictColorSystem.CapturedDistrictFillColor;
             result.a = DistrictColorSystem.CapturedDistrictSelectionEdgeColor.a;
             return result;
@@ -318,15 +323,26 @@ namespace HoverColors.Systems
                 }
             }
 
-            if (park) m_ParkColor = null;
+            // Reset All also returns this city and the preference to vanilla.
+            m_CityColors.ResetToVanilla(HCDistrictCityColors.AreaSlot((AreaType)type));
             m_AreaBuffer.SetAreaTypeDirty((AreaType)type);
         }
 
         internal void SetParkColor(float r, float g, float b)
         {
             if (!Available || !Valid(r) || !Valid(g) || !Valid(b)) return;
-            ResetAll((int)AreaType.OverlayDistrict);
-            m_ParkColor = new Color(Mathf.Clamp01(r), Mathf.Clamp01(g), Mathf.Clamp01(b), 1f);
+            Color32 color = new Color(Mathf.Clamp01(r), Mathf.Clamp01(g), Mathf.Clamp01(b), 1f);
+            DistrictNameColorSystem? names = World.GetExistingSystemManaged<DistrictNameColorSystem>();
+            Entity prefab = names != null ? names.DefaultPrefab(AreaType.OverlayDistrict) : Entity.Null;
+            Color32 shown = GetGlobalColor(AreaType.OverlayDistrict, GetPrefabColors(prefab));
+            shown.a = 255;
+
+            // Re-sending the shown color is not a choice, so it must not replace the preference.
+            // Individually colored parks keep their colors.
+            if (!HCDistrictColor.Same(shown, color))
+            {
+                m_CityColors.Set(HCDistrictCityColors.Slot.ParkArea, color);
+            }
         }
 
         internal void Randomize(int type)
@@ -363,7 +379,6 @@ namespace HoverColors.Systems
         // Restores visuals only. Saved district colors stay on their entities.
         internal void RestoreVanilla()
         {
-            m_ParkColor = null;
             m_Ready = false;
             m_AreaBuffer.SetAreaTypeDirty(AreaType.District);
             m_AreaBuffer.SetAreaTypeDirty(AreaType.OverlayDistrict);
@@ -375,7 +390,8 @@ namespace HoverColors.Systems
             HoverColorsSettings? settings = Mod.Settings;
             float fill = settings?.DistrictFillOpacityOverride ?? -1f;
             float edge = settings?.DistrictBorderOpacityOverride ?? -1f;
-            if (m_ColorQuery.IsEmptyIgnoreFilter && !m_ParkColor.HasValue && fill < 0f && edge < 0f) return;
+            if (m_ColorQuery.IsEmptyIgnoreFilter && !m_CityColors.IsSet(HCDistrictCityColors.Slot.ParkArea) &&
+                fill < 0f && edge < 0f) return;
             try
             {
                 AreaTypeMask visible = m_AreaBuffer.infoviewAreas | m_AreaBuffer.districtVisibilityAreas;
@@ -482,9 +498,10 @@ namespace HoverColors.Systems
                         if (temp || m_Selected.Contains(entity) || !IsEditable(entity) || (park && !IsPark(entity))) continue;
                         bool recolor = TryGetAreaColor(entity, out Color32 stored);
                         Color target = stored;
-                        if (!recolor && park && m_ParkColor.HasValue)
+                        if (!recolor && park &&
+                            m_CityColors.TryGet(HCDistrictCityColors.Slot.ParkArea, out Color32 parkColor))
                         {
-                            target = m_ParkColor.Value;
+                            target = parkColor;
                             recolor = true;
                         }
                         // Ordinary district alpha is already controlled by the prefab system.

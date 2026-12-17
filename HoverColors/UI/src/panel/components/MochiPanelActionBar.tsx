@@ -20,7 +20,7 @@ import { useSideFlyout } from "../hooks/useSideFlyout";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { MapBoundaryControls } from "./MapBoundaryControls";
 import { DistrictNameControls } from "./DistrictNameControls";
-import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$, surfaceControlPointScale$, extractorControlPointScale$ } from "../bindings/MochiPanelBindings";
+import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$, surfaceControlPointScale$, extractorControlPointScale$, districtsLocked$ } from "../bindings/MochiPanelBindings";
 import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
 import extractorIconFallback from "../../../images/LotTool-game.svg";
 import districtIconFallback from "../../../images/Districts.svg";
@@ -216,6 +216,7 @@ export const MochiPanelActionBar = ({
     const intensityRef = React.useRef<HTMLDivElement>(null);
     const toggleMenu = (menu: AreaMenu) => setOpenMenu(current => current === menu ? null : menu);
     const actionsRef = React.useRef<HTMLDivElement>(null);
+    const districtsLocked = useValue(districtsLocked$);
     const districtMenuWidthRem = 280;
     const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef);
     React.useEffect(() => {
@@ -371,10 +372,10 @@ export const MochiPanelActionBar = ({
                 />
                 <div className={styles.districtActionSpacer} />
                 <div className={styles.districtActionLauncher}>
-                    <SideTooltip tooltip={tt(text.tooltipDistrictColors)} side="below">
+                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : text.tooltipDistrictColors)} side="below">
                     <div ref={districtPickerRef}>
                         <Button
-                            className={`${styles.actionButton} ${styles.surfaceButton} ${styles.districtPickerButton} ${districtMenuOpen || districtAreasOpen ? styles.districtPickerButtonActive : ""}`}
+                            className={`${styles.actionButton} ${styles.surfaceButton} ${styles.districtPickerButton} ${districtsLocked ? styles.districtPickerButtonLocked : ""} ${districtMenuOpen || districtAreasOpen ? styles.districtPickerButtonActive : ""}`}
                             variant="icon"
                             onMouseOver={updateDistrictPickerDirection}
                             onSelect={handleDistrictClickCapture}

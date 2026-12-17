@@ -49,7 +49,7 @@
   "HoverColors.UI.Tooltip.Preset2": "2 - touchez pour utiliser, maintenez 0,5 s pour sauver.\nK alterne 1 ou 2.",
   "HoverColors.UI.Tooltip.ResetPresets": "⇔ Alterne Groupe A (1+2) et Groupe B (1+2).\n4 préréglages perso. Maintenez 1 ou 2 pour sauver.",
   "HoverColors.UI.Tooltip.RestorePresetDefaults": "↺ Alterne préréglages du mod et couleurs sauvées.\n8 emplacements : 4 par défaut, 4 à vous.",
-  "HoverColors.UI.Tooltip.DistrictColors": "Superposition district + couleur/opacité de bordure.\nMaintenez 0,5 s pour la couleur du jeu.",
+  "HoverColors.UI.Tooltip.DistrictColors": "Superposition district + couleur/opacité de bordure.",
   "HoverColors.UI.Tooltip.ResetDistrictColors": "Réinitialiser tous les districts au bleu par défaut du jeu.",
   "HoverColors.UI.DistrictMenu.AllDistricts": "Tous les districts",
   "HoverColors.UI.DistrictMenu.ResetAll": "Réinitialiser",

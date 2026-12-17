@@ -49,7 +49,7 @@
   "HoverColors.UI.Tooltip.Preset2": "2 - stuknij, aby użyć; przytrzymaj 0,5 s, aby zapisać.\nK przełącza 1/2.",
   "HoverColors.UI.Tooltip.ResetPresets": "⇔ Przełącz Zestaw A (1+2) / Zestaw B (1+2).\n4 własne ustawienia. Przytrzymaj 1 lub 2, aby zapisać.",
   "HoverColors.UI.Tooltip.RestorePresetDefaults": "↺ Przełącz wartości moda i zapisane kolory.\n8 miejsc: 4 domyślne, 4 twoje.",
-  "HoverColors.UI.Tooltip.DistrictColors": "Nakładka dzielnicy + kolor/krycie granicy.\nPrzytrzymaj 0,5 s, aby wrócić do koloru gry.",
+  "HoverColors.UI.Tooltip.DistrictColors": "Nakładka dzielnicy + kolor/krycie granicy.",
   "HoverColors.UI.Tooltip.ResetDistrictColors": "Przywróć wszystkim dzielnicom domyślny niebieski gry.",
   "HoverColors.UI.DistrictMenu.AllDistricts": "Wszystkie dzielnice",
   "HoverColors.UI.DistrictMenu.ResetAll": "Resetuj",

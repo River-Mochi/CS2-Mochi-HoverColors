@@ -14,6 +14,9 @@
 //   (AssemblyVersion stays pinned in the csproj).
 //   The game rejects a data block that is not read back exactly, so do not change the fields.
 //   Put new data in a new component type, which older HC versions skip safely.
+// Version byte: written for diagnostics and deliberately not branched on. The layout is frozen,
+//   so there is only one layout to read, and rejecting an unknown value would add a way for HC
+//   to break a city load.
 
 namespace HoverColors.Components
 {

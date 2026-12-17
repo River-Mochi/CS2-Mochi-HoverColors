@@ -49,7 +49,7 @@
   "HoverColors.UI.Tooltip.Preset2": "2 - タップで使用、0.5秒長押しで保存。\nKキーで1/2を切替。",
   "HoverColors.UI.Tooltip.ResetPresets": "⇔ A組 (1+2) / B組 (1+2) を切替。\nカスタム4枠。1/2長押しで保存。",
   "HoverColors.UI.Tooltip.RestorePresetDefaults": "↺ MOD既定と保存色を切替。\n8枠: 既定4、自分用4。",
-  "HoverColors.UI.Tooltip.DistrictColors": "地区オーバーレイ + 境界色/不透明度。\n0.5秒長押しでゲーム色に戻す。",
+  "HoverColors.UI.Tooltip.DistrictColors": "地区オーバーレイ + 境界色/不透明度。",
   "HoverColors.UI.Tooltip.ResetDistrictColors": "全地区をゲーム既定の青に戻す。",
   "HoverColors.UI.DistrictMenu.AllDistricts": "すべての地区",
   "HoverColors.UI.DistrictMenu.ResetAll": "リセット",

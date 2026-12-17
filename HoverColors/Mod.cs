@@ -151,6 +151,10 @@ namespace HoverColors
                 updateSystem.UpdateAfter<NativeMarkerIntensitySystem, CompleteRenderingSystem>(SystemUpdatePhase.LateUpdate);
             }
 
+            // Holds the city's saved "All" district colors. It must exist before the first load
+            // so the game's serializer includes it.
+            world.GetOrCreateSystemManaged<HCDistrictCityColors>();
+
             world.GetOrCreateSystemManaged<DistrictColorSystem>();
             // Publish the color and Updated signal just before vanilla consumes them.
             updateSystem.UpdateBefore<DistrictColorSystem, AreaBufferSystem>(

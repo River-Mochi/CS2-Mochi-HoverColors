@@ -10,7 +10,7 @@ import React from "react";
 import { useRepeatStep } from "../hooks/useRepeatStep";
 import { bindValue, trigger, useValue } from "cs2/api";
 import { Color, Entity } from "cs2/bindings";
-import { CHANNEL } from "../bindings/MochiPanelBindings";
+import { CHANNEL, districtsLocked$ } from "../bindings/MochiPanelBindings";
 import { usePanelLocalization } from "../../localization";
 import { SideTooltip } from "../tooltip/SideTooltip";
 import { Scrollable } from "cs2/ui";
@@ -166,6 +166,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const available = useValue(available$);
     const areasAvailable = useValue(areasAvailable$);
     const parksAvailable = useValue(parksAvailable$);
+    const districtsLocked = useValue(districtsLocked$);
     const borderWidth = useValue(borderWidth$);
     const borderOpacity = useValue(borderOpacity$);
     const fillOpacity = useValue(fillOpacity$);
@@ -182,14 +183,10 @@ export const DistrictNameControls = (props: ControlsProps) => {
     }, [rows, descending, type]);
     const global = rows.find(item => item.global && item.type === type);
     const globalArea = type === 1 ? props.areaColor : global?.areaColor;
+    // "All" pickers never clear individual colors; only the Reset All buttons do.
     const changeGlobalArea = (color: Color) => {
-        if (type === 1) {
-            // Alpha adjusts the hover outline without clearing individual RGB overrides.
-            const rgbChanged = Math.round(color.r * 255) !== Math.round(props.areaColor.r * 255) ||
-                Math.round(color.g * 255) !== Math.round(props.areaColor.g * 255) || Math.round(color.b * 255) !== Math.round(props.areaColor.b * 255);
-            if (rgbChanged) trigger(CHANNEL, "ResetAllDistrictAreaColors", type);
-            props.onGlobalAreaChange(color);
-        } else trigger(CHANNEL, "SetAllParkAreaColors", color.r, color.g, color.b);
+        if (type === 1) props.onGlobalAreaChange(color);
+        else trigger(CHANNEL, "SetAllParkAreaColors", color.r, color.g, color.b);
     };
     const resetGlobalArea = () => {
         trigger(CHANNEL, "ResetAllDistrictAreaColors", type);
@@ -198,7 +195,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const globalRow = (name: boolean, color: Color) => (
         <div className={styles.districtMenuRow}>
             <DistrictPicker {...props} global color={color} alpha={!name && type === 1}
-                label={l(name ? "HoverColors.UI.DistrictNames.EditColor" : type === 1 ? "HoverColors.UI.DistrictNames.EditAreaHover" : "HoverColors.UI.DistrictNames.EditArea")}
+                label={l("HoverColors.UI.DistrictNames.EditAll")}
                 change={name ? c => trigger(CHANNEL, "SetAllDistrictNameColors", type, c.r, c.g, c.b) : changeGlobalArea}
                 unavailable={!name && type === 5 && !areasAvailable} />
             <span className={styles.districtMenuName}>{l(name
@@ -212,7 +209,9 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 }} />
             <DistrictIconAction tt={props.tt} icon="reset"
                 inactive={name ? !global?.custom : type === 5 && !global?.areaCustom}
-                label={l(name ? "HoverColors.UI.DistrictNames.ResetAllNames" : "HoverColors.UI.DistrictNames.ResetAllAreas")}
+                label={l(name
+                    ? type === 5 ? "HoverColors.UI.DistrictNames.ResetAllParkNames" : "HoverColors.UI.DistrictNames.ResetAllDistrictNames"
+                    : type === 5 ? "HoverColors.UI.DistrictNames.ResetAllParkAreas" : "HoverColors.UI.DistrictNames.ResetAllDistrictAreas")}
                 onClick={name ? () => trigger(CHANNEL, "ResetAllDistrictNameColors", type) : resetGlobalArea} />
         </div>
     );
@@ -258,9 +257,10 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const sortTip = l(descending ? "HoverColors.UI.DistrictNames.SortAZ" : "HoverColors.UI.DistrictNames.SortZA");
     const districtCount = rows.filter(item => !item.global && item.type === 1).length;
     const parkCount = rows.filter(item => !item.global && item.type === 5).length;
-    const previewTip = l(props.previewOpen ? "HoverColors.UI.DistrictNames.HidePreview" : "HoverColors.UI.DistrictNames.ShowPreview");
+    const previewTip = l(districtsLocked ? "HoverColors.UI.Tooltip.DistrictsLocked"
+        : props.previewOpen ? "HoverColors.UI.DistrictNames.HidePreview" : "HoverColors.UI.DistrictNames.ShowPreview");
     const tab = (isPark: boolean, count: number) => (
-        <SideTooltip tooltip={props.tt(l(isPark ? "HoverColors.UI.DistrictNames.Parks" : "HoverColors.UI.DistrictNames.Title") + " · " + l("HoverColors.UI.DistrictNames.SessionOnly"))} side="right">
+        <SideTooltip tooltip={props.tt(l(isPark ? "HoverColors.UI.DistrictNames.Parks" : "HoverColors.UI.DistrictNames.Title"))} side="right">
         <button type="button" className={parks === isPark ? styles.districtTabActive : styles.districtTab}
             aria-pressed={parks === isPark} onClick={() => setParks(isPark)}>
             <span className={styles.districtTabLabel}>{l(isPark ? "HoverColors.UI.DistrictNames.Parks" : "HoverColors.UI.DistrictNames.Title")}</span>
@@ -276,8 +276,9 @@ export const DistrictNameControls = (props: ControlsProps) => {
                         {parksAvailable && tab(true, parkCount)}
                     </div>
                 <SideTooltip tooltip={props.tt(previewTip)} side="right">
-                    <button type="button" className={`${styles.districtIconAction} ${styles.districtHeaderHover}`} aria-label={previewTip}
-                        aria-pressed={props.previewOpen} onClick={props.onTogglePreview}>
+                    <button type="button" className={`${styles.districtIconAction} ${styles.districtHeaderHover} ${districtsLocked ? styles.districtIconInactive : ""}`}
+                        aria-label={previewTip} aria-disabled={districtsLocked}
+                        aria-pressed={props.previewOpen} onClick={districtsLocked ? undefined : props.onTogglePreview}>
                         <img src={props.previewOpen ? eyeOnIcon : eyeOffIcon} alt="" />
                     </button>
                 </SideTooltip>

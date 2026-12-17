@@ -49,7 +49,7 @@
   "HoverColors.UI.Tooltip.Preset2": "2 - 탭해 사용, 0.5초 길게 눌러 저장.\nK 키로 1/2 전환.",
   "HoverColors.UI.Tooltip.ResetPresets": "⇔ A 세트 (1+2) / B 세트 (1+2) 전환.\n사용자 저장값 4개. 1/2 길게 눌러 저장.",
   "HoverColors.UI.Tooltip.RestorePresetDefaults": "↺ 모드 기본값과 저장한 색을 전환.\n8칸: 기본 4, 사용자 4.",
-  "HoverColors.UI.Tooltip.DistrictColors": "구역 오버레이 + 경계 색/불투명도.\n0.5초 길게 눌러 게임 색으로 복원.",
+  "HoverColors.UI.Tooltip.DistrictColors": "구역 오버레이 + 경계 색/불투명도.",
   "HoverColors.UI.Tooltip.ResetDistrictColors": "모든 구역을 게임 기본 파란색으로 복원.",
   "HoverColors.UI.DistrictMenu.AllDistricts": "모든 구역",
   "HoverColors.UI.DistrictMenu.ResetAll": "초기화",

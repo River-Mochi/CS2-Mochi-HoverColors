@@ -49,7 +49,7 @@
   "HoverColors.UI.Tooltip.Preset2": "2 - toque para usar, segure 0,5 s para salvar.\nK alterna 1/2.",
   "HoverColors.UI.Tooltip.ResetPresets": "⇔ Alterna Conjunto A (1+2) / Conjunto B (1+2).\n4 predefinições suas. Segure 1 ou 2 para salvar.",
   "HoverColors.UI.Tooltip.RestorePresetDefaults": "↺ Alterna predefinições do mod e suas cores salvas.\n8 espaços: 4 padrão, 4 seus.",
-  "HoverColors.UI.Tooltip.DistrictColors": "Sobreposição do distrito + cor/opacidade da borda.\nSegure 0,5 s para voltar à cor do jogo.",
+  "HoverColors.UI.Tooltip.DistrictColors": "Sobreposição do distrito + cor/opacidade da borda.",
   "HoverColors.UI.Tooltip.ResetDistrictColors": "Redefinir todos os distritos para o azul padrão do jogo.",
   "HoverColors.UI.DistrictMenu.AllDistricts": "Todos os distritos",
   "HoverColors.UI.DistrictMenu.ResetAll": "Redefinir",
