@@ -244,13 +244,15 @@ namespace HoverColors.Systems
             return false;
         }
 
-        private void ClearNameColors(Layer layer)
+        private bool ClearNameColors(Layer layer)
         {
+            bool changed = false;
             using NativeArray<Entity> entities = layer.ColorQuery.ToEntityArray(Allocator.Temp);
             foreach (Entity entity in entities)
             {
-                StoreNameColor(entity, default);
+                changed |= StoreNameColor(entity, default);
             }
+            return changed;
         }
 
         private bool IsActive(Layer layer) =>
@@ -411,15 +413,16 @@ namespace HoverColors.Systems
 
             // Only individual colors are assigned; the city's "All" color stays for new districts.
             int index = 0;
+            bool changed = false;
             using (NativeArray<Entity> entities = layer.Query.ToEntityArray(Allocator.Temp))
             {
                 foreach (Entity entity in entities)
                 {
                     if (!IsEditable(entity, layer)) continue;
-                    StoreNameColor(entity, palette[index++ % palette.Length]);
+                    changed |= StoreNameColor(entity, palette[index++ % palette.Length]);
                 }
             }
-            layer.Dirty = true;
+            layer.Dirty |= changed;
         }
 
         internal void ResetColor(int type, Entity entity)
@@ -428,8 +431,10 @@ namespace HoverColors.Systems
             if (!Available || layer == null) return;
             if (entity == Entity.Null)
             {
-                ClearNameColors(layer);
+                bool changed = ClearNameColors(layer);
                 m_CityColors.ResetToVanilla(HCDistrictCityColors.NameSlot(layer.Type));
+                layer.Dirty |= changed;
+                return;
             }
             else if (!TryGetNameColor(entity, out _) || !StoreNameColor(entity, default)) return;
             layer.Dirty = true;
