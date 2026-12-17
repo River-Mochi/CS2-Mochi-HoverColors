@@ -1,3 +1,4 @@
+#if DEBUG
 // <copyright file="NativeMarkerIntensityExperiment.cs" company="River-Mochi">
 // Copyright (C) 2026 River-Mochi.
 // Licensed under the GNU General Public License v3.0 or later,
@@ -332,3 +333,4 @@ namespace HoverColors.Systems
 
     }
 }
+#endif

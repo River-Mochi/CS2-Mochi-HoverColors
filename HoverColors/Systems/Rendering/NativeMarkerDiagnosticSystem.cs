@@ -1,3 +1,4 @@
+#if DEBUG
 // <copyright file="NativeMarkerDiagnosticSystem.cs" company="River-Mochi">
 // Copyright (C) 2026 River-Mochi.
 // Licensed under the GNU General Public License v3.0 or later,
@@ -279,3 +280,4 @@ namespace HoverColors.Systems
         private static string VectorText(Vector4 value) => $"({Number(value.x)},{Number(value.y)},{Number(value.z)},{Number(value.w)})";
     }
 }
+#endif
