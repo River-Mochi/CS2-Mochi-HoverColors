@@ -111,5 +111,6 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Show district overlays",
   "HoverColors.UI.DistrictNames.HidePreview": "Hide district overlays",
   "HoverColors.UI.DistrictNames.EditAll": "Change default color. Keep already customized ones.",
-  "HoverColors.UI.Tooltip.DistrictsLocked": "Districts not unlocked yet."
+  "HoverColors.UI.Tooltip.DistrictsLocked": "Districts not unlocked yet.",
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Unlock Park districts in the Development Tree."
 }
