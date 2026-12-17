@@ -51,6 +51,7 @@ namespace HoverColors.Systems
         private PrefabSystem? m_PrefabSystem;
         private HCDistrictCityColors m_CityColors = null!;
         private EntityQuery m_DistrictAreaQuery;
+        private Entity m_DefaultDistrictPrefab;
 
         private bool m_CaptureLogged;
         private bool m_Applied;
@@ -74,6 +75,13 @@ namespace HoverColors.Systems
                 .Build();
 
             Enabled = true;
+        }
+
+        protected override void OnGamePreload(Purpose purpose, GameMode mode)
+        {
+            base.OnGamePreload(purpose, mode);
+            m_DefaultDistrictPrefab = Entity.Null;
+            m_Applied = false;
         }
 
         protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
@@ -222,7 +230,16 @@ namespace HoverColors.Systems
         internal bool TryGetDefaultDistrictPrefab(out Entity prefabEntity)
         {
             prefabEntity = Entity.Null;
+            if (m_DefaultDistrictPrefab != Entity.Null
+                && EntityManager.Exists(m_DefaultDistrictPrefab)
+                && EntityManager.HasComponent<PrefabAreaColorData>(m_DefaultDistrictPrefab)
+                && EntityManager.HasComponent<DistrictData>(m_DefaultDistrictPrefab))
+            {
+                prefabEntity = m_DefaultDistrictPrefab;
+                return true;
+            }
 
+            m_DefaultDistrictPrefab = Entity.Null;
             if (m_PrefabSystem == null
                 || !m_PrefabSystem.TryGetPrefab(s_VanillaDistrictPrefabId, out PrefabBase prefabBase)
                 || !m_PrefabSystem.TryGetEntity(prefabBase, out Entity candidate)
@@ -234,6 +251,7 @@ namespace HoverColors.Systems
                 return false;
             }
 
+            m_DefaultDistrictPrefab = candidate;
             prefabEntity = candidate;
             return true;
         }
