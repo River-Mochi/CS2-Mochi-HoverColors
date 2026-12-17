@@ -260,21 +260,21 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const parkCount = rows.filter(item => !item.global && item.type === 5).length;
     const previewTip = l(props.previewOpen ? "HoverColors.UI.DistrictNames.HidePreview" : "HoverColors.UI.DistrictNames.ShowPreview");
     const tab = (isPark: boolean, count: number) => (
+        <SideTooltip tooltip={props.tt(l(isPark ? "HoverColors.UI.DistrictNames.Parks" : "HoverColors.UI.DistrictNames.Title") + " · " + l("HoverColors.UI.DistrictNames.SessionOnly"))} side="right">
         <button type="button" className={parks === isPark ? styles.districtTabActive : styles.districtTab}
             aria-pressed={parks === isPark} onClick={() => setParks(isPark)}>
             <span className={styles.districtTabLabel}>{l(isPark ? "HoverColors.UI.DistrictNames.Parks" : "HoverColors.UI.DistrictNames.Title")}</span>
             <span className={styles.districtCount}>{count}</span>
         </button>
+        </SideTooltip>
     );
     return (
         <>
             <div className={styles.districtHeader}>
-                <SideTooltip tooltip={props.tt(l("HoverColors.UI.DistrictNames.SessionOnly"))} side="right">
                     <div className={styles.districtTabs}>
                         {tab(false, districtCount)}
                         {parksAvailable && tab(true, parkCount)}
                     </div>
-                </SideTooltip>
                 <SideTooltip tooltip={props.tt(previewTip)} side="right">
                     <button type="button" className={`${styles.districtIconAction} ${styles.districtHeaderHover}`} aria-label={previewTip}
                         aria-pressed={props.previewOpen} onClick={props.onTogglePreview}>
