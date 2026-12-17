@@ -14,7 +14,6 @@ import { trigger, useValue } from "cs2/api";
 import { Button } from "cs2/ui";
 import { Color } from "cs2/bindings";
 import { SideTooltip, SideTooltipProvider } from "../tooltip/SideTooltip";
-import { MochiSlider } from "./MochiSlider";
 import { PanelSectionToggle } from "./MochiPanelPieces";
 import { useSideFlyout } from "../hooks/useSideFlyout";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
@@ -69,14 +68,19 @@ interface AreaStepperProps {
     format: (value: number) => string;
     change: (value: number) => void;
     reset: () => void;
+    resetValue?: number;
     tt: TooltipFn;
     focusDisabled: any;
 }
 
-const AreaStepper = ({ label, tooltip, resetTooltip, value, min, max, step, format, change, reset, tt, focusDisabled }: AreaStepperProps) => {
+const AreaStepper = ({ label, tooltip, resetTooltip, value, min, max, step, format, change, reset, resetValue = max, tt, focusDisabled }: AreaStepperProps) => {
     const atMin = value <= min;
     const atMax = value >= max;
-    const adjust = (delta: number) => change(Math.max(min, Math.min(max, value + delta)));
+    const atReset = value === resetValue;
+    const adjust = (delta: number) => {
+        const next = Math.max(min, Math.min(max, value + delta));
+        if (next !== value) change(next);
+    };
     return (
         <div className={styles.areaSettingRow}>
             <SideTooltip tooltip={tt(tooltip)} side="right">
@@ -95,9 +99,9 @@ const AreaStepper = ({ label, tooltip, resetTooltip, value, min, max, step, form
             </div>
             <SideTooltip tooltip={tt(resetTooltip)} side="right">
                 <Button variant="icon" focusKey={focusDisabled}
-                    className={`${styles.areaSettingStepButton} ${styles.areaSettingReset} ${styles.invisibleNetworkReset} ${atMax ? styles.areaSettingInactive : ""}`}
-                    aria-label={resetTooltip} aria-disabled={atMax}
-                    onSelect={() => { if (!atMax) reset(); }}>
+                    className={`${styles.areaSettingStepButton} ${styles.areaSettingReset} ${styles.invisibleNetworkReset} ${atReset ? styles.areaSettingInactive : ""}`}
+                    aria-label={resetTooltip} aria-disabled={atReset}
+                    onSelect={() => { if (!atReset) reset(); }}>
                     <img src={intensityResetIcon} className={styles.invisibleNetworkResetIcon} alt="" />
                 </Button>
             </SideTooltip>
@@ -333,23 +337,14 @@ export const MochiPanelActionBar = ({
                     </div>
                     {intensityOpen && (
                         <div className={styles.invisibleNetworkIntensityMenu}>
-                            <div className={styles.invisibleNetworkIntensityHeader}>
-                                <span>{text.invisibleNetworkIntensity}</span>
-                                <span>{invisibleNetworkIntensity}%</span>
-                                <Button className={`${styles.actionButton} ${styles.invisibleNetworkReset}`} focusKey={focusDisabled}
-                                    aria-label={text.invisibleNetworkIntensityReset}
-                                    onSelect={() => trigger(CHANNEL, "SetInvisibleNetworkIntensity", 50)}>
-                                    <img src={intensityResetIcon} className={styles.invisibleNetworkResetIcon} alt="" />
-                                </Button>
-                            </div>
-                            <SideTooltip tooltip={tt(text.tooltipInvisibleNetworkIntensity)} side="below">
-                                <div>
-                                    <MochiSlider value={invisibleNetworkIntensity} start={50} end={100} step={25}
-                                         style={{ "--thumbSize": "13rem" }}
-                                        gamepadStep={25} focusKey={focusDisabled}
-                                        onChange={(value: number) => trigger(CHANNEL, "SetInvisibleNetworkIntensity", Math.round(value))} />
-                                </div>
-                            </SideTooltip>
+                            <AreaStepper label={text.invisibleNetworkIntensity}
+                                tooltip={text.tooltipInvisibleNetworkIntensity}
+                                resetTooltip={text.invisibleNetworkIntensityReset}
+                                value={invisibleNetworkIntensity} min={50} max={100} step={25}
+                                format={value => value + "%"}
+                                change={value => trigger(CHANNEL, "SetInvisibleNetworkIntensity", value)}
+                                reset={() => trigger(CHANNEL, "SetInvisibleNetworkIntensity", 50)}
+                                resetValue={50} tt={tt} focusDisabled={focusDisabled} />
                         </div>
                     )}
                     </div>
