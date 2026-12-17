@@ -33,6 +33,10 @@ namespace HoverColors
 
                 SetDefaults();
 
+                // Reset the loaded city's shared colors too, without deleting individual overrides.
+                Unity.Entities.World.DefaultGameObjectInjectionWorld?
+                    .GetExistingSystemManaged<HCDistrictCityColors>()?.ClearCity();
+
                 // AreaToolOverlaySystem keeps its own static switches, so they need the new values.
                 AreaToolOverlaySystem.SetSurfaceSuppression(SurfaceToolAreasSuppressed);
                 AreaToolOverlaySystem.SetSpecializedIndustrySuppression(SpecializedIndustryAreasSuppressed);
