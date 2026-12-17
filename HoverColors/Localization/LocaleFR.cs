@@ -67,7 +67,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Activer le contour des objets en chevauchement" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
-                    "<Activé recommandé>\n" +
+                    "<Activation recommandée>\n" +
                     "Garde le contour rouge saumon vanilla quand un objet ou réseau ne peut pas être placé à cause d’un chevauchement.\n" +
                     "Les limites de zone, comme les rayons des fermes spécialisées, ne changent pas.\n" +
                     "\n" +
@@ -76,7 +76,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Autoriser les couleurs perso pour NetLanes" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
-                    "<Activé recommandé>\n" +
+                    "<Activation recommandée>\n" +
                     "Utilise votre couleur/transparence HC pour les détails NetLane : clôtures, haies, marquages, etc.\n" +
                     "\n" +
                     "- Les routes normales suivent toujours le réglage Bulldozer + routes.\n" +
@@ -149,11 +149,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Réinitialiser les couleurs vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Rend au jeu son apparence d’origine : contour, surbrillance propriétaire, remplissage, épaisseur, guides et districts.\n" +
+                    "Rend au jeu son apparence d’origine : contour, surbrillance du bâtiment propriétaire, remplissage, épaisseur, guides et districts.\n" +
                     "\n" +
-                    "Tout le reste reste comme réglé : Bulldozer/routes, aperçus, presets, panneau et raccourcis.\n" +
+                    "Tous les autres réglages sont conservés : Bulldozer/routes, aperçus, presets, panneau et raccourcis.\n" +
                     "\n" +
-                    "Vous pouvez supprimer le mod sans reset : les surbrillances reviennent seules aux valeurs du jeu.\n" +
+                    "Vous pouvez supprimer le mod sans réinitialisation : les surbrillances reviennent seules aux valeurs du jeu.\n" +
                     "Ce bouton sert juste de reset rapide des couleurs."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
