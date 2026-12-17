@@ -309,8 +309,10 @@ namespace HoverColors.Systems
             return m_ParkPrefab;
         }
 
-        internal void GetRows(List<Row> rows, DistrictAreaColorSystem areas, bool parksOwned)
+        internal void GetRows(List<Row> rows, DistrictAreaColorSystem areas, out bool parksAvailable, out bool parksLocked)
         {
+            parksAvailable = false;
+            parksLocked = false;
             rows.Clear();
             if (!Available) return;
             foreach (Layer layer in m_Layers)
@@ -334,7 +336,19 @@ namespace HoverColors.Systems
                     }
                 }
                 bool empty = rows.Count == start;
-                if (empty && layer.Type == AreaType.OverlayDistrict && !parksOwned) continue;
+                if (layer.Type == AreaType.OverlayDistrict)
+                {
+                    // Existing districts take precedence over ownership and unlock checks.
+                    parksAvailable = !empty || Colossal.PSI.Common.PlatformManager.instance.IsDlcOwned(Game.Dlc.Dlc.ParkAdventures);
+                    if (!parksAvailable) continue;
+                    if (empty)
+                    {
+                        Entity prefab = DefaultPrefab(layer.Type);
+                        parksLocked = prefab == Entity.Null ||
+                            (EntityManager.HasComponent<Locked>(prefab) && EntityManager.HasEnabledComponent<Locked>(prefab));
+                        if (parksLocked) continue;
+                    }
+                }
                 if (rows.Count - start > 1)
                 {
                     rows.Sort(start, rows.Count - start, s_RowComparer);
