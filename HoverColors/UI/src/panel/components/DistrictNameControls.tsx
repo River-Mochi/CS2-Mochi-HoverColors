@@ -38,6 +38,7 @@ interface DistrictNameRow {
 
 const rows$ = bindValue<DistrictNameRow[]>(CHANNEL, "DistrictNameRows", []);
 const parksAvailable$ = bindValue<boolean>(CHANNEL, "ParkDistrictsAvailable", false);
+const parksLocked$ = bindValue<boolean>(CHANNEL, "ParkDistrictsLocked", false);
 const areasAvailable$ = bindValue<boolean>(CHANNEL, "IndividualDistrictAreasAvailable", false);
 const available$ = bindValue<boolean>(CHANNEL, "DistrictNamesAvailable", false);
 const borderWidth$ = bindValue<number>(CHANNEL, "DistrictBorderWidth", 1);
@@ -166,6 +167,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const available = useValue(available$);
     const areasAvailable = useValue(areasAvailable$);
     const parksAvailable = useValue(parksAvailable$);
+    const parksLocked = useValue(parksLocked$);
     const districtsLocked = useValue(districtsLocked$);
     const borderWidth = useValue(borderWidth$);
     const borderOpacity = useValue(borderOpacity$);
@@ -175,8 +177,8 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const [descending, setDescending] = React.useState(false);
     const [parks, setParks] = React.useState(false);
     React.useEffect(() => { trigger(CHANNEL, "RefreshDistrictNameRows"); }, []);
-    React.useEffect(() => { if (!parksAvailable) setParks(false); }, [parksAvailable]);
-    const type = parks && parksAvailable ? 5 : 1;
+    React.useEffect(() => { if (!parksAvailable || parksLocked) setParks(false); }, [parksAvailable, parksLocked]);
+    const type = parks && parksAvailable && !parksLocked ? 5 : 1;
     const individualRows = React.useMemo(() => {
         const list = rows.filter(item => !item.global && item.type === type);
         return descending ? list.reverse() : list;
@@ -259,9 +261,10 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const previewTip = l(districtsLocked ? "HoverColors.UI.Tooltip.DistrictsLocked"
         : props.previewOpen ? "HoverColors.UI.DistrictNames.HidePreview" : "HoverColors.UI.DistrictNames.ShowPreview");
     const tab = (isPark: boolean, count: number) => (
-        <SideTooltip tooltip={props.tt(l(isPark ? "HoverColors.UI.DistrictNames.Parks" : "HoverColors.UI.DistrictNames.Title"))} side="right">
-        <button type="button" className={parks === isPark ? styles.districtTabActive : styles.districtTab}
-            aria-pressed={parks === isPark} onClick={() => setParks(isPark)}>
+        <SideTooltip tooltip={props.tt(l(isPark ? parksLocked ? "HoverColors.UI.Tooltip.ParkDistrictsLocked" : "HoverColors.UI.DistrictNames.Parks" : "HoverColors.UI.DistrictNames.Title"))} side="right">
+        <button type="button" className={`${(type === 5) === isPark ? styles.districtTabActive : styles.districtTab} ${isPark && parksLocked ? styles.districtIconInactive : ""}`}
+            aria-pressed={(type === 5) === isPark} aria-disabled={isPark && parksLocked}
+            onClick={isPark && parksLocked ? undefined : () => setParks(isPark)}>
             <span className={styles.districtTabLabel}>{l(isPark ? "HoverColors.UI.DistrictNames.Parks" : "HoverColors.UI.DistrictNames.Title")}</span>
             <span className={styles.districtCount}>{count}</span>
         </button>
