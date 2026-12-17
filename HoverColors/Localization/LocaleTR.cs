@@ -53,7 +53,7 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
                     "Bulldozer veya yol araçları aktifken geçici dış çizgi renklerini kontrol eder.\n" +
                     "\n" +
-                    "**1. Önerilen** yıkımda sarı Uyarı rengini kullanır. Yol/patika aracı açıkken yeni önizlemelerde ve araç altındaki segmentlerde vanilla maviyi yumuşatır. Mevcut yollara normal şekilde gelince yine kendi Dış Çizgi rengin kullanılır. Yeni yolun geniş dolgusu Kılavuzlar önizleme rengini izler.\n" +
+                    "**1. Önerilen** yıkımda sarı Uyarı rengini kullanır. Yol/patika aracı açıkken yeni önizlemelerde ve araç altındaki segmentlerde vanilla maviyi yumuşatır. Fareyi mevcut yolların üzerine normal şekilde getirdiğinde yine kendi Dış Çizgi rengin kullanılır. Yeni yolun tüm yüzeyinin dolgu rengi Kılavuzlar önizleme rengini izler.\n" +
                     "**2. Vanilla araç renkleri** bulldozer veya yol araçlarında normal vanilla maviyi geri getirir.\n" +
                     "**3. Özel rengimi koru** seçtiğin rengi her yerde kullanır.\n" +
                     "\n" +
@@ -67,7 +67,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Çakışan öğe dış çizgisini etkinleştir" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
-                    "<Etkin önerilir>\n" +
+                    "<Etkinleştirilmesi önerilir>\n" +
                     "Nesne veya ağ yerleşimi çakışma yüzünden engellenince vanilla somon kırmızı dış çizgiyi gösterir.\n" +
                     "Özel Sanayi çiftlik yarıçapı gibi alan sınırlarına dokunmaz.\n" +
                     "\n" +
@@ -76,7 +76,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ NetLanes için özel renklere izin ver" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
-                    "<Etkin önerilir>\n" +
+                    "<Etkinleştirilmesi önerilir>\n" +
                     "Çit, çalı, işaretleme gibi NetLane detaylarında kayıtlı HC renk/şeffaflığını kullanır.\n" +
                     "\n" +
                     "- Normal yollar Bulldozer + yollar ayarını izlemeye devam eder.\n" +
