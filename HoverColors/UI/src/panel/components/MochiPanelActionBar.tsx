@@ -16,7 +16,6 @@ import { Color } from "cs2/bindings";
 import { SideTooltip, SideTooltipProvider } from "../tooltip/SideTooltip";
 import { MochiSlider } from "./MochiSlider";
 import { PanelSectionToggle } from "./MochiPanelPieces";
-import { holdBarStyle } from "../helpers/MochiPanelColorUtils";
 import { useSideFlyout } from "../hooks/useSideFlyout";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { MapBoundaryControls } from "./MapBoundaryControls";
@@ -134,7 +133,7 @@ interface MochiPanelActionBarProps {
     districtColor: Color;
     districtPickerDirection: PickerDirection;
     districtSwatchHovered: boolean;
-    districtHoldProgress: number;
+
 
     districtPickerRef: React.RefObject<HTMLDivElement>;
     districtMenuRef: React.RefObject<HTMLDivElement>;
@@ -143,14 +142,13 @@ interface MochiPanelActionBarProps {
     setDistrictPickerOpen: React.Dispatch<React.SetStateAction<boolean>>;
     setDistrictSwatchHovered: React.Dispatch<React.SetStateAction<boolean>>;
 
-    cancelDistrictHold: () => void;
     updateDistrictPickerDirection: () => void;
 
     handleToggleSurfaceToolAreas: () => void;
     handleToggleSpecializedIndustryAreas: () => void;
-    handleDistrictMouseDownCapture: React.MouseEventHandler;
-    handleDistrictMouseUpCapture: React.MouseEventHandler;
-    handleDistrictClickCapture: React.MouseEventHandler;
+
+
+    handleDistrictClickCapture: () => void;
     handleDistrictColorChange: (value: Color) => void;
     handleResetDistrict: () => void;
 }
@@ -182,18 +180,18 @@ export const MochiPanelActionBar = ({
     districtColor,
     districtPickerDirection,
     districtSwatchHovered,
-    districtHoldProgress,
+
     districtPickerRef,
     districtMenuRef,
     districtColorSwatchRef,
     setDistrictPickerOpen,
     setDistrictSwatchHovered,
-    cancelDistrictHold,
+
     updateDistrictPickerDirection,
     handleToggleSurfaceToolAreas,
     handleToggleSpecializedIndustryAreas,
-    handleDistrictMouseDownCapture,
-    handleDistrictMouseUpCapture,
+
+
     handleDistrictClickCapture,
     handleDistrictColorChange,
     handleResetDistrict,
@@ -379,14 +377,10 @@ export const MochiPanelActionBar = ({
                             className={`${styles.actionButton} ${styles.surfaceButton} ${styles.districtPickerButton} ${districtMenuOpen || districtAreasOpen ? styles.districtPickerButtonActive : ""}`}
                             variant="icon"
                             onMouseOver={updateDistrictPickerDirection}
-                            // Hold resets District colors; quick click opens the mini menu.
-                            onMouseDown={handleDistrictMouseDownCapture}
-                            onMouseUp={handleDistrictMouseUpCapture}
-                            onMouseLeave={cancelDistrictHold}
-                            onClick={handleDistrictClickCapture}
+                            onSelect={handleDistrictClickCapture}
                             focusKey={focusDisabled}
                         >
-                            {districtHoldProgress > 0 && <span className={styles.holdBar} style={holdBarStyle(districtHoldProgress)} />}
+
                             <AreaToolIcon src="Media/Game/Icons/Districts.svg" fallbackSrc={districtIconFallback} className={`${styles.controlIcon} ${styles.idleIcon} ${styles.districtPickerIcon}`} />
                         </Button>
                     </div>

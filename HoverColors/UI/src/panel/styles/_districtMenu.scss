@@ -506,8 +506,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-left: 3rem;
-    padding-right: 3rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
     padding-top: 0;
     padding-bottom: 0;
     font-size: 11rem;
@@ -534,6 +534,11 @@
 .districtTabActive:first-child {
     flex-grow: 0.78;
     margin-right: 4rem;
+}
+
+.districtTab:last-child,
+.districtTabActive:last-child {
+    margin-right: 6rem;
 }
 
 .districtTabActive {

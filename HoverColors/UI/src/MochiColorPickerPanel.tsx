@@ -83,7 +83,6 @@ import { MochiPanelActionBar } from "./panel/components/MochiPanelActionBar";
 import { MochiPanelControlRows } from "./panel/components/MochiPanelControlRows";
 import { DragGrip } from "./panel/components/MochiPanelPieces";
 import { normalizeColorFieldValue } from "./panel/helpers/MochiPanelColorUtils";
-import { useDistrictHold } from "./panel/hooks/useDistrictHold";
 import { useDistrictToolPanel } from "./panel/hooks/useDistrictToolPanel";
 import { useMochiPanelText } from "./panel/hooks/useMochiPanelText";
 import { usePanelDrag } from "./panel/hooks/usePanelDrag";
@@ -460,16 +459,6 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
         }
     }, [districtMenuOpen, openAreasToolPanel, handleCloseDistrictMenu]);
 
-    const {
-        districtHoldProgress,
-        cancelDistrictHold,
-        handleDistrictMouseDownCapture,
-        handleDistrictMouseUpCapture,
-        handleDistrictClickCapture,
-    } = useDistrictHold({
-        onReset: handleResetDistrict,
-        onQuickClick: handleOpenDistrictMenu,
-    });
 
     const handleOutlineChange = (value: Color) => {
         setOutline(value);
@@ -525,7 +514,6 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
     };
 
     const handleDistrictColorChange = (value: Color) => {
-        cancelDistrictHold();
         setDistrictColor(value);
         trigger(CHANNEL, "SetDistrictColor", value.r, value.g, value.b, value.a);
     };
@@ -847,19 +835,19 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                                 districtColor={districtColor}
                                 districtPickerDirection={districtPickerDirection}
                                 districtSwatchHovered={districtSwatchHovered}
-                                districtHoldProgress={districtHoldProgress}
+
                                 districtPickerRef={districtPickerRef}
                                 districtMenuRef={districtMenuRef}
                                 districtColorSwatchRef={districtColorSwatchRef}
                                 setDistrictPickerOpen={setDistrictPickerOpen}
                                 setDistrictSwatchHovered={setDistrictSwatchHovered}
-                                cancelDistrictHold={cancelDistrictHold}
+
                                 updateDistrictPickerDirection={updateDistrictPickerDirection}
                                 handleToggleSurfaceToolAreas={handleToggleSurfaceToolAreas}
                                 handleToggleSpecializedIndustryAreas={handleToggleSpecializedIndustryAreas}
-                                handleDistrictMouseDownCapture={handleDistrictMouseDownCapture}
-                                handleDistrictMouseUpCapture={handleDistrictMouseUpCapture}
-                                handleDistrictClickCapture={handleDistrictClickCapture}
+
+
+                                handleDistrictClickCapture={handleOpenDistrictMenu}
                                 handleDistrictColorChange={handleDistrictColorChange}
                                 handleResetDistrict={handleResetDistrict}
                             />
