@@ -421,7 +421,7 @@ namespace HoverColors.Systems
                     object layer = data.GetValue((int)type)!;
                     if ((bool)m_DataDirty.GetValue(layer)! || !(bool)m_Dirty.GetValue(layer)!) continue;
                     // Scans the colored districts, so only reached when a buffer is awaiting upload.
-                    if (!HasOverrides((int)type) && !(park && (fill >= 0f || edge >= 0f))) continue;
+                    if (!HasOverrides((int)type) && !(fill >= 0f || (park && edge >= 0f))) continue;
                     ((JobHandle)m_Dependencies.GetValue(layer)!).Complete();
                     NativeArray<NativeTriangle> triangles = m_ReadBuffer(m_BufferData.GetValue(layer)!);
                     if (!triangles.IsCreated || triangles.Length == 0) continue;
@@ -456,7 +456,7 @@ namespace HoverColors.Systems
                                 triangle.m_EdgeColor.y = range.Target.g;
                                 triangle.m_EdgeColor.z = range.Target.b;
                             }
-                            if (range.FillAlpha >= 0f) triangle.m_FillColor.w = Mathf.Clamp01(triangle.m_FillColor.w * range.FillAlpha);
+                            if (range.FillAlpha >= 0f) triangle.m_FillColor.w = range.FillAlpha;
                             if (range.EdgeAlpha >= 0f) triangle.m_EdgeColor.w = Mathf.Clamp01(triangle.m_EdgeColor.w * range.EdgeAlpha);
                             triangles[i] = triangle;
                             count++;
@@ -516,13 +516,13 @@ namespace HoverColors.Systems
                             target = parkColor;
                             recolor = true;
                         }
-                        // Ordinary district alpha is already controlled by the prefab system.
-                        // Park alpha is scaled relative to its own vanilla prefab, retaining dimming.
-                        float fa = -1f, ea = -1f;
+                        // Fill uses absolute post-dimming alpha; stored units retain legacy compatibility.
+                        // Park edge alpha retains its existing prefab-relative behavior.
+                        float fa = fill >= 0f ? Mathf.Clamp01(fill * 0.25f) : -1f, ea = -1f;
                         if (park && (fill >= 0f || edge >= 0f))
                         {
                             Game.Prefabs.AreaColorData colors = GetPrefabColors(entity);
-                            if (fill >= 0f && colors.m_FillColor.a != 0) fa = Mathf.Clamp01(fill) * 255f / colors.m_FillColor.a;
+
                             if (edge >= 0f && colors.m_EdgeColor.a != 0) ea = Mathf.Clamp01(edge) * 255f / colors.m_EdgeColor.a;
                         }
                         if (recolor || fa >= 0f || ea >= 0f)
