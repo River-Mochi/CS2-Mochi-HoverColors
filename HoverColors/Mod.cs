@@ -114,6 +114,10 @@ namespace HoverColors
                 SystemUpdatePhase.Rendering);
 
             // Narrow post-processing spans cover only each vanilla producer's own curves.
+            updateSystem.UpdateBefore<DistrictDrawingWidthSystem, AreaBorderRenderSystem>(
+                SystemUpdatePhase.Rendering);
+            updateSystem.UpdateAfter<DistrictDrawingWidthRestoreSystem, AreaBorderRenderSystem>(
+                SystemUpdatePhase.Rendering);
             updateSystem.UpdateBefore<AreaBorderWidthCaptureSystem, AreaBorderRenderSystem>(
                 SystemUpdatePhase.Rendering);
             updateSystem.UpdateAfter<AreaBorderWidthApplySystem, AreaBorderRenderSystem>(
