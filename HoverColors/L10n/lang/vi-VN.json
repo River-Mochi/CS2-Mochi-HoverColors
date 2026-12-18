@@ -88,6 +88,8 @@
   "HoverColors.UI.DistrictNames.ResetControl": "Khôi phục giá trị mặc định",
   "HoverColors.UI.DistrictNames.Width": "Độ dày",
   "HoverColors.UI.DistrictNames.WidthTip": "Độ dày viền quận · 100% = mặc định của game",
+  "HoverColors.UI.DistrictNames.DrawingWidth": "Độ dày khi vẽ",
+  "HoverColors.UI.DistrictNames.DrawingWidthTip": "Chỉnh độ dày ranh giới khi di chuột, vẽ hoặc chỉnh sửa quận.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Độ đục",
   "HoverColors.UI.DistrictNames.BorderOpacityTip": "Mức độ hiển thị viền quận",
   "HoverColors.UI.DistrictNames.FillOpacity": "Màu tô",
@@ -111,5 +113,6 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Hiện lớp phủ quận",
   "HoverColors.UI.DistrictNames.HidePreview": "Ẩn lớp phủ quận",
   "HoverColors.UI.DistrictNames.EditAll": "Đổi màu mặc định. Giữ các màu đã tùy chỉnh.",
-  "HoverColors.UI.Tooltip.DistrictsLocked": "Chưa mở khóa quận."
+  "HoverColors.UI.Tooltip.DistrictsLocked": "Chưa mở khóa quận.",
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Mở khóa khu công viên trong cây phát triển."
 }
