@@ -39,13 +39,14 @@ export const useSideFlyout = (
             if (!actions || !panel || panel.width <= 0) return;
 
             // Match the main panel's 246rem width, as in SideTooltip.
-            const rem = panel.width / (246 * textScale);
+            const scale = Number.isFinite(textScale) && textScale > 0 ? textScale : 1;
+            const rem = panel.width / (246 * scale);
             const gap = Math.max(3, 3 * rem);
             const edge = 4;
             const menu = menuRef?.current?.getBoundingClientRect();
-            const width = menu && menu.width > 0 ? menu.width : widthRem * rem * textScale;
+            const width = Math.max(menu?.width ?? 0, widthRem * rem * scale);
             const measuredHeight = menu?.height;
-            const height = measuredHeight && measuredHeight > 0 ? measuredHeight : heightRem * rem;
+            const height = Math.max(measuredHeight ?? 0, menuRef?.current?.scrollHeight ?? 0) || heightRem * rem * scale;
             const right = panel.right + gap;
             const left = panel.left - width - gap;
             let side: Side;
@@ -58,7 +59,7 @@ export const useSideFlyout = (
                 side = right + width <= window.innerWidth - edge ? "right" : "left";
                 x = side === "right" ? right : left;
                 // Align the bottoms; when near the top, keep the menu inside the viewport.
-                if (panel.bottom - height >= edge) {
+                if (Math.min(panel.bottom, window.innerHeight - edge) - height >= edge) {
                     y = Math.max(edge, Math.min(panel.bottom, window.innerHeight - edge) - (stableTop ? height : 0));
                     transform = stableTop ? "none" : "translateY(-100%)";
                 } else {
