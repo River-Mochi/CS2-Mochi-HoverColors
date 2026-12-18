@@ -69,6 +69,7 @@ namespace HoverColors
             ParkAreaColorEnabled = false;
             ParkNameColorEnabled = false;
             DistrictBorderWidthScale = 1f;
+            DistrictDrawingWidthScale = 1f;
             DistrictBorderOpacityOverride = -1f;
             DistrictFillOpacityOverride = -1f;
 
