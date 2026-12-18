@@ -112,6 +112,8 @@
   "HoverColors.UI.DistrictNames.ResetAllParkAreas": "TÜM park alanlarını oyunun varsayılan yeşiline döndür.",
   "HoverColors.UI.DistrictNames.ShowPreview": "Bölge katmanlarını göster",
   "HoverColors.UI.DistrictNames.HidePreview": "Bölge katmanlarını gizle",
+  "HoverColors.UI.DistrictNames.OpenTool": "Bölge aracını aç",
+  "HoverColors.UI.DistrictNames.CloseTool": "Bölge aracını kapat",
   "HoverColors.UI.DistrictNames.EditAll": "Varsayılan rengi değiştir. Özelleştirilmiş renkleri koru.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Bölgelerin kilidi henüz açılmadı.",
   "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Gelişim ağacında park bölgelerinin kilidini açın."
