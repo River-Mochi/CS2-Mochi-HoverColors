@@ -146,11 +146,13 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- Customize individual District and Park district area and name colors.
-- Set shared colors, randomize colors, or reset to game defaults.
-- District colors are now saved with each city.
-- Improved district panel, color pickers and compact controls.
-- Improved panel positioning and updated translations.
+- Customize District and Park district area and name colors, individually or together.
+- Randomize colors, reset to defaults, or jump to districts from the list.
+- District colors are saved with each city.
+- Separate district color, visibility and editing buttons.
+- Adjust district fill opacity, border and drawing thickness.
+- Expanded Surface and Extractor thickness and control-point ranges.
+- Improved compact controls, color pickers, panel positioning and translations.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />
