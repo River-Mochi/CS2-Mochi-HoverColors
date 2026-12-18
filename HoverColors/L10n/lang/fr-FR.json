@@ -112,6 +112,8 @@
   "HoverColors.UI.DistrictNames.ResetAllParkAreas": "Rétablir TOUTES les zones de parcs au vert du jeu.",
   "HoverColors.UI.DistrictNames.ShowPreview": "Afficher les zones de district",
   "HoverColors.UI.DistrictNames.HidePreview": "Masquer les zones de district",
+  "HoverColors.UI.DistrictNames.OpenTool": "Ouvrir l’outil de quartier",
+  "HoverColors.UI.DistrictNames.CloseTool": "Fermer l’outil de quartier",
   "HoverColors.UI.DistrictNames.EditAll": "Changer la couleur par défaut. Garder les couleurs personnalisées.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Districts pas encore débloqués.",
   "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Débloquez les quartiers de parc dans l’arbre de développement."
