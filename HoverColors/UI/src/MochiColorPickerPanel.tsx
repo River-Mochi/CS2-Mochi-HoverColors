@@ -13,7 +13,7 @@
 import React from "react";
 import { Button, FormattedParagraphs } from "cs2/ui";
 import { Color } from "cs2/bindings";
-import { trigger, useValue } from "cs2/api";
+import { bindValue, trigger, useValue } from "cs2/api";
 import { VanillaComponentResolver } from "./utils/vanilla/VanillaComponentResolver";
 import { getLastLauncherLocation, getRecentLauncherBounds } from "./entry/launcherSelection";
 import {
@@ -93,6 +93,8 @@ import infoIconSrc from "../images/AdvisorInfoViewWhite.svg";
 import eyeOffIconSrc from "../images/EyeOffRedSlash.svg";
 import eyeOnIconSrc from "../images/EyeOnTransparent.svg";
 import styles from "./MochiColorPickerPanel.module.scss";
+
+const interfaceTextScale$ = bindValue<number>(CHANNEL, "InterfaceTextScale", 1);
 
 // Snaps to the 5-step grid the Options slider produces and looks up the matching background
 // class. CSS opacity is deliberately avoided: it would fade text, icons, sliders and swatches too.
@@ -210,6 +212,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
         b: useValue(angleArcB$),
         a: 1,
     };
+    const interfaceTextScale = useValue(interfaceTextScale$);
     const useDarkerPanel = useValue(useDarkerPanel$);
     const panelOpacityPercent = useValue(panelOpacityPercent$);
     const surfaceToolAreasSuppressed = useValue(surfaceToolAreasSuppressed$);
@@ -623,7 +626,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
         >
             <SideTooltipProvider anchorRef={panelAnchorRef} panelRef={panelElementRef} disabled={panelDragging}>
             <div ref={panelElementRef} className={panelFrameClass}>
-                <div className={panelContentClass}>
+                <div className={panelContentClass} style={{ "--hc-panel-width": `${246 * interfaceTextScale}rem`, "--hc-district-width": `${280 * interfaceTextScale}rem`, "--hc-map-width": `${195 * interfaceTextScale}rem` } as React.CSSProperties}>
                     <div className={styles.titleBar}>
                         <SideTooltip tooltip={ttAlways(text.tooltipInfo)} side="above">
                             <Button
@@ -830,7 +833,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                                 districtAreasOpen={areasToolOpen}
                                 onToggleDistrictPreview={areasToolOpen ? closeAreasToolPanel : openAreasToolPanel}
                                 panelElementRef={panelElementRef}
-                                positionRevision={`${gamePanelOrigin.left + panelOffset.x}:${gamePanelOrigin.top + panelOffset.y}:${panelDragging}`}
+                                positionRevision={`${gamePanelOrigin.left + panelOffset.x}:${gamePanelOrigin.top + panelOffset.y} :${panelDragging}:${interfaceTextScale}:${guidelinesExpanded}:${areasExpanded}`}
                                 districtColor={districtColor}
                                 districtPickerDirection={districtPickerDirection}
                                 districtSwatchHovered={districtSwatchHovered}
