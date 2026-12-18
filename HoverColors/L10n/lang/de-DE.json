@@ -112,6 +112,8 @@
   "HoverColors.UI.DistrictNames.ResetAllParkAreas": "ALLE Parkflächen auf das Standardgrün des Spiels zurücksetzen.",
   "HoverColors.UI.DistrictNames.ShowPreview": "Bezirksflächen anzeigen",
   "HoverColors.UI.DistrictNames.HidePreview": "Bezirksflächen ausblenden",
+  "HoverColors.UI.DistrictNames.OpenTool": "Bezirkswerkzeug öffnen",
+  "HoverColors.UI.DistrictNames.CloseTool": "Bezirkswerkzeug schließen",
   "HoverColors.UI.DistrictNames.EditAll": "Standardfarbe ändern. Eigene Farben bleiben erhalten.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Bezirke noch nicht freigeschaltet.",
   "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Parkbezirke im Entwicklungsbaum freischalten."
