@@ -116,5 +116,10 @@
   "HoverColors.UI.DistrictNames.CloseTool": "Đóng công cụ quận",
   "HoverColors.UI.DistrictNames.EditAll": "Đổi màu mặc định. Giữ các màu đã tùy chỉnh.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Chưa mở khóa quận.",
-  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Mở khóa khu công viên trong cây phát triển."
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Mở khóa khu công viên trong cây phát triển.",
+  "HoverColors.UI.DistrictNames.Rename": "Đổi tên quận",
+  "HoverColors.UI.DistrictNames.PreviewRandomName": "Gợi ý tên ngẫu nhiên",
+  "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Không có tên ngẫu nhiên. Hãy thử lại.",
+  "HoverColors.UI.DistrictNames.UndoName": "Hoàn tác gợi ý tên",
+  "HoverColors.UI.DistrictNames.ApplyName": "Áp dụng tên"
 }
