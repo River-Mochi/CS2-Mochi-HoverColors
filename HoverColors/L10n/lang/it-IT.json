@@ -121,5 +121,6 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Suggerisci nome casuale",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Nome casuale non disponibile. Riprova.",
   "HoverColors.UI.DistrictNames.UndoName": "Annulla suggerimento",
-  "HoverColors.UI.DistrictNames.ApplyName": "Applica nome"
+  "HoverColors.UI.DistrictNames.ApplyName": "Applica nome",
+  "HoverColors.UI.DistrictNames.OpenColors": "Colori dei distretti"
 }
