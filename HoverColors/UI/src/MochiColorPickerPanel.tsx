@@ -445,19 +445,17 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
     // A real editing panel: world clicks and changes to the active vanilla tool
     // must not dismiss it. Explicit close only, and clear Areas only if it is still selected.
     const handleCloseDistrictMenu = React.useCallback(() => {
-        closeAreasToolPanel();
         setDistrictMenuOpen(false);
         setDistrictPickerOpen(false);
-    }, [closeAreasToolPanel]);
+    }, []);
 
     const handleOpenDistrictMenu = React.useCallback(() => {
         if (districtMenuOpen) {
             handleCloseDistrictMenu();
         } else {
-            openAreasToolPanel();
             setDistrictMenuOpen(true);
         }
-    }, [districtMenuOpen, openAreasToolPanel, handleCloseDistrictMenu]);
+    }, [districtMenuOpen, handleCloseDistrictMenu]);
 
 
     const handleOutlineChange = (value: Color) => {
