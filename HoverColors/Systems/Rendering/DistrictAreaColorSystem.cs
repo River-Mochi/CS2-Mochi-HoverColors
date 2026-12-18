@@ -71,6 +71,9 @@ namespace HoverColors.Systems
         private bool m_Reported;
         private readonly int[] m_MismatchRetries = new int[2];
         private const int kMaxMismatchRetries = 3;
+        private const float kMismatchRecoveryQuietSeconds = 10f;
+        private readonly float[] m_LastMismatchTime = new float[2];
+        private readonly bool[] m_MismatchPending = new bool[2];
         private string m_MismatchDetail = string.Empty;
 
         private struct Range
@@ -168,6 +171,8 @@ namespace HoverColors.Systems
             m_Ranges.Clear();
             m_Reported = false;
             Array.Clear(m_MismatchRetries, 0, m_MismatchRetries.Length);
+            Array.Clear(m_LastMismatchTime, 0, m_LastMismatchTime.Length);
+            Array.Clear(m_MismatchPending, 0, m_MismatchPending.Length);
         }
 
         protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
@@ -428,8 +433,13 @@ namespace HoverColors.Systems
                     if (!triangles.IsCreated || triangles.Length == 0) continue;
                     EntityQuery query = (EntityQuery)m_Query.GetValue(layer)!;
                     int retryIndex = park ? 1 : 0;
+                    float now = Time.unscaledTime;
+                    if (!m_MismatchPending[retryIndex] && now - m_LastMismatchTime[retryIndex] >= kMismatchRecoveryQuietSeconds)
+                        m_MismatchRetries[retryIndex] = 0;
                     if (!BuildRanges(type, query, triangles, fill, edge, m_MismatchRetries[retryIndex] <= kMaxMismatchRetries))
                     {
+                        m_MismatchPending[retryIndex] = true;
+                        m_LastMismatchTime[retryIndex] = now;
                         if (m_MismatchRetries[retryIndex] < kMaxMismatchRetries)
                         {
                             int attempt = ++m_MismatchRetries[retryIndex];
@@ -443,9 +453,9 @@ namespace HoverColors.Systems
                         }
                         continue;
                     }
-                    if (m_MismatchRetries[retryIndex] > 0)
+                    if (m_MismatchPending[retryIndex])
                         Mod.s_Log.Info($"[DistrictAreas] {type}: native mapping recovered; {triangles.Length} triangles validated after {Math.Min(m_MismatchRetries[retryIndex], kMaxMismatchRetries)} rebuild requests.");
-                    m_MismatchRetries[retryIndex] = 0;
+                    m_MismatchPending[retryIndex] = false;
                     // No writes until the entire native mapping passed validation.
                     int count = 0;
                     foreach (Range range in m_Ranges)
