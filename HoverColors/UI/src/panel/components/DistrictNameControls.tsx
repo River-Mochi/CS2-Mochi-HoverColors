@@ -188,8 +188,8 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
     }, [preview, pending, row.entity, draft]);
     const apply = () => {
         if (pending || !draft.name.trim() || draft.name.trim() === row.name) return;
-        if (draft.index >= 0) trigger(CHANNEL, "ApplyRandomDistrictName", row.entity, draft.index, draft.name);
-        else trigger(CHANNEL, "RenameDistrict", row.entity, draft.name.trim());
+        if (draft.index >= 0) trigger(CHANNEL, "ApplyRandomDistrictName", row.entity, draft.index, draft.name, originalName.current);
+        else trigger(CHANNEL, "RenameDistrict", row.entity, draft.name.trim(), originalName.current);
         close();
     };
     const action = (key: string, icon: string, inactive: boolean, click: () => void) => (
