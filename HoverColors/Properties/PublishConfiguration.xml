@@ -146,13 +146,11 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- Invisible networks: New button to show or hide invisible roads and paths.
-- Slider to adjust invisible network brightness 50–100% (50% = vanilla default). Sometimes it's harder to see so the brightness boost helps.
-- Custom angle colors now work with area tools while drawing (Surface, Specialty, Districts).
-- Improved icons and indicators.
-- Improved District and Map Borders pop-out positioning.
-- District button now opens and closes the vanilla Areas panel.
-- Improved UI feedback and updated translations.
+- Customize individual District and Park district area and name colors.
+- Set shared colors, randomize colors, or reset to game defaults.
+- District colors are now saved with each city.
+- Improved district panel, color pickers and compact controls.
+- Improved panel positioning and updated translations.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />
