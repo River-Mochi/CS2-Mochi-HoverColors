@@ -486,13 +486,13 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
     };
 
     const handleSurfaceBorderThicknessChange = (v: number) => {
-        const value = Math.round(Math.max(0.1, Math.min(1, v)) * 10) / 10;
+        const value = Math.round(Math.max(0.1, Math.min(3, v)) * 10) / 10;
         setSurfaceBorderThicknessScale(value);
         trigger(CHANNEL, "SetSurfaceBorderThickness", value);
     };
 
     const handleExtractorBorderThicknessChange = (v: number) => {
-        const value = Math.round(Math.max(0.1, Math.min(1, v)) * 10) / 10;
+        const value = Math.round(Math.max(0.1, Math.min(3, v)) * 10) / 10;
         setExtractorBorderThicknessScale(value);
         trigger(CHANNEL, "SetExtractorBorderThickness", value);
     };
