@@ -121,5 +121,6 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "ランダムな名前を提案",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "名前を生成できません。再試行してください。",
   "HoverColors.UI.DistrictNames.UndoName": "名前の提案を元に戻す",
-  "HoverColors.UI.DistrictNames.ApplyName": "名前を適用"
+  "HoverColors.UI.DistrictNames.ApplyName": "名前を適用",
+  "HoverColors.UI.DistrictNames.OpenColors": "地区の色"
 }
