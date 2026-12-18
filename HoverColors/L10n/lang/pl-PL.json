@@ -88,6 +88,8 @@
   "HoverColors.UI.DistrictNames.ResetControl": "Przywróć wartość gry",
   "HoverColors.UI.DistrictNames.Width": "Grubość",
   "HoverColors.UI.DistrictNames.WidthTip": "Grubość obrysu dzielnicy · 100% = wartość gry",
+  "HoverColors.UI.DistrictNames.DrawingWidth": "Grubość rysowania",
+  "HoverColors.UI.DistrictNames.DrawingWidthTip": "Zmień grubość granic podczas wskazywania, rysowania lub edycji dzielnic.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Krycie",
   "HoverColors.UI.DistrictNames.BorderOpacityTip": "Widoczność obrysu dzielnicy",
   "HoverColors.UI.DistrictNames.FillOpacity": "Wypełnienie",
@@ -111,5 +113,6 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Pokaż nakładki dzielnic",
   "HoverColors.UI.DistrictNames.HidePreview": "Ukryj nakładki dzielnic",
   "HoverColors.UI.DistrictNames.EditAll": "Zmień kolor domyślny. Zachowaj własne kolory.",
-  "HoverColors.UI.Tooltip.DistrictsLocked": "Dzielnice jeszcze nieodblokowane."
+  "HoverColors.UI.Tooltip.DistrictsLocked": "Dzielnice jeszcze nieodblokowane.",
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Odblokuj dzielnice parkowe w drzewie rozwoju."
 }
