@@ -28,7 +28,7 @@ Bright blue highlights getting in the way? Want cleaner road guides, thinner col
 - Show/hide invisible networks and adjust brightness.
 - Adjust Surface and Extractor border thickness.
 - Hide Surface and Specialized Industry preview fills.
-- Change District border and overlay color/opacity (one shared color for now).
+- Customize District and Park district area and name colors, individually or together. Randomize colors, adjust fill opacity and border thickness. Colors are saved with your city.
 
 ### Map Borders
 
@@ -94,7 +94,7 @@ English, Français, Deutsch, Español, Italiano, Polski, Português Brasil, Port
 - **辅助线：** 自定义颜色、不透明度和虚线粗细，也可单独调整角度弧线及直角标记的颜色。
 - **隐形网络：** 显示/隐藏隐形网络并调整亮度。
 - **区域工具：** 隐藏地表和专业工业采掘区的预览填充，调整边框粗细。
-- **行政区：** 自定义覆盖色、边界颜色及不透明度（目前所有行政区共用一套配色）。
+- **行政区与公园区：** 单独或统一设置区域及名称颜色，支持随机配色、填充透明度和边框粗细调整。配色随城市存档保存。
 
 ### 地图边界
 
