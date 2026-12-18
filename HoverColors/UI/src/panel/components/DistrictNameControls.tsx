@@ -186,7 +186,7 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
         if (!pending || !preview || preview.request !== pending || entityKey(preview.entity) !== entityKey(row.entity)) return;
         setPending(0);
         if (preview.index < 0 || !preview.name) { setFailed(true); return; }
-        if (preview.name === draft.name) return;
+        if (preview.name === draft.name) { setFailed(true); return; }
         setHistory(old => [...old, draft].slice(-3));
         setDraft({ name: preview.name, index: preview.index });
     }, [preview, pending, row.entity, draft]);
@@ -194,7 +194,7 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
         if (pending || !draft.name.trim() || draft.name.trim() === row.name) return;
         if (draft.index >= 0) trigger(CHANNEL, "ApplyRandomDistrictName", row.entity, draft.index, draft.name, originalName.current);
         else trigger(CHANNEL, "RenameDistrict", row.entity, draft.name.trim(), originalName.current);
-        close();
+        // Close only when the authoritative district row reports a changed name.
     };
     const action = (key: string, icon: string, inactive: boolean, click: () => void) => (
         <SideTooltip tooltip={tt(l("HoverColors.UI.DistrictNames." + key))} side="right">
@@ -207,9 +207,12 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
         <input type="text" className={styles.districtRenameInput} value={draft.name}
             aria-label={l("HoverColors.UI.DistrictNames.Rename")}
             onChange={event => { setPending(0); setFailed(false); setDraft({ name: event.target.value, index: -1 }); }}
+            onKeyUp={event => event.stopPropagation()}
             onKeyDown={event => {
+                event.stopPropagation();
+                if (event.nativeEvent.isComposing) return;
                 if (event.key === "Enter" || event.key === "Escape") {
-                    event.stopPropagation(); event.preventDefault();
+                    event.preventDefault();
                     if (event.key === "Enter") apply(); else close();
                 }
             }} />
