@@ -376,6 +376,7 @@ export const MochiPanelActionBar = ({
                     districtMenuOpen={districtMenuOpen}
                     actionsRef={actionsRef}
                     panelElementRef={panelElementRef}
+                    positionRevision={positionRevision}
                     onOpen={() => { setOpenMenu(null); onMapOpen(); }}
                     onPickerOpenChange={onMapPickerOpenChange}
                 />
