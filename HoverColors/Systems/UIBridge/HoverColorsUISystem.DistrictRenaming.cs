@@ -85,8 +85,8 @@ namespace HoverColors.UI
 
             NameSystem names = World.GetOrCreateSystemManaged<NameSystem>();
             if (!names.CanRandomizeName(entity) ||
-                (!EntityManager.HasComponent<PrefabRef>(entity) ||
-                 !EntityManager.HasBuffer<RandomLocalizationIndex>(entity))) return false;
+                !EntityManager.HasComponent<PrefabRef>(entity) ||
+                !EntityManager.HasBuffer<RandomLocalizationIndex>(entity)) return false;
 
             Entity prefabEntity = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
             if (!m_DistrictToolPrefabs.TryGetPrefab<PrefabBase>(prefabEntity, out PrefabBase prefab) ||
@@ -100,14 +100,20 @@ namespace HoverColors.UI
                 EntityManager.GetBuffer<RandomLocalizationIndex>(entity, true).Length != 1) return false;
 
             Random random = RandomSeed.Next().GetRandom(entity.Index);
-            RandomLocalizationIndex index = new RandomLocalizationIndex(random.NextInt(counts[0].m_Count));
-            string id = LocalizationUtils.AppendIndex(localization.m_LocalizationID, index);
-            // A missing translation is not a usable suggestion.
-            if (!GameManager.instance.localizationManager.activeDictionary.TryGetValue(id, out string localized) ||
-                string.IsNullOrWhiteSpace(localized)) return false;
-            name = localized;
-            indexValue = index.m_Index;
-            return true;
+            string currentName = names.GetRenderedLabelName(entity);
+            // Bound the work to a single user request, even for incomplete name pools.
+            for (int attempt = 0; attempt < 8; attempt++)
+            {
+                RandomLocalizationIndex index = new RandomLocalizationIndex(random.NextInt(counts[0].m_Count));
+                string id = LocalizationUtils.AppendIndex(localization.m_LocalizationID, index);
+                if (!GameManager.instance.localizationManager.activeDictionary.TryGetValue(id, out string localized) ||
+                    string.IsNullOrWhiteSpace(localized) || localized == currentName) continue;
+
+                name = localized;
+                indexValue = index.m_Index;
+                return true;
+            }
+            return false;
         }
 
         private void ApplyRandomDistrictName(Entity entity, int index, string expectedName, string originalName)
@@ -115,8 +121,8 @@ namespace HoverColors.UI
             if (!CanRenameDistrict(entity) || index < 0) return;
             NameSystem names = World.GetOrCreateSystemManaged<NameSystem>();
             if (!names.CanRandomizeName(entity) || names.GetRenderedLabelName(entity) != originalName ||
-                (!EntityManager.HasComponent<PrefabRef>(entity) ||
-                 !EntityManager.HasBuffer<RandomLocalizationIndex>(entity))) return;
+                !EntityManager.HasComponent<PrefabRef>(entity) ||
+                !EntityManager.HasBuffer<RandomLocalizationIndex>(entity)) return;
             Entity prefabEntity = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
             if (!m_DistrictToolPrefabs.TryGetPrefab<PrefabBase>(prefabEntity, out PrefabBase prefab) ||
                 !prefab.TryGet<Game.Prefabs.Localization>(out Game.Prefabs.Localization localization) ||
