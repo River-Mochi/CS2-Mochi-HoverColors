@@ -185,7 +185,7 @@ export const MapBoundaryControls = ({
 
             {menuOpen && (
                 <div ref={menuRef} className={styles.mapBoundaryMenu} style={flyout.style}>
-                    <SideTooltipProvider anchorRef={menuRef} panelRef={menuRef} panelWidthRem={195} preferOppositeSide>
+                    <SideTooltipProvider anchorRef={menuRef} panelRef={menuRef} panelWidthRem={195} adaptivePanelWidth preferOppositeSide>
                     <div className={styles.mapBoundaryMenuHeader}>
                         <div className={styles.mapBoundaryMenuTitle}>{text.mapBoundaryTitle}</div>
                         <SideTooltip tooltip={tt(text.tooltipMapBoundaryReset)} side={menuOnLeft ? "below" : "right"}>
