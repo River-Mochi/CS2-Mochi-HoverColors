@@ -33,6 +33,7 @@ import chevronUpBoldIcon from "../../../images/chevron-up-bold.svg";
 import intensityResetIcon from "../../../images/intensity-reset.svg";
 import eyeOnIcon from "../../../images/EyeOnTransparent.svg";
 import eyeOffIcon from "../../../images/EyeOffRedSlash.svg";
+import { usePanelLocalization } from "../../localization";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
 // Prefer the installed game artwork so icons follow vanilla UI updates.
@@ -222,6 +223,7 @@ export const MochiPanelActionBar = ({
     const actionsRef = React.useRef<HTMLDivElement>(null);
     const districtsLocked = useValue(districtsLocked$);
     const districtOverlayVisible = useValue(districtOverlayVisible$);
+    const l = usePanelLocalization();
     const districtMenuWidthRem = 280;
     const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef);
     React.useEffect(() => {
@@ -391,7 +393,7 @@ export const MochiPanelActionBar = ({
                         </Button>
                     </div>
                     </SideTooltip>
-                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : districtOverlayVisible ? "Hide district overlay" : "Show district overlay")} side="below">
+                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : l(districtOverlayVisible ? "HoverColors.UI.DistrictNames.HidePreview" : "HoverColors.UI.DistrictNames.ShowPreview"))} side="below">
                         <Button className={`${styles.actionButton} ${styles.surfaceButton} ${districtOverlayVisible ? styles.districtPickerButtonActive : ""}`} variant="icon"
                             onSelect={() => { if (!districtsLocked) trigger(CHANNEL, "ToggleDistrictOverlay"); }} focusKey={focusDisabled}>
                             <img src={districtOverlayVisible ? eyeOnIcon : eyeOffIcon} className={styles.controlIcon} alt="" />
