@@ -22,6 +22,7 @@ export const useSideFlyout = (
     heightRem: number,
     stableTop = false,
     menuRef?: React.RefObject<HTMLDivElement>,
+    positionRevision?: string,
 ): Placement => {
     const [placement, setPlacement] = React.useState<Placement>({ side: "right" });
 
@@ -97,7 +98,7 @@ export const useSideFlyout = (
             cancelAnimationFrame(frame);
             window.removeEventListener("resize", place);
         };
-    }, [open, actionsRef, panelRef, widthRem, heightRem, stableTop, menuRef]);
+    }, [open, actionsRef, panelRef, widthRem, heightRem, stableTop, menuRef, positionRevision]);
 
     return placement;
 };
