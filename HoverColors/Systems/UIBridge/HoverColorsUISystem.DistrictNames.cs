@@ -24,6 +24,8 @@ namespace HoverColors.UI
         private DistrictColorSystem m_DistrictPrefabColors = null!;
         private ValueBinding<bool> m_DistrictsLocked = null!;
         private Entity m_DistrictPrefab;
+        private ValueBinding<bool> m_DistrictOverlayVisible = null!;
+        private Game.Simulation.CitySystem m_DistrictVisibilityCity = null!;
         private DistrictAreaColorSystem m_DistrictAreas = null!;
         private RawValueBinding m_DistrictNameRows = null!;
         private ValueBinding<bool> m_DistrictNamesAvailable = null!;
@@ -39,6 +41,9 @@ namespace HoverColors.UI
         private void RegisterDistrictNameBindings()
         {
             RegisterDistrictAreaControls();
+            m_DistrictVisibilityCity = World.GetOrCreateSystemManaged<Game.Simulation.CitySystem>();
+            m_DistrictOverlayVisible = AddValueBinding("DistrictOverlayVisible", false);
+            AddBinding(new TriggerBinding(Mod.ModId, "ToggleDistrictOverlay", ToggleDistrictOverlay));
             m_CityColors = World.GetOrCreateSystemManaged<HCDistrictCityColors>();
             m_DistrictPrefabColors = World.GetOrCreateSystemManaged<DistrictColorSystem>();
             m_DistrictsLocked = AddValueBinding("DistrictsLocked", false);
@@ -106,6 +111,26 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding(Mod.ModId, "RefreshDistrictNameRows", () => RefreshDistrictNameRows(true)));
         }
 
+        private bool TryGetDistrictVisibility(out DynamicBuffer<Game.City.DistrictVisibilitySetting> buffer, bool readOnly)
+        {
+            buffer = default;
+            if (Game.SceneFlow.GameManager.instance?.gameMode != Game.GameMode.Game) return false;
+            Entity city = m_DistrictVisibilityCity.City;
+            if (city == Entity.Null || !EntityManager.Exists(city) || !EntityManager.HasBuffer<Game.City.DistrictVisibilitySetting>(city)) return false;
+            buffer = EntityManager.GetBuffer<Game.City.DistrictVisibilitySetting>(city, readOnly);
+            return true;
+        }
+
+        private void ToggleDistrictOverlay()
+        {
+            if (AreDistrictsLocked() || !TryGetDistrictVisibility(out DynamicBuffer<Game.City.DistrictVisibilitySetting> buffer, false)) return;
+            Game.City.DistrictVisibilitySetting setting = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.CityDistrict);
+            setting.m_AreaVisible = !setting.m_AreaVisible;
+            Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, setting);
+            UpdateIfChanged(m_DistrictOverlayVisible, setting.m_AreaVisible);
+            World.GetExistingSystemManaged<Game.UI.InGame.SelectedInfoUISystem>()?.RequestUpdate();
+        }
+
         private UnityEngine.Color CurrentDistrictColor()
         {
             if (m_CityColors.TryGet(HCDistrictCityColors.Slot.DistrictArea, out Color32 city))
@@ -138,6 +163,9 @@ namespace HoverColors.UI
 
         private void RefreshDistrictNameRows(bool force = false)
         {
+            bool visible = TryGetDistrictVisibility(out DynamicBuffer<Game.City.DistrictVisibilitySetting> buffer, true) &&
+                Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.CityDistrict).m_AreaVisible;
+            UpdateIfChanged(m_DistrictOverlayVisible, visible);
             // One enabled-bit read on the cached prefab.
             UpdateIfChanged(m_DistrictsLocked, AreDistrictsLocked());
             RefreshDistrictAreaControls();
