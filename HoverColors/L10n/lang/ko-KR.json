@@ -116,5 +116,10 @@
   "HoverColors.UI.DistrictNames.CloseTool": "구역 도구 닫기",
   "HoverColors.UI.DistrictNames.EditAll": "기본 색상 변경. 이미 변경한 색상은 유지.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "아직 구역 기능이 해금되지 않았습니다.",
-  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "개발 트리에서 공원 구역을 잠금 해제하세요."
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "개발 트리에서 공원 구역을 잠금 해제하세요.",
+  "HoverColors.UI.DistrictNames.Rename": "구역 이름 변경",
+  "HoverColors.UI.DistrictNames.PreviewRandomName": "무작위 이름 제안",
+  "HoverColors.UI.DistrictNames.RandomNameUnavailable": "무작위 이름을 사용할 수 없습니다. 다시 시도하세요.",
+  "HoverColors.UI.DistrictNames.UndoName": "이름 제안 취소",
+  "HoverColors.UI.DistrictNames.ApplyName": "이름 적용"
 }
