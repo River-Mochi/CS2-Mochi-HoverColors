@@ -121,5 +121,6 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Zufallsnamen vorschlagen",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Kein Zufallsname verfügbar. Erneut versuchen.",
   "HoverColors.UI.DistrictNames.UndoName": "Namensvorschlag rückgängig",
-  "HoverColors.UI.DistrictNames.ApplyName": "Namen übernehmen"
+  "HoverColors.UI.DistrictNames.ApplyName": "Namen übernehmen",
+  "HoverColors.UI.DistrictNames.OpenColors": "Bezirksfarben"
 }
