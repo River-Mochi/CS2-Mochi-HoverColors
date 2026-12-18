@@ -15,6 +15,7 @@ namespace HoverColors.UI
     public partial class HoverColorsUISystem
     {
         private ValueBinding<float> m_DistrictBorderWidth = null!;
+        private ValueBinding<float> m_DistrictDrawingWidth = null!;
         private ValueBinding<float> m_DistrictBorderOpacity = null!;
         private ValueBinding<float> m_DistrictFillOpacity = null!;
         private float m_DistrictAreaSaveDue;
@@ -22,6 +23,9 @@ namespace HoverColors.UI
         private void RegisterDistrictAreaControls()
         {
             m_DistrictBorderWidth = AddValueBinding("DistrictBorderWidth", 1f);
+            m_DistrictDrawingWidth = AddValueBinding("DistrictDrawingWidth", 1f);
+            AddBinding(new TriggerBinding<float>(Mod.ModId, "SetDistrictDrawingWidth", SetDistrictDrawingWidth));
+            AddBinding(new TriggerBinding(Mod.ModId, "ResetDistrictDrawingWidth", () => SetDistrictDrawingWidth(1f)));
             m_DistrictBorderOpacity = AddValueBinding("DistrictBorderOpacity", 0.5f);
             m_DistrictFillOpacity = AddValueBinding("DistrictFillOpacity", 0.25f);
 
@@ -31,6 +35,17 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding(Mod.ModId, "ResetDistrictBorderOpacity", () => SetDistrictOpacity(0f, false, true)));
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetDistrictFillOpacity", opacity => SetDistrictOpacity(opacity, true, false)));
             AddBinding(new TriggerBinding(Mod.ModId, "ResetDistrictFillOpacity", () => SetDistrictOpacity(0f, true, true)));
+        }
+
+        private void SetDistrictDrawingWidth(float value)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || float.IsNaN(value) || float.IsInfinity(value)) return;
+            float scale = Mathf.Round(DistrictOutlineWidthSystem.Normalize(value) * 10f) / 10f;
+            if (Mathf.Approximately(scale, settings.DistrictDrawingWidthScale)) return;
+            settings.DistrictDrawingWidthScale = scale;
+            m_DistrictAreaSaveDue = UnityEngine.Time.unscaledTime + 0.35f;
+            RefreshDistrictAreaControls();
         }
 
         private void SetDistrictBorderWidth(float value)
@@ -67,6 +82,7 @@ namespace HoverColors.UI
 
             float fill = settings.DistrictFillOpacityOverride;
             float edge = settings.DistrictBorderOpacityOverride;
+            UpdateIfChanged(m_DistrictDrawingWidth, DistrictOutlineWidthSystem.Normalize(settings.DistrictDrawingWidthScale));
             UpdateIfChanged(m_DistrictBorderWidth, DistrictOutlineWidthSystem.Normalize(settings.DistrictBorderWidthScale));
             UpdateIfChanged(m_DistrictFillOpacity, fill >= 0f ? Mathf.Clamp01(fill * 0.25f) :
                 DistrictColorSystem.CapturedDistrictFillColor.a * 0.25f);
