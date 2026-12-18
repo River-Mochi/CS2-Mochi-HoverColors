@@ -88,6 +88,8 @@
   "HoverColors.UI.DistrictNames.ResetControl": "Repor valor do jogo",
   "HoverColors.UI.DistrictNames.Width": "Espessura",
   "HoverColors.UI.DistrictNames.WidthTip": "Espessura do contorno do distrito · 100% = valor do jogo",
+  "HoverColors.UI.DistrictNames.DrawingWidth": "Espessura do traçado",
+  "HoverColors.UI.DistrictNames.DrawingWidthTip": "Ajusta a espessura dos limites ao passar o cursor, desenhar ou editar distritos.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Opacidade",
   "HoverColors.UI.DistrictNames.BorderOpacityTip": "Visibilidade do contorno do distrito",
   "HoverColors.UI.DistrictNames.FillOpacity": "Preenchimento",
@@ -111,5 +113,6 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Mostrar sobreposições de distritos",
   "HoverColors.UI.DistrictNames.HidePreview": "Ocultar sobreposições de distritos",
   "HoverColors.UI.DistrictNames.EditAll": "Alterar cor predefinida. Manter as já personalizadas.",
-  "HoverColors.UI.Tooltip.DistrictsLocked": "Distritos ainda não desbloqueados."
+  "HoverColors.UI.Tooltip.DistrictsLocked": "Distritos ainda não desbloqueados.",
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Desbloqueie os distritos de parques na árvore de desenvolvimento."
 }
