@@ -112,6 +112,8 @@
   "HoverColors.UI.DistrictNames.ResetAllParkAreas": "คืนพื้นที่สวนสาธารณะทั้งหมดเป็นสีเขียวเริ่มต้นของเกม",
   "HoverColors.UI.DistrictNames.ShowPreview": "แสดงสีพื้นที่เขต",
   "HoverColors.UI.DistrictNames.HidePreview": "ซ่อนสีพื้นที่เขต",
+  "HoverColors.UI.DistrictNames.OpenTool": "เปิดเครื่องมือเขต",
+  "HoverColors.UI.DistrictNames.CloseTool": "ปิดเครื่องมือเขต",
   "HoverColors.UI.DistrictNames.EditAll": "เปลี่ยนสีเริ่มต้น โดยคงสีที่ปรับแต่งไว้",
   "HoverColors.UI.Tooltip.DistrictsLocked": "ยังไม่ได้ปลดล็อกเขต",
   "HoverColors.UI.Tooltip.ParkDistrictsLocked": "ปลดล็อกเขตสวนสาธารณะในผังการพัฒนา"
