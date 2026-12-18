@@ -624,7 +624,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                 transform: `translate(${panelOffset.x}px, ${panelOffset.y}px)`,
             }}
         >
-            <SideTooltipProvider anchorRef={panelAnchorRef} panelRef={panelElementRef} disabled={panelDragging}>
+            <SideTooltipProvider anchorRef={panelAnchorRef} panelRef={panelElementRef} panelWidthRem={246 * interfaceTextScale} disabled={panelDragging}>
             <div ref={panelElementRef} className={panelFrameClass}>
                 <div className={panelContentClass} style={{ "--hc-panel-width": `${246 * interfaceTextScale}rem`, "--hc-district-width": `${280 * interfaceTextScale}rem`, "--hc-map-width": `${195 * interfaceTextScale}rem` } as React.CSSProperties}>
                     <div className={styles.titleBar}>
