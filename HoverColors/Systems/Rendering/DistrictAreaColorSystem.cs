@@ -430,7 +430,7 @@ namespace HoverColors.Systems
                         if (!m_MismatchReported)
                         {
                             m_MismatchReported = true;
-                            Mod.s_Log.Warn("[DistrictAreas] Native area range mismatch; leaving this buffer vanilla.");
+                            Mod.s_Log.Info("[DistrictAreas] Native area range mismatch; leaving this buffer vanilla.");
                         }
                         continue;
                     }
