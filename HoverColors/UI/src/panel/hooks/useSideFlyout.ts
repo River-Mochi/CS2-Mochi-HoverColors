@@ -75,7 +75,7 @@ export const useSideFlyout = (
                     transform = stableTop ? "none" : "translateY(-100%)";
                 }
             }
-            setPlacement({
+            const next: Placement = {
                 side,
                 style: {
                     left: `${x - actions.left}px`,
@@ -84,7 +84,13 @@ export const useSideFlyout = (
                     transform,
                     ...(availableHeight < height ? { maxHeight: `${availableHeight}px`, overflowY: "auto" as const } : {}),
                 },
-            });
+            };
+            setPlacement(previous => previous.side === next.side &&
+                previous.style?.left === next.style?.left &&
+                previous.style?.top === next.style?.top &&
+                previous.style?.transform === next.style?.transform &&
+                previous.style?.maxHeight === next.style?.maxHeight &&
+                previous.style?.overflowY === next.style?.overflowY ? previous : next);
         };
         place();
         // Cohtml may report the previous layout during the first mount/expand pass.
