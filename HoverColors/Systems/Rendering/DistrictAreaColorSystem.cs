@@ -433,7 +433,7 @@ namespace HoverColors.Systems
                     if (!triangles.IsCreated || triangles.Length == 0) continue;
                     EntityQuery query = (EntityQuery)m_Query.GetValue(layer)!;
                     int retryIndex = park ? 1 : 0;
-                    float now = Time.unscaledTime;
+                    float now = UnityEngine.Time.unscaledTime;
                     if (!m_MismatchPending[retryIndex] && now - m_LastMismatchTime[retryIndex] >= kMismatchRecoveryQuietSeconds)
                         m_MismatchRetries[retryIndex] = 0;
                     if (!BuildRanges(type, query, triangles, fill, edge, m_MismatchRetries[retryIndex] <= kMaxMismatchRetries))
