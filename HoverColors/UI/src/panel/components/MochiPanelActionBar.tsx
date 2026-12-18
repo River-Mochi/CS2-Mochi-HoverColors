@@ -206,9 +206,9 @@ export const MochiPanelActionBar = ({
     handleResetDistrict,
 }: MochiPanelActionBarProps) => {
     const surfaceControlPointScale = useValue(surfaceControlPointScale$);
-    const surfacePointPercent = Math.max(0, Math.min(100, Math.round(surfaceControlPointScale * 100)));
+    const surfacePointPercent = Math.max(0, Math.min(300, Math.round(surfaceControlPointScale * 100)));
     const extractorControlPointScale = useValue(extractorControlPointScale$);
-    const extractorPointPercent = Math.max(0, Math.min(100, Math.round(extractorControlPointScale * 100)));
+    const extractorPointPercent = Math.max(0, Math.min(300, Math.round(extractorControlPointScale * 100)));
     const invisibleNetworkVisibility = useValue(invisibleNetworkVisibility$);
     const invisibleNetworkIntensity = useValue(invisibleNetworkIntensity$);
     const [openMenu, setOpenMenu] = React.useState<AreaMenu | null>(null);
@@ -251,7 +251,7 @@ export const MochiPanelActionBar = ({
                     const surface = menu === "surface";
                     const open = openMenu === menu;
                     const scale = surface ? surfaceBorderThicknessScale : extractorBorderThicknessScale;
-                    const widthTenths = Math.max(1, Math.min(10, Math.round(scale * 10)));
+                    const widthTenths = Math.max(1, Math.min(30, Math.round(scale * 10)));
                     const suppressed = surface ? surfaceToolAreasSuppressed : specializedIndustryAreasSuppressed;
                     const pointPercent = surface ? surfacePointPercent : extractorPointPercent;
                     const pointsTrigger = surface ? "SetSurfaceControlPointScale" : "SetExtractorControlPointScale";
@@ -302,10 +302,10 @@ export const MochiPanelActionBar = ({
                                         </SideTooltip>
                                     </div>
                                     <AreaStepper label={text.labelAreaThickness} tooltip={thicknessTip} resetTooltip={resetThicknessTip}
-                                        value={widthTenths} min={1} max={10} step={1} format={value => (value / 10).toFixed(1)}
+                                        value={widthTenths} min={1} max={30} step={1} format={value => (value / 10).toFixed(1)}
                                         change={value => changeWidth(value / 10)} reset={resetWidth} tt={tt} focusDisabled={focusDisabled} />
                                     <AreaStepper label={text.labelSurfacePoints} tooltip={text.tooltipSurfacePoints} resetTooltip={text.tooltipResetSurfacePoints}
-                                        value={pointPercent} min={0} max={100} step={10} format={value => value + "%"}
+                                        value={pointPercent} min={0} max={300} step={10} format={value => value + "%"}
                                         change={value => trigger(CHANNEL, pointsTrigger, value / 100)}
                                         reset={() => trigger(CHANNEL, pointsTrigger, 1)} tt={tt} focusDisabled={focusDisabled} />
                                 </div>
