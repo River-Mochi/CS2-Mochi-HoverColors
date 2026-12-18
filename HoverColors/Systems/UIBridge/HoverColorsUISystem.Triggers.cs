@@ -274,7 +274,7 @@ namespace HoverColors.UI
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null) return;
 
-            scale = SnapOverlayThickness(scale);
+            scale = SnapAreaThickness(scale);
             if (ApproxEqual(settings.SurfaceBorderThicknessScale, scale)) return;
             settings.SurfaceBorderThicknessScale = scale;
             ApplySaveAndSync(settings);
@@ -290,7 +290,7 @@ namespace HoverColors.UI
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null || float.IsNaN(scale) || float.IsInfinity(scale)) return;
 
-            scale = (float)Math.Round(Math.Max(0f, Math.Min(1f, scale)) * 10.0) / 10f;
+            scale = (float)Math.Round(Math.Max(0f, Math.Min(3f, scale)) * 10.0) / 10f;
             if (ApproxEqual(settings.SurfaceControlPointScale, scale)) return;
             settings.SurfaceControlPointScale = scale;
             ApplySaveAndSync(settings);
@@ -301,7 +301,7 @@ namespace HoverColors.UI
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null || float.IsNaN(scale) || float.IsInfinity(scale)) return;
 
-            scale = (float)Math.Round(Math.Max(0f, Math.Min(1f, scale)) * 10.0) / 10f;
+            scale = (float)Math.Round(Math.Max(0f, Math.Min(3f, scale)) * 10.0) / 10f;
             if (ApproxEqual(settings.ExtractorControlPointScale, scale)) return;
             settings.ExtractorControlPointScale = scale;
             ApplySaveAndSync(settings);
@@ -312,7 +312,7 @@ namespace HoverColors.UI
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null) return;
 
-            scale = SnapOverlayThickness(scale);
+            scale = SnapAreaThickness(scale);
             if (ApproxEqual(settings.ExtractorBorderThicknessScale, scale)) return;
             settings.ExtractorBorderThicknessScale = scale;
             ApplySaveAndSync(settings);
@@ -337,6 +337,12 @@ namespace HoverColors.UI
         private void ResetGuidelineDashedThickness()
         {
             SetGuidelineDashedThickness(HoverColorsSettings.kMaxOverlayThicknessScale);
+        }
+
+        private static float SnapAreaThickness(float scale)
+        {
+            if (float.IsNaN(scale) || float.IsInfinity(scale)) return 1f;
+            return (float)Math.Round(Math.Max(0.1f, Math.Min(3f, scale)) * 10.0) / 10f;
         }
 
         private static float SnapOverlayThickness(float scale)
