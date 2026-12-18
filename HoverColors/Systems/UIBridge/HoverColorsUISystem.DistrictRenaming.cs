@@ -85,7 +85,8 @@ namespace HoverColors.UI
 
             NameSystem names = World.GetOrCreateSystemManaged<NameSystem>();
             if (!names.CanRandomizeName(entity) ||
-                !EntityManager.HasComponent<PrefabRef>(entity)) return false;
+                (!EntityManager.HasComponent<PrefabRef>(entity) ||
+                 !EntityManager.HasBuffer<RandomLocalizationIndex>(entity))) return false;
 
             Entity prefabEntity = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
             if (!m_DistrictToolPrefabs.TryGetPrefab<PrefabBase>(prefabEntity, out PrefabBase prefab) ||
@@ -114,7 +115,8 @@ namespace HoverColors.UI
             if (!CanRenameDistrict(entity) || index < 0) return;
             NameSystem names = World.GetOrCreateSystemManaged<NameSystem>();
             if (!names.CanRandomizeName(entity) || names.GetRenderedLabelName(entity) != originalName ||
-                !EntityManager.HasComponent<PrefabRef>(entity)) return;
+                (!EntityManager.HasComponent<PrefabRef>(entity) ||
+                 !EntityManager.HasBuffer<RandomLocalizationIndex>(entity))) return;
             Entity prefabEntity = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
             if (!m_DistrictToolPrefabs.TryGetPrefab<PrefabBase>(prefabEntity, out PrefabBase prefab) ||
                 !prefab.TryGet<Game.Prefabs.Localization>(out Game.Prefabs.Localization localization) ||
