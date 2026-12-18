@@ -40,6 +40,7 @@ const parksLocked$ = bindValue<boolean>(CHANNEL, "ParkDistrictsLocked", false);
 const areasAvailable$ = bindValue<boolean>(CHANNEL, "IndividualDistrictAreasAvailable", false);
 const available$ = bindValue<boolean>(CHANNEL, "DistrictNamesAvailable", false);
 const borderWidth$ = bindValue<number>(CHANNEL, "DistrictBorderWidth", 1);
+const drawingWidth$ = bindValue<number>(CHANNEL, "DistrictDrawingWidth", 1);
 const borderOpacity$ = bindValue<number>(CHANNEL, "DistrictBorderOpacity", 0.5);
 const fillOpacity$ = bindValue<number>(CHANNEL, "DistrictFillOpacity", 0.25);
 const fillOverride$ = bindValue<boolean>(CHANNEL, "DistrictFillOverrideActive", false);
@@ -166,6 +167,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const parksLocked = useValue(parksLocked$);
     const districtsLocked = useValue(districtsLocked$);
     const borderWidth = useValue(borderWidth$);
+    const drawingWidth = useValue(drawingWidth$);
     const borderOpacity = useValue(borderOpacity$);
     const fillOpacity = useValue(fillOpacity$);
     const fillOverride = useValue(fillOverride$);
@@ -286,6 +288,9 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 {stepper(l("HoverColors.UI.DistrictNames.Width"), l("HoverColors.UI.DistrictNames.WidthTip"), borderWidth, "BorderWidth", true)}
                 {stepper(l("HoverColors.UI.DistrictNames.BorderOpacity"), l("HoverColors.UI.DistrictNames.BorderOpacityTip"), type === 5 && !edgeOverride ? global?.defaultEdgeOpacity ?? borderOpacity : borderOpacity, "BorderOpacity")}
                 {stepper(l("HoverColors.UI.DistrictNames.FillOpacity"), l("HoverColors.UI.DistrictNames.FillOpacityTip"), type === 5 && !fillOverride ? global ? global.defaultFillOpacity * 0.25 : fillOpacity : fillOpacity, "FillOpacity")}
+            </div>
+            <div className={styles.districtStepperRow}>
+                {stepper(l("HoverColors.UI.DistrictNames.DrawingWidth"), l("HoverColors.UI.DistrictNames.DrawingWidthTip"), drawingWidth, "DrawingWidth", true)}
             </div>
             <div className={styles.districtNameList}>
                 {!available ? (
