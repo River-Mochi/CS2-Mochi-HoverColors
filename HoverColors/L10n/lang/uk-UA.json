@@ -116,5 +116,10 @@
   "HoverColors.UI.DistrictNames.CloseTool": "Закрити інструмент районів",
   "HoverColors.UI.DistrictNames.EditAll": "Змінити стандартний колір. Зберегти вже налаштовані кольори.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Райони ще не розблоковано.",
-  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Розблокуйте паркові райони в дереві розвитку."
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Розблокуйте паркові райони в дереві розвитку.",
+  "HoverColors.UI.DistrictNames.Rename": "Перейменувати район",
+  "HoverColors.UI.DistrictNames.PreviewRandomName": "Запропонувати випадкову назву",
+  "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Випадкова назва недоступна. Спробуйте ще раз.",
+  "HoverColors.UI.DistrictNames.UndoName": "Скасувати пропозицію назви",
+  "HoverColors.UI.DistrictNames.ApplyName": "Застосувати назву"
 }
