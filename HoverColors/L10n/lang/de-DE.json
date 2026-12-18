@@ -116,5 +116,10 @@
   "HoverColors.UI.DistrictNames.CloseTool": "Bezirkswerkzeug schließen",
   "HoverColors.UI.DistrictNames.EditAll": "Standardfarbe ändern. Eigene Farben bleiben erhalten.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Bezirke noch nicht freigeschaltet.",
-  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Parkbezirke im Entwicklungsbaum freischalten."
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Parkbezirke im Entwicklungsbaum freischalten.",
+  "HoverColors.UI.DistrictNames.Rename": "Bezirk umbenennen",
+  "HoverColors.UI.DistrictNames.PreviewRandomName": "Zufallsnamen vorschlagen",
+  "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Kein Zufallsname verfügbar. Erneut versuchen.",
+  "HoverColors.UI.DistrictNames.UndoName": "Namensvorschlag rückgängig",
+  "HoverColors.UI.DistrictNames.ApplyName": "Namen übernehmen"
 }
