@@ -121,5 +121,6 @@
   "HoverColors.UI.DistrictNames.CloseTool": "Close district tool",
   "HoverColors.UI.DistrictNames.EditAll": "Change default color. Keep already customized ones.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Districts not unlocked yet.",
-  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Unlock Park districts in the Development Tree."
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Unlock Park districts in the Development Tree.",
+  "HoverColors.UI.DistrictNames.OpenColors": "District colors"
 }
