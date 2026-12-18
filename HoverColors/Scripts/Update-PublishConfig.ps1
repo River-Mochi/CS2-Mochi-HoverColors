@@ -7,7 +7,7 @@
 # ================= </copyright> ======================
 
 # File: Update-PublishConfig.ps1
-# Version: 0.6.2
+# Version: 0.6.3
 # Purpose:
 #   - Sync <ModVersion Value="..."/> in PublishConfiguration.xml to csproj <Version>.
 #   - Optionally sync <GameVersion Value="..."/> to csproj <GameVersion>.
@@ -307,7 +307,7 @@ function Update-ModJsonVersions(
     $jsonUpdated = Normalize-Eol $jsonUpdated $jsonEol
     $jsonUpdated = Ensure-FinalNewline $jsonUpdated $jsonEol
 
-    if (-not $jsonHadBom -and $jsonUpdated -eq $jsonOriginal) {
+    if (-not $jsonHadBom -and $jsonUpdated -ceq $jsonOriginal) {
       $relNoChange = Get-DisplayRelativePath $searchRoot $f.FullName
       Write-Host ("mod.json: already {0}: {1}" -f $versionValue, $relNoChange)
       continue
@@ -373,21 +373,23 @@ if ($Eol -eq 'crlf') {
 }
 
 # A BOM-only difference still requires a rewrite because output must be UTF-8 without BOM.
-$publishChanged = $publishHadBom -or ($text -ne $original)
+$publishChanged = $publishHadBom -or ($text -cne $original)
 
 # -----------------------------------------------------------
 # Step 3: write PublishConfiguration.xml only if changed
 # -----------------------------------------------------------
 
+# Validate even when the version and formatting are already current.
+# Never reserialize the publication text.
+$document = New-Object System.Xml.XmlDocument
+$document.XmlResolver = $null
+$document.LoadXml($text)
+if ($document.DocumentElement.Name -cne 'Publish') {
+  throw "Unexpected publication XML root: $Path"
+}
+
 if ($publishChanged) {
   $bak = "$Path.bak"
-  # Validate without reserializing or changing publication text.
-  $document = New-Object System.Xml.XmlDocument
-  $document.XmlResolver = $null
-  $document.LoadXml($text)
-  if ($document.DocumentElement.Name -ne 'Publish') {
-    throw "Unexpected publication XML root: $Path"
-  }
   Write-SafeReplacement $Path $text $utf8NoBom $bak
 
   Write-Host ("PublishConfiguration.xml updated: ModVersion=[{0}] GameVersion=[{1}] EOL=[{2}] LeftAlignBlocks=[{3}] BOMRemoved=[{4}] BACKUP=[{5}]" -f `
