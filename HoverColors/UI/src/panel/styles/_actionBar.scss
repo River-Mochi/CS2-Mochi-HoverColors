@@ -177,7 +177,7 @@
     display: flex;
     align-items: center;
     flex-shrink: 0;
-    width: 76rem;
+    width: var(--hc-stepper-width);
     height: 22rem;
     margin-left: 3rem;
     background-color: rgba(54, 78, 94, 0.45);
@@ -213,7 +213,7 @@
 }
 
 .areaSettingValue {
-    width: 38rem;
+    width: var(--hc-step-value-width);
     height: 22rem;
     flex-shrink: 0;
     display: block;
