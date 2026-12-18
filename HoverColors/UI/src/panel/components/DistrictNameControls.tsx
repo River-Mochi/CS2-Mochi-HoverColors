@@ -298,7 +298,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
             <div className={styles.districtStepperRow}>
                 {stepper(l("HoverColors.UI.DistrictNames.Width"), l("HoverColors.UI.DistrictNames.WidthTip"), borderWidth, "BorderWidth", true)}
                 {stepper(l("HoverColors.UI.DistrictNames.BorderOpacity"), l("HoverColors.UI.DistrictNames.BorderOpacityTip"), type === 5 && !edgeOverride ? global?.defaultEdgeOpacity ?? borderOpacity : borderOpacity, "BorderOpacity")}
-                {stepper(l("HoverColors.UI.DistrictNames.FillOpacity"), l("HoverColors.UI.DistrictNames.FillOpacityTip"), type === 5 && !fillOverride ? global?.defaultFillOpacity ?? fillOpacity : fillOpacity, "FillOpacity")}
+                {stepper(l("HoverColors.UI.DistrictNames.FillOpacity"), l("HoverColors.UI.DistrictNames.FillOpacityTip"), type === 5 && !fillOverride ? global ? global.defaultFillOpacity * 0.25 : fillOpacity : fillOpacity, "FillOpacity")}
             </div>
             <div className={styles.districtNameList}>
                 {!available ? (
