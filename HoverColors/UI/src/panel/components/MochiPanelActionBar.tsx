@@ -144,6 +144,7 @@ interface MochiPanelActionBarProps {
     districtAreasOpen: boolean;
     onToggleDistrictPreview: () => void;
     panelElementRef: React.RefObject<HTMLDivElement>;
+    positionRevision: string;
     districtColor: Color;
     districtPickerDirection: PickerDirection;
     districtSwatchHovered: boolean;
@@ -191,6 +192,7 @@ export const MochiPanelActionBar = ({
     districtAreasOpen,
     onToggleDistrictPreview,
     panelElementRef,
+    positionRevision,
     districtColor,
     districtPickerDirection,
     districtSwatchHovered,
@@ -225,7 +227,7 @@ export const MochiPanelActionBar = ({
     const districtOverlayVisible = useValue(districtOverlayVisible$);
     const l = usePanelLocalization();
     const districtMenuWidthRem = 280;
-    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef);
+    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef, positionRevision);
     React.useEffect(() => {
         // Drawing requires repeated world clicks: Surface and Extractor settings
         // remain open until explicitly closed. Only brightness dismisses outside.
