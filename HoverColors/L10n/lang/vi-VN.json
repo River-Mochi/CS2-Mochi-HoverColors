@@ -112,6 +112,8 @@
   "HoverColors.UI.DistrictNames.ResetAllParkAreas": "Khôi phục TẤT CẢ vùng công viên về màu xanh lá mặc định.",
   "HoverColors.UI.DistrictNames.ShowPreview": "Hiện lớp phủ quận",
   "HoverColors.UI.DistrictNames.HidePreview": "Ẩn lớp phủ quận",
+  "HoverColors.UI.DistrictNames.OpenTool": "Mở công cụ quận",
+  "HoverColors.UI.DistrictNames.CloseTool": "Đóng công cụ quận",
   "HoverColors.UI.DistrictNames.EditAll": "Đổi màu mặc định. Giữ các màu đã tùy chỉnh.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Chưa mở khóa quận.",
   "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Mở khóa khu công viên trong cây phát triển."
