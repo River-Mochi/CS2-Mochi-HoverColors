@@ -88,6 +88,8 @@
   "HoverColors.UI.DistrictNames.ResetControl": "Rétablir la valeur du jeu",
   "HoverColors.UI.DistrictNames.Width": "Épaisseur",
   "HoverColors.UI.DistrictNames.WidthTip": "Épaisseur du contour · 100 % = valeur du jeu",
+  "HoverColors.UI.DistrictNames.DrawingWidth": "Épaisseur du tracé",
+  "HoverColors.UI.DistrictNames.DrawingWidthTip": "Épaisseur des limites au survol, au tracé ou à la modification des quartiers.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Opacité",
   "HoverColors.UI.DistrictNames.BorderOpacityTip": "Visibilité du contour du district",
   "HoverColors.UI.DistrictNames.FillOpacity": "Remplissage",
@@ -111,5 +113,6 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Afficher les zones de district",
   "HoverColors.UI.DistrictNames.HidePreview": "Masquer les zones de district",
   "HoverColors.UI.DistrictNames.EditAll": "Changer la couleur par défaut. Garder les couleurs personnalisées.",
-  "HoverColors.UI.Tooltip.DistrictsLocked": "Districts pas encore débloqués."
+  "HoverColors.UI.Tooltip.DistrictsLocked": "Districts pas encore débloqués.",
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Débloquez les quartiers de parc dans l’arbre de développement."
 }
