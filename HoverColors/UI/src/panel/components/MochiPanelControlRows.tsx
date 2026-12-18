@@ -269,7 +269,8 @@ export const MochiPanelControlRows = ({
             <SideTooltip tooltip={tt(text.tooltipOutlineSwatch)} side="right">
               <div
                 ref={outlineSwatchRef}
-                className={`${styles.outlineFieldShell} ${swatchHovered ? styles.outlineFieldShellHovered : ""} ${outlineSwatchActive ? styles.outlineFieldShellActive : ""}`}
+                className={`${styles.guidelineColorShell} ${swatchHovered ? styles.guidelineColorShellHovered : ""} ${outlineSwatchActive ? styles.outlineFieldShellActive : ""}`}
+                style={compactShellStyle(outline, swatchHovered)}
                 onMouseOver={() => {
                   if (!swatchHovered) {
                     setSwatchHovered(true);
@@ -287,7 +288,7 @@ export const MochiPanelControlRows = ({
               >
                 <ColorField
                   focusKey={focusDisabled}
-                  className={styles.outlineField}
+                  className={styles.guidelineColorField}
                   value={outline}
                   alpha={true}
                   popupDirection={colorPickerDirection}
@@ -303,7 +304,7 @@ export const MochiPanelControlRows = ({
                   }}
                   onClosePicker={() => setOutlinePickerOpen(false)}
                 />
-                <span className={styles.outlineFieldHoverRing} aria-hidden="true" />
+                <span className={styles.guidelineColorPreview} style={compactSwatchStyle(outline, swatchHovered, useDarkerPanel)} aria-hidden="true" />
                 <span className={styles.outlineFieldActiveDot} aria-hidden="true" />
               </div>
             </SideTooltip>
@@ -484,7 +485,8 @@ export const MochiPanelControlRows = ({
               <SideTooltip tooltip={tt(text.tooltipFillSwatch)} side="right">
                 <div
                   ref={fillSwatchRef}
-                  className={`${styles.outlineFieldShell} ${styles.fillFieldShell} ${fillSwatchHovered ? styles.outlineFieldShellHovered : ""}`}
+                  className={`${styles.guidelineColorShell} ${styles.fillFieldShell} ${fillSwatchHovered ? styles.guidelineColorShellHovered : ""}`}
+                  style={compactShellStyle(fillColor, fillSwatchHovered)}
                   onMouseOver={() => {
                     if (!fillSwatchHovered) {
                       setFillSwatchHovered(true);
@@ -502,7 +504,7 @@ export const MochiPanelControlRows = ({
                 >
                   <ColorField
                     focusKey={focusDisabled}
-                    className={styles.outlineField}
+                    className={styles.guidelineColorField}
                     value={fillColor}
                     alpha={true}
                     popupDirection={fillPickerDirection}
@@ -520,7 +522,7 @@ export const MochiPanelControlRows = ({
                     }}
                     onClosePicker={() => setFillPickerOpen(false)}
                   />
-                  <span className={styles.outlineFieldHoverRing} aria-hidden="true" />
+                  <span className={styles.guidelineColorPreview} style={compactSwatchStyle(fillColor, fillSwatchHovered, useDarkerPanel)} aria-hidden="true" />
                 </div>
               </SideTooltip>
 
