@@ -326,7 +326,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
         panelDragging,
         panelElementRef,
         handlePanelDragStart,
-    } = usePanelDrag(editorMode ? "editor" : "game", gamePanelOrigin, editorMode ? null : savedPanelPosition, savePanelPosition);
+    } = usePanelDrag(editorMode ? "editor" : "game", gamePanelOrigin, editorMode ? null : savedPanelPosition, savePanelPosition, `${interfaceTextScale}:${panelCollapsed}:${guidelinesExpanded}:${areasExpanded}`);
 
     // Re-measured on open rather than once at module load, so the origin is right even when the
     // launcher has shifted, the selected host changed, or the UI rescaled.
@@ -833,7 +833,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                                 districtAreasOpen={areasToolOpen}
                                 onToggleDistrictPreview={areasToolOpen ? closeAreasToolPanel : openAreasToolPanel}
                                 panelElementRef={panelElementRef}
-                                positionRevision={`${gamePanelOrigin.left + panelOffset.x}:${gamePanelOrigin.top + panelOffset.y} :${panelDragging}:${interfaceTextScale}:${guidelinesExpanded}:${areasExpanded}`}
+                                positionRevision={`${gamePanelOrigin.left + panelOffset.x}:${gamePanelOrigin.top + panelOffset.y}:${panelDragging}:${interfaceTextScale}:${guidelinesExpanded}:${areasExpanded}`}
                                 districtColor={districtColor}
                                 districtPickerDirection={districtPickerDirection}
                                 districtSwatchHovered={districtSwatchHovered}
