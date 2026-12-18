@@ -8,6 +8,7 @@
 
 namespace HoverColors.UI
 {
+    using Colossal.Entities;
     using Colossal.UI.Binding;
     using Game;
     using Game.Areas;
@@ -80,9 +81,11 @@ namespace HoverColors.UI
                 !prefab.TryGet<Game.Prefabs.Localization>(out Game.Prefabs.Localization localization) ||
                 !(localization is RandomLocalization)) return false;
 
+            if (!EntityManager.Exists(prefabEntity) || !EntityManager.HasBuffer<LocalizationCount>(prefabEntity)) return false;
             DynamicBuffer<LocalizationCount> counts = EntityManager.GetBuffer<LocalizationCount>(prefabEntity, true);
             // Vanilla district names use the first localization index.
-            if (counts.Length != 1 || counts[0].m_Count <= 0) return false;
+            if (counts.Length != 1 || counts[0].m_Count <= 0 ||
+                EntityManager.GetBuffer<RandomLocalizationIndex>(entity, true).Length != 1) return false;
 
             Random random = RandomSeed.Next().GetRandom(entity.Index);
             RandomLocalizationIndex index = new RandomLocalizationIndex(random.NextInt(counts[0].m_Count));
