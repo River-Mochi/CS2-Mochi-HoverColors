@@ -40,8 +40,8 @@ namespace HoverColors.UI
             });
             AddBinding(m_DistrictRenamePreview);
             AddBinding(new TriggerBinding<Entity, int>(Mod.ModId, "PreviewDistrictName", PreviewDistrictName));
-            AddBinding(new TriggerBinding<Entity, string>(Mod.ModId, "RenameDistrict", RenameDistrict));
-            AddBinding(new TriggerBinding<Entity, int, string>(Mod.ModId, "ApplyRandomDistrictName", ApplyRandomDistrictName));
+            AddBinding(new TriggerBinding<Entity, string, string>(Mod.ModId, "RenameDistrict", RenameDistrict));
+            AddBinding(new TriggerBinding<Entity, int, string, string>(Mod.ModId, "ApplyRandomDistrictName", ApplyRandomDistrictName));
         }
 
         private void PreviewDistrictName(Entity entity, int request)
@@ -95,11 +95,11 @@ namespace HoverColors.UI
             return true;
         }
 
-        private void ApplyRandomDistrictName(Entity entity, int index, string expectedName)
+        private void ApplyRandomDistrictName(Entity entity, int index, string expectedName, string originalName)
         {
             if (!CanRenameDistrict(entity) || index < 0) return;
             NameSystem names = World.GetOrCreateSystemManaged<NameSystem>();
-            if (!names.CanRandomizeName(entity)) return;
+            if (!names.CanRandomizeName(entity) || names.GetRenderedLabelName(entity) != originalName) return;
             Entity prefabEntity = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
             if (!m_DistrictToolPrefabs.TryGetPrefab<PrefabBase>(prefabEntity, out PrefabBase prefab) ||
                 !prefab.TryGet<Game.Prefabs.Localization>(out Game.Prefabs.Localization localization) ||
@@ -121,13 +121,14 @@ namespace HoverColors.UI
             RefreshDistrictNameRows(true);
         }
 
-        private void RenameDistrict(Entity entity, string name)
+        private void RenameDistrict(Entity entity, string name, string originalName)
         {
             if (!CanRenameDistrict(entity) || string.IsNullOrWhiteSpace(name)) return;
 
             NameSystem names = World.GetOrCreateSystemManaged<NameSystem>();
             string trimmed = name.Trim();
-            if (names.GetRenderedLabelName(entity) == trimmed) return;
+            string current = names.GetRenderedLabelName(entity);
+            if (current != originalName || current == trimmed) return;
 
             names.SetCustomName(entity, trimmed);
             World.GetExistingSystemManaged<Game.UI.InGame.SelectedInfoUISystem>()?.RequestUpdate();
