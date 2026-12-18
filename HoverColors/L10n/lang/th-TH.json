@@ -88,6 +88,8 @@
   "HoverColors.UI.DistrictNames.ResetControl": "คืนค่าเริ่มต้นของเกม",
   "HoverColors.UI.DistrictNames.Width": "ความหนา",
   "HoverColors.UI.DistrictNames.WidthTip": "ความหนาขอบเขต · 100% = ค่าเริ่มต้นของเกม",
+  "HoverColors.UI.DistrictNames.DrawingWidth": "ความหนาขณะวาด",
+  "HoverColors.UI.DistrictNames.DrawingWidthTip": "ปรับความหนาของเส้นขอบเมื่อชี้ วาด หรือแก้ไขเขต",
   "HoverColors.UI.DistrictNames.BorderOpacity": "ความทึบ",
   "HoverColors.UI.DistrictNames.BorderOpacityTip": "ระดับการมองเห็นขอบเขต",
   "HoverColors.UI.DistrictNames.FillOpacity": "สีเติม",
@@ -111,5 +113,6 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "แสดงสีพื้นที่เขต",
   "HoverColors.UI.DistrictNames.HidePreview": "ซ่อนสีพื้นที่เขต",
   "HoverColors.UI.DistrictNames.EditAll": "เปลี่ยนสีเริ่มต้น โดยคงสีที่ปรับแต่งไว้",
-  "HoverColors.UI.Tooltip.DistrictsLocked": "ยังไม่ได้ปลดล็อกเขต"
+  "HoverColors.UI.Tooltip.DistrictsLocked": "ยังไม่ได้ปลดล็อกเขต",
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "ปลดล็อกเขตสวนสาธารณะในผังการพัฒนา"
 }
