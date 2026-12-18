@@ -8,6 +8,7 @@
 
 namespace HoverColors.Systems
 {
+    using Colossal.Serialization.Entities;
     using Game;
     using Game.Prefabs;
     using Unity.Collections;
@@ -20,6 +21,7 @@ namespace HoverColors.Systems
         private Entity m_OwnedEntity;
         private float m_Original;
         private float m_Written;
+        private bool m_InCity;
 
         protected override void OnCreate()
         {
@@ -30,10 +32,19 @@ namespace HoverColors.Systems
                 .Build(this);
         }
 
+        protected override void OnGamePreload(Purpose purpose, GameMode mode)
+        {
+            RestoreVanilla();
+            m_InCity = false;
+        }
+
+        protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode) =>
+            m_InCity = mode == GameMode.Game;
+
         protected override void OnUpdate()
         {
             RestoreVanilla();
-            if (Game.SceneFlow.GameManager.instance?.gameMode != GameMode.Game) return;
+            if (!m_InCity) return;
             float scale = DistrictOutlineWidthSystem.Normalize(Mod.Settings?.DistrictDrawingWidthScale ?? 1f);
             if (scale == 1f || m_SettingsQuery.CalculateEntityCount() != 1) return;
 
