@@ -77,6 +77,7 @@ namespace HoverColors.UI
         private ValueBinding<int> m_GuidelineOpacityBinding = null!;
         private ValueBinding<int> m_GuidelineDefaultBinding = null!;
         private ValueBinding<bool> m_PanelOpenBinding = null!;
+        private ValueBinding<float> m_InterfaceTextScaleBinding = null!;
         private ValueBinding<bool> m_PanelTooltipsEnabledBinding = null!;
         private ValueBinding<bool> m_PanelCollapsedBinding = null!;
         private ValueBinding<bool> m_GuidelinesExpandedBinding = null!;
@@ -242,6 +243,7 @@ namespace HoverColors.UI
             m_GuidelineOpacityBinding = AddValueBinding("GuidelineOpacityPercent", settings?.GuidelineOpacityPercent ?? HoverColorsSettings.kDefaultGuidelineOpacityPercent);
             m_GuidelineDefaultBinding = AddValueBinding("GuidelineDefaultPercent", settings?.GuidelineDefaultPercent ?? HoverColorsSettings.kDefaultGuidelineOpacityPercent);
             m_PanelOpenBinding = AddValueBinding("PanelOpen", s_PanelOpen);
+            m_InterfaceTextScaleBinding = AddValueBinding("InterfaceTextScale", GetInterfaceTextScale());
             m_PanelTooltipsEnabledBinding = AddValueBinding("PanelTooltipsEnabled", settings?.PanelTooltipsEnabled ?? true);
             m_PanelCollapsedBinding = AddValueBinding("PanelCollapsed", settings?.PanelCollapsed ?? false);
             m_GuidelinesExpandedBinding = AddValueBinding("GuidelinesExpanded", settings?.GuidelinesExpanded ?? true);
@@ -347,6 +349,7 @@ namespace HoverColors.UI
             UpdateIfChanged(m_GuidelineOpacityBinding, settings?.GuidelineOpacityPercent ?? HoverColorsSettings.kDefaultGuidelineOpacityPercent);
             UpdateIfChanged(m_GuidelineDefaultBinding, settings?.GuidelineDefaultPercent ?? HoverColorsSettings.kDefaultGuidelineOpacityPercent);
             UpdateIfChanged(m_PanelOpenBinding, s_PanelOpen);
+            UpdateIfChanged(m_InterfaceTextScaleBinding, GetInterfaceTextScale());
             UpdateIfChanged(m_PanelTooltipsEnabledBinding, settings?.PanelTooltipsEnabled ?? true);
             UpdateIfChanged(m_PanelCollapsedBinding, settings?.PanelCollapsed ?? false);
             UpdateIfChanged(m_GuidelinesExpandedBinding, settings?.GuidelinesExpanded ?? true);
@@ -380,6 +383,9 @@ namespace HoverColors.UI
             UpdateIfChanged(m_Preset2ActiveBinding, IsPresetActive(2));
 
         }
+
+        private static float GetInterfaceTextScale() =>
+            UnityEngine.Mathf.Clamp(Game.Settings.SharedSettings.instance?.userInterface?.textScale ?? 1f, 1f, 1.5f);
 
         private static void UpdateIfChanged<T>(ValueBinding<T> binding, T value)
         {
