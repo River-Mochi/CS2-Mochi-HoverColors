@@ -85,6 +85,7 @@ import { DragGrip } from "./panel/components/MochiPanelPieces";
 import { normalizeColorFieldValue } from "./panel/helpers/MochiPanelColorUtils";
 import { useDistrictToolPanel } from "./panel/hooks/useDistrictToolPanel";
 import { useMochiPanelText } from "./panel/hooks/useMochiPanelText";
+import { DistrictLaunchRequest, listenForDistrictLaunch, takeDistrictLaunchRequest } from "./entry/DistrictVisibilityLauncher";
 import { usePanelDrag } from "./panel/hooks/usePanelDrag";
 import { usePresetHold } from "./panel/hooks/usePresetHold";
 import { SideTooltip, SideTooltipProvider } from "./panel/tooltip/SideTooltip";
@@ -280,6 +281,17 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
     const [districtPickerOpen, setDistrictPickerOpen] = React.useState(false);
     const [mapBoundaryPickerOpen, setMapBoundaryPickerOpen] = React.useState(false);
     const [districtMenuOpen, setDistrictMenuOpen] = React.useState(false);
+    const [districtLaunch, setDistrictLaunch] = React.useState<DistrictLaunchRequest>();
+    React.useEffect(() => {
+        if (editorMode) return;
+        return listenForDistrictLaunch(() => {
+            const request = takeDistrictLaunchRequest();
+            if (!request) return;
+            setDistrictLaunch(request);
+            setDistrictMenuOpen(true);
+            setMapBoundaryPickerOpen(false);
+        });
+    }, [editorMode]);
     const [guidelineLinesPickerOpen, setGuidelineLinesPickerOpen] = React.useState(false);
     const [guidelinePreviewPickerOpen, setGuidelinePreviewPickerOpen] = React.useState(false);
     const [guidelineDashedPickerOpen, setGuidelineDashedPickerOpen] = React.useState(false);
@@ -449,6 +461,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
     // must not dismiss it. Explicit close only; the vanilla tool is independent.
     const handleCloseDistrictMenu = React.useCallback(() => {
         setDistrictMenuOpen(false);
+        setDistrictLaunch(undefined);
         setDistrictPickerOpen(false);
     }, []);
 
@@ -828,6 +841,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                                 handleResetExtractorBorderThickness={handleResetExtractorBorderThickness}
                                 surfaceToolAreasSuppressed={surfaceToolAreasSuppressed}
                                 specializedIndustryAreasSuppressed={specializedIndustryAreasSuppressed}
+                                districtLaunch={districtLaunch}
                                 districtMenuOpen={districtMenuOpen}
                                 onDistrictClose={handleCloseDistrictMenu}
                                 districtAreasOpen={areasToolOpen}
