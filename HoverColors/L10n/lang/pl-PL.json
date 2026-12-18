@@ -116,5 +116,10 @@
   "HoverColors.UI.DistrictNames.CloseTool": "Zamknij narzędzie dzielnic",
   "HoverColors.UI.DistrictNames.EditAll": "Zmień kolor domyślny. Zachowaj własne kolory.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Dzielnice jeszcze nieodblokowane.",
-  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Odblokuj dzielnice parkowe w drzewie rozwoju."
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Odblokuj dzielnice parkowe w drzewie rozwoju.",
+  "HoverColors.UI.DistrictNames.Rename": "Zmień nazwę dzielnicy",
+  "HoverColors.UI.DistrictNames.PreviewRandomName": "Zaproponuj losową nazwę",
+  "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Losowa nazwa niedostępna. Spróbuj ponownie.",
+  "HoverColors.UI.DistrictNames.UndoName": "Cofnij propozycję nazwy",
+  "HoverColors.UI.DistrictNames.ApplyName": "Zastosuj nazwę"
 }
