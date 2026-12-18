@@ -54,7 +54,7 @@ export const useSideFlyout = (
                 x = side === "right" ? right : left;
                 // Align the bottoms; when near the top, keep the menu inside the viewport.
                 if (panel.bottom - height >= edge) {
-                    y = Math.min(panel.bottom, window.innerHeight - edge) - (stableTop ? height : 0);
+                    y = Math.max(edge, Math.min(panel.bottom, window.innerHeight - edge) - (stableTop ? height : 0));
                     transform = stableTop ? "none" : "translateY(-100%)";
                 } else {
                     y = edge;
@@ -83,6 +83,7 @@ export const useSideFlyout = (
                     top: `${y - actions.top}px`,
                     marginLeft: 0,
                     transform,
+                    ...(width > window.innerWidth - 2 * edge ? { maxWidth: `${Math.max(0, window.innerWidth - 2 * edge)}px` } : {}),
                     ...(availableHeight < height ? { maxHeight: `${availableHeight}px`, overflowY: "auto" as const } : {}),
                 },
             };
@@ -90,6 +91,7 @@ export const useSideFlyout = (
                 previous.style?.left === next.style?.left &&
                 previous.style?.top === next.style?.top &&
                 previous.style?.transform === next.style?.transform &&
+                previous.style?.maxWidth === next.style?.maxWidth &&
                 previous.style?.maxHeight === next.style?.maxHeight &&
                 previous.style?.overflowY === next.style?.overflowY ? previous : next);
         };
