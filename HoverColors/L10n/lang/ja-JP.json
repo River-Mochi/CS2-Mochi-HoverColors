@@ -116,5 +116,10 @@
   "HoverColors.UI.DistrictNames.CloseTool": "地区ツールを閉じる",
   "HoverColors.UI.DistrictNames.EditAll": "既定色を変更。個別設定色は維持。",
   "HoverColors.UI.Tooltip.DistrictsLocked": "地区はまだアンロックされていません。",
-  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "開発ツリーで公園地区をアンロックしてください。"
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "開発ツリーで公園地区をアンロックしてください。",
+  "HoverColors.UI.DistrictNames.Rename": "地区名を変更",
+  "HoverColors.UI.DistrictNames.PreviewRandomName": "ランダムな名前を提案",
+  "HoverColors.UI.DistrictNames.RandomNameUnavailable": "名前を生成できません。再試行してください。",
+  "HoverColors.UI.DistrictNames.UndoName": "名前の提案を元に戻す",
+  "HoverColors.UI.DistrictNames.ApplyName": "名前を適用"
 }
