@@ -89,7 +89,7 @@
   "HoverColors.UI.DistrictNames.Width": "Épaisseur",
   "HoverColors.UI.DistrictNames.WidthTip": "Épaisseur du contour · 100 % = valeur du jeu",
   "HoverColors.UI.DistrictNames.DrawingWidth": "Épaisseur du tracé",
-  "HoverColors.UI.DistrictNames.DrawingWidthTip": "Épaisseur des limites au survol, au tracé ou à la modification des quartiers.",
+  "HoverColors.UI.DistrictNames.DrawingWidthTip": "Épaisseur des limites au survol, au tracé ou à la modification des districts.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Opacité",
   "HoverColors.UI.DistrictNames.BorderOpacityTip": "Visibilité du contour du district",
   "HoverColors.UI.DistrictNames.FillOpacity": "Remplissage",
@@ -112,15 +112,15 @@
   "HoverColors.UI.DistrictNames.ResetAllParkAreas": "Rétablir TOUTES les zones de parcs au vert du jeu.",
   "HoverColors.UI.DistrictNames.ShowPreview": "Afficher les zones de district",
   "HoverColors.UI.DistrictNames.HidePreview": "Masquer les zones de district",
-  "HoverColors.UI.DistrictNames.OpenTool": "Ouvrir l’outil de quartier",
-  "HoverColors.UI.DistrictNames.CloseTool": "Fermer l’outil de quartier",
+  "HoverColors.UI.DistrictNames.OpenTool": "Ouvrir l’outil de district",
+  "HoverColors.UI.DistrictNames.CloseTool": "Fermer l’outil de district",
   "HoverColors.UI.DistrictNames.EditAll": "Changer la couleur par défaut. Garder les couleurs personnalisées.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Districts pas encore débloqués.",
   "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Débloquez les quartiers de parc dans l’arbre de développement.",
-  "HoverColors.UI.DistrictNames.Rename": "Renommer le quartier",
+  "HoverColors.UI.DistrictNames.Rename": "Renommer le district",
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Proposer un nom aléatoire",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Nom aléatoire indisponible. Réessayez.",
   "HoverColors.UI.DistrictNames.UndoName": "Annuler la suggestion",
   "HoverColors.UI.DistrictNames.ApplyName": "Appliquer le nom",
-  "HoverColors.UI.DistrictNames.OpenColors": "Couleurs des quartiers"
+  "HoverColors.UI.DistrictNames.OpenColors": "Couleurs des districts"
 }
