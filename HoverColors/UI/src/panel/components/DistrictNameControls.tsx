@@ -264,7 +264,8 @@ export const DistrictNameControls = (props: ControlsProps) => {
     }, [rows, descending, type]);
     const [editingKey, setEditingKey] = React.useState<string | null>(null);
     const [frozenOrder, setFrozenOrder] = React.useState<string[]>([]);
-    const closeRename = () => { setEditingKey(null); setFrozenOrder([]); };
+    const closeRename = React.useCallback(() => { setEditingKey(null); setFrozenOrder([]); }, []);
+    React.useEffect(() => { if (props.launch) closeRename(); }, [props.launch, closeRename]);
     React.useEffect(() => {
         if (editingKey && (!available || districtsLocked || !individualRows.some(row => entityKey(row.entity) === editingKey))) closeRename();
     }, [individualRows, editingKey, available, districtsLocked]);
@@ -278,7 +279,14 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const handledLaunch = React.useRef<DistrictLaunchRequest>();
     React.useLayoutEffect(() => {
         if (!props.launch || handledLaunch.current === props.launch || !launchRowRef.current) return;
-        launchRowRef.current.scrollIntoView({ block: "nearest" });
+        const row = launchRowRef.current;
+        if (typeof row.scrollIntoView !== "function") return;
+        try {
+            row.scrollIntoView({ block: "nearest" });
+        } catch {
+            // Older Cohtml implementations may only accept the boolean overload.
+            try { row.scrollIntoView(false); } catch { return; }
+        }
         handledLaunch.current = props.launch;
     }, [props.launch, displayRows, type]);
     const global = rows.find(item => item.global && item.type === type);
