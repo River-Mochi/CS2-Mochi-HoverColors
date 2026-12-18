@@ -626,7 +626,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
         >
             <SideTooltipProvider anchorRef={panelAnchorRef} panelRef={panelElementRef} panelWidthRem={246 * interfaceTextScale} disabled={panelDragging}>
             <div ref={panelElementRef} className={panelFrameClass}>
-                <div className={panelContentClass} style={{ "--hc-panel-width": `${246 * interfaceTextScale}rem`, "--hc-district-width": `${280 * interfaceTextScale}rem`, "--hc-map-width": `${195 * interfaceTextScale}rem` } as React.CSSProperties}>
+                <div className={panelContentClass} style={{ "--hc-panel-width": `${246 * interfaceTextScale}rem`, "--hc-value-width": `${40 * interfaceTextScale}rem`, "--hc-stepper-width": `${76 + 38 * (interfaceTextScale - 1)}rem`, "--hc-step-value-width": `${38 * interfaceTextScale}rem`, "--hc-input-height": `${24 * interfaceTextScale}rem`, "--hc-district-width": `${280 * interfaceTextScale}rem`, "--hc-map-width": `${195 * interfaceTextScale}rem` } as React.CSSProperties}>
                     <div className={styles.titleBar}>
                         <SideTooltip tooltip={ttAlways(text.tooltipInfo)} side="above">
                             <Button
