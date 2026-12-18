@@ -9,6 +9,7 @@
 namespace HoverColors.UI
 {
     using Colossal.UI.Binding;
+    using Game;
     using Game.Areas;
     using Game.Common;
     using Game.Prefabs;
