@@ -41,7 +41,9 @@ namespace HoverColors.Systems
             // GetBuffer creates the lists and returns every producer's registered writer handle.
             overlay.GetBuffer(out dependencies);
             if (s_ProjectedField?.GetValue(overlay) is NativeList<OverlayRenderSystem.CurveData> projectedList
-                && s_AbsoluteField?.GetValue(overlay) is NativeList<OverlayRenderSystem.CurveData> absoluteList)
+                && projectedList.IsCreated
+                && s_AbsoluteField?.GetValue(overlay) is NativeList<OverlayRenderSystem.CurveData> absoluteList
+                && absoluteList.IsCreated)
             {
                 projected = projectedList;
                 absolute = absoluteList;
@@ -83,6 +85,10 @@ namespace HoverColors.Systems
         private readonly OverlayRenderSystem m_Overlay;
         private readonly NativeArray<int2> m_Start;
         private JobHandle m_LastJob;
+        private NativeList<OverlayRenderSystem.CurveData> m_Projected;
+        private NativeList<OverlayRenderSystem.CurveData> m_Absolute;
+        private bool m_Resolved;
+        private bool m_ResolveFailed;
         private bool m_Active;
         private float m_Scale;
         private float m_AreaSnapDistance;
@@ -103,6 +109,31 @@ namespace HoverColors.Systems
             m_Start = new NativeArray<int2>(1, Allocator.Persistent);
         }
 
+        private bool TryGetLists(
+            out NativeList<OverlayRenderSystem.CurveData> projected,
+            out NativeList<OverlayRenderSystem.CurveData> absolute,
+            out JobHandle dependencies)
+        {
+            if (!m_Resolved && !m_ResolveFailed)
+            {
+                m_Resolved = OverlayCurveAccess.TryGetLists(m_Overlay,
+                    out m_Projected, out m_Absolute, out dependencies);
+                m_ResolveFailed = !m_Resolved;
+            }
+            else if (m_Resolved)
+            {
+                m_Overlay.GetBuffer(out dependencies);
+            }
+            else
+            {
+                dependencies = default;
+            }
+
+            projected = m_Projected;
+            absolute = m_Absolute;
+            return m_Resolved;
+        }
+
         public void Capture(float scale, float areaSnapDistance = 0f, float controlPointScale = 1f,
             bool includeInfoviewLotWidths = false, float angleArcWidth = 0f)
         {
@@ -113,7 +144,7 @@ namespace HoverColors.Systems
                 ? 1f : math.clamp(controlPointScale, 0f, 3f);
             m_AngleArcWidth = angleArcWidth;
             if ((math.abs(scale - 1f) <= 0.001f && math.abs(controlPointScale - 1f) <= 0.001f && angleArcWidth <= 0f)
-                || !OverlayCurveAccess.TryGetLists(m_Overlay, out NativeList<OverlayRenderSystem.CurveData> projected,
+                || !TryGetLists(out NativeList<OverlayRenderSystem.CurveData> projected,
                     out NativeList<OverlayRenderSystem.CurveData> absolute, out JobHandle dependencies))
             {
                 return;
@@ -136,7 +167,7 @@ namespace HoverColors.Systems
         public void Apply(bool dashedOnly, float4 highPriorityColor = default, bool hasHighPriorityColor = false)
         {
             if (!m_Active
-                || !OverlayCurveAccess.TryGetLists(m_Overlay, out NativeList<OverlayRenderSystem.CurveData> projected,
+                || !TryGetLists(out NativeList<OverlayRenderSystem.CurveData> projected,
                     out NativeList<OverlayRenderSystem.CurveData> absolute, out JobHandle dependencies))
             {
                 return;
@@ -176,7 +207,7 @@ namespace HoverColors.Systems
             bool hideLot = false)
         {
             m_Active = false;
-            if (!OverlayCurveAccess.TryGetLists(m_Overlay, out NativeList<OverlayRenderSystem.CurveData> projected,
+            if (!TryGetLists(out NativeList<OverlayRenderSystem.CurveData> projected,
                     out NativeList<OverlayRenderSystem.CurveData> absolute, out JobHandle dependencies))
             {
                 return;
@@ -201,7 +232,7 @@ namespace HoverColors.Systems
         public void ApplyLotPreview()
         {
             if (!m_Active
-                || !OverlayCurveAccess.TryGetLists(m_Overlay, out NativeList<OverlayRenderSystem.CurveData> projected,
+                || !TryGetLists(out NativeList<OverlayRenderSystem.CurveData> projected,
                     out _, out JobHandle dependencies))
             {
                 return;
