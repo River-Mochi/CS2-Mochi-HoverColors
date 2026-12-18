@@ -15,6 +15,7 @@ namespace HoverColors.UI
     using Game.Common;
     using Game.Prefabs;
     using Game.SceneFlow;
+    using Game.Tools;
     using Game.UI;
     using Game.UI.Localization;
     using Unity.Entities;
@@ -112,11 +113,13 @@ namespace HoverColors.UI
         {
             if (!CanRenameDistrict(entity) || index < 0) return;
             NameSystem names = World.GetOrCreateSystemManaged<NameSystem>();
-            if (!names.CanRandomizeName(entity) || names.GetRenderedLabelName(entity) != originalName) return;
+            if (!names.CanRandomizeName(entity) || names.GetRenderedLabelName(entity) != originalName ||
+                !EntityManager.HasComponent<PrefabRef>(entity)) return;
             Entity prefabEntity = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
             if (!m_DistrictToolPrefabs.TryGetPrefab<PrefabBase>(prefabEntity, out PrefabBase prefab) ||
                 !prefab.TryGet<Game.Prefabs.Localization>(out Game.Prefabs.Localization localization) ||
                 !(localization is RandomLocalization)) return;
+            if (!EntityManager.Exists(prefabEntity) || !EntityManager.HasBuffer<LocalizationCount>(prefabEntity)) return;
             DynamicBuffer<LocalizationCount> counts = EntityManager.GetBuffer<LocalizationCount>(prefabEntity, true);
             if (counts.Length != 1 || index >= counts[0].m_Count) return;
             RandomLocalizationIndex value = new RandomLocalizationIndex(index);
