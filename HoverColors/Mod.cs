@@ -127,8 +127,6 @@ namespace HoverColors
                 SystemUpdatePhase.Rendering);
             updateSystem.UpdateAfter<DashedGuidelineWidthApplySystem, GuideLinesSystem>(
                 SystemUpdatePhase.Rendering);
-            updateSystem.UpdateAfter<DashedGuidelineWidthCaptureSystem, AreaBorderWidthApplySystem>(
-                SystemUpdatePhase.Rendering);
 
             updateSystem.UpdateBefore<BuildingLotPreviewCaptureSystem, BuildingLotRenderSystem>(
                 SystemUpdatePhase.Rendering);
