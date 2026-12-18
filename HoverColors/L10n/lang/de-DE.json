@@ -88,6 +88,8 @@
   "HoverColors.UI.DistrictNames.ResetControl": "Auf Spielwert zurücksetzen",
   "HoverColors.UI.DistrictNames.Width": "Dicke",
   "HoverColors.UI.DistrictNames.WidthTip": "Dicke des Bezirksrands · 100 % = Spielstandard",
+  "HoverColors.UI.DistrictNames.DrawingWidth": "Zeichenstärke",
+  "HoverColors.UI.DistrictNames.DrawingWidthTip": "Randstärke beim Überfahren, Zeichnen oder Bearbeiten von Bezirken.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Deckkraft",
   "HoverColors.UI.DistrictNames.BorderOpacityTip": "Sichtbarkeit des Bezirksrands",
   "HoverColors.UI.DistrictNames.FillOpacity": "Füllung",
@@ -111,5 +113,6 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Bezirksflächen anzeigen",
   "HoverColors.UI.DistrictNames.HidePreview": "Bezirksflächen ausblenden",
   "HoverColors.UI.DistrictNames.EditAll": "Standardfarbe ändern. Eigene Farben bleiben erhalten.",
-  "HoverColors.UI.Tooltip.DistrictsLocked": "Bezirke noch nicht freigeschaltet."
+  "HoverColors.UI.Tooltip.DistrictsLocked": "Bezirke noch nicht freigeschaltet.",
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Parkbezirke im Entwicklungsbaum freischalten."
 }
