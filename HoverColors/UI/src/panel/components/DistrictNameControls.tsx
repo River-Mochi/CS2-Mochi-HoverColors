@@ -69,6 +69,7 @@ interface ControlsProps extends Props {
     onGlobalAreaChange: (color: Color) => void;
     onGlobalAreaReset: () => void;
     onClose: () => void;
+    onLayoutChanged: () => void;
 }
 
 const palette = [0x6ee7e0, 0xffb76d, 0xff9fbd, 0xb3db7b, 0xaac2ff, 0xe0aeff, 0x70ccff, 0xffdf78, 0xff9b8e];
@@ -337,6 +338,9 @@ export const DistrictNameControls = (props: ControlsProps) => {
     };
 
     const listHeight = Math.min(218, individualRows.length * 28 + (editingKey ? 30 : 0));
+    React.useLayoutEffect(() => {
+        props.onLayoutChanged();
+    }, [listHeight, type, available, parksAvailable, !!global, !!globalArea, props.onLayoutChanged]);
     const sortTip = l(descending ? "HoverColors.UI.DistrictNames.SortAZ" : "HoverColors.UI.DistrictNames.SortZA");
     const districtCount = rows.filter(item => !item.global && item.type === 1).length;
     const parkCount = rows.filter(item => !item.global && item.type === 5).length;
