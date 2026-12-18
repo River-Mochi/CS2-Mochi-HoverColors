@@ -88,6 +88,8 @@
   "HoverColors.UI.DistrictNames.ResetControl": "Oyun değerine sıfırla",
   "HoverColors.UI.DistrictNames.Width": "Kalınlık",
   "HoverColors.UI.DistrictNames.WidthTip": "Bölge sınırı kalınlığı · %100 = oyun varsayılanı",
+  "HoverColors.UI.DistrictNames.DrawingWidth": "Çizim kalınlığı",
+  "HoverColors.UI.DistrictNames.DrawingWidthTip": "Bölgelerin üzerine gelindiğinde, çizilirken veya düzenlenirken sınır kalınlığını ayarlar.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Opaklık",
   "HoverColors.UI.DistrictNames.BorderOpacityTip": "Bölge sınırının görünürlüğü",
   "HoverColors.UI.DistrictNames.FillOpacity": "Dolgu",
@@ -111,5 +113,6 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Bölge katmanlarını göster",
   "HoverColors.UI.DistrictNames.HidePreview": "Bölge katmanlarını gizle",
   "HoverColors.UI.DistrictNames.EditAll": "Varsayılan rengi değiştir. Özelleştirilmiş renkleri koru.",
-  "HoverColors.UI.Tooltip.DistrictsLocked": "Bölgelerin kilidi henüz açılmadı."
+  "HoverColors.UI.Tooltip.DistrictsLocked": "Bölgelerin kilidi henüz açılmadı.",
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Gelişim ağacında park bölgelerinin kilidini açın."
 }
