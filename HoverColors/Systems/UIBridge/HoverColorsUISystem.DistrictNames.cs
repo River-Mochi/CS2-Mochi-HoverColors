@@ -126,11 +126,15 @@ namespace HoverColors.UI
             if (AreDistrictsLocked() || !TryGetDistrictVisibility(out DynamicBuffer<Game.City.DistrictVisibilitySetting> buffer, false)) return;
             Game.City.DistrictVisibilitySetting setting = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.CityDistrict);
             Game.City.DistrictVisibilitySetting park = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.LeisureDistrict);
-            bool visible = !(setting.m_AreaVisible || park.m_AreaVisible);
+            bool canTogglePark = m_DistrictNames.CanToggleParkOverlay();
+            bool visible = !(setting.m_AreaVisible || (canTogglePark && park.m_AreaVisible));
             setting.m_AreaVisible = visible;
-            park.m_AreaVisible = visible;
             Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, setting);
-            Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, park);
+            if (canTogglePark)
+            {
+                park.m_AreaVisible = visible;
+                Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, park);
+            }
             UpdateIfChanged(m_DistrictOverlayVisible, visible);
             World.GetExistingSystemManaged<Game.UI.InGame.SelectedInfoUISystem>()?.RequestUpdate();
         }
