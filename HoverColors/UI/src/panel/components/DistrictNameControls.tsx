@@ -271,6 +271,13 @@ export const DistrictNameControls = (props: ControlsProps) => {
         return [...individualRows].sort((a, b) =>
             (order.get(entityKey(a.entity)) ?? frozenOrder.length) - (order.get(entityKey(b.entity)) ?? frozenOrder.length));
     }, [individualRows, editingKey, frozenOrder]);
+    const launchRowRef = React.useRef<HTMLDivElement>(null);
+    const handledLaunch = React.useRef<DistrictLaunchRequest>();
+    React.useLayoutEffect(() => {
+        if (!props.launch || handledLaunch.current === props.launch || !launchRowRef.current) return;
+        launchRowRef.current.scrollIntoView({ block: "nearest" });
+        handledLaunch.current = props.launch;
+    }, [props.launch, displayRows, type]);
     const global = rows.find(item => item.global && item.type === type);
     const globalArea = type === 1 ? props.areaColor : global?.areaColor;
     // "All" pickers never clear individual colors; only the Reset All buttons do.
@@ -396,14 +403,14 @@ export const DistrictNameControls = (props: ControlsProps) => {
                         {displayRows.map(item => {
                             const key = entityKey(item.entity);
                             const editing = editingKey === key;
-                            return <React.Fragment key={key}>
+                            return <div key={key} ref={props.launch && key === entityKey(props.launch.entity) ? launchRowRef : undefined}>
                                 <DistrictNameColorRow row={item} {...props} areasAvailable={areasAvailable}
                                     editing={editing} onToggleRename={() => {
                                         if (editing) closeRename();
                                         else { setFrozenOrder(displayRows.map(row => entityKey(row.entity))); setEditingKey(key); }
                                     }} />
                                 {editing && <DistrictRenameEditor row={item} close={closeRename} tt={props.tt} />}
-                            </React.Fragment>;
+                            </div>;
                         })}
                     </Scrollable>
                 )}
