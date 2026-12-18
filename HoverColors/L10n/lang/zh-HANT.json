@@ -112,6 +112,8 @@
   "HoverColors.UI.DistrictNames.ResetAllParkAreas": "將所有公園區域恢復為遊戲預設綠色。",
   "HoverColors.UI.DistrictNames.ShowPreview": "顯示地區疊加層",
   "HoverColors.UI.DistrictNames.HidePreview": "隱藏地區疊加層",
+  "HoverColors.UI.DistrictNames.OpenTool": "開啟行政區工具",
+  "HoverColors.UI.DistrictNames.CloseTool": "關閉行政區工具",
   "HoverColors.UI.DistrictNames.EditAll": "變更預設色彩，保留已自訂的色彩。",
   "HoverColors.UI.Tooltip.DistrictsLocked": "地區尚未解鎖。",
   "HoverColors.UI.Tooltip.ParkDistrictsLocked": "請在發展樹中解鎖公園區。"
