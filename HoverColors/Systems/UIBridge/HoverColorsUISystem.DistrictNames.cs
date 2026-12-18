@@ -24,6 +24,10 @@ namespace HoverColors.UI
         private DistrictColorSystem m_DistrictPrefabColors = null!;
         private ValueBinding<bool> m_DistrictsLocked = null!;
         private Entity m_DistrictPrefab;
+        private Game.Tools.ToolSystem m_DistrictToolSystem = null!;
+        private Game.Tools.AreaToolSystem m_DistrictAreaTool = null!;
+        private PrefabSystem m_DistrictToolPrefabs = null!;
+        private ValueBinding<bool> m_DistrictEditActive = null!;
         private ValueBinding<bool> m_DistrictOverlayVisible = null!;
         private Game.Simulation.CitySystem m_DistrictVisibilityCity = null!;
         private DistrictAreaColorSystem m_DistrictAreas = null!;
@@ -41,6 +45,11 @@ namespace HoverColors.UI
         private void RegisterDistrictNameBindings()
         {
             RegisterDistrictAreaControls();
+            m_DistrictToolSystem = World.GetOrCreateSystemManaged<Game.Tools.ToolSystem>();
+            m_DistrictAreaTool = World.GetOrCreateSystemManaged<Game.Tools.AreaToolSystem>();
+            m_DistrictToolPrefabs = World.GetOrCreateSystemManaged<PrefabSystem>();
+            m_DistrictEditActive = AddValueBinding("DistrictEditActive", false);
+            AddBinding(new TriggerBinding(Mod.ModId, "CloseDistrictTool", CloseDistrictTool));
             m_DistrictVisibilityCity = World.GetOrCreateSystemManaged<Game.Simulation.CitySystem>();
             m_DistrictOverlayVisible = AddValueBinding("DistrictOverlayVisible", false);
             AddBinding(new TriggerBinding(Mod.ModId, "ToggleDistrictOverlay", ToggleDistrictOverlay));
@@ -169,8 +178,21 @@ namespace HoverColors.UI
                 EntityManager.IsComponentEnabled<Locked>(m_DistrictPrefab);
         }
 
+        private bool IsDistrictEditActive() =>
+            Game.SceneFlow.GameManager.instance?.gameMode == Game.GameMode.Game &&
+            OverlayCurveAccess.TryGetActiveAreaGeometry(EntityManager, m_DistrictToolSystem,
+                m_DistrictAreaTool, m_DistrictToolPrefabs, out AreaGeometryData geometry) &&
+            (geometry.m_Type == Game.Areas.AreaType.District || geometry.m_Type == Game.Areas.AreaType.OverlayDistrict);
+
+        private void CloseDistrictTool()
+        {
+            if (IsDistrictEditActive())
+                World.GetExistingSystemManaged<Game.UI.InGame.ToolbarUISystem>()?.ClearAssetSelection();
+        }
+
         private void RefreshDistrictNameRows(bool force = false)
         {
+            UpdateIfChanged(m_DistrictEditActive, IsDistrictEditActive());
             bool visible = TryGetDistrictVisibility(out DynamicBuffer<Game.City.DistrictVisibilitySetting> buffer, true) &&
                 (Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.CityDistrict).m_AreaVisible ||
                  (Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.LeisureDistrict).m_AreaVisible &&
