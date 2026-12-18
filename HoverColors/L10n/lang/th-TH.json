@@ -121,5 +121,6 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "เสนอชื่อแบบสุ่ม",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "ไม่สามารถสุ่มชื่อได้ ลองอีกครั้ง",
   "HoverColors.UI.DistrictNames.UndoName": "เลิกทำชื่อที่เสนอ",
-  "HoverColors.UI.DistrictNames.ApplyName": "ใช้ชื่อ"
+  "HoverColors.UI.DistrictNames.ApplyName": "ใช้ชื่อ",
+  "HoverColors.UI.DistrictNames.OpenColors": "สีเขต"
 }

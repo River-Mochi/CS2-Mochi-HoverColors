@@ -121,5 +121,6 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Zaproponuj losową nazwę",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Losowa nazwa niedostępna. Spróbuj ponownie.",
   "HoverColors.UI.DistrictNames.UndoName": "Cofnij propozycję nazwy",
-  "HoverColors.UI.DistrictNames.ApplyName": "Zastosuj nazwę"
+  "HoverColors.UI.DistrictNames.ApplyName": "Zastosuj nazwę",
+  "HoverColors.UI.DistrictNames.OpenColors": "Kolory dzielnic"
 }

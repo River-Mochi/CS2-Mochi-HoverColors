@@ -121,5 +121,6 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Gợi ý tên ngẫu nhiên",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Không có tên ngẫu nhiên. Hãy thử lại.",
   "HoverColors.UI.DistrictNames.UndoName": "Hoàn tác gợi ý tên",
-  "HoverColors.UI.DistrictNames.ApplyName": "Áp dụng tên"
+  "HoverColors.UI.DistrictNames.ApplyName": "Áp dụng tên",
+  "HoverColors.UI.DistrictNames.OpenColors": "Màu quận"
 }
