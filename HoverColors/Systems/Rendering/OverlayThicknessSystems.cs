@@ -95,7 +95,7 @@ namespace HoverColors.Systems
         private bool m_HideLot;
 
         public bool IsActive => m_Active;
-        public bool NeedsHighPriorityColor => m_Scale < 0.999f || m_AngleArcWidth > 0f || m_ControlPointScale < 0.999f;
+        public bool NeedsHighPriorityColor => math.abs(m_Scale - 1f) > 0.001f || m_AngleArcWidth > 0f || math.abs(m_ControlPointScale - 1f) > 0.001f;
 
         public OverlayCurveSpan(OverlayRenderSystem overlay)
         {
@@ -107,11 +107,11 @@ namespace HoverColors.Systems
             bool includeInfoviewLotWidths = false, float angleArcWidth = 0f)
         {
             m_Active = false;
-            scale = math.clamp(scale, 0.1f, 1f);
+            scale = math.clamp(scale, 0.1f, 3f);
             controlPointScale = float.IsNaN(controlPointScale) || float.IsInfinity(controlPointScale)
-                ? 1f : math.clamp(controlPointScale, 0f, 1f);
+                ? 1f : math.clamp(controlPointScale, 0f, 3f);
             m_AngleArcWidth = angleArcWidth;
-            if ((scale >= 0.999f && controlPointScale >= 0.999f && angleArcWidth <= 0f)
+            if ((math.abs(scale - 1f) <= 0.001f && math.abs(controlPointScale - 1f) <= 0.001f && angleArcWidth <= 0f)
                 || !OverlayCurveAccess.TryGetLists(m_Overlay, out NativeList<OverlayRenderSystem.CurveData> projected,
                     out NativeList<OverlayRenderSystem.CurveData> absolute, out JobHandle dependencies))
             {
@@ -343,7 +343,7 @@ namespace HoverColors.Systems
                                 rightAngleSecond = i + 1;
                             }
                         }
-                        if (ControlPointScale < 0.999f && !projected && HasHighPriorityColor
+                        if (math.abs(ControlPointScale - 1f) > 0.001f && !projected && HasHighPriorityColor
                             && IsFilledNodeCircle(curve, AreaSnapDistance * 0.5f)
                             && MatchesHighPriorityColor(curve))
                         {
@@ -376,7 +376,7 @@ namespace HoverColors.Systems
                         // Surface and Lot joint dots use unprojected, filled white circles
                         // (alpha 0.5). Only the active area passes a custom point scale;
                         // line widths and warning outlines remain independent.
-                        if (ControlPointScale < 0.999f && !projected
+                        if (math.abs(ControlPointScale - 1f) > 0.001f && !projected
                             && IsFilledNodeCircle(curve, AreaSnapDistance * 0.3f)
                             && IsWhiteJoint(curve))
                         {
@@ -397,11 +397,11 @@ namespace HoverColors.Systems
                         continue;
                     }
 
-                    if (Scale >= 0.999f) continue;
+                    if (math.abs(Scale - 1f) <= 0.001f) continue;
                     curve.m_Size.x *= Scale;
 
-                    // The original quad/matrix and bounds remain a superset of the thinner shape.
-                    // Scaling only m_Size avoids changing snap geometry or overlay culling.
+                    // Experimental enlargement: retain vanilla snap geometry and bounds.
+                    // Widths above vanilla may clip; verify in gameplay before release.
                     curves[i] = curve;
                 }
             }
@@ -599,7 +599,7 @@ namespace HoverColors.Systems
             float surfacePoints = Mod.Settings?.SurfaceControlPointScale ?? 1f;
             float extractorScale = Mod.Settings?.ExtractorBorderThicknessScale ?? 1f;
             float extractorPoints = Mod.Settings?.ExtractorControlPointScale ?? 1f;
-            if (extractorScale >= 0.999f && ((surfaceScale >= 0.999f && surfacePoints >= 0.999f && extractorPoints >= 0.999f)
+            if (math.abs(extractorScale - 1f) <= 0.001f && ((math.abs(surfaceScale - 1f) <= 0.001f && math.abs(surfacePoints - 1f) <= 0.001f && math.abs(extractorPoints - 1f) <= 0.001f)
                 || m_ToolSystem == null || m_AreaToolSystem == null
                 || !ReferenceEquals(m_ToolSystem.activeTool, m_AreaToolSystem)))
             {
@@ -634,7 +634,7 @@ namespace HoverColors.Systems
                 return;
             }
 
-            if (extractorScale < 0.999f)
+            if (math.abs(extractorScale - 1f) > 0.001f)
             {
                 // Keep the existing Lot hover width when no Lot area prefab is active.
                 // Do not apply the node preference here.
@@ -726,7 +726,7 @@ namespace HoverColors.Systems
                     ? Mod.Settings?.SurfaceControlPointScale ?? 1f
                     : areaGeometry.m_Type == AreaType.Lot
                         ? Mod.Settings?.ExtractorControlPointScale ?? 1f : 1f;
-                if (controlPointScale < 0.999f)
+                if (math.abs(controlPointScale - 1f) > 0.001f)
                 {
                     m_Span?.Capture(dashedScale, areaGeometry.m_SnapDistance, controlPointScale,
                         angleArcWidth: angleArcWidth);
