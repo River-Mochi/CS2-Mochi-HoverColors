@@ -238,7 +238,7 @@
     position: relative;
     display: flex;
     align-items: center;
-    height: 24rem;
+    min-height: var(--hc-input-height);
     min-width: 0;
     flex-grow: 1;
     flex-shrink: 1;
@@ -602,7 +602,7 @@
     flex-shrink: 1;
     flex-basis: 0;
     min-width: 0;
-    height: 24rem;
+    height: var(--hc-input-height);
     box-sizing: border-box;
     margin-right: 4rem;
     padding-left: 8rem;
