@@ -553,6 +553,22 @@
     white-space: nowrap;
 }
 
+.districtHeaderHover {
+    border-top-width: 1rem;
+    border-top-style: solid;
+    border-top-color: rgba(220, 235, 245, 0.38);
+    border-right-width: 1rem;
+    border-right-style: solid;
+    border-right-color: rgba(220, 235, 245, 0.38);
+    border-bottom-width: 1rem;
+    border-bottom-style: solid;
+    border-bottom-color: rgba(220, 235, 245, 0.38);
+    border-left-width: 1rem;
+    border-left-style: solid;
+    border-left-color: rgba(220, 235, 245, 0.38);
+    box-sizing: border-box;
+}
+
 .districtHeaderHover img {
     width: 15rem;
     height: 15rem;
