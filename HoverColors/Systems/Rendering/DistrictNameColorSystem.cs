@@ -309,6 +309,24 @@ namespace HoverColors.Systems
             return m_ParkPrefab;
         }
 
+        internal bool CanToggleParkOverlay()
+        {
+            if (!Available) return false;
+            Layer? layer = GetLayer((int)AreaType.OverlayDistrict);
+            if (layer != null && !layer.Query.IsEmptyIgnoreFilter)
+            {
+                using (NativeArray<Entity> entities = layer.Query.ToEntityArray(Allocator.Temp))
+                {
+                    foreach (Entity entity in entities)
+                        if (IsEditable(entity, layer)) return true;
+                }
+            }
+            if (!Colossal.PSI.Common.PlatformManager.instance.IsDlcOwned(Game.Dlc.Dlc.ParkAdventures)) return false;
+            Entity prefab = DefaultPrefab(AreaType.OverlayDistrict);
+            return prefab != Entity.Null &&
+                !(EntityManager.HasComponent<Locked>(prefab) && EntityManager.IsComponentEnabled<Locked>(prefab));
+        }
+
         internal void GetRows(List<Row> rows, DistrictAreaColorSystem areas, out bool parksAvailable, out bool parksLocked)
         {
             parksAvailable = false;
