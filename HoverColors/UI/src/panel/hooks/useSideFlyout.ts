@@ -10,6 +10,10 @@
 // Purpose: Keep the District and Map Borders flyouts outside the main panel.
 
 import React from "react";
+import { bindValue, useValue } from "cs2/api";
+import { CHANNEL } from "../bindings/MochiPanelBindings";
+
+const textScale$ = bindValue<number>(CHANNEL, "InterfaceTextScale", 1);
 
 type Side = "right" | "left" | "below" | "above";
 type Placement = { side: Side; style?: React.CSSProperties };
@@ -24,6 +28,7 @@ export const useSideFlyout = (
     menuRef?: React.RefObject<HTMLDivElement>,
     positionRevision?: string,
 ): Placement => {
+    const textScale = useValue(textScale$);
     const [placement, setPlacement] = React.useState<Placement>({ side: "right" });
 
     React.useLayoutEffect(() => {
@@ -34,11 +39,11 @@ export const useSideFlyout = (
             if (!actions || !panel || panel.width <= 0) return;
 
             // Match the main panel's 246rem width, as in SideTooltip.
-            const rem = panel.width / 246;
+            const rem = panel.width / (246 * textScale);
             const gap = Math.max(3, 3 * rem);
             const edge = 4;
             const menu = menuRef?.current?.getBoundingClientRect();
-            const width = menu && menu.width > 0 ? menu.width : widthRem * rem;
+            const width = menu && menu.width > 0 ? menu.width : widthRem * rem * textScale;
             const measuredHeight = menu?.height;
             const height = measuredHeight && measuredHeight > 0 ? measuredHeight : heightRem * rem;
             const right = panel.right + gap;
@@ -107,7 +112,7 @@ export const useSideFlyout = (
             cancelAnimationFrame(frame);
             window.removeEventListener("resize", place);
         };
-    }, [open, actionsRef, panelRef, widthRem, heightRem, stableTop, menuRef, positionRevision]);
+    }, [open, actionsRef, panelRef, widthRem, heightRem, stableTop, menuRef, positionRevision, textScale]);
 
     return placement;
 };
