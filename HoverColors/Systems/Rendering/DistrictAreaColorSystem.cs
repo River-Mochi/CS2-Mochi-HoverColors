@@ -69,7 +69,8 @@ namespace HoverColors.Systems
         private bool m_Failed;
         private bool m_LayoutUnsupported;
         private bool m_Reported;
-        private bool m_MismatchReported;
+        private readonly int[] m_MismatchRetries = new int[2];
+        private const int kMaxMismatchRetries = 3;
 
         private struct Range
         {
@@ -165,7 +166,7 @@ namespace HoverColors.Systems
             m_Failed = false;
             m_Ranges.Clear();
             m_Reported = false;
-            m_MismatchReported = false;
+            Array.Clear(m_MismatchRetries, 0, m_MismatchRetries.Length);
         }
 
         protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
@@ -425,15 +426,18 @@ namespace HoverColors.Systems
                     NativeArray<NativeTriangle> triangles = m_ReadBuffer(m_BufferData.GetValue(layer)!);
                     if (!triangles.IsCreated || triangles.Length == 0) continue;
                     EntityQuery query = (EntityQuery)m_Query.GetValue(layer)!;
+                    int retryIndex = park ? 1 : 0;
                     if (!BuildRanges(type, query, triangles, fill, edge))
                     {
-                        if (!m_MismatchReported)
+                        if (m_MismatchRetries[retryIndex] < kMaxMismatchRetries)
                         {
-                            m_MismatchReported = true;
-                            Mod.s_Log.Info("[DistrictAreas] Native area range mismatch; leaving this buffer vanilla.");
+                            int attempt = ++m_MismatchRetries[retryIndex];
+                            Mod.s_Log.Info($"[DistrictAreas] {type}: native area range mismatch; requesting rebuild {attempt}/{kMaxMismatchRetries}.");
+                            m_AreaBuffer.SetAreaTypeDirty(type);
                         }
                         continue;
                     }
+                    m_MismatchRetries[retryIndex] = 0;
                     // No writes until the entire native mapping passed validation.
                     int count = 0;
                     foreach (Range range in m_Ranges)
