@@ -107,7 +107,8 @@ namespace HoverColors.Systems
             bool includeInfoviewLotWidths = false, float angleArcWidth = 0f)
         {
             m_Active = false;
-            scale = math.clamp(scale, 0.1f, 3f);
+            scale = float.IsNaN(scale) || float.IsInfinity(scale)
+                ? 1f : math.clamp(scale, 0.1f, 3f);
             controlPointScale = float.IsNaN(controlPointScale) || float.IsInfinity(controlPointScale)
                 ? 1f : math.clamp(controlPointScale, 0f, 3f);
             m_AngleArcWidth = angleArcWidth;
@@ -181,7 +182,8 @@ namespace HoverColors.Systems
                 return;
             }
 
-            m_Scale = math.clamp(scale, 0f, 2f);
+            m_Scale = float.IsNaN(scale) || float.IsInfinity(scale)
+                ? 1f : math.clamp(scale, 0f, 2f);
             m_LotHoveredColor = hoveredColor;
             m_LotOutlineColor = outlineColor;
             m_LotFillColor = fillColor;
@@ -766,7 +768,7 @@ namespace HoverColors.Systems
 
             // Surface control-point circles need the native High priority color
             // match even when Dashes are at 1.0.
-            if (!span.NeedsHighPriorityColor || m_GuidelineSettingsQuery.IsEmptyIgnoreFilter)
+            if (!span.NeedsHighPriorityColor || m_GuidelineSettingsQuery.CalculateEntityCount() != 1)
             {
                 span.Apply(dashedOnly: true);
                 return;
