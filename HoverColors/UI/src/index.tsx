@@ -21,6 +21,7 @@ import { VanillaComponentResolver } from "./utils/vanilla/VanillaComponentResolv
 import "./MochiColorPickerPanel.global.scss";
 
 import ModIconButton from "./entry/ModIconButton";
+import { registerDistrictVisibilityLauncher } from "./entry/DistrictVisibilityLauncher";
 
 const reportUIStatus = (detail: string) => {
   try {
@@ -170,12 +171,11 @@ const register: ModRegistrar = (moduleRegistry) => {
     reportUIFailure("UniversalModMenu", error);
   }
 
-  // One-time discovery only: do not patch an unverified native section.
   try {
-    const candidates = moduleRegistry.find(/district.*visibility/i);
-    reportUIStatus("district-visibility-modules:" + JSON.stringify(candidates));
+    registerDistrictVisibilityLauncher(moduleRegistry);
+    reportUIStatus("registered:DistrictVisibilityLauncher");
   } catch (error) {
-    reportUIStatus("district-visibility-discovery-unavailable:" + String(error));
+    reportUIFailure("DistrictVisibilityLauncher", error);
   }
 
   reportUIStatus("registrar-complete");
