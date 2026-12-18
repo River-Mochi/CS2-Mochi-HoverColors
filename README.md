@@ -1,38 +1,25 @@
 # Hover Colors and Highlights [HC]
 
-Bright blue highlights getting in the way? **Change, dim, or hide them** so you can see your city instead of the UI.
+Bright blue highlights getting in the way? **Change, dim or hide them** so you can see your city instead of the UI.
+
+[**Get Hover Colors on Paradox Mods**](https://mods.paradoxplaza.com/mods/146044/Windows) · [Discord](https://discord.gg/gwXgvtyhjc)
 
 ## What you can customize
 
-- **Highlights:** outline and fill colors, opacity and outline thickness for buildings, roads, vehicles, trees and more. One-click eye toggle and 4 custom color presets.
-- **Guidelines:** customize spacing guides, previews, dashed lines and angle arcs. Adjust opacity and dash thickness, or swap between game defaults and your own colors.
-- **Invisible networks:** show or hide invisible networks and adjust their brightness.
-- **Area tools:** hide Surface and Specialized Industry preview fills, adjust border thickness and customize District colors and opacity.
-- **Map Borders:** independently change unlocked-tile and outer map edge colors, opacity, width and dashes. Hide/show with one click.
+- **Highlights:** change outline and fill colors, opacity and thickness. Hide highlights with one click and save four custom color presets.
+- **Districts and park districts:** give each area and name its own color, randomize colors, or set a shared color while keeping individual custom colors. Adjust outline thickness and opacity, and jump to districts from the list. Colors are saved with your city.
+- **Guidelines:** customize spacing guides, road previews, dashed lines and angle arcs.
+- **Area tools:** hide Surface and Extractor preview fills, adjust border thickness and control point size.
+- **Invisible networks:** show or hide invisible networks and adjust brightness.
+- **Map Borders:** customize or hide unlocked-tile borders and the outer map edge independently.
 
-## Civil Engineer
+## Make it yours
 
-The former Road Clutter Filter has moved to the separate [**Civil Engineer (CEN)**](https://github.com/River-Mochi/CS2-CivilEngineer) mod.
+Drag or collapse the panel, choose Glass or Dark style, and customize hotkeys in Options. Hover over controls for quick help.
 
-HC works on its own. With CEN installed, the protractor button in HC opens its Network Stats panel. CEN adds Smart Labels, optional Smooth Glide, precise measurements and customizable floating labels. Both mods share the same arc color.
-
-## Quick tips
-
-- Open the palette icon (top right + Universal Mod Menu by default).
-- Tap preset **1** or **2** to load it; hold for 0.5 seconds to save. **⇔** switches sets A/B; **↺** switches between mod defaults and saved colors.
-- Drag or collapse the panel, adjust opacity and choose Glass or Dark style.
-- Check Options for launcher location, hotkeys and extra tool settings. Works in the Editor too (default hotkey J).
-- Hover over controls for quick help.
-
-Lightweight, save-game safe, no Harmony patches. Works alongside Recolor, which changes actual object colors rather than tool highlights.
-
-[Paradox Mods](https://mods.paradoxplaza.com/mods/146044/Windows) · [Discord](https://discord.gg/gwXgvtyhjc) · [GitHub issues](https://github.com/River-Mochi/CS2-Mochi-HoverColors/issues)
+HC works on its own and alongside Recolor. With [Civil Engineer (CEN)](https://github.com/River-Mochi/CS2-CivilEngineer) installed, the protractor button opens its Network Stats panel.
 
 Available in 16 languages. Thanks to StarQ for the Map Borders concept from the retired Boundary Lines Modifier mod.
-
-### Manual ZIP install
-
-Extract to `Cities Skylines II\\Mods\\HoverColors\\`. Keep the folder name `HoverColors`; avoid "+" in manually installed mod folder names, as it can prevent the UI from loading.
 
 ## License
 
