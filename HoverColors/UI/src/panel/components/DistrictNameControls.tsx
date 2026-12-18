@@ -174,6 +174,10 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
     const [history, setHistory] = React.useState<RenameDraft[]>([]);
     const [pending, setPending] = React.useState(0);
     const [failed, setFailed] = React.useState(false);
+    const originalName = React.useRef(row.name);
+    React.useEffect(() => {
+        if (row.name !== originalName.current) close();
+    }, [row.name, close]);
     React.useEffect(() => {
         if (!pending || !preview || preview.request !== pending || entityKey(preview.entity) !== entityKey(row.entity)) return;
         setPending(0);
@@ -253,8 +257,8 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const [frozenOrder, setFrozenOrder] = React.useState<string[]>([]);
     const closeRename = () => { setEditingKey(null); setFrozenOrder([]); };
     React.useEffect(() => {
-        if (editingKey && !individualRows.some(row => entityKey(row.entity) === editingKey)) closeRename();
-    }, [individualRows, editingKey]);
+        if (editingKey && (!available || districtsLocked || !individualRows.some(row => entityKey(row.entity) === editingKey))) closeRename();
+    }, [individualRows, editingKey, available, districtsLocked]);
     const displayRows = React.useMemo(() => {
         if (!editingKey) return individualRows;
         const order = new Map(frozenOrder.map((key, index) => [key, index]));
