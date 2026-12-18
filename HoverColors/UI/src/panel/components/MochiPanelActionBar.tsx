@@ -227,7 +227,9 @@ export const MochiPanelActionBar = ({
     const districtOverlayVisible = useValue(districtOverlayVisible$);
     const l = usePanelLocalization();
     const districtMenuWidthRem = 280;
-    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef, positionRevision);
+    const [districtLayoutRevision, setDistrictLayoutRevision] = React.useState(0);
+    const onDistrictLayoutChanged = React.useCallback(() => setDistrictLayoutRevision(value => value + 1), []);
+    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef, `${positionRevision}:${districtLayoutRevision}`);
     React.useEffect(() => {
         // Drawing requires repeated world clicks: Surface and Extractor settings
         // remain open until explicitly closed. Only brightness dismisses outside.
@@ -417,6 +419,7 @@ export const MochiPanelActionBar = ({
                     <DistrictNameControls ColorField={ColorField} focusDisabled={focusDisabled}
                         areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt}
                         onClose={onDistrictClose}
+                        onLayoutChanged={onDistrictLayoutChanged}
                         onGlobalAreaChange={handleDistrictColorChange}
                         onGlobalAreaReset={handleResetDistrict} />
                     </SideTooltipProvider>
