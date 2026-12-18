@@ -14,6 +14,7 @@ import { useRepeatStep } from "../hooks/useRepeatStep";
 import { bindValue, trigger, useValue } from "cs2/api";
 import { Color, Entity } from "cs2/bindings";
 import { CHANNEL, districtsLocked$ } from "../bindings/MochiPanelBindings";
+import { DistrictLaunchRequest } from "../../entry/DistrictVisibilityLauncher";
 import { usePanelLocalization } from "../../localization";
 import { SideTooltip } from "../tooltip/SideTooltip";
 import { Scrollable } from "cs2/ui";
@@ -67,6 +68,7 @@ interface Props {
 }
 
 interface ControlsProps extends Props {
+    launch?: DistrictLaunchRequest;
     onGlobalAreaChange: (color: Color) => void;
     onGlobalAreaReset: () => void;
     onClose: () => void;
@@ -248,7 +250,8 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const fillOverride = useValue(fillOverride$);
     const edgeOverride = useValue(edgeOverride$);
     const [descending, setDescending] = React.useState(false);
-    const [parks, setParks] = React.useState(false);
+    const [parks, setParks] = React.useState(props.launch?.park ?? false);
+    React.useEffect(() => { if (props.launch) setParks(props.launch.park); }, [props.launch]);
     React.useEffect(() => { trigger(CHANNEL, "RefreshDistrictNameRows"); }, []);
     React.useEffect(() => { if (!parksAvailable || parksLocked) setParks(false); }, [parksAvailable, parksLocked]);
     const type = parks && parksAvailable && !parksLocked ? 5 : 1;
