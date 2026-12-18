@@ -153,6 +153,7 @@ namespace HoverColors
             Unity.Entities.World.DefaultGameObjectInjectionWorld?
                 .GetExistingSystemManaged<HCDistrictCityColors>()?.ClearCity();
             DistrictBorderWidthScale = 1f;
+            DistrictDrawingWidthScale = 1f;
             DistrictBorderOpacityOverride = -1f;
             DistrictFillOpacityOverride = -1f;
 
