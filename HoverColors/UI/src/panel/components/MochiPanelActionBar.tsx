@@ -19,6 +19,7 @@ import { PanelSectionToggle } from "./MochiPanelPieces";
 import { useSideFlyout } from "../hooks/useSideFlyout";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { MapBoundaryControls } from "./MapBoundaryControls";
+import { DistrictLaunchRequest } from "../../entry/DistrictVisibilityLauncher";
 import { DistrictNameControls } from "./DistrictNameControls";
 import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$, surfaceControlPointScale$, extractorControlPointScale$, districtsLocked$ } from "../bindings/MochiPanelBindings";
 import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
@@ -139,6 +140,7 @@ interface MochiPanelActionBarProps {
 
     surfaceToolAreasSuppressed: boolean;
     specializedIndustryAreasSuppressed: boolean;
+    districtLaunch?: DistrictLaunchRequest;
     districtMenuOpen: boolean;
     onDistrictClose: () => void;
     districtAreasOpen: boolean;
@@ -187,6 +189,7 @@ export const MochiPanelActionBar = ({
     handleResetExtractorBorderThickness,
     surfaceToolAreasSuppressed,
     specializedIndustryAreasSuppressed,
+    districtLaunch,
     districtMenuOpen,
     onDistrictClose,
     districtAreasOpen,
@@ -416,7 +419,7 @@ export const MochiPanelActionBar = ({
             {districtMenuOpen && (
                 <div ref={districtMenuRef} className={styles.districtMenu} style={districtFlyout.style}>
                     <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={districtMenuWidthRem} adaptivePanelWidth preferOppositeSide>
-                    <DistrictNameControls ColorField={ColorField} focusDisabled={focusDisabled}
+                    <DistrictNameControls launch={districtLaunch} ColorField={ColorField} focusDisabled={focusDisabled}
                         areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt}
                         onClose={onDistrictClose}
                         onLayoutChanged={onDistrictLayoutChanged}
