@@ -189,7 +189,7 @@ export const SideTooltipProvider = ({ anchorRef, panelRef, disabled = false, pan
                     borderRightColor: "rgba(120, 220, 255, 0.45)",
                     borderBottomColor: "rgba(120, 220, 255, 0.45)",
                     borderLeftColor: "rgba(120, 220, 255, 0.45)",
-                    fontSize: "13rem",
+                    fontSize: "var(--fontSizeS)",
                     lineHeight: "1.35",
                     whiteSpace: "normal",
                     overflowWrap: "break-word"
