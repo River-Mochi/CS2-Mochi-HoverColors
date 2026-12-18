@@ -66,6 +66,7 @@ namespace HoverColors.UI
             m_DistrictEdgeOverrideActive = AddValueBinding("DistrictEdgeOverrideActive", false);
             m_DistrictNameRows = new RawValueBinding(Mod.ModId, "DistrictNameRows", WriteDistrictNameRows);
             AddBinding(m_DistrictNameRows);
+            RegisterDistrictRenameBindings();
             AddBinding(new TriggerBinding<Entity, float, float, float>(Mod.ModId, "SetDistrictNameColor", (entity, r, g, b) =>
             {
                 m_DistrictNames.SetIndividualColor(entity, r, g, b);
