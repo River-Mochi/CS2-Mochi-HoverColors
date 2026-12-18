@@ -830,6 +830,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                                 districtAreasOpen={areasToolOpen}
                                 onToggleDistrictPreview={areasToolOpen ? closeAreasToolPanel : openAreasToolPanel}
                                 panelElementRef={panelElementRef}
+                                positionRevision={`${gamePanelOrigin.left + panelOffset.x}:${gamePanelOrigin.top + panelOffset.y}:${panelDragging}`}
                                 districtColor={districtColor}
                                 districtPickerDirection={districtPickerDirection}
                                 districtSwatchHovered={districtSwatchHovered}
