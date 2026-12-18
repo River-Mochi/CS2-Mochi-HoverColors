@@ -210,6 +210,7 @@ namespace HoverColors.UI
 
             if (!available)
             {
+                ClearDistrictRenamePreview();
                 UpdateIfChanged(m_ParkDistrictsAvailable, false);
                 UpdateIfChanged(m_ParkDistrictsLocked, false);
                 m_NextDistrictListRefresh = 0f;
