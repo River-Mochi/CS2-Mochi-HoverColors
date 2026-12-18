@@ -88,6 +88,8 @@
   "HoverColors.UI.DistrictNames.ResetControl": "Reset to game value",
   "HoverColors.UI.DistrictNames.Width": "Thickness",
   "HoverColors.UI.DistrictNames.WidthTip": "District outline thickness · 100% = game width",
+  "HoverColors.UI.DistrictNames.DrawingWidth": "Drawing thickness",
+  "HoverColors.UI.DistrictNames.DrawingWidthTip": "Adjust boundary thickness while hovering, drawing or editing districts.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Opacity",
   "HoverColors.UI.DistrictNames.BorderOpacityTip": "How visible the district outline is",
   "HoverColors.UI.DistrictNames.FillOpacity": "Fill",
