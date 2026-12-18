@@ -388,12 +388,13 @@ namespace HoverColors.Systems
                         continue;
                     }
 
-                    bool authoredWidth = math.abs(curve.m_Size.x - AreaSnapDistance * 0.3f) <= 0.001f
-                        || math.abs(curve.m_Size.x - AreaSnapDistance * 0.2f) <= 0.001f;
+                    // District, park district and map tile borders are projected.
+                    if (projected) continue;
+
+                    bool authoredWidth = math.abs(curve.m_Size.x - AreaSnapDistance * 0.3f) <= 0.001f;
                     // AreaBorderRenderSystem doubles the Lot snap distance for infoview borders.
                     bool infoviewLotWidth = IncludeInfoviewLotWidths
-                        && (math.abs(curve.m_Size.x - AreaSnapDistance * 0.6f) <= 0.001f
-                            || math.abs(curve.m_Size.x - AreaSnapDistance * 0.4f) <= 0.001f);
+                        && math.abs(curve.m_Size.x - AreaSnapDistance * 0.6f) <= 0.001f;
                     if (!authoredWidth && !infoviewLotWidth)
                     {
                         continue;
@@ -633,6 +634,13 @@ namespace HoverColors.Systems
                 // Only resize extractor nodes during actual Lot area editing.
                 m_Span?.Capture(extractorScale, geometry.m_SnapDistance, extractorPoints,
                     includeInfoviewLotWidths: true);
+                return;
+            }
+
+            if (hasActiveArea && (geometry.m_Type == AreaType.District
+                || geometry.m_Type == AreaType.OverlayDistrict || geometry.m_Type == AreaType.MapTile))
+            {
+                m_Span?.Capture(1f);
                 return;
             }
 
