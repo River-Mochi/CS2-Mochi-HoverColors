@@ -117,6 +117,11 @@ namespace HoverColors.Systems
             m_CityColors = World.GetOrCreateSystemManaged<HCDistrictCityColors>();
             m_Layers[0].Query = CreateQuery<District>();
             m_Layers[1].Query = CreateQuery<OverlayDistrict>();
+            m_EditableParkQuery = GetEntityQuery(ComponentType.ReadOnly<Area>(),
+                ComponentType.ReadOnly<OverlayDistrict>(), ComponentType.ReadOnly<LeisureDistrict>(),
+                ComponentType.ReadOnly<Geometry>(), ComponentType.ReadOnly<PrefabRef>(),
+                ComponentType.ReadOnly<Node>(), ComponentType.ReadOnly<Triangle>(),
+                ComponentType.ReadOnly<LabelVertex>(), ComponentType.Exclude<Deleted>(), ComponentType.Exclude<Temp>());
             m_Layers[0].AnchorQuery = CreateAnchorQuery<District>();
             m_Layers[1].AnchorQuery = CreateAnchorQuery<OverlayDistrict>();
             CreateColorQueries();
@@ -309,18 +314,12 @@ namespace HoverColors.Systems
             return m_ParkPrefab;
         }
 
+        private EntityQuery m_EditableParkQuery;
+
         internal bool CanToggleParkOverlay()
         {
             if (!Available) return false;
-            Layer? layer = GetLayer((int)AreaType.OverlayDistrict);
-            if (layer != null && !layer.Query.IsEmptyIgnoreFilter)
-            {
-                using (NativeArray<Entity> entities = layer.Query.ToEntityArray(Allocator.Temp))
-                {
-                    foreach (Entity entity in entities)
-                        if (IsEditable(entity, layer)) return true;
-                }
-            }
+            if (!m_EditableParkQuery.IsEmptyIgnoreFilter) return true;
             if (!Colossal.PSI.Common.PlatformManager.instance.IsDlcOwned(Game.Dlc.Dlc.ParkAdventures)) return false;
             Entity prefab = DefaultPrefab(AreaType.OverlayDistrict);
             return prefab != Entity.Null &&
