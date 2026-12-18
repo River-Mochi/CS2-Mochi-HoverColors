@@ -112,6 +112,8 @@
   "HoverColors.UI.DistrictNames.ResetAllParkAreas": "Repor TODAS as áreas de parques no verde predefinido do jogo.",
   "HoverColors.UI.DistrictNames.ShowPreview": "Mostrar sobreposições de distritos",
   "HoverColors.UI.DistrictNames.HidePreview": "Ocultar sobreposições de distritos",
+  "HoverColors.UI.DistrictNames.OpenTool": "Abrir ferramenta de distritos",
+  "HoverColors.UI.DistrictNames.CloseTool": "Fechar ferramenta de distritos",
   "HoverColors.UI.DistrictNames.EditAll": "Alterar cor predefinida. Manter as já personalizadas.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Distritos ainda não desbloqueados.",
   "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Desbloqueie os distritos de parques na árvore de desenvolvimento."
