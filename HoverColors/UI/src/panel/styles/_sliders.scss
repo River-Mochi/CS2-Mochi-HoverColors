@@ -27,7 +27,7 @@
 }
 
 .valueField {
-    width: 40rem;
+    width: var(--hc-value-width);
     height: 28rem;
     flex-grow: 0;
     flex-shrink: 0;
