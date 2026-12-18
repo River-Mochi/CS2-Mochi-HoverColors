@@ -394,13 +394,13 @@ export const MochiPanelActionBar = ({
                     </div>
                     </SideTooltip>
                     <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : l(districtOverlayVisible ? "HoverColors.UI.DistrictNames.HidePreview" : "HoverColors.UI.DistrictNames.ShowPreview"))} side="below">
-                        <Button className={`${styles.actionButton} ${styles.surfaceButton} ${districtOverlayVisible ? styles.districtPickerButtonActive : ""}`} variant="icon"
+                        <Button className={`${styles.actionButton} ${styles.surfaceButton} ${styles.districtSecondaryButton} ${districtsLocked ? styles.districtPickerButtonLocked : ""} ${!districtsLocked && districtOverlayVisible ? styles.districtPickerButtonActive : ""}`} variant="icon"
                             onSelect={() => { if (!districtsLocked) trigger(CHANNEL, "ToggleDistrictOverlay"); }} focusKey={focusDisabled}>
                             <img src={districtOverlayVisible ? eyeOnIcon : eyeOffIcon} className={styles.controlIcon} alt="" />
                         </Button>
                     </SideTooltip>
                     <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : l(districtAreasOpen ? "HoverColors.UI.DistrictNames.CloseTool" : "HoverColors.UI.DistrictNames.OpenTool"))} side="below">
-                        <Button className={`${styles.actionButton} ${styles.surfaceButton} ${districtAreasOpen ? styles.districtPickerButtonActive : ""}`} variant="icon"
+                        <Button className={`${styles.actionButton} ${styles.surfaceButton} ${styles.districtSecondaryButton} ${districtsLocked ? styles.districtPickerButtonLocked : ""} ${!districtsLocked && districtAreasOpen ? styles.districtPickerButtonActive : ""}`} variant="icon"
                             onSelect={() => { if (!districtsLocked) onToggleDistrictPreview(); }} focusKey={focusDisabled}>
                             <AreaToolIcon src="Media/Glyphs/ChangeArea.svg" fallbackSrc={districtIconFallback} className={styles.controlIcon} />
                         </Button>
