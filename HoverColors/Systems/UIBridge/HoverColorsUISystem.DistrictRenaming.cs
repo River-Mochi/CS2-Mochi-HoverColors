@@ -45,6 +45,16 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding<Entity, int, string, string>(Mod.ModId, "ApplyRandomDistrictName", ApplyRandomDistrictName));
         }
 
+        private void ClearDistrictRenamePreview()
+        {
+            if (m_PreviewRequest == 0) return;
+            m_PreviewEntity = Entity.Null;
+            m_PreviewRequest = 0;
+            m_PreviewIndex = -1;
+            m_PreviewName = string.Empty;
+            m_DistrictRenamePreview.Update();
+        }
+
         private void PreviewDistrictName(Entity entity, int request)
         {
             m_PreviewEntity = entity;
