@@ -170,6 +170,14 @@ const register: ModRegistrar = (moduleRegistry) => {
     reportUIFailure("UniversalModMenu", error);
   }
 
+  // One-time discovery only: do not patch an unverified native section.
+  try {
+    const candidates = moduleRegistry.find(/district.*visibility/i);
+    reportUIStatus("district-visibility-modules:" + JSON.stringify(candidates));
+  } catch (error) {
+    reportUIStatus("district-visibility-discovery-unavailable:" + String(error));
+  }
+
   reportUIStatus("registrar-complete");
 };
 
