@@ -11,7 +11,7 @@
 
 import React from "react";
 import { useRepeatStep } from "../hooks/useRepeatStep";
-import { trigger, useValue } from "cs2/api";
+import { bindValue, trigger, useValue } from "cs2/api";
 import { Button } from "cs2/ui";
 import { Color } from "cs2/bindings";
 import { SideTooltip, SideTooltipProvider } from "../tooltip/SideTooltip";
@@ -31,6 +31,8 @@ import chevronUpIcon from "../../../images/chevron-up.svg";
 import chevronDownBoldIcon from "../../../images/chevron-down-bold.svg";
 import chevronUpBoldIcon from "../../../images/chevron-up-bold.svg";
 import intensityResetIcon from "../../../images/intensity-reset.svg";
+import eyeOnIcon from "../../../images/EyeOnTransparent.svg";
+import eyeOffIcon from "../../../images/EyeOffRedSlash.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
 // Prefer the installed game artwork so icons follow vanilla UI updates.
@@ -50,6 +52,8 @@ const AreaToolIcon = ({ src, fallbackSrc, className }: {
         />
     );
 };
+
+const districtOverlayVisible$ = bindValue<boolean>(CHANNEL, "DistrictOverlayVisible", false);
 
 type PickerDirection = "up" | "down";
 type TooltipFn = (text: string) => React.ReactNode | undefined;
@@ -217,6 +221,7 @@ export const MochiPanelActionBar = ({
     const toggleMenu = (menu: AreaMenu) => setOpenMenu(current => current === menu ? null : menu);
     const actionsRef = React.useRef<HTMLDivElement>(null);
     const districtsLocked = useValue(districtsLocked$);
+    const districtOverlayVisible = useValue(districtOverlayVisible$);
     const districtMenuWidthRem = 280;
     const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef);
     React.useEffect(() => {
@@ -375,7 +380,7 @@ export const MochiPanelActionBar = ({
                     <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : text.tooltipDistrictColors)} side="below">
                     <div ref={districtPickerRef}>
                         <Button
-                            className={`${styles.actionButton} ${styles.surfaceButton} ${styles.districtPickerButton} ${districtsLocked ? styles.districtPickerButtonLocked : ""} ${districtMenuOpen || districtAreasOpen ? styles.districtPickerButtonActive : ""}`}
+                            className={`${styles.actionButton} ${styles.surfaceButton} ${styles.districtPickerButton} ${districtsLocked ? styles.districtPickerButtonLocked : ""} ${districtMenuOpen ? styles.districtPickerButtonActive : ""}`}
                             variant="icon"
                             onMouseOver={updateDistrictPickerDirection}
                             onSelect={handleDistrictClickCapture}
@@ -386,6 +391,18 @@ export const MochiPanelActionBar = ({
                         </Button>
                     </div>
                     </SideTooltip>
+                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : districtOverlayVisible ? "Hide district overlay" : "Show district overlay")} side="below">
+                        <Button className={`${styles.actionButton} ${styles.surfaceButton} ${districtOverlayVisible ? styles.districtPickerButtonActive : ""}`} variant="icon"
+                            onSelect={() => { if (!districtsLocked) trigger(CHANNEL, "ToggleDistrictOverlay"); }} focusKey={focusDisabled}>
+                            <img src={districtOverlayVisible ? eyeOnIcon : eyeOffIcon} className={styles.controlIcon} alt="" />
+                        </Button>
+                    </SideTooltip>
+                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : districtAreasOpen ? "Close district tool" : "Open district tool")} side="below">
+                        <Button className={`${styles.actionButton} ${styles.surfaceButton} ${districtAreasOpen ? styles.districtPickerButtonActive : ""}`} variant="icon"
+                            onSelect={() => { if (!districtsLocked) onToggleDistrictPreview(); }} focusKey={focusDisabled}>
+                            <AreaToolIcon src="Media/Glyphs/ChangeArea.svg" fallbackSrc={districtIconFallback} className={styles.controlIcon} />
+                        </Button>
+                    </SideTooltip>
                 </div>
             </div>
 
@@ -394,7 +411,7 @@ export const MochiPanelActionBar = ({
                     <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={districtMenuWidthRem} preferOppositeSide>
                     <DistrictNameControls ColorField={ColorField} focusDisabled={focusDisabled}
                         areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt}
-                        onClose={onDistrictClose} previewOpen={districtAreasOpen} onTogglePreview={onToggleDistrictPreview}
+                        onClose={onDistrictClose}
                         onGlobalAreaChange={handleDistrictColorChange}
                         onGlobalAreaReset={handleResetDistrict} />
                     </SideTooltipProvider>
