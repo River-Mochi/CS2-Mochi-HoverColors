@@ -116,5 +116,10 @@
   "HoverColors.UI.DistrictNames.CloseTool": "Bölge aracını kapat",
   "HoverColors.UI.DistrictNames.EditAll": "Varsayılan rengi değiştir. Özelleştirilmiş renkleri koru.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Bölgelerin kilidi henüz açılmadı.",
-  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Gelişim ağacında park bölgelerinin kilidini açın."
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Gelişim ağacında park bölgelerinin kilidini açın.",
+  "HoverColors.UI.DistrictNames.Rename": "Bölgeyi yeniden adlandır",
+  "HoverColors.UI.DistrictNames.PreviewRandomName": "Rastgele ad öner",
+  "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Rastgele ad kullanılamıyor. Tekrar deneyin.",
+  "HoverColors.UI.DistrictNames.UndoName": "Ad önerisini geri al",
+  "HoverColors.UI.DistrictNames.ApplyName": "Adı uygula"
 }
