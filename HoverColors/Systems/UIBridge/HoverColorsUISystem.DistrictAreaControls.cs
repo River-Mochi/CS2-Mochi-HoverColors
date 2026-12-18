@@ -48,7 +48,7 @@ namespace HoverColors.UI
         {
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null || float.IsNaN(value) || float.IsInfinity(value)) return;
-            float opacity = reset ? -1f : Mathf.Clamp01(value);
+            float opacity = reset ? -1f : Mathf.Clamp01(value) * (fill ? 4f : 1f);
             float old = fill ? settings.DistrictFillOpacityOverride : settings.DistrictBorderOpacityOverride;
             if (Mathf.Approximately(old, opacity)) return;
             if (fill) settings.DistrictFillOpacityOverride = opacity;
@@ -65,8 +65,8 @@ namespace HoverColors.UI
             float fill = settings.DistrictFillOpacityOverride;
             float edge = settings.DistrictBorderOpacityOverride;
             UpdateIfChanged(m_DistrictBorderWidth, DistrictOutlineWidthSystem.Normalize(settings.DistrictBorderWidthScale));
-            UpdateIfChanged(m_DistrictFillOpacity, fill >= 0f ? Mathf.Clamp01(fill) :
-                DistrictColorSystem.CapturedDistrictFillColor.a);
+            UpdateIfChanged(m_DistrictFillOpacity, fill >= 0f ? Mathf.Clamp01(fill * 0.25f) :
+                DistrictColorSystem.CapturedDistrictFillColor.a * 0.25f);
             UpdateIfChanged(m_DistrictBorderOpacity, edge >= 0f ? Mathf.Clamp01(edge) :
                 DistrictColorSystem.CapturedDistrictEdgeColor.a);
 
