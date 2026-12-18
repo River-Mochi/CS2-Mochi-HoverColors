@@ -74,8 +74,11 @@ export const usePanelDrag = (
         const clamp = () => {
             const rect = panelElementRef.current?.getBoundingClientRect();
             if (rect === undefined || panelDragRef.current !== null) return;
-            const x = panelDragPendingOffsetRef.current.x + Math.min(0, window.innerWidth - rect.right) - Math.min(0, rect.left);
-            const y = panelDragPendingOffsetRef.current.y + Math.min(0, window.innerHeight - rect.bottom) - Math.min(0, rect.top);
+            // Oversized panels must retain their top-left controls inside the viewport.
+            const left = Math.max(0, Math.min(rect.left, window.innerWidth - rect.width));
+            const top = Math.max(0, Math.min(rect.top, window.innerHeight - rect.height));
+            const x = panelDragPendingOffsetRef.current.x + left - rect.left;
+            const y = panelDragPendingOffsetRef.current.y + top - rect.top;
             if (x !== panelDragPendingOffsetRef.current.x || y !== panelDragPendingOffsetRef.current.y) {
                 panelDragPendingOffsetRef.current = { x, y };
                 sessionPanelOffsets[context] = { x, y };
@@ -110,21 +113,8 @@ export const usePanelDrag = (
             let nextY = dragState.originY + deltaY;
             const nextLeft = dragState.originLeft + deltaX;
             const nextTop = dragState.originTop + deltaY;
-            const nextRight = nextLeft + dragState.originWidth;
-            const nextBottom = nextTop + dragState.originHeight;
-
-            if (nextLeft < 0) {
-                nextX -= nextLeft;
-            }
-            if (nextTop < 0) {
-                nextY -= nextTop;
-            }
-            if (nextRight > window.innerWidth) {
-                nextX -= nextRight - window.innerWidth;
-            }
-            if (nextBottom > window.innerHeight) {
-                nextY -= nextBottom - window.innerHeight;
-            }
+            nextX += Math.max(0, Math.min(nextLeft, window.innerWidth - dragState.originWidth)) - nextLeft;
+            nextY += Math.max(0, Math.min(nextTop, window.innerHeight - dragState.originHeight)) - nextTop;
 
             panelDragPendingOffsetRef.current = { x: nextX, y: nextY };
             if (panelDragFrameRef.current === null) {
