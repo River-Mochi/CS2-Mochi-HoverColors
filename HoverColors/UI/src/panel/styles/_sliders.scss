@@ -54,7 +54,7 @@
     background-color: transparent; // plain text readout; dark boxes make Standard panel heavy
     box-shadow: none;
     color: rgba(254, 255, 255, 0.96);
-    font-size: 12rem;
+    font-size: var(--fontSizeS);
     line-height: 1;
 }
 
