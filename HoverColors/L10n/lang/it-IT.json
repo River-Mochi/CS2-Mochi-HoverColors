@@ -88,6 +88,8 @@
   "HoverColors.UI.DistrictNames.ResetControl": "Ripristina valore del gioco",
   "HoverColors.UI.DistrictNames.Width": "Spessore",
   "HoverColors.UI.DistrictNames.WidthTip": "Spessore del bordo · 100% = originale",
+  "HoverColors.UI.DistrictNames.DrawingWidth": "Spessore del tracciato",
+  "HoverColors.UI.DistrictNames.DrawingWidthTip": "Regola lo spessore dei confini quando passi sopra, disegni o modifichi i distretti.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Opacità",
   "HoverColors.UI.DistrictNames.BorderOpacityTip": "Visibilità del bordo del distretto",
   "HoverColors.UI.DistrictNames.FillOpacity": "Riempimento",
@@ -111,5 +113,6 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Mostra aree dei distretti",
   "HoverColors.UI.DistrictNames.HidePreview": "Nascondi aree dei distretti",
   "HoverColors.UI.DistrictNames.EditAll": "Cambia colore predefinito. Mantieni quelli personalizzati.",
-  "HoverColors.UI.Tooltip.DistrictsLocked": "Distretti non ancora sbloccati."
+  "HoverColors.UI.Tooltip.DistrictsLocked": "Distretti non ancora sbloccati.",
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Sblocca i distretti parco nell’albero di sviluppo."
 }
