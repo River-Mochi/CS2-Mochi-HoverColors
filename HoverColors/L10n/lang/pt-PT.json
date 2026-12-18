@@ -116,5 +116,10 @@
   "HoverColors.UI.DistrictNames.CloseTool": "Fechar ferramenta de distritos",
   "HoverColors.UI.DistrictNames.EditAll": "Alterar cor predefinida. Manter as já personalizadas.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Distritos ainda não desbloqueados.",
-  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Desbloqueie os distritos de parques na árvore de desenvolvimento."
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Desbloqueie os distritos de parques na árvore de desenvolvimento.",
+  "HoverColors.UI.DistrictNames.Rename": "Mudar nome do distrito",
+  "HoverColors.UI.DistrictNames.PreviewRandomName": "Sugerir nome aleatório",
+  "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Nome aleatório indisponível. Tente novamente.",
+  "HoverColors.UI.DistrictNames.UndoName": "Anular sugestão",
+  "HoverColors.UI.DistrictNames.ApplyName": "Aplicar nome"
 }
