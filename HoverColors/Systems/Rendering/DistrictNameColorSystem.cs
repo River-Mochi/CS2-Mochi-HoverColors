@@ -345,7 +345,7 @@ namespace HoverColors.Systems
                     {
                         Entity prefab = DefaultPrefab(layer.Type);
                         parksLocked = prefab == Entity.Null ||
-                            (EntityManager.HasComponent<Locked>(prefab) && EntityManager.HasEnabledComponent<Locked>(prefab));
+                            (EntityManager.HasComponent<Locked>(prefab) && EntityManager.IsComponentEnabled<Locked>(prefab));
                         if (parksLocked) continue;
                     }
                 }

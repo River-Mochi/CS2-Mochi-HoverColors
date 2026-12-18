@@ -133,7 +133,7 @@ namespace HoverColors.UI
             }
 
             return EntityManager.HasComponent<Locked>(m_DistrictPrefab) &&
-                EntityManager.HasEnabledComponent<Locked>(m_DistrictPrefab);
+                EntityManager.IsComponentEnabled<Locked>(m_DistrictPrefab);
         }
 
         private void RefreshDistrictNameRows(bool force = false)
