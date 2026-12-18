@@ -112,6 +112,8 @@
   "HoverColors.UI.DistrictNames.ResetAllParkAreas": "全公園区域をゲーム既定の緑に戻す。",
   "HoverColors.UI.DistrictNames.ShowPreview": "地区のオーバーレイを表示",
   "HoverColors.UI.DistrictNames.HidePreview": "地区のオーバーレイを非表示",
+  "HoverColors.UI.DistrictNames.OpenTool": "地区ツールを開く",
+  "HoverColors.UI.DistrictNames.CloseTool": "地区ツールを閉じる",
   "HoverColors.UI.DistrictNames.EditAll": "既定色を変更。個別設定色は維持。",
   "HoverColors.UI.Tooltip.DistrictsLocked": "地区はまだアンロックされていません。",
   "HoverColors.UI.Tooltip.ParkDistrictsLocked": "開発ツリーで公園地区をアンロックしてください。"
