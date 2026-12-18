@@ -8,6 +8,8 @@
 
 import React from "react";
 import renameIcon from "../../../images/district-rename.svg";
+import undoNameIcon from "../../../images/district-rename-undo.svg";
+import applyNameIcon from "../../../images/district-rename-apply.svg";
 import { useRepeatStep } from "../hooks/useRepeatStep";
 import { bindValue, trigger, useValue } from "cs2/api";
 import { Color, Entity } from "cs2/bindings";
@@ -203,15 +205,15 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
                     if (event.key === "Enter") apply(); else close();
                 }
             }} />
-        {action(failed ? "RandomNameUnavailable" : "RandomName", "Media/Glyphs/RandomizeParkDistrict.svg", !!pending, () => {
+        {action(failed ? "RandomNameUnavailable" : "PreviewRandomName", "Media/Glyphs/RandomizeParkDistrict.svg", !!pending, () => {
             const request = ++nextRenameRequest;
             setPending(request); setFailed(false);
             trigger(CHANNEL, "PreviewDistrictName", row.entity, request);
         })}
-        {action("UndoName", resetIcon, !!pending || history.length === 0, () => {
+        {action("UndoName", undoNameIcon, !!pending || history.length === 0, () => {
             setDraft(history[history.length - 1]); setHistory(old => old.slice(0, -1)); setFailed(false);
         })}
-        {action("ApplyName", "Media/Glyphs/Checkmark.svg", !!pending || !draft.name.trim() || draft.name.trim() === row.name, apply)}
+        {action("ApplyName", applyNameIcon, !!pending || !draft.name.trim() || draft.name.trim() === row.name, apply)}
     </div>;
 };
 
