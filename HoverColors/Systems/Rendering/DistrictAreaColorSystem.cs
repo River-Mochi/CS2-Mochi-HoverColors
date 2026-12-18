@@ -428,7 +428,7 @@ namespace HoverColors.Systems
                     if (!triangles.IsCreated || triangles.Length == 0) continue;
                     EntityQuery query = (EntityQuery)m_Query.GetValue(layer)!;
                     int retryIndex = park ? 1 : 0;
-                    if (!BuildRanges(type, query, triangles, fill, edge))
+                    if (!BuildRanges(type, query, triangles, fill, edge, m_MismatchRetries[retryIndex] <= kMaxMismatchRetries))
                     {
                         if (m_MismatchRetries[retryIndex] < kMaxMismatchRetries)
                         {
@@ -486,7 +486,7 @@ namespace HoverColors.Systems
             }
         }
 
-        private bool BuildRanges(AreaType type, EntityQuery query, NativeArray<NativeTriangle> triangles, float fill, float edge)
+        private bool BuildRanges(AreaType type, EntityQuery query, NativeArray<NativeTriangle> triangles, float fill, float edge, bool reportMismatch)
         {
             m_Ranges.Clear();
             int index = 0;
@@ -505,7 +505,7 @@ namespace HoverColors.Systems
                         DynamicBuffer<Triangle> source = EntityManager.GetBuffer<Triangle>(entity, true);
                         if (source.Length > triangles.Length - index)
                         {
-                            m_MismatchDetail = $"range overflow: entity={entity}, start={index}, source={source.Length}, native={triangles.Length}, temp={temp}";
+                            if (reportMismatch) m_MismatchDetail = $"range overflow: entity={entity}, start={index}, source={source.Length}, native={triangles.Length}, temp={temp}";
                             return false;
                         }
                         int start = index;
@@ -518,7 +518,7 @@ namespace HoverColors.Systems
                                 !actual.m_BPos.Equals((Vector3)points.b) ||
                                 !actual.m_CPos.Equals((Vector3)points.c))
                             {
-                                m_MismatchDetail = $"vertex mismatch: entity={entity}, index={index - 1}, native={triangles.Length}, temp={temp}, expected=({points.a}, {points.b}, {points.c}), actual=({actual.m_APos}, {actual.m_BPos}, {actual.m_CPos})";
+                                if (reportMismatch) m_MismatchDetail = $"vertex mismatch: entity={entity}, index={index - 1}, native={triangles.Length}, temp={temp}, expected=({points.a}, {points.b}, {points.c}), actual=({actual.m_APos}, {actual.m_BPos}, {actual.m_CPos})";
                                 return false;
                             }
                         }
@@ -548,7 +548,7 @@ namespace HoverColors.Systems
                 }
             }
             if (index == triangles.Length) return true;
-            m_MismatchDetail = $"triangle count mismatch: mapped={index}, native={triangles.Length}";
+            if (reportMismatch) m_MismatchDetail = $"triangle count mismatch: mapped={index}, native={triangles.Length}";
             return false;
         }
     }
