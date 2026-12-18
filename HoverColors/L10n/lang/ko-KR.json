@@ -88,6 +88,8 @@
   "HoverColors.UI.DistrictNames.ResetControl": "게임 기본값으로 복원",
   "HoverColors.UI.DistrictNames.Width": "두께",
   "HoverColors.UI.DistrictNames.WidthTip": "구역 외곽선 두께 · 100% = 게임 기본값",
+  "HoverColors.UI.DistrictNames.DrawingWidth": "그리기 두께",
+  "HoverColors.UI.DistrictNames.DrawingWidthTip": "구역을 가리키거나 그리거나 편집할 때 경계선 두께를 조절합니다.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "불투명도",
   "HoverColors.UI.DistrictNames.BorderOpacityTip": "구역 외곽선의 표시 강도",
   "HoverColors.UI.DistrictNames.FillOpacity": "채우기",
@@ -111,5 +113,6 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "구역 오버레이 표시",
   "HoverColors.UI.DistrictNames.HidePreview": "구역 오버레이 숨기기",
   "HoverColors.UI.DistrictNames.EditAll": "기본 색상 변경. 이미 변경한 색상은 유지.",
-  "HoverColors.UI.Tooltip.DistrictsLocked": "아직 구역 기능이 해금되지 않았습니다."
+  "HoverColors.UI.Tooltip.DistrictsLocked": "아직 구역 기능이 해금되지 않았습니다.",
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "개발 트리에서 공원 구역을 잠금 해제하세요."
 }
