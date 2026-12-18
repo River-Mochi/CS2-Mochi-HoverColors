@@ -88,6 +88,8 @@
   "HoverColors.UI.DistrictNames.ResetControl": "ゲーム既定値に戻す",
   "HoverColors.UI.DistrictNames.Width": "太さ",
   "HoverColors.UI.DistrictNames.WidthTip": "地区境界線の太さ · 100% = ゲーム既定",
+  "HoverColors.UI.DistrictNames.DrawingWidth": "描画の太さ",
+  "HoverColors.UI.DistrictNames.DrawingWidthTip": "地区のホバー、描画、編集中の境界線の太さを調整します。",
   "HoverColors.UI.DistrictNames.BorderOpacity": "不透明度",
   "HoverColors.UI.DistrictNames.BorderOpacityTip": "地区境界線の見えやすさ",
   "HoverColors.UI.DistrictNames.FillOpacity": "塗りつぶし",
@@ -111,5 +113,6 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "地区のオーバーレイを表示",
   "HoverColors.UI.DistrictNames.HidePreview": "地区のオーバーレイを非表示",
   "HoverColors.UI.DistrictNames.EditAll": "既定色を変更。個別設定色は維持。",
-  "HoverColors.UI.Tooltip.DistrictsLocked": "地区はまだアンロックされていません。"
+  "HoverColors.UI.Tooltip.DistrictsLocked": "地区はまだアンロックされていません。",
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "開発ツリーで公園地区をアンロックしてください。"
 }
