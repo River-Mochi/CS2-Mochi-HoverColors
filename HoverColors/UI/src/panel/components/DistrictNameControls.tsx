@@ -19,8 +19,6 @@ import sortZAIcon from "../../../images/sort-arrow-za.svg";
 import resetIcon from "../../../images/intensity-reset.svg";
 import markerFallbackIcon from "../../../images/DistrictMarkerFallback.svg";
 import randomIcon from "../../../images/district-random.svg";
-import eyeOnIcon from "../../../images/EyeOnTransparent.svg";
-import eyeOffIcon from "../../../images/EyeOffRedSlash.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
 interface DistrictNameRow {
@@ -61,8 +59,6 @@ interface ControlsProps extends Props {
     onGlobalAreaChange: (color: Color) => void;
     onGlobalAreaReset: () => void;
     onClose: () => void;
-    previewOpen: boolean;
-    onTogglePreview: () => void;
 }
 
 const palette = [0x6ee7e0, 0xffb76d, 0xff9fbd, 0xb3db7b, 0xaac2ff, 0xe0aeff, 0x70ccff, 0xffdf78, 0xff9b8e];
@@ -258,8 +254,6 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const sortTip = l(descending ? "HoverColors.UI.DistrictNames.SortAZ" : "HoverColors.UI.DistrictNames.SortZA");
     const districtCount = rows.filter(item => !item.global && item.type === 1).length;
     const parkCount = rows.filter(item => !item.global && item.type === 5).length;
-    const previewTip = l(districtsLocked ? "HoverColors.UI.Tooltip.DistrictsLocked"
-        : props.previewOpen ? "HoverColors.UI.DistrictNames.HidePreview" : "HoverColors.UI.DistrictNames.ShowPreview");
     const tab = (isPark: boolean, count: number) => (
         <SideTooltip tooltip={props.tt(l(isPark ? parksLocked ? "HoverColors.UI.Tooltip.ParkDistrictsLocked" : "HoverColors.UI.DistrictNames.Parks" : "HoverColors.UI.DistrictNames.Title"))} side="right">
         <button type="button" className={`${(type === 5) === isPark ? styles.districtTabActive : styles.districtTab} ${isPark && parksLocked ? styles.districtIconInactive : ""}`}
@@ -277,13 +271,6 @@ export const DistrictNameControls = (props: ControlsProps) => {
                         {tab(false, districtCount)}
                         {parksAvailable && tab(true, parkCount)}
                     </div>
-                <SideTooltip tooltip={props.tt(previewTip)} side="right">
-                    <button type="button" className={`${styles.districtIconAction} ${styles.districtHeaderHover} ${districtsLocked ? styles.districtIconInactive : ""}`}
-                        aria-label={previewTip} aria-disabled={districtsLocked}
-                        aria-pressed={props.previewOpen} onClick={districtsLocked ? undefined : props.onTogglePreview}>
-                        <img src={props.previewOpen ? eyeOnIcon : eyeOffIcon} alt="" />
-                    </button>
-                </SideTooltip>
                 <SideTooltip tooltip={props.tt(sortTip)} side="right">
                     <button type="button" className={`${styles.districtIconAction} ${styles.districtHeaderHover}`} aria-label={sortTip}
                         onClick={() => setDescending(value => !value)}>
