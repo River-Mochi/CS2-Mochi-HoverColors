@@ -43,13 +43,14 @@ interface MapBoundaryControlsProps {
     districtMenuOpen: boolean;
     actionsRef: React.RefObject<HTMLDivElement>;
     panelElementRef: React.RefObject<HTMLDivElement>;
+    positionRevision: string;
     onOpen: () => void;
     onPickerOpenChange: (open: boolean) => void;
 }
 
 export const MapBoundaryControls = ({
     text, tt, ColorField, focusDisabled, useDarkerPanel,
-    districtMenuOpen, actionsRef, panelElementRef, onOpen, onPickerOpenChange,
+    districtMenuOpen, actionsRef, panelElementRef, positionRevision, onOpen, onPickerOpenChange,
 }: MapBoundaryControlsProps) => {
     const boundTile: Color = {
         r: useValue(mapBoundaryTileR$),
@@ -76,7 +77,7 @@ export const MapBoundaryControls = ({
     const [menuOpen, setMenuOpen] = React.useState(false);
     const [activePicker, setActivePicker] = React.useState<"tile" | "map" | null>(null);
     const [pickerDirection, setPickerDirection] = React.useState<PickerDirection>("up");
-    const flyout = useSideFlyout(menuOpen, actionsRef, panelElementRef, 195, 210);
+    const flyout = useSideFlyout(menuOpen, actionsRef, panelElementRef, 195, 210, false, undefined, positionRevision);
     const menuOnLeft = flyout.side === "left";
 
     const launcherRef = React.useRef<HTMLDivElement>(null);
