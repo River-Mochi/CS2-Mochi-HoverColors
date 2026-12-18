@@ -53,6 +53,9 @@ namespace HoverColors.UI
             if (Mathf.Approximately(old, opacity)) return;
             if (fill) settings.DistrictFillOpacityOverride = opacity;
             else settings.DistrictBorderOpacityOverride = opacity;
+            Game.Rendering.AreaBufferSystem areaBuffer = World.GetOrCreateSystemManaged<Game.Rendering.AreaBufferSystem>();
+            areaBuffer.SetAreaTypeDirty(Game.Areas.AreaType.District);
+            areaBuffer.SetAreaTypeDirty(Game.Areas.AreaType.OverlayDistrict);
             m_DistrictAreaSaveDue = UnityEngine.Time.unscaledTime + 0.35f;
             RefreshDistrictAreaControls();
         }
