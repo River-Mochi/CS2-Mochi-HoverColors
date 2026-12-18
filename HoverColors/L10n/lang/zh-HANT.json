@@ -116,5 +116,10 @@
   "HoverColors.UI.DistrictNames.CloseTool": "關閉行政區工具",
   "HoverColors.UI.DistrictNames.EditAll": "變更預設色彩，保留已自訂的色彩。",
   "HoverColors.UI.Tooltip.DistrictsLocked": "地區尚未解鎖。",
-  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "請在發展樹中解鎖公園區。"
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "請在發展樹中解鎖公園區。",
+  "HoverColors.UI.DistrictNames.Rename": "重新命名區域",
+  "HoverColors.UI.DistrictNames.PreviewRandomName": "預覽隨機名稱",
+  "HoverColors.UI.DistrictNames.RandomNameUnavailable": "無法產生隨機名稱，請重試。",
+  "HoverColors.UI.DistrictNames.UndoName": "復原名稱建議",
+  "HoverColors.UI.DistrictNames.ApplyName": "套用名稱"
 }
