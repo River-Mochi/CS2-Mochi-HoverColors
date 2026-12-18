@@ -112,6 +112,8 @@
   "HoverColors.UI.DistrictNames.ResetAllParkAreas": "Ripristina TUTTE le aree dei parchi al verde del gioco.",
   "HoverColors.UI.DistrictNames.ShowPreview": "Mostra aree dei distretti",
   "HoverColors.UI.DistrictNames.HidePreview": "Nascondi aree dei distretti",
+  "HoverColors.UI.DistrictNames.OpenTool": "Apri strumento distretti",
+  "HoverColors.UI.DistrictNames.CloseTool": "Chiudi strumento distretti",
   "HoverColors.UI.DistrictNames.EditAll": "Cambia colore predefinito. Mantieni quelli personalizzati.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Distretti non ancora sbloccati.",
   "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Sblocca i distretti parco nell’albero di sviluppo."
