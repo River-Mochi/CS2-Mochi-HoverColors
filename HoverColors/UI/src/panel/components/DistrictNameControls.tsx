@@ -37,6 +37,7 @@ interface DistrictNameRow {
     defaultEdgeOpacity: number;
 }
 
+const textScale$ = bindValue<number>(CHANNEL, "InterfaceTextScale", 1);
 const rows$ = bindValue<DistrictNameRow[]>(CHANNEL, "DistrictNameRows", []);
 const parksAvailable$ = bindValue<boolean>(CHANNEL, "ParkDistrictsAvailable", false);
 const parksLocked$ = bindValue<boolean>(CHANNEL, "ParkDistrictsLocked", false);
@@ -239,6 +240,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const parksAvailable = useValue(parksAvailable$);
     const parksLocked = useValue(parksLocked$);
     const districtsLocked = useValue(districtsLocked$);
+    const textScale = useValue(textScale$);
     const borderWidth = useValue(borderWidth$);
     const drawingWidth = useValue(drawingWidth$);
     const borderOpacity = useValue(borderOpacity$);
@@ -337,7 +339,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
         );
     };
 
-    const listHeight = Math.min(218, individualRows.length * 28 + (editingKey ? 30 : 0));
+    const listHeight = Math.min(218, individualRows.length * Math.max(28, 24 * textScale + 4) + (editingKey ? Math.max(30, 24 * textScale + 6) : 0));
     React.useLayoutEffect(() => {
         props.onLayoutChanged();
     }, [listHeight, type, available, parksAvailable, !!global, !!globalArea, props.onLayoutChanged]);
