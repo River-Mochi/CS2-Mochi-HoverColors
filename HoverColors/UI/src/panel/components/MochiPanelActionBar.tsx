@@ -399,7 +399,7 @@ export const MochiPanelActionBar = ({
                             <img src={districtOverlayVisible ? eyeOnIcon : eyeOffIcon} className={styles.controlIcon} alt="" />
                         </Button>
                     </SideTooltip>
-                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : districtAreasOpen ? "Close district tool" : "Open district tool")} side="below">
+                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : l(districtAreasOpen ? "HoverColors.UI.DistrictNames.CloseTool" : "HoverColors.UI.DistrictNames.OpenTool"))} side="below">
                         <Button className={`${styles.actionButton} ${styles.surfaceButton} ${districtAreasOpen ? styles.districtPickerButtonActive : ""}`} variant="icon"
                             onSelect={() => { if (!districtsLocked) onToggleDistrictPreview(); }} focusKey={focusDisabled}>
                             <AreaToolIcon src="Media/Glyphs/ChangeArea.svg" fallbackSrc={districtIconFallback} className={styles.controlIcon} />
