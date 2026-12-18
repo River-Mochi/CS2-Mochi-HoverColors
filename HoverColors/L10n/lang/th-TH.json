@@ -116,5 +116,10 @@
   "HoverColors.UI.DistrictNames.CloseTool": "ปิดเครื่องมือเขต",
   "HoverColors.UI.DistrictNames.EditAll": "เปลี่ยนสีเริ่มต้น โดยคงสีที่ปรับแต่งไว้",
   "HoverColors.UI.Tooltip.DistrictsLocked": "ยังไม่ได้ปลดล็อกเขต",
-  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "ปลดล็อกเขตสวนสาธารณะในผังการพัฒนา"
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "ปลดล็อกเขตสวนสาธารณะในผังการพัฒนา",
+  "HoverColors.UI.DistrictNames.Rename": "เปลี่ยนชื่อเขต",
+  "HoverColors.UI.DistrictNames.PreviewRandomName": "เสนอชื่อแบบสุ่ม",
+  "HoverColors.UI.DistrictNames.RandomNameUnavailable": "ไม่สามารถสุ่มชื่อได้ ลองอีกครั้ง",
+  "HoverColors.UI.DistrictNames.UndoName": "เลิกทำชื่อที่เสนอ",
+  "HoverColors.UI.DistrictNames.ApplyName": "ใช้ชื่อ"
 }
