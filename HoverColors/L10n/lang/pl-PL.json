@@ -112,6 +112,8 @@
   "HoverColors.UI.DistrictNames.ResetAllParkAreas": "Przywróć WSZYSTKIM parkom domyślny zielony kolor gry.",
   "HoverColors.UI.DistrictNames.ShowPreview": "Pokaż nakładki dzielnic",
   "HoverColors.UI.DistrictNames.HidePreview": "Ukryj nakładki dzielnic",
+  "HoverColors.UI.DistrictNames.OpenTool": "Otwórz narzędzie dzielnic",
+  "HoverColors.UI.DistrictNames.CloseTool": "Zamknij narzędzie dzielnic",
   "HoverColors.UI.DistrictNames.EditAll": "Zmień kolor domyślny. Zachowaj własne kolory.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Dzielnice jeszcze nieodblokowane.",
   "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Odblokuj dzielnice parkowe w drzewie rozwoju."
