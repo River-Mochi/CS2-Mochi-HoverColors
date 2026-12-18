@@ -88,6 +88,8 @@
   "HoverColors.UI.DistrictNames.ResetControl": "Відновити значення гри",
   "HoverColors.UI.DistrictNames.Width": "Товщина",
   "HoverColors.UI.DistrictNames.WidthTip": "Товщина контуру району · 100% = стандарт гри",
+  "HoverColors.UI.DistrictNames.DrawingWidth": "Товщина малювання",
+  "HoverColors.UI.DistrictNames.DrawingWidthTip": "Товщина меж під час наведення, малювання або редагування районів.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Непрозорість",
   "HoverColors.UI.DistrictNames.BorderOpacityTip": "Видимість контуру району",
   "HoverColors.UI.DistrictNames.FillOpacity": "Заливка",
@@ -111,5 +113,6 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Показати кольорові області районів",
   "HoverColors.UI.DistrictNames.HidePreview": "Приховати кольорові області районів",
   "HoverColors.UI.DistrictNames.EditAll": "Змінити стандартний колір. Зберегти вже налаштовані кольори.",
-  "HoverColors.UI.Tooltip.DistrictsLocked": "Райони ще не розблоковано."
+  "HoverColors.UI.Tooltip.DistrictsLocked": "Райони ще не розблоковано.",
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Розблокуйте паркові райони в дереві розвитку."
 }
