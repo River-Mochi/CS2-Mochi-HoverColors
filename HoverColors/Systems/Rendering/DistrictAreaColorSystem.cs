@@ -71,6 +71,7 @@ namespace HoverColors.Systems
         private bool m_Reported;
         private readonly int[] m_MismatchRetries = new int[2];
         private const int kMaxMismatchRetries = 3;
+        private string m_MismatchDetail = string.Empty;
 
         private struct Range
         {
@@ -432,11 +433,18 @@ namespace HoverColors.Systems
                         if (m_MismatchRetries[retryIndex] < kMaxMismatchRetries)
                         {
                             int attempt = ++m_MismatchRetries[retryIndex];
-                            Mod.s_Log.Info($"[DistrictAreas] {type}: native area range mismatch; requesting rebuild {attempt}/{kMaxMismatchRetries}.");
+                            Mod.s_Log.Info($"[DistrictAreas] {type}: native area range mismatch ({m_MismatchDetail}); requesting rebuild {attempt}/{kMaxMismatchRetries}.");
                             m_AreaBuffer.SetAreaTypeDirty(type);
+                        }
+                        else if (m_MismatchRetries[retryIndex] == kMaxMismatchRetries)
+                        {
+                            m_MismatchRetries[retryIndex]++;
+                            Mod.s_Log.Info($"[DistrictAreas] {type}: recovery exhausted ({m_MismatchDetail}); retaining vanilla buffer until the next natural rebuild.");
                         }
                         continue;
                     }
+                    if (m_MismatchRetries[retryIndex] > 0)
+                        Mod.s_Log.Info($"[DistrictAreas] {type}: native mapping recovered; {triangles.Length} triangles validated after {Math.Min(m_MismatchRetries[retryIndex], kMaxMismatchRetries)} rebuild requests.");
                     m_MismatchRetries[retryIndex] = 0;
                     // No writes until the entire native mapping passed validation.
                     int count = 0;
@@ -495,7 +503,11 @@ namespace HoverColors.Systems
                         bool temp = EntityManager.HasComponent<Temp>(entity);
                         if (temp && (EntityManager.GetComponentData<Temp>(entity).m_Flags & TempFlags.Hidden) != 0) continue;
                         DynamicBuffer<Triangle> source = EntityManager.GetBuffer<Triangle>(entity, true);
-                        if (source.Length > triangles.Length - index) return false;
+                        if (source.Length > triangles.Length - index)
+                        {
+                            m_MismatchDetail = $"range overflow: entity={entity}, start={index}, source={source.Length}, native={triangles.Length}, temp={temp}";
+                            return false;
+                        }
                         int start = index;
                         DynamicBuffer<Node> nodes = EntityManager.GetBuffer<Node>(entity, true);
                         foreach (Triangle triangle in source)
@@ -504,7 +516,11 @@ namespace HoverColors.Systems
                             NativeTriangle actual = triangles[index++];
                             if (!actual.m_APos.Equals((Vector3)points.a) ||
                                 !actual.m_BPos.Equals((Vector3)points.b) ||
-                                !actual.m_CPos.Equals((Vector3)points.c)) return false;
+                                !actual.m_CPos.Equals((Vector3)points.c))
+                            {
+                                m_MismatchDetail = $"vertex mismatch: entity={entity}, index={index - 1}, native={triangles.Length}, temp={temp}, expected=({points.a}, {points.b}, {points.c}), actual=({actual.m_APos}, {actual.m_BPos}, {actual.m_CPos})";
+                                return false;
+                            }
                         }
                         // Keep temporary previews and native selection highlight intact.
                         if (temp || m_Selected.Contains(entity) || !IsEditable(entity) || (park && !IsPark(entity))) continue;
@@ -531,7 +547,9 @@ namespace HoverColors.Systems
                     }
                 }
             }
-            return index == triangles.Length;
+            if (index == triangles.Length) return true;
+            m_MismatchDetail = $"triangle count mismatch: mapped={index}, native={triangles.Length}";
+            return false;
         }
     }
 }
