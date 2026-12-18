@@ -88,6 +88,8 @@
   "HoverColors.UI.DistrictNames.ResetControl": "恢復遊戲預設值",
   "HoverColors.UI.DistrictNames.Width": "粗細",
   "HoverColors.UI.DistrictNames.WidthTip": "地區邊框粗細 · 100% = 遊戲預設",
+  "HoverColors.UI.DistrictNames.DrawingWidth": "繪製粗細",
+  "HoverColors.UI.DistrictNames.DrawingWidthTip": "調整游標停留、繪製或編輯行政區時的邊界粗細。",
   "HoverColors.UI.DistrictNames.BorderOpacity": "不透明度",
   "HoverColors.UI.DistrictNames.BorderOpacityTip": "地區邊框的可見程度",
   "HoverColors.UI.DistrictNames.FillOpacity": "填色",
@@ -111,5 +113,6 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "顯示地區疊加層",
   "HoverColors.UI.DistrictNames.HidePreview": "隱藏地區疊加層",
   "HoverColors.UI.DistrictNames.EditAll": "變更預設色彩，保留已自訂的色彩。",
-  "HoverColors.UI.Tooltip.DistrictsLocked": "地區尚未解鎖。"
+  "HoverColors.UI.Tooltip.DistrictsLocked": "地區尚未解鎖。",
+  "HoverColors.UI.Tooltip.ParkDistrictsLocked": "請在發展樹中解鎖公園區。"
 }
