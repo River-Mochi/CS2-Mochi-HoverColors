@@ -125,9 +125,13 @@ namespace HoverColors.UI
         {
             if (AreDistrictsLocked() || !TryGetDistrictVisibility(out DynamicBuffer<Game.City.DistrictVisibilitySetting> buffer, false)) return;
             Game.City.DistrictVisibilitySetting setting = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.CityDistrict);
-            setting.m_AreaVisible = !setting.m_AreaVisible;
+            Game.City.DistrictVisibilitySetting park = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.LeisureDistrict);
+            bool visible = !(setting.m_AreaVisible || park.m_AreaVisible);
+            setting.m_AreaVisible = visible;
+            park.m_AreaVisible = visible;
             Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, setting);
-            UpdateIfChanged(m_DistrictOverlayVisible, setting.m_AreaVisible);
+            Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, park);
+            UpdateIfChanged(m_DistrictOverlayVisible, visible);
             World.GetExistingSystemManaged<Game.UI.InGame.SelectedInfoUISystem>()?.RequestUpdate();
         }
 
@@ -164,7 +168,8 @@ namespace HoverColors.UI
         private void RefreshDistrictNameRows(bool force = false)
         {
             bool visible = TryGetDistrictVisibility(out DynamicBuffer<Game.City.DistrictVisibilitySetting> buffer, true) &&
-                Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.CityDistrict).m_AreaVisible;
+                (Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.CityDistrict).m_AreaVisible ||
+                 Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.LeisureDistrict).m_AreaVisible);
             UpdateIfChanged(m_DistrictOverlayVisible, visible);
             // One enabled-bit read on the cached prefab.
             UpdateIfChanged(m_DistrictsLocked, AreDistrictsLocked());
