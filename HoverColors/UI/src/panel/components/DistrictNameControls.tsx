@@ -254,9 +254,15 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const edgeOverride = useValue(edgeOverride$);
     const [descending, setDescending] = React.useState(false);
     const [parks, setParks] = React.useState(props.launch?.park ?? false);
-    React.useEffect(() => { if (props.launch) setParks(props.launch.park); }, [props.launch]);
+    React.useEffect(() => {
+        if (props.launch) setParks(props.launch.park);
+    }, [props.launch]);
     React.useEffect(() => { trigger(CHANNEL, "RefreshDistrictNameRows"); }, []);
-    React.useEffect(() => { if (!parksAvailable || parksLocked) setParks(false); }, [parksAvailable, parksLocked]);
+    // Preserve a requested park tab while its availability bindings initialize.
+    // The effective type below still prevents access to unavailable parks.
+    React.useEffect(() => {
+        if (parksLocked) setParks(false);
+    }, [parksLocked]);
     const type = parks && parksAvailable && !parksLocked ? 5 : 1;
     const individualRows = React.useMemo(() => {
         const list = rows.filter(item => !item.global && item.type === type);
