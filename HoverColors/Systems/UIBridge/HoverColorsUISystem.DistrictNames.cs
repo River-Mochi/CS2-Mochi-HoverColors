@@ -173,7 +173,8 @@ namespace HoverColors.UI
         {
             bool visible = TryGetDistrictVisibility(out DynamicBuffer<Game.City.DistrictVisibilitySetting> buffer, true) &&
                 (Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.CityDistrict).m_AreaVisible ||
-                 Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.LeisureDistrict).m_AreaVisible);
+                 (Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.LeisureDistrict).m_AreaVisible &&
+                  m_DistrictNames.CanToggleParkOverlay()));
             UpdateIfChanged(m_DistrictOverlayVisible, visible);
             // One enabled-bit read on the cached prefab.
             UpdateIfChanged(m_DistrictsLocked, AreDistrictsLocked());
