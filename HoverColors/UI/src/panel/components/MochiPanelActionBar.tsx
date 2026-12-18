@@ -415,7 +415,7 @@ export const MochiPanelActionBar = ({
 
             {districtMenuOpen && (
                 <div ref={districtMenuRef} className={styles.districtMenu} style={districtFlyout.style}>
-                    <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={districtMenuWidthRem} preferOppositeSide>
+                    <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={districtMenuWidthRem} adaptivePanelWidth preferOppositeSide>
                     <DistrictNameControls ColorField={ColorField} focusDisabled={focusDisabled}
                         areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt}
                         onClose={onDistrictClose}
