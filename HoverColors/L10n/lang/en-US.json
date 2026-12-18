@@ -112,6 +112,8 @@
   "HoverColors.UI.DistrictNames.ResetAllParkAreas": "Reset ALL park areas to game default green.",
   "HoverColors.UI.DistrictNames.ShowPreview": "Show district overlays",
   "HoverColors.UI.DistrictNames.HidePreview": "Hide district overlays",
+  "HoverColors.UI.DistrictNames.OpenTool": "Open district tool",
+  "HoverColors.UI.DistrictNames.CloseTool": "Close district tool",
   "HoverColors.UI.DistrictNames.EditAll": "Change default color. Keep already customized ones.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Districts not unlocked yet.",
   "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Unlock Park districts in the Development Tree."
