@@ -15,7 +15,7 @@ import { bindValue, trigger, useValue } from "cs2/api";
 import { Color, Entity } from "cs2/bindings";
 import { CHANNEL, districtsLocked$ } from "../bindings/MochiPanelBindings";
 import { DistrictLaunchRequest } from "../../entry/DistrictVisibilityLauncher";
-import { usePanelLocalization } from "../../localization";
+import { usePanelLocalization, type LocaleKey } from "../../localization";
 import { SideTooltip } from "../tooltip/SideTooltip";
 import { Scrollable } from "cs2/ui";
 import sortAZIcon from "../../../images/sort-arrow-az.svg";
@@ -196,9 +196,9 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
         else trigger(CHANNEL, "RenameDistrict", row.entity, draft.name.trim(), originalName.current);
         // Close only when the authoritative district row reports a changed name.
     };
-    const action = (key: string, icon: string, inactive: boolean, click: () => void) => (
-        <SideTooltip tooltip={tt(l("HoverColors.UI.DistrictNames." + key))} side="right">
-            <button type="button" aria-label={l("HoverColors.UI.DistrictNames." + key)} aria-disabled={inactive}
+    const action = (key: LocaleKey, icon: string, inactive: boolean, click: () => void) => (
+        <SideTooltip tooltip={tt(l(key))} side="right">
+            <button type="button" aria-label={l(key)} aria-disabled={inactive}
                 className={`${styles.districtIconAction} ${inactive ? styles.districtIconInactive : ""}`}
                 onClick={inactive ? undefined : click}><img src={icon} alt="" /></button>
         </SideTooltip>
@@ -216,15 +216,15 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
                     if (event.key === "Enter") apply(); else close();
                 }
             }} />
-        {action(failed ? "RandomNameUnavailable" : "PreviewRandomName", "Media/Glyphs/RandomizeParkDistrict.svg", !!pending, () => {
+        {action(failed ? "HoverColors.UI.DistrictNames.RandomNameUnavailable" : "HoverColors.UI.DistrictNames.PreviewRandomName", "Media/Glyphs/RandomizeParkDistrict.svg", !!pending, () => {
             const request = ++nextRenameRequest;
             setPending(request); setFailed(false);
             trigger(CHANNEL, "PreviewDistrictName", row.entity, request);
         })}
-        {action("UndoName", undoNameIcon, !!pending || history.length === 0, () => {
+        {action("HoverColors.UI.DistrictNames.UndoName", undoNameIcon, !!pending || history.length === 0, () => {
             setDraft(history[history.length - 1]); setHistory(old => old.slice(0, -1)); setFailed(false);
         })}
-        {action("ApplyName", applyNameIcon, !!pending || !draft.name.trim() || draft.name.trim() === row.name, apply)}
+        {action("HoverColors.UI.DistrictNames.ApplyName", applyNameIcon, !!pending || !draft.name.trim() || draft.name.trim() === row.name, apply)}
     </div>;
 };
 
