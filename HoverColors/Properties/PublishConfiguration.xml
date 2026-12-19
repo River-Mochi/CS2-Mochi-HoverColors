@@ -26,9 +26,9 @@ Bright blue highlights getting in the way? Want cleaner road guides, thinner col
 - Change guideline colors, opacity, and line thickness.
 - Customize angle arc colors, including area tools.
 - Show/hide invisible networks and adjust brightness.
-- Adjust Surface and Extractor border thickness.
+- Adjust Surface and Extractor border thickness and control point size up to 300%, with optional zoom scaling.
 - Hide Surface and Specialized Industry preview fills.
-- Customize District and Park district area and name colors, individually or together. Randomize colors, adjust fill opacity and border thickness. Colors are saved with your city.
+- Customize District and Park district area and name colors, individually or together. Randomize colors, rename districts, adjust fill opacity and border thickness. Colors are saved with your city. Open district colors from the vanilla Visibility tab.
 
 ### Map Borders
 
@@ -93,8 +93,8 @@ English, Français, Deutsch, Español, Italiano, Polski, Português Brasil, Port
 - **4 组自定义配色预设：** 保存喜欢的配色，快速切换。
 - **辅助线：** 自定义颜色、不透明度和虚线粗细，也可单独调整角度弧线及直角标记的颜色。
 - **隐形网络：** 显示/隐藏隐形网络并调整亮度。
-- **区域工具：** 隐藏地表和专业工业采掘区的预览填充，调整边框粗细。
-- **行政区与公园区：** 单独或统一设置区域及名称颜色，支持随机配色、填充透明度和边框粗细调整。配色随城市存档保存。
+- **区域工具：** 隐藏地表和专业工业采掘区的预览填充，边框及控制点可调至300%，支持随缩放调整大小。
+- **行政区与公园区：** 单独或统一设置区域及名称颜色，支持随机配色、重命名、填充透明度和边框粗细调整。可从原版可见性选项卡打开。配色随城市存档保存。
 
 ### 地图边界
 
@@ -151,7 +151,8 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 - District colors are saved with each city.
 - Separate district color, visibility and editing buttons.
 - Adjust district fill opacity, border and drawing thickness.
-- Expanded Surface and Extractor thickness and control-point ranges.
+- Surface and Extractor border and control-point sizes up to 300%, with optional zoom scaling.
+- Rename districts directly in the list, or open district colors from the vanilla Visibility tab.
 - Improved compact controls, color pickers, panel positioning and translations.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->

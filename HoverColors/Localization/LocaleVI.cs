@@ -150,6 +150,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Đặt lại màu vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Trả lại giao diện gốc của game: viền, tô sáng công trình chủ quản, màu tô, độ dày, hướng dẫn và quận.\n" +
+                    "Viền và điểm của bề mặt và vùng khai thác về 100%; tắt tăng kích thước theo zoom.\n" +
                     "\n" +
                     "Mọi thứ khác giữ nguyên: Bulldozer/đường, xem trước, preset, bảng và phím tắt.\n" +
                     "\n" +

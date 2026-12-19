@@ -150,6 +150,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Przywróć kolory vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Przywraca wygląd gry: obrys, podświetlenie budynku właściciela, wypełnienie, grubość, prowadnice i dzielnice.\n" +
+                    "Obrysy i punkty powierzchni oraz wydobycia wracają do 100%; skalowanie z zoomem zostaje wyłączone.\n" +
                     "\n" +
                     "Wszystko inne zostaje: Buldożer/drogi, podglądy, presety, panel i skróty.\n" +
                     "\n" +

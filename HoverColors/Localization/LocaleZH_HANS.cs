@@ -150,6 +150,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "重置为原版颜色" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "恢复游戏自己的外观：轮廓、所属建筑高亮、填充、轮廓粗细、辅助线和地区。\n" +
+                    "地表和采掘区的边框及控制点恢复至100%，并关闭随缩放调整大小。\n" +
                     "\n" +
                     "其他设置保持不变：推土机/道路、工具预览、预设、面板和快捷键。\n" +
                     "\n" +

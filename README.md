@@ -7,9 +7,9 @@ Bright blue highlights getting in the way? **Change, dim or hide them** so you c
 ## What you can customize
 
 - **Highlights:** change outline and fill colors, opacity and thickness. Hide highlights with one click and save four custom color presets.
-- **Districts and park districts:** customize area and name colors, randomize colors, or choose shared colors. Adjust fill opacity and border thickness. Jump to districts from the list. Colors are saved with your city.
+- **Districts and park districts:** customize area and name colors, randomize colors, or choose shared colors. Adjust fill opacity and border thickness. Rename or jump to districts from the list. Open district colors from the vanilla Visibility tab. Colors are saved with your city.
 - **Guidelines:** customize spacing guides, road previews, dashed lines and angle arcs.
-- **Area tools:** hide Surface and Extractor preview fills, adjust border thickness and control point size.
+- **Area tools:** hide Surface and Extractor preview fills, adjust border thickness and control point size up to 300%, with optional zoom scaling.
 - **Invisible networks:** show or hide invisible networks and adjust brightness.
 - **Map Borders:** customize or hide unlocked-tile borders and the outer map edge independently.
 

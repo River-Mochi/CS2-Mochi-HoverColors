@@ -150,6 +150,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "รีเซ็ตสีเป็น vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "คืนหน้าตาเดิมของเกม: เส้นขอบ ไฮไลต์เจ้าของ สีเติม ความหนา ไกด์ และเขต\n" +
+                    "คืนขอบและจุดของพื้นผิวและพื้นที่สกัดเป็น 100% และปิดการปรับขนาดตามซูม\n" +
                     "\n" +
                     "ค่าอื่นคงเดิม: เครื่องมือรื้อถอน/ถนน พรีวิว พรีเซ็ต แผง และปุ่มลัด\n" +
                     "\n" +

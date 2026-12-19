@@ -150,6 +150,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "색상을 바닐라로 초기화" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "게임 기본 모습으로 되돌립니다: 외곽선, 소유자 강조, 채움, 두께, 가이드, 구역.\n" +
+                    "표면과 채취 구역의 경계선 및 제어점을 100%로 복원하고 줌 크기 조절을 끕니다.\n" +
                     "\n" +
                     "그 외 설정은 유지됩니다: 불도저/도로, 도구 미리보기, 프리셋, 패널, 키 설정.\n" +
                     "\n" +

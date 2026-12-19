@@ -150,6 +150,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Renkleri vanilla olarak sıfırla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Oyunun kendi görünümünü geri getirir: dış çizgi, sahip vurgusu, dolgu, kalınlık, kılavuzlar ve bölgeler.\n" +
+                    "Yüzey ve çıkarma alanı sınırları ile noktaları %100’e döner; zoom ile ölçekleme kapanır.\n" +
                     "\n" +
                     "Diğer her şey aynı kalır: Bulldozer/yollar, araç önizlemeleri, presetler, panel ve kısayollar.\n" +
                     "\n" +

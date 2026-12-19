@@ -150,6 +150,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Redefinir cores para vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Devolve o visual original do jogo: contorno, destaque do proprietário, preenchimento, espessura, guias e distritos.\n" +
+                    "Bordas e pontos de superfícies e áreas de extração voltam a 100%; escala com o zoom desativada.\n" +
                     "\n" +
                     "Todo o resto fica igual: Bulldozer/estradas, prévias, presets, painel e atalhos.\n" +
                     "\n" +

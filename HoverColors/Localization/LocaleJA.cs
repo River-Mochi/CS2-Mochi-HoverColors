@@ -150,6 +150,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "色をバニラに戻す" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "ゲーム標準の見た目に戻します：アウトライン、所有者ハイライト、塗り、太さ、ガイド、地区。\n" +
+                    "サーフェスと採取区域の境界線・制御点を100%に戻し、ズーム拡大をオフにします。\n" +
                     "\n" +
                     "その他はそのまま：ブルドーザー/道路、ツールプレビュー、プリセット、パネル、キー設定。\n" +
                     "\n" +

@@ -150,6 +150,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Reset Colors to Vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Hands the game its own look back: outline, owner highlight, fill, outline thickness, guidelines and districts.\n" +
+                    "Surface and Extractor borders and control points return to 100%; Scale with zoom is turned off.\n" +
                     "\n" +
                     "Everything else stays as you set it - Bulldozer/Roads behavior, tool preview areas, saved presets, panel options and keybindings.\n" +
                     "\n" +
