@@ -77,11 +77,11 @@ export const MapBoundaryControls = ({
     const [menuOpen, setMenuOpen] = React.useState(false);
     const [activePicker, setActivePicker] = React.useState<"tile" | "map" | null>(null);
     const [pickerDirection, setPickerDirection] = React.useState<PickerDirection>("up");
-    const menuOnLeft = flyout.side === "left";
 
     const launcherRef = React.useRef<HTMLDivElement>(null);
     const menuRef = React.useRef<HTMLDivElement>(null);
     const flyout = useSideFlyout(menuOpen, actionsRef, panelElementRef, 195, 210, false, menuRef, positionRevision);
+    const menuOnLeft = flyout.side === "left";
     const tileSwatchRef = React.useRef<HTMLDivElement>(null);
     const mapSwatchRef = React.useRef<HTMLDivElement>(null);
 
