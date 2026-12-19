@@ -641,6 +641,7 @@ namespace HoverColors.Systems
         private PrefabSystem? m_PrefabSystem;
         private EntityQuery m_AreaBorderQuery;
         private EntityQuery m_AreaBorderInfoviewQuery;
+        private EntityQuery m_LotHoverQuery;
 
         internal OverlayCurveSpan? Span => m_Span;
 
@@ -656,6 +657,21 @@ namespace HoverColors.Systems
             m_AreaBorderQuery = GetEntityQuery(new EntityQueryDesc
             {
                 All = new[] { ComponentType.ReadOnly<Game.Areas.Area>() },
+                Any = new[]
+                {
+                    ComponentType.ReadOnly<Temp>(),
+                    ComponentType.ReadOnly<Error>(),
+                    ComponentType.ReadOnly<Warning>(),
+                },
+                None = new[]
+                {
+                    ComponentType.ReadOnly<Hidden>(),
+                    ComponentType.ReadOnly<Game.Common.Deleted>(),
+                },
+            });
+            m_LotHoverQuery = GetEntityQuery(new EntityQueryDesc
+            {
+                All = new[] { ComponentType.ReadOnly<Game.Areas.Area>(), ComponentType.ReadOnly<Lot>() },
                 Any = new[]
                 {
                     ComponentType.ReadOnly<Temp>(),
@@ -709,6 +725,15 @@ namespace HoverColors.Systems
                 || !ReferenceEquals(m_ToolSystem.activeTool, m_AreaToolSystem)))
             {
                 // A node preference alone must not inspect overlay buffers for unrelated tools.
+                m_Span?.Capture(1f);
+                return;
+            }
+
+            // Outside area editing, only Lot hover borders need the extractor preference.
+            // Avoid querying unrelated temporary areas when there is no Lot overlay source.
+            if (m_ToolSystem?.activeInfoview == null && m_LotHoverQuery.IsEmptyIgnoreFilter
+                && !ReferenceEquals(m_ToolSystem?.activeTool, m_AreaToolSystem))
+            {
                 m_Span?.Capture(1f);
                 return;
             }
