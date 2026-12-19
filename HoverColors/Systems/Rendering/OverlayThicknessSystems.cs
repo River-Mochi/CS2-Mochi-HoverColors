@@ -14,6 +14,8 @@
 namespace HoverColors.Systems
 {
     using System.Reflection;
+    using Colossal.Collections;
+    using Colossal.Mathematics;
     using CS2Shared.RiverMochi;
     using Game;
     using Game.Areas;
@@ -31,6 +33,22 @@ namespace HoverColors.Systems
             "m_ProjectedData", BindingFlags.Instance | BindingFlags.NonPublic);
         private static readonly FieldInfo? s_AbsoluteField = typeof(OverlayRenderSystem).GetField(
             "m_AbsoluteData", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        private static readonly FieldInfo? s_BoundsField = typeof(OverlayRenderSystem).GetField(
+            "m_BoundsData", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        public static bool TryGetBounds(OverlayRenderSystem overlay, out NativeValue<OverlayRenderSystem.BoundsData> bounds)
+        {
+            if (s_BoundsField?.GetValue(overlay) is NativeValue<OverlayRenderSystem.BoundsData> value && value.IsCreated)
+            {
+                bounds = value;
+                return true;
+            }
+
+            bounds = default;
+            LogUtils.WarnOnce("overlay-curve-bounds-missing", () => $"{Mod.ModTag} Overlay thickness is unavailable: curve bounds were not found.");
+            return false;
+        }
 
         public static bool TryGetLists(
             OverlayRenderSystem overlay,
@@ -89,6 +107,9 @@ namespace HoverColors.Systems
         private NativeList<OverlayRenderSystem.CurveData> m_Absolute;
         private bool m_Resolved;
         private bool m_ResolveFailed;
+        private NativeValue<OverlayRenderSystem.BoundsData> m_Bounds;
+        private bool m_BoundsResolved;
+        private bool m_BoundsResolveFailed;
         private bool m_Active;
         private float m_Scale;
         private float m_AreaSnapDistance;
@@ -173,11 +194,23 @@ namespace HoverColors.Systems
                 return;
             }
 
+            if (!m_BoundsResolved && !m_BoundsResolveFailed)
+            {
+                m_BoundsResolved = OverlayCurveAccess.TryGetBounds(m_Overlay, out m_Bounds);
+                m_BoundsResolveFailed = !m_BoundsResolved;
+            }
+            if (!m_BoundsResolved)
+            {
+                m_Active = false;
+                return;
+            }
+
             m_LastJob = new ScaleCurvesJob
             {
                 Projected = projected,
                 Absolute = absolute,
                 Start = m_Start,
+                Bounds = m_Bounds,
                 Scale = m_Scale,
                 DashedOnly = dashedOnly,
                 AreaSnapDistance = m_AreaSnapDistance,
@@ -334,6 +367,7 @@ namespace HoverColors.Systems
             public NativeList<OverlayRenderSystem.CurveData> Absolute;
             [ReadOnly] public NativeArray<int2> Start;
             public float Scale;
+            public NativeValue<OverlayRenderSystem.BoundsData> Bounds;
             public bool DashedOnly;
             public float AreaSnapDistance;
             public float ControlPointScale;
@@ -346,11 +380,14 @@ namespace HoverColors.Systems
             public void Execute()
             {
                 int2 start = Start[0];
-                ScaleRange(Projected, start.x, projected: true);
-                ScaleRange(Absolute, start.y, projected: false);
+                OverlayRenderSystem.BoundsData bounds = Bounds.value;
+                bool dirty = false;
+                ScaleRange(Projected, start.x, true, ref bounds.m_CurveBounds, ref dirty);
+                ScaleRange(Absolute, start.y, false, ref bounds.m_CurveBounds, ref dirty);
+                if (dirty) Bounds.value = bounds;
             }
 
-            private void ScaleRange(NativeList<OverlayRenderSystem.CurveData> curves, int start, bool projected)
+            private void ScaleRange(NativeList<OverlayRenderSystem.CurveData> curves, int start, bool projected, ref Bounds3 bounds, ref bool dirty)
             {
                 // Match both halves before scaling/recoloring the first half.
                 // The second half is still untouched when its iteration arrives.
@@ -381,7 +418,7 @@ namespace HoverColors.Systems
                             && MatchesHighPriorityColor(curve))
                         {
                             // Surface/Lot active control points emitted by GuideLinesSystem.
-                            ScaleNodeCircle(ref curve, ControlPointScale);
+                            ScaleNodeCircle(ref curve, ControlPointScale, ref bounds, ref dirty);
                         }
                         else if (Scale < 0.999f && (curve.m_DashLengths.x > 0f || highSolid))
                         {
@@ -413,7 +450,7 @@ namespace HoverColors.Systems
                             && IsFilledNodeCircle(curve, AreaSnapDistance * 0.3f)
                             && IsWhiteJoint(curve))
                         {
-                            ScaleNodeCircle(ref curve, ControlPointScale);
+                            ScaleNodeCircle(ref curve, ControlPointScale, ref bounds, ref dirty);
                             curves[i] = curve;
                         }
                         continue;
@@ -432,10 +469,14 @@ namespace HoverColors.Systems
                     }
 
                     if (math.abs(Scale - 1f) <= 0.001f) continue;
-                    curve.m_Size.x *= Scale;
-
-                    // Experimental enlargement: retain vanilla snap geometry and bounds.
-                    // Widths above vanilla may clip; verify in gameplay before release.
+                    float oldWidth = curve.m_Size.x;
+                    float newWidth = oldWidth * Scale;
+                    if (!TryGrowProxy(ref curve, newWidth - oldWidth, newWidth, ref bounds, ref dirty)) continue;
+                    curve.m_Size.x = newWidth;
+                    if (curve.m_DashLengths.x == 0f)
+                    {
+                        curve.m_DashLengths.y += 2f * (newWidth - oldWidth);
+                    }
                     curves[i] = curve;
                 }
             }
@@ -460,7 +501,7 @@ namespace HoverColors.Systems
                     && math.abs(curve.m_FillColor.a - 0.5f) <= 0.001f;
             }
 
-            private static void ScaleNodeCircle(ref OverlayRenderSystem.CurveData curve, float scale)
+            private static void ScaleNodeCircle(ref OverlayRenderSystem.CurveData curve, float scale, ref Bounds3 bounds, ref bool dirty)
             {
                 if (scale <= 0f)
                 {
@@ -470,8 +511,38 @@ namespace HoverColors.Systems
                     return;
                 }
 
+                float diameter = curve.m_Size.x * scale;
+                if (!TryGrowProxy(ref curve, diameter - curve.m_Size.x, diameter, ref bounds, ref dirty)) return;
                 curve.m_Size *= scale;
                 curve.m_DashLengths.y *= scale;
+            }
+
+            private static bool TryGrowProxy(ref OverlayRenderSystem.CurveData curve, float delta,
+                float newExtend, ref Bounds3 bounds, ref bool dirty)
+            {
+                if (delta <= 0.0005f) return true;
+                float4x4 matrix = curve.m_Matrix;
+                float lx = math.length(matrix.c0.xyz);
+                float lz = math.length(matrix.c2.xyz);
+                if (!(lx > 0.00001f) || !(lz > 0.00001f)
+                    || !math.isfinite(lx) || !math.isfinite(lz)) return false;
+
+                matrix.c0 = new float4(matrix.c0.xyz * ((lx + delta) / lx), matrix.c0.w);
+                matrix.c2 = new float4(matrix.c2.xyz * ((lz + delta) / lz), matrix.c2.w);
+                float4x4 inverse = math.inverse(matrix);
+                if (!math.all(math.isfinite(inverse.c0)) || !math.all(math.isfinite(inverse.c1))
+                    || !math.all(math.isfinite(inverse.c2)) || !math.all(math.isfinite(inverse.c3))) return false;
+
+                curve.m_Matrix = matrix;
+                curve.m_InverseMatrix = inverse;
+                float2 a = new float2(curve.m_Curve.m00, curve.m_Curve.m20);
+                float2 b = new float2(curve.m_Curve.m01, curve.m_Curve.m21);
+                float2 c = new float2(curve.m_Curve.m02, curve.m_Curve.m22);
+                float2 d = new float2(curve.m_Curve.m03, curve.m_Curve.m23);
+                bounds.min.xz = math.min(bounds.min.xz, math.min(math.min(a, b), math.min(c, d)) - newExtend);
+                bounds.max.xz = math.max(bounds.max.xz, math.max(math.max(a, b), math.max(c, d)) + newExtend);
+                dirty = true;
+                return true;
             }
 
             private bool IsAngleStroke(OverlayRenderSystem.CurveData curve)
