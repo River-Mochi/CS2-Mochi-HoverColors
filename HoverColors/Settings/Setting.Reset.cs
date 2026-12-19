@@ -93,6 +93,8 @@ namespace HoverColors
             SurfaceControlPointScale = 1f;
             ExtractorBorderThicknessScale = kMaxOverlayThicknessScale;
             ExtractorControlPointScale = 1f;
+            SurfaceScaleWithZoom = false;
+            ExtractorScaleWithZoom = false;
             GuidelineDashedThicknessScale = kMaxOverlayThicknessScale;
             RoadAngleTooltipsHidden = false;
 

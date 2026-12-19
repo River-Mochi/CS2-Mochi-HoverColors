@@ -49,6 +49,8 @@ namespace HoverColors.UI
         private ValueBinding<float> m_OutlineThicknessScaleBinding = null!;
         private ValueBinding<float> m_SurfaceBorderThicknessScaleBinding = null!;
         private ValueBinding<float> m_SurfaceControlPointScaleBinding = null!;
+        private ValueBinding<bool> m_SurfaceScaleWithZoomBinding = null!;
+        private ValueBinding<bool> m_ExtractorScaleWithZoomBinding = null!;
         private ValueBinding<float> m_ExtractorControlPointScaleBinding = null!;
         private ValueBinding<float> m_ExtractorBorderThicknessScaleBinding = null!;
         private ValueBinding<float> m_GuidelineDashedThicknessScaleBinding = null!;
@@ -202,6 +204,8 @@ namespace HoverColors.UI
                 "SurfaceBorderThicknessScale",
                 settings?.SurfaceBorderThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
             m_SurfaceControlPointScaleBinding = AddValueBinding("SurfaceControlPointScale", settings?.SurfaceControlPointScale ?? 1f);
+            m_SurfaceScaleWithZoomBinding = AddValueBinding("SurfaceScaleWithZoom", settings?.SurfaceScaleWithZoom ?? false);
+            m_ExtractorScaleWithZoomBinding = AddValueBinding("ExtractorScaleWithZoom", settings?.ExtractorScaleWithZoom ?? false);
             m_ExtractorControlPointScaleBinding = AddValueBinding("ExtractorControlPointScale", settings?.ExtractorControlPointScale ?? 1f);
             m_ExtractorBorderThicknessScaleBinding = AddValueBinding(
                 "ExtractorBorderThicknessScale",
@@ -307,6 +311,8 @@ namespace HoverColors.UI
                 m_SurfaceBorderThicknessScaleBinding,
                 settings?.SurfaceBorderThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
             UpdateIfChanged(m_SurfaceControlPointScaleBinding, settings?.SurfaceControlPointScale ?? 1f);
+            UpdateIfChanged(m_SurfaceScaleWithZoomBinding, settings?.SurfaceScaleWithZoom ?? false);
+            UpdateIfChanged(m_ExtractorScaleWithZoomBinding, settings?.ExtractorScaleWithZoom ?? false);
             UpdateIfChanged(m_ExtractorControlPointScaleBinding, settings?.ExtractorControlPointScale ?? 1f);
             UpdateIfChanged(
                 m_ExtractorBorderThicknessScaleBinding,

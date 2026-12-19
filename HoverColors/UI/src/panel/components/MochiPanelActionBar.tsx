@@ -21,7 +21,7 @@ import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { MapBoundaryControls } from "./MapBoundaryControls";
 import { DistrictLaunchRequest } from "../../entry/DistrictVisibilityLauncher";
 import { DistrictNameControls } from "./DistrictNameControls";
-import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$, surfaceControlPointScale$, extractorControlPointScale$, districtsLocked$ } from "../bindings/MochiPanelBindings";
+import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$, surfaceControlPointScale$, extractorControlPointScale$, surfaceScaleWithZoom$, extractorScaleWithZoom$, districtsLocked$ } from "../bindings/MochiPanelBindings";
 import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
 import extractorIconFallback from "../../../images/LotTool-game.svg";
 import districtIconFallback from "../../../images/Districts.svg";
@@ -215,6 +215,8 @@ export const MochiPanelActionBar = ({
     handleDistrictColorChange,
     handleResetDistrict,
 }: MochiPanelActionBarProps) => {
+    const surfaceScaleWithZoom = useValue(surfaceScaleWithZoom$);
+    const extractorScaleWithZoom = useValue(extractorScaleWithZoom$);
     const surfaceControlPointScale = useValue(surfaceControlPointScale$);
     const surfacePointPercent = Math.max(0, Math.min(300, Math.round(surfaceControlPointScale * 100)));
     const extractorControlPointScale = useValue(extractorControlPointScale$);
@@ -269,7 +271,9 @@ export const MochiPanelActionBar = ({
                     const suppressed = surface ? surfaceToolAreasSuppressed : specializedIndustryAreasSuppressed;
                     const pointPercent = surface ? surfacePointPercent : extractorPointPercent;
                     const pointsTrigger = surface ? "SetSurfaceControlPointScale" : "SetExtractorControlPointScale";
-                    const customized = widthTenths !== 10 || pointPercent !== 100;
+                    const scaleWithZoom = surface ? surfaceScaleWithZoom : extractorScaleWithZoom;
+                    const zoomTrigger = surface ? "SetSurfaceScaleWithZoom" : "SetExtractorScaleWithZoom";
+                    const customized = widthTenths !== 10 || pointPercent !== 100 || scaleWithZoom;
                     const label = surface ? text.labelSurfaceBorder : text.labelExtractorBorder;
                     const toggleTip = surface ? text.tooltipSurfaceToggle : text.tooltipSpecializedIndustryToggle;
                     const settingsTip = surface ? text.tooltipSurfaceSettings : text.tooltipExtractorSettings;
@@ -316,12 +320,21 @@ export const MochiPanelActionBar = ({
                                         </SideTooltip>
                                     </div>
                                     <AreaStepper label={text.labelAreaThickness} tooltip={thicknessTip} resetTooltip={resetThicknessTip}
-                                        value={widthTenths} min={1} max={30} step={1} format={value => (value / 10).toFixed(1)}
-                                        change={value => changeWidth(value / 10)} reset={resetWidth} tt={tt} focusDisabled={focusDisabled} />
+                                        value={widthTenths} min={1} max={30} step={1} format={value => value * 10 + "%"}
+                                        change={value => changeWidth(value / 10)} reset={resetWidth} resetValue={10} tt={tt} focusDisabled={focusDisabled} />
                                     <AreaStepper label={text.labelSurfacePoints} tooltip={text.tooltipSurfacePoints} resetTooltip={text.tooltipResetSurfacePoints}
                                         value={pointPercent} min={0} max={300} step={10} format={value => value + "%"}
                                         change={value => trigger(CHANNEL, pointsTrigger, value / 100)}
-                                        reset={() => trigger(CHANNEL, pointsTrigger, 1)} tt={tt} focusDisabled={focusDisabled} />
+                                        reset={() => trigger(CHANNEL, pointsTrigger, 1)} resetValue={100} tt={tt} focusDisabled={focusDisabled} />
+                                    <SideTooltip tooltip={tt(text.tooltipScaleWithZoom)} side="right">
+                                        <Button variant="icon" focusKey={focusDisabled} className={styles.areaZoomToggle}
+                                            aria-pressed={scaleWithZoom} onSelect={() => trigger(CHANNEL, zoomTrigger, !scaleWithZoom)}>
+                                            <span className={`${styles.areaZoomCheck} ${scaleWithZoom ? styles.areaZoomChecked : ""}`} aria-hidden="true">
+                                                {scaleWithZoom && <span className={styles.areaZoomTick} />}
+                                            </span>
+                                            <span className={styles.areaZoomLabel}>{text.labelScaleWithZoom}</span>
+                                        </Button>
+                                    </SideTooltip>
                                 </div>
                             )}
                         </div>

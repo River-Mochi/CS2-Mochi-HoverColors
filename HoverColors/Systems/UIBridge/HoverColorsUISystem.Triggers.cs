@@ -33,6 +33,8 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetSurfaceBorderThickness", SetSurfaceBorderThickness));
             AddBinding(new TriggerBinding(Mod.ModId, "ResetSurfaceBorderThickness", ResetSurfaceBorderThickness));
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetSurfaceControlPointScale", SetSurfaceControlPointScale));
+            AddBinding(new TriggerBinding<bool>(Mod.ModId, "SetSurfaceScaleWithZoom", SetSurfaceScaleWithZoom));
+            AddBinding(new TriggerBinding<bool>(Mod.ModId, "SetExtractorScaleWithZoom", SetExtractorScaleWithZoom));
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetExtractorControlPointScale", SetExtractorControlPointScale));
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetExtractorBorderThickness", SetExtractorBorderThickness));
             AddBinding(new TriggerBinding(Mod.ModId, "ResetExtractorBorderThickness", ResetExtractorBorderThickness));
@@ -281,6 +283,22 @@ namespace HoverColors.UI
         private void ResetSurfaceBorderThickness()
         {
             SetSurfaceBorderThickness(HoverColorsSettings.kMaxOverlayThicknessScale);
+        }
+
+        private void SetSurfaceScaleWithZoom(bool enabled)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || settings.SurfaceScaleWithZoom == enabled) return;
+            settings.SurfaceScaleWithZoom = enabled;
+            ApplySaveAndSync(settings);
+        }
+
+        private void SetExtractorScaleWithZoom(bool enabled)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || settings.ExtractorScaleWithZoom == enabled) return;
+            settings.ExtractorScaleWithZoom = enabled;
+            ApplySaveAndSync(settings);
         }
 
         private void SetSurfaceControlPointScale(float scale)

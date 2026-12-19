@@ -55,6 +55,8 @@ export const useMochiPanelText = () => {
             tooltipSurfaceSettings: l("HoverColors.UI.Tooltip.SurfaceSettings"),
             tooltipExtractorSettings: l("HoverColors.UI.Tooltip.ExtractorSettings"),
             labelSurfacePoints: l("HoverColors.UI.Label.SurfacePoints"),
+            labelScaleWithZoom: l("HoverColors.UI.Label.ScaleWithZoom"),
+            tooltipScaleWithZoom: l("HoverColors.UI.Tooltip.ScaleWithZoom"),
             tooltipSurfacePoints: l("HoverColors.UI.Tooltip.SurfacePoints"),
             tooltipResetSurfacePoints: l("HoverColors.UI.Tooltip.ResetSurfacePoints"),
             labelExtractorBorder: l("HoverColors.UI.Label.ExtractorBorder"),

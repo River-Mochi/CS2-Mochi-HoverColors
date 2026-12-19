@@ -514,3 +514,64 @@
     z-index: 1;
     pointer-events: none;
 }
+
+.areaZoomToggle {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 24rem;
+    width: 100%;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    padding-left: 0;
+    padding-right: 0;
+    background-color: transparent;
+    color: rgba(254, 255, 255, 0.96);
+    cursor: pointer;
+}
+
+.areaZoomCheck {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 14rem;
+    height: 14rem;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    border-top-width: 1rem;
+    border-top-style: solid;
+    border-top-color: rgba(190, 218, 235, 0.85);
+    border-right-width: 1rem;
+    border-right-style: solid;
+    border-right-color: rgba(190, 218, 235, 0.85);
+    border-bottom-width: 1rem;
+    border-bottom-style: solid;
+    border-bottom-color: rgba(190, 218, 235, 0.85);
+    border-left-width: 1rem;
+    border-left-style: solid;
+    border-left-color: rgba(190, 218, 235, 0.85);
+    margin-right: 5rem;
+}
+
+.areaZoomChecked {
+    background-color: #3688ad;
+}
+
+.areaZoomTick {
+    width: 4rem;
+    height: 8rem;
+    border-right-width: 2rem;
+    border-bottom-width: 2rem;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    transform: rotate(45deg);
+}
+
+.areaZoomLabel {
+    font-size: var(--fontSizeXS);
+    white-space: normal;
+    text-align: left;
+    flex-shrink: 1;
+}

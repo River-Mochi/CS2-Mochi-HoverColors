@@ -98,6 +98,37 @@ namespace HoverColors.Systems
         }
     }
 
+    // A render-only distance multiplier shared by border and guideline spans.
+    // The viewer is read on the main thread; jobs receive only value data.
+    internal struct AreaCameraScale
+    {
+        private const float kNearDistance = 500f;
+        private const float kFarDistance = 4000f;
+        private const float kMaxFactor = 2f;
+
+        public bool Enabled;
+        public float3 Position;
+
+        public static AreaCameraScale Read(CameraUpdateSystem? camera, bool enabled)
+        {
+            if (!enabled || camera == null || !camera.TryGetViewer(out _)) return default;
+            float3 position = camera.position;
+            if (!math.all(math.isfinite(position))) return default;
+            return new AreaCameraScale { Enabled = true, Position = position };
+        }
+
+        public float Factor(in OverlayRenderSystem.CurveData curve)
+        {
+            if (!Enabled) return 1f;
+            float3 a = new float3(curve.m_Curve.m00, curve.m_Curve.m10, curve.m_Curve.m20);
+            float3 d = new float3(curve.m_Curve.m03, curve.m_Curve.m13, curve.m_Curve.m23);
+            float distance = math.distance(Position, (a + d) * 0.5f);
+            if (!math.isfinite(distance)) return 1f;
+            float t = math.saturate((distance - kNearDistance) / (kFarDistance - kNearDistance));
+            return math.lerp(1f, kMaxFactor, t * t * (3f - 2f * t));
+        }
+    }
+
     internal sealed class OverlayCurveSpan
     {
         private readonly OverlayRenderSystem m_Overlay;
@@ -116,13 +147,14 @@ namespace HoverColors.Systems
         private float m_ControlPointScale;
         private bool m_IncludeInfoviewLotWidths;
         private float m_AngleArcWidth;
+        private AreaCameraScale m_Camera;
         private float4 m_LotHoveredColor;
         private float4 m_LotOutlineColor;
         private float4 m_LotFillColor;
         private bool m_HideLot;
 
         public bool IsActive => m_Active;
-        public bool NeedsHighPriorityColor => math.abs(m_Scale - 1f) > 0.001f || m_AngleArcWidth > 0f || math.abs(m_ControlPointScale - 1f) > 0.001f;
+        public bool NeedsHighPriorityColor => math.abs(m_Scale - 1f) > 0.001f || m_AngleArcWidth > 0f || math.abs(m_ControlPointScale - 1f) > 0.001f || m_Camera.Enabled;
 
         public OverlayCurveSpan(OverlayRenderSystem overlay)
         {
@@ -156,7 +188,7 @@ namespace HoverColors.Systems
         }
 
         public void Capture(float scale, float areaSnapDistance = 0f, float controlPointScale = 1f,
-            bool includeInfoviewLotWidths = false, float angleArcWidth = 0f)
+            bool includeInfoviewLotWidths = false, float angleArcWidth = 0f, AreaCameraScale camera = default)
         {
             m_Active = false;
             scale = float.IsNaN(scale) || float.IsInfinity(scale)
@@ -164,7 +196,8 @@ namespace HoverColors.Systems
             controlPointScale = float.IsNaN(controlPointScale) || float.IsInfinity(controlPointScale)
                 ? 1f : math.clamp(controlPointScale, 0f, 3f);
             m_AngleArcWidth = angleArcWidth;
-            if ((math.abs(scale - 1f) <= 0.001f && math.abs(controlPointScale - 1f) <= 0.001f && angleArcWidth <= 0f)
+            m_Camera = camera;
+            if ((math.abs(scale - 1f) <= 0.001f && math.abs(controlPointScale - 1f) <= 0.001f && angleArcWidth <= 0f && !camera.Enabled)
                 || !TryGetLists(out NativeList<OverlayRenderSystem.CurveData> projected,
                     out NativeList<OverlayRenderSystem.CurveData> absolute, out JobHandle dependencies))
             {
@@ -219,6 +252,7 @@ namespace HoverColors.Systems
                 HighPriorityColor = highPriorityColor,
                 HasHighPriorityColor = hasHighPriorityColor,
                 AngleArcWidth = m_AngleArcWidth,
+                Camera = m_Camera,
                 AngleArcColor = GetAngleArcColor(highPriorityColor.w),
             }.Schedule(dependencies);
             m_Overlay.AddBufferWriter(m_LastJob);
@@ -375,6 +409,7 @@ namespace HoverColors.Systems
             public float4 HighPriorityColor;
             public bool HasHighPriorityColor;
             public float AngleArcWidth;
+            public AreaCameraScale Camera;
             public UnityEngine.Color AngleArcColor;
 
             public void Execute()
@@ -413,12 +448,12 @@ namespace HoverColors.Systems
                                 rightAngleSecond = i + 1;
                             }
                         }
-                        if (math.abs(ControlPointScale - 1f) > 0.001f && !projected && HasHighPriorityColor
+                        if ((math.abs(ControlPointScale - 1f) > 0.001f || Camera.Enabled) && !projected && HasHighPriorityColor
                             && IsFilledNodeCircle(curve, AreaSnapDistance * 0.5f)
                             && MatchesHighPriorityColor(curve))
                         {
                             // Surface/Lot active control points emitted by GuideLinesSystem.
-                            ScaleNodeCircle(ref curve, ControlPointScale, ref bounds, ref dirty);
+                            ScaleNodeCircle(ref curve, ControlPointScale * Camera.Factor(in curve), ref bounds, ref dirty);
                         }
                         else if (Scale < 0.999f && (curve.m_DashLengths.x > 0f || highSolid))
                         {
@@ -446,11 +481,11 @@ namespace HoverColors.Systems
                         // Surface and Lot joint dots use unprojected, filled white circles
                         // (alpha 0.5). Only the active area passes a custom point scale;
                         // line widths and warning outlines remain independent.
-                        if (math.abs(ControlPointScale - 1f) > 0.001f && !projected
+                        if ((math.abs(ControlPointScale - 1f) > 0.001f || Camera.Enabled) && !projected
                             && IsFilledNodeCircle(curve, AreaSnapDistance * 0.3f)
                             && IsWhiteJoint(curve))
                         {
-                            ScaleNodeCircle(ref curve, ControlPointScale, ref bounds, ref dirty);
+                            ScaleNodeCircle(ref curve, ControlPointScale * Camera.Factor(in curve), ref bounds, ref dirty);
                             curves[i] = curve;
                         }
                         continue;
@@ -468,9 +503,9 @@ namespace HoverColors.Systems
                         continue;
                     }
 
-                    if (math.abs(Scale - 1f) <= 0.001f) continue;
                     float oldWidth = curve.m_Size.x;
-                    float newWidth = oldWidth * Scale;
+                    float newWidth = oldWidth * Scale * Camera.Factor(in curve);
+                    if (math.abs(newWidth - oldWidth) <= 0.0005f) continue;
                     if (!TryGrowProxy(ref curve, newWidth - oldWidth, newWidth, ref bounds, ref dirty)) continue;
                     curve.m_Size.x = newWidth;
                     if (curve.m_DashLengths.x == 0f)
@@ -639,6 +674,7 @@ namespace HoverColors.Systems
         private ToolSystem? m_ToolSystem;
         private AreaToolSystem? m_AreaToolSystem;
         private PrefabSystem? m_PrefabSystem;
+        private CameraUpdateSystem? m_CameraSystem;
         private EntityQuery m_AreaBorderQuery;
         private EntityQuery m_AreaBorderInfoviewQuery;
         private EntityQuery m_LotHoverQuery;
@@ -652,6 +688,7 @@ namespace HoverColors.Systems
             m_ToolSystem = World.GetOrCreateSystemManaged<ToolSystem>();
             m_AreaToolSystem = World.GetOrCreateSystemManaged<AreaToolSystem>();
             m_PrefabSystem = World.GetOrCreateSystemManaged<PrefabSystem>();
+            m_CameraSystem = World.GetOrCreateSystemManaged<CameraUpdateSystem>();
             // Match the two queries used by vanilla AreaBorderRenderSystem. When its chosen
             // query is empty, it emits no curves and there is nothing for HC to scale.
             m_AreaBorderQuery = GetEntityQuery(new EntityQueryDesc
@@ -720,7 +757,9 @@ namespace HoverColors.Systems
             float surfacePoints = Mod.Settings?.SurfaceControlPointScale ?? 1f;
             float extractorScale = Mod.Settings?.ExtractorBorderThicknessScale ?? 1f;
             float extractorPoints = Mod.Settings?.ExtractorControlPointScale ?? 1f;
-            if (math.abs(extractorScale - 1f) <= 0.001f && ((math.abs(surfaceScale - 1f) <= 0.001f && math.abs(surfacePoints - 1f) <= 0.001f && math.abs(extractorPoints - 1f) <= 0.001f)
+            bool surfaceZoom = Mod.Settings?.SurfaceScaleWithZoom == true;
+            bool extractorZoom = Mod.Settings?.ExtractorScaleWithZoom == true;
+            if (math.abs(extractorScale - 1f) <= 0.001f && ((math.abs(surfaceScale - 1f) <= 0.001f && math.abs(surfacePoints - 1f) <= 0.001f && math.abs(extractorPoints - 1f) <= 0.001f && !surfaceZoom && !extractorZoom)
                 || m_ToolSystem == null || m_AreaToolSystem == null
                 || !ReferenceEquals(m_ToolSystem.activeTool, m_AreaToolSystem)))
             {
@@ -752,7 +791,8 @@ namespace HoverColors.Systems
                 out AreaGeometryData geometry);
             if (hasActiveArea && geometry.m_Type == AreaType.Surface)
             {
-                m_Span?.Capture(surfaceScale, geometry.m_SnapDistance, surfacePoints);
+                m_Span?.Capture(surfaceScale, geometry.m_SnapDistance, surfacePoints,
+                    camera: AreaCameraScale.Read(m_CameraSystem, surfaceZoom));
                 return;
             }
 
@@ -760,7 +800,7 @@ namespace HoverColors.Systems
             {
                 // Only resize extractor nodes during actual Lot area editing.
                 m_Span?.Capture(extractorScale, geometry.m_SnapDistance, extractorPoints,
-                    includeInfoviewLotWidths: true);
+                    includeInfoviewLotWidths: true, camera: AreaCameraScale.Read(m_CameraSystem, extractorZoom));
                 return;
             }
 
@@ -812,6 +852,7 @@ namespace HoverColors.Systems
         private ToolSystem? m_ToolSystem;
         private AreaToolSystem? m_AreaToolSystem;
         private PrefabSystem? m_PrefabSystem;
+        private CameraUpdateSystem? m_CameraSystem;
 
         internal OverlayCurveSpan? Span => m_Span;
 
@@ -822,6 +863,7 @@ namespace HoverColors.Systems
             m_ToolSystem = World.GetOrCreateSystemManaged<ToolSystem>();
             m_AreaToolSystem = World.GetOrCreateSystemManaged<AreaToolSystem>();
             m_PrefabSystem = World.GetOrCreateSystemManaged<PrefabSystem>();
+            m_CameraSystem = World.GetOrCreateSystemManaged<CameraUpdateSystem>();
         }
 
         protected override void OnUpdate()
@@ -863,10 +905,14 @@ namespace HoverColors.Systems
                     ? Mod.Settings?.SurfaceControlPointScale ?? 1f
                     : areaGeometry.m_Type == AreaType.Lot
                         ? Mod.Settings?.ExtractorControlPointScale ?? 1f : 1f;
-                if (math.abs(controlPointScale - 1f) > 0.001f)
+                bool zoom = areaGeometry.m_Type == AreaType.Surface
+                    ? Mod.Settings?.SurfaceScaleWithZoom == true
+                    : areaGeometry.m_Type == AreaType.Lot && Mod.Settings?.ExtractorScaleWithZoom == true;
+                AreaCameraScale camera = AreaCameraScale.Read(m_CameraSystem, zoom);
+                if (math.abs(controlPointScale - 1f) > 0.001f || camera.Enabled)
                 {
                     m_Span?.Capture(dashedScale, areaGeometry.m_SnapDistance, controlPointScale,
-                        angleArcWidth: angleArcWidth);
+                        angleArcWidth: angleArcWidth, camera: camera);
                     return;
                 }
             }
