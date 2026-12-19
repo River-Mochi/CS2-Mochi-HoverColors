@@ -5,6 +5,7 @@
 // See LICENSE and LICENSE-EXCEPTION in the project root.
 // Copyright and license notices MUST be preserved.
 // ================= </copyright> ======================
+
 using System.Collections.Generic;
 using Colossal.IO.AssetDatabase;
 using Colossal.Rendering;
