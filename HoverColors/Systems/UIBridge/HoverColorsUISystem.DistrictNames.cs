@@ -49,9 +49,9 @@ namespace HoverColors.UI
         private ValueBinding<bool> m_DistrictFillOverrideActive = null!;
         private ValueBinding<bool> m_DistrictEdgeOverrideActive = null!;
 
-        // Same native orbit focus as the camera UI binding, with a one-shot
-        // screen-space offset when HC's panels would cover the focus point.
-        private void FocusDistrictWithOffset(Entity entity, float offsetX, float offsetY)
+        // Preserve the apparent camera distance when entering native orbit focus.
+        // On a district jump, reserve space for the entire name, not just its center.
+        private void FocusDistrictWithOffset(Entity entity, float minimumLabelTop)
         {
             if (Game.SceneFlow.GameManager.instance?.gameMode != Game.GameMode.Game ||
                 entity == Entity.Null || !EntityManager.Exists(entity) ||
@@ -63,40 +63,101 @@ namespace HoverColors.UI
             Game.Rendering.CameraUpdateSystem? cameraSystem = World.GetExistingSystemManaged<Game.Rendering.CameraUpdateSystem>();
             if (cameraSystem == null) return;
             Game.OrbitCameraController orbit = cameraSystem.orbitCameraController;
-            if (orbit == null) return;
+            Game.Rendering.IGameCameraController source = cameraSystem.activeCameraController;
+            if (orbit == null || source == null) return;
+
+            // Native gameplay zoom is a requested distance; terrain/collision lift
+            // can change the actual depth. Orbit adds the followed object's radius.
+            Quaternion viewRotation = Quaternion.Euler(source.rotation);
+            float distance = source.zoom;
+            if (source == orbit)
+            {
+                distance += GetFocusRadius(orbit.followedEntity);
+            }
+            else if (source == cameraSystem.gamePlayController)
+            {
+                Vector3 forward = viewRotation * Vector3.forward;
+                float depth = Vector3.Dot(source.pivot - source.position, forward);
+                if (depth > 0f && !float.IsInfinity(depth)) distance = depth;
+            }
+
             if (orbit.followedEntity != entity)
             {
                 orbit.followedEntity = entity;
-                orbit.TryMatchPosition(cameraSystem.activeCameraController);
+                orbit.TryMatchPosition(source);
+                if (source == orbit || source == cameraSystem.gamePlayController)
+                {
+                    orbit.zoom = Mathf.Clamp(distance - GetFocusRadius(entity), orbit.m_ZoomRange.x, orbit.m_ZoomRange.y);
+                }
                 cameraSystem.activeCameraController = orbit;
             }
 
-            if (offsetX == 0f && offsetY == 0f)
+            orbit.xOffset = 0f;
+            orbit.yOffset = 0f;
+            Camera camera = cameraSystem.activeCamera;
+            if (camera == null || camera.orthographic || !(minimumLabelTop >= 0f) ||
+                minimumLabelTop > 0.85f) return;
+
+            float focusDistance = orbit.zoom + GetFocusRadius(entity);
+            float verticalFov = 2f * Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad * 0.5f);
+            float worldHeight = focusDistance * verticalFov;
+            if (!(worldHeight > 0f) || float.IsInfinity(worldHeight)) return;
+
+            // The requested viewport coordinate is the top of the label, not its
+            // center. Use the same extents, rotation and distance scale as vanilla
+            // label raycasting to estimate the necessary vertical shift.
+            float target = minimumLabelTop - 0.5f;
+            float offset = Mathf.Max(0f, target * worldHeight);
+            if (EntityManager.TryGetComponent<Game.Areas.Geometry>(entity, out var geometry) &&
+                EntityManager.TryGetBuffer(entity, isReadOnly: true, out DynamicBuffer<Game.Areas.LabelExtents> extents) &&
+                extents.Length > 0)
             {
-                orbit.xOffset = 0f;
-                orbit.yOffset = 0f;
-                return;
+                Quaternion labelRotation = Game.Areas.AreaUtils.CalculateLabelRotation(viewRotation * Vector3.right);
+                Quaternion toView = Quaternion.Inverse(viewRotation) * labelRotation;
+                Game.Areas.DistrictVisibilityUtils.GetScales(EntityManager, m_DistrictVisibilityCity.City,
+                    out var nameScales, out _);
+                int type = (int)Game.Areas.DistrictVisibilityUtils.GetVisibilityType(
+                    EntityManager.HasComponent<Game.Areas.LeisureDistrict>(entity));
+                float nameScale = Game.Areas.DistrictVisibilityUtils.GetLabelScale(geometry) * nameScales[type];
+
+                // Two fixed passes account for the distance change from the offset.
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    float labelDistance = Mathf.Sqrt(focusDistance * focusDistance + offset * offset);
+                    float scale = Game.Areas.AreaUtils.CalculateLabelScale(new Unity.Mathematics.float3(0f, 0f, labelDistance),
+                        Unity.Mathematics.float3.zero) * nameScale;
+                    float required = Mathf.Max(0f, target * worldHeight);
+                    for (int i = 0; i < extents.Length; i++)
+                    {
+                        var bounds = extents[i].m_Bounds;
+                        Vector3 lower = toView * new Vector3(0f, bounds.min.y * scale, 0f);
+                        Vector3 upper = toView * new Vector3(0f, bounds.max.y * scale, 0f);
+                        required = Mathf.Max(required, lower.y + target * verticalFov * (focusDistance + lower.z));
+                        required = Mathf.Max(required, upper.y + target * verticalFov * (focusDistance + upper.z));
+                    }
+                    offset = Mathf.Clamp(required, 0f, worldHeight * 0.4f);
+                }
+            }
+            else
+            {
+                // The font mesh may not have been generated yet.
+                offset = Mathf.Max(0f, (target + 0.05f) * worldHeight);
             }
 
-            Camera camera = cameraSystem.activeCamera;
-            if (camera == null || camera.orthographic ||
-                float.IsNaN(offsetX) || float.IsInfinity(offsetX) ||
-                float.IsNaN(offsetY) || float.IsInfinity(offsetY)) return;
+            orbit.yOffset = Mathf.Clamp(offset, 0f, worldHeight * 0.4f);
+        }
 
-            // Vanilla adds the smallest half-extent to the orbit zoom distance.
+        private float GetFocusRadius(Entity entity)
+        {
             int elementIndex = -1;
-            float radius = 0f;
-            if (Game.UI.InGame.SelectedInfoUISystem.TryGetPosition(entity, EntityManager, ref elementIndex,
-                out _, out _, out var bounds, out _, reinterpolate: true))
+            if (entity != Entity.Null && EntityManager.Exists(entity) &&
+                Game.UI.InGame.SelectedInfoUISystem.TryGetPosition(entity, EntityManager, ref elementIndex,
+                    out _, out _, out var bounds, out _, reinterpolate: true))
             {
                 Unity.Mathematics.float3 half = (bounds.max - bounds.min) * 0.5f;
-                radius = Mathf.Max(0f, Mathf.Min(half.x, half.y, half.z));
+                return Mathf.Max(0f, Mathf.Min(half.x, half.y, half.z));
             }
-
-            float worldHeight = 2f * (orbit.zoom + radius) * Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad * 0.5f);
-            if (!(worldHeight > 0f) || float.IsInfinity(worldHeight)) return;
-            orbit.xOffset = -Mathf.Clamp(offsetX, -0.35f, 0.35f) * worldHeight * camera.aspect;
-            orbit.yOffset = Mathf.Clamp(offsetY, -0.35f, 0.35f) * worldHeight;
+            return 0f;
         }
 
         private void RegisterDistrictNameBindings()
@@ -133,7 +194,7 @@ namespace HoverColors.UI
             m_DistrictNameRows = new RawValueBinding(Mod.ModId, "DistrictNameRows", WriteDistrictNameRows);
             AddBinding(m_DistrictNameRows);
             RegisterDistrictRenameBindings();
-            AddBinding(new TriggerBinding<Entity, float, float>(Mod.ModId, "FocusDistrictWithOffset", FocusDistrictWithOffset));
+            AddBinding(new TriggerBinding<Entity, float>(Mod.ModId, "FocusDistrictWithOffset", FocusDistrictWithOffset));
             AddBinding(new TriggerBinding<Entity, float, float, float>(Mod.ModId, "SetDistrictNameColor", (entity, r, g, b) =>
             {
                 m_DistrictNames.SetIndividualColor(entity, r, g, b);

@@ -242,26 +242,24 @@ export const MochiPanelActionBar = ({
         const width = window.innerWidth;
         const height = window.innerHeight;
         if (!panel || !menu || width <= 0 || height <= 0) {
-            trigger(CHANNEL, "FocusDistrictWithOffset", entity, 0, 0);
+            trigger(CHANNEL, "FocusDistrictWithOffset", entity, -1);
             return;
         }
 
-        // Keep vanilla horizontal framing. Reserve room below the panels
-        // for the label rather than trying to fit its center beside them.
+        // Keep the map name horizontally centered. Tell the game where its
+        // upper edge can fit below the HC and District panels.
         const cx = width * 0.5;
         const cy = height * 0.5;
-        const margin = Math.max(30, panel.width * 0.16);
+        const margin = Math.max(24, panel.width * 0.08);
         const left = Math.min(panel.left, menu.left);
         const right = Math.max(panel.right, menu.right);
         const top = Math.min(panel.top, menu.top);
         const bottom = Math.max(panel.bottom, menu.bottom);
-        const nearPanels = cx >= left - panel.width * 0.5 &&
-            cx <= right + panel.width * 0.5 && cy >= top - margin &&
-            cy <= bottom + margin;
-        const targetY = bottom + margin;
-        const offsetY = nearPanels && targetY <= height * 0.85
-            ? Math.max(0, targetY - cy) / height : 0;
-        trigger(CHANNEL, "FocusDistrictWithOffset", entity, 0, offsetY);
+        const nearPanels = cx >= left - width * 0.25 &&
+            cx <= right + width * 0.25 && top <= cy + height * 0.08;
+        const minimumLabelTop = (bottom + margin) / height;
+        trigger(CHANNEL, "FocusDistrictWithOffset", entity,
+            nearPanels && minimumLabelTop <= 0.85 ? minimumLabelTop : -1);
     };
     const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef,
         positionRevision, districtLayoutRevision);
