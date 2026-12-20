@@ -27,11 +27,20 @@ export const useSideFlyout = (
     stableTop = false,
     menuRef?: React.RefObject<HTMLDivElement>,
     positionRevision?: string,
+    contentRevision?: number,
+    pinnedTop?: React.MutableRefObject<number | undefined>,
 ): Placement => {
     const textScale = useValue(textScale$);
     const [placement, setPlacement] = React.useState<Placement>({ side: "right" });
 
+    const previousPositionRevision = React.useRef(positionRevision);
     React.useLayoutEffect(() => {
+        // A tab switch pins the visible header before its list changes height.
+        // Moving, resizing or reopening the main panel starts a fresh alignment.
+        if (!open || previousPositionRevision.current !== positionRevision) {
+            if (pinnedTop) pinnedTop.current = undefined;
+        }
+        previousPositionRevision.current = positionRevision;
         if (!open) return;
         const place = () => {
             const actions = actionsRef.current?.getBoundingClientRect();
@@ -59,8 +68,13 @@ export const useSideFlyout = (
             if (right + width <= window.innerWidth - edge || left >= edge) {
                 side = right + width <= window.innerWidth - edge ? "right" : "left";
                 x = side === "right" ? right : left;
-                // Align the bottoms; when near the top, keep the menu inside the viewport.
-                if (Math.min(panel.bottom, window.innerHeight - edge) - height >= edge) {
+                // Keep the header stationary when the District tab changes.
+                // If a longer list would leave the screen, move up only as far as needed.
+                if (stableTop && pinnedTop?.current !== undefined) {
+                    y = Math.max(edge, Math.min(pinnedTop.current, window.innerHeight - edge - height));
+                    availableHeight = window.innerHeight - edge - y;
+                } else if (Math.min(panel.bottom, window.innerHeight - edge) - height >= edge) {
+                    // Initial open / main panel movement: align bottoms.
                     y = Math.min(panel.bottom, window.innerHeight - edge);
                     if (stableTop) {
                         // Anchor the actual bottom, not a potentially stale measured height.
@@ -85,6 +99,9 @@ export const useSideFlyout = (
                     side = "above";
                     availableHeight = Math.max(0, above);
                     y = panel.top - gap - (stableTop ? Math.min(height, availableHeight) : 0);
+                    if (stableTop && pinnedTop?.current !== undefined) {
+                        y = Math.max(edge, Math.min(pinnedTop.current, y));
+                    }
                     transform = stableTop ? "none" : "translateY(-100%)";
                 }
             }
@@ -93,7 +110,7 @@ export const useSideFlyout = (
                 style: {
                     left: `${x - actions.left}px`,
                     top: bottomAnchor === undefined ? `${y - actions.top}px` : "auto",
-                    bottom: bottomAnchor === undefined ? undefined : `${bottomAnchor}px`,
+                    bottom: bottomAnchor === undefined ? (stableTop ? "auto" : undefined) : `${bottomAnchor}px`,
                     marginLeft: 0,
                     transform,
                     ...(width > window.innerWidth - 2 * edge ? { maxWidth: `${Math.max(0, window.innerWidth - 2 * edge)}px` } : {}),
@@ -116,12 +133,16 @@ export const useSideFlyout = (
             place();
             frame = requestAnimationFrame(place);
         });
-        window.addEventListener("resize", place);
+        const resize = () => {
+            if (pinnedTop) pinnedTop.current = undefined;
+            place();
+        };
+        window.addEventListener("resize", resize);
         return () => {
             cancelAnimationFrame(frame);
-            window.removeEventListener("resize", place);
+            window.removeEventListener("resize", resize);
         };
-    }, [open, actionsRef, panelRef, widthRem, heightRem, stableTop, menuRef, positionRevision, textScale]);
+    }, [open, actionsRef, panelRef, widthRem, heightRem, stableTop, menuRef, positionRevision, contentRevision, pinnedTop, textScale]);
 
     return placement;
 };

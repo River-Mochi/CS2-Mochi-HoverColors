@@ -103,37 +103,44 @@ namespace HoverColors.Systems
     // chosen size nearby, then compensate for perspective at drawing distances.
     internal struct AreaCameraScale
     {
-        private const float kNearDepth = 100f;
-        private const float kFullDepth = 350f;
+        private const float kNearDepth = 80f;
+        private const float kFullDepth = 260f;
         private const float kMaxVanillaFactor = 128f;
         private const float kMaxWorldWidth = 96f;
 
         public bool Enabled;
         public float3 Position;
         public float3 Forward;
-        public float WorldPerPixelAtUnitDepth;
+        public float WorldPerReferencePixelAtUnitDepth;
 
         public static AreaCameraScale Read(CameraUpdateSystem? camera, bool enabled)
         {
             if (!enabled || camera == null || !camera.TryGetViewer(out _)) return default;
             UnityEngine.Camera view = camera.activeCamera;
             if (view == null || view.orthographic || view.pixelHeight <= 0) return default;
-            UnityEngine.Vector3 forward = view.transform.forward;
-            float3 position = camera.position;
+            // Use position and orientation from the same active-camera transform.
+            // CameraUpdateSystem.position is cached separately by the game.
+            UnityEngine.Transform transform = view.transform;
+            UnityEngine.Vector3 forward = transform.forward;
+            UnityEngine.Vector3 origin = transform.position;
+            float3 position = new float3(origin.x, origin.y, origin.z);
             float3 direction = new float3(forward.x, forward.y, forward.z);
-            float projectionScale = 2f * math.tan(math.radians(view.fieldOfView) * 0.5f) / view.pixelHeight;
+            // Reference sizes are in 1080p-equivalent pixels so high-resolution
+            // displays do not get proportionally thinner lines.
+            float projectionScale = 2f * math.tan(math.radians(view.fieldOfView) * 0.5f) / 1080f;
             if (!math.all(math.isfinite(position)) || !math.all(math.isfinite(direction))
                 || !math.isfinite(projectionScale) || projectionScale <= 0f) return default;
             return new AreaCameraScale
             {
                 Enabled = true, Position = position, Forward = direction,
-                WorldPerPixelAtUnitDepth = projectionScale
+                WorldPerReferencePixelAtUnitDepth = projectionScale
             };
         }
 
-        // At full compensation, a 100% border targets 3 screen pixels and a
-        // point targets 6. Even a very thin nonzero preference gets a readable
-        // minimum at distance. 0% points remain hidden; hit targets never change.
+        // At full compensation, target a stronger 5px border / 8px point
+        // at 1080p-equivalent resolution. Very thin nonzero preferences get
+        // a minimum at distance, while high preferences have a target ceiling.
+        // 0% points remain hidden; hit targets never change.
         public float Scale(in OverlayRenderSystem.CurveData curve, float manual, bool point)
         {
             if (!Enabled || manual <= 0f || curve.m_Size.x <= 0.0001f) return manual;
@@ -144,8 +151,12 @@ namespace HoverColors.Systems
 
             float t = math.saturate((depth - kNearDepth) / (kFullDepth - kNearDepth));
             t = t * t * (3f - 2f * t);
-            float targetPixels = math.max(point ? 2f : 1.5f, (point ? 6f : 3f) * manual);
-            float targetWidth = targetPixels * WorldPerPixelAtUnitDepth * depth;
+            float targetPixels = math.clamp((point ? 8f : 5f) * manual,
+                point ? 5f : 3f, point ? 16f : 10f);
+            // At oblique camera angles, the ground-plane stroke can be
+            // foreshortened. Compensate conservatively, not near-infinitely.
+            float groundProjection = math.max(0.6f, math.abs(Forward.y));
+            float targetWidth = targetPixels * WorldPerReferencePixelAtUnitDepth * depth / groundProjection;
             float targetScale = math.min(kMaxVanillaFactor,
                 math.min(kMaxWorldWidth, targetWidth) / curve.m_Size.x);
             return math.lerp(manual, math.max(manual, targetScale), t);

@@ -483,11 +483,32 @@
 .districtGlobalSwatchPreview {
     width: 14rem;
     height: 19rem;
+    box-sizing: border-box;
     pointer-events: none;
+    border-top-width: 1rem;
+    border-top-style: solid;
+    border-top-color: rgba(255, 255, 255, 0.8);
+    border-left-width: 1rem;
+    border-left-style: solid;
+    border-left-color: rgba(255, 255, 255, 0.62);
+    border-bottom-width: 1rem;
+    border-bottom-style: solid;
+    border-bottom-color: rgba(9, 17, 23, 0.95);
+    border-right-width: 1rem;
+    border-right-style: solid;
+    border-right-color: rgba(9, 17, 23, 0.8);
+    box-shadow: 0 3rem 2rem rgba(0, 0, 0, 0.68), -1rem -1rem 1rem rgba(255, 255, 255, 0.24), inset 1rem 1rem 0 rgba(255, 255, 255, 0.45), inset -1rem -2rem 0 rgba(0, 0, 0, 0.35);
     border-top-left-radius: 3rem;
     border-top-right-radius: 3rem;
     border-bottom-right-radius: 3rem;
     border-bottom-left-radius: 3rem;
+}
+
+.districtGlobalSwatch:hover .districtGlobalSwatchPreview {
+    border-top-color: #ffffff;
+    border-left-color: #ffffff;
+    border-bottom-color: #ffffff;
+    border-right-color: #ffffff;
 }
 
 .districtTabs {
