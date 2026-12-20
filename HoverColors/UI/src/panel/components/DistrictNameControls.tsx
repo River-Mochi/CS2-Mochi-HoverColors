@@ -378,9 +378,8 @@ export const DistrictNameControls = (props: ControlsProps) => {
             <RepeatDistrictButton label={label + (delta < 0 ? " -" : " +") + stepSize + "%"} inactive={inactive}
                 action={() => step(delta)}>{delta < 0 ? "-" : "+"}</RepeatDistrictButton>
         );
-        return (
-            <div className={`${styles.districtStepper} ${kind === "DrawingWidth" ? styles.districtStepperInline : ""}`}>
-                <div className={`${styles.districtStepperHeading} ${kind === "FillOpacity" ? styles.districtFillHeading : ""}`}>
+        const heading = (
+            <div className={`${styles.districtStepperHeading} ${kind === "FillOpacity" ? styles.districtFillHeading : ""}`}>
                     <SideTooltip tooltip={props.tt(tip)} side="right">
                         <span className={styles.districtStepperLabel}>{label}</span>
                     </SideTooltip>
@@ -388,6 +387,10 @@ export const DistrictNameControls = (props: ControlsProps) => {
                         label={l("HoverColors.UI.DistrictNames.ResetControl") + ": " + label}
                         onClick={() => trigger(CHANNEL, "ResetDistrict" + kind)} />
                 </div>
+        );
+        const control = (
+            <div className={styles.districtStepper}>
+                {kind !== "DrawingWidth" && heading}
                 <div className={styles.districtStepControl}>
                     {stepButton(-stepSize, value <= min)}
                     <div className={styles.districtStepValue}>{`${value}%`}</div>
@@ -395,6 +398,18 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 </div>
             </div>
         );
+        return kind === "DrawingWidth" ? <>
+            <div className={styles.districtDrawingHeading}>
+                <SideTooltip tooltip={props.tt(sortTip)} side="right">
+                    <button type="button" className={`${styles.districtIconAction} ${styles.districtHeaderHover}`} aria-label={sortTip}
+                        onClick={editingKey ? undefined : () => setDescending(value => !value)} aria-disabled={!!editingKey}>
+                        <img src={descending ? sortZAIcon : sortAZIcon} alt="" />
+                    </button>
+                </SideTooltip>
+                {heading}
+            </div>
+            {control}
+        </> : control;
     };
 
     const listHeight = Math.min(218, individualRows.length * Math.max(28, 24 * textScale + 4) + (editingKey ? Math.max(30, 24 * textScale + 6) : 0));
@@ -424,12 +439,6 @@ export const DistrictNameControls = (props: ControlsProps) => {
                         {tab(false, districtCount)}
                         {parksAvailable && tab(true, parkCount)}
                     </div>
-                <SideTooltip tooltip={props.tt(sortTip)} side="right">
-                    <button type="button" className={`${styles.districtIconAction} ${styles.districtHeaderHover}`} aria-label={sortTip}
-                        onClick={editingKey ? undefined : () => setDescending(value => !value)} aria-disabled={!!editingKey}>
-                        <img src={descending ? sortZAIcon : sortAZIcon} alt="" />
-                    </button>
-                </SideTooltip>
                 <DistrictIconAction tt={props.tt} icon="close" label={l("HoverColors.UI.DistrictNames.Close")}
                     onClick={props.onClose} />
             </div>
