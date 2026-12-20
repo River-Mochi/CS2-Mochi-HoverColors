@@ -180,6 +180,13 @@ namespace HoverColors
             updateSystem.UpdateAfter<DistrictOutlineWidthSystem, AreaBufferSystem>(SystemUpdatePhase.PreCulling);
 
 #if DEBUG
+            if (DistrictFillMaterialProbeSystem.Requested)
+            {
+                world.GetOrCreateSystemManaged<DistrictFillMaterialProbeSystem>();
+                updateSystem.UpdateAfter<DistrictFillMaterialProbeSystem, DistrictOutlineWidthSystem>(SystemUpdatePhase.PreCulling);
+                s_Log.Info("[DistrictFillProbe] Read-only material diagnostic armed.");
+            }
+
             if (DistrictTriangleBufferProbeSystem.Requested)
             {
                 world.GetOrCreateSystemManaged<DistrictTriangleBufferProbeSystem>();

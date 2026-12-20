@@ -251,7 +251,7 @@ namespace HoverColors.Systems
             return chain.ToString();
         }
 
-        private static void DumpMaterial(StringBuilder text, string role, Material material,
+        internal static void DumpMaterial(StringBuilder text, string role, Material material,
             HashSet<int> seen, Dictionary<int, string> names)
         {
             if (material == null) { text.AppendLine($"  {role}=null"); return; }
