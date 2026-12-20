@@ -1,15 +1,15 @@
 <!-- File: EyeOffRedSlash.svg -->
-<!-- Purpose: Transparent OFF eye for Highlights and Map Borders. White eye with a red slash. -->
+<!-- Purpose: Shared transparent OFF eye. Red eye with a thicker red slash. -->
 <!-- Sized 38x38 to match EyeOnTransparent.svg. No built-in button backdrop. -->
 <svg xmlns="http://www.w3.org/2000/svg"
      width="38"
      height="38"
      viewBox="0 0 38 38"
      role="img"
-     aria-label="Highlights off">
+     aria-hidden="true">
 
   <g fill="none"
-     stroke="#FFFFFF"
+     stroke="#FF6565"
      stroke-width="3"
      stroke-linecap="round"
      stroke-linejoin="round">
@@ -21,8 +21,8 @@
 
   <path d="M6.4 6.4 31.6 31.6"
         fill="none"
-        stroke="#F55A5A"
-        stroke-width="3.4"
+        stroke="#FF6565"
+        stroke-width="4.5"
         stroke-linecap="round"/>
 
 </svg>
