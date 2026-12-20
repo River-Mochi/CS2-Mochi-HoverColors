@@ -239,40 +239,29 @@ export const MochiPanelActionBar = ({
     const onFocusDistrict = (entity: Entity) => {
         const panel = panelElementRef.current?.getBoundingClientRect();
         const menu = districtMenuRef.current?.getBoundingClientRect();
-        if (!panel || !menu || window.innerWidth <= 0 || window.innerHeight <= 0) {
-            trigger("camera", "focusEntity", entity);
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        if (!panel || !menu || width <= 0 || height <= 0) {
+            trigger(CHANNEL, "FocusDistrictWithOffset", entity, 0, 0);
             return;
         }
 
-        // Leave the saved panel position alone. Find a nearby viewport point
-        // outside the combined panel bounds, with room for the district label.
-        const width = window.innerWidth;
-        const height = window.innerHeight;
+        // Keep vanilla horizontal framing. Reserve room below the panels
+        // for the label rather than trying to fit its center beside them.
         const cx = width * 0.5;
         const cy = height * 0.5;
-        const margin = Math.max(24, panel.width * 0.16);
-        const left = Math.min(panel.left, menu.left) - margin;
-        const right = Math.max(panel.right, menu.right) + margin;
-        const top = Math.min(panel.top, menu.top) - margin;
-        const bottom = Math.max(panel.bottom, menu.bottom) + margin;
-        if (cx < left || cx > right || cy < top || cy > bottom) {
-            // Clear any prior HC offset when neither panel covers the center.
-            trigger(CHANNEL, "FocusDistrictWithOffset", entity, 0, 0);
-            return;
-        }
-        const candidates = [
-            { x: left, y: cy }, { x: right, y: cy },
-            { x: cx, y: top }, { x: cx, y: bottom },
-        ].filter(point => point.x >= width * 0.15 && point.x <= width * 0.85 &&
-            point.y >= height * 0.15 && point.y <= height * 0.85);
-        candidates.sort((a, b) =>
-            Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
-        const target = candidates[0];
-        if (!target) {
-            trigger(CHANNEL, "FocusDistrictWithOffset", entity, 0, 0);
-            return;
-        }
-        trigger(CHANNEL, "FocusDistrictWithOffset", entity, (target.x - cx) / width, (target.y - cy) / height);
+        const margin = Math.max(30, panel.width * 0.16);
+        const left = Math.min(panel.left, menu.left);
+        const right = Math.max(panel.right, menu.right);
+        const top = Math.min(panel.top, menu.top);
+        const bottom = Math.max(panel.bottom, menu.bottom);
+        const nearPanels = cx >= left - panel.width * 0.5 &&
+            cx <= right + panel.width * 0.5 && cy >= top - margin &&
+            cy <= bottom + margin;
+        const targetY = bottom + margin;
+        const offsetY = nearPanels && targetY <= height * 0.85
+            ? Math.max(0, targetY - cy) / height : 0;
+        trigger(CHANNEL, "FocusDistrictWithOffset", entity, 0, offsetY);
     };
     const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef,
         positionRevision, districtLayoutRevision);
