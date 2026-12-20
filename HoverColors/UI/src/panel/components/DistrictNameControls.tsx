@@ -416,7 +416,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
     React.useLayoutEffect(() => {
         props.onLayoutChanged();
     }, [listHeight, type, available, parksAvailable, !!global, !!globalArea, props.onLayoutChanged]);
-    const sortTip = l(descending ? "HoverColors.UI.DistrictNames.SortAZ" : "HoverColors.UI.DistrictNames.SortZA");
+    const sortTip = l(descending ? "HoverColors.UI.DistrictNames.SortZA" : "HoverColors.UI.DistrictNames.SortAZ");
     const districtCount = rows.filter(item => !item.global && item.type === 1).length;
     const parkCount = rows.filter(item => !item.global && item.type === 5).length;
     const tab = (isPark: boolean, count: number) => (
