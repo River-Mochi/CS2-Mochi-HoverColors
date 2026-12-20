@@ -80,6 +80,7 @@ interface ControlsProps extends Props {
     onGlobalAreaReset: () => void;
     onClose: () => void;
     onLayoutChanged: () => void;
+    onFocusDistrict: (entity: Entity) => void;
 }
 
 const palette = [0x6ee7e0, 0xffb76d, 0xff9fbd, 0xb3db7b, 0xaac2ff, 0xe0aeff, 0x70ccff, 0xffdf78, 0xff9b8e];
@@ -172,7 +173,7 @@ const DistrictNameColorRow = ({ row, editing, onToggleRename, ...props }: Contro
                 }} label={l("HoverColors.UI.DistrictNames.RandomBoth")} />
             <DistrictIconAction tt={props.tt} icon="reset" onClick={reset} inactive={!row.custom && !row.areaCustom}
                 label={l("HoverColors.UI.DistrictNames.ResetBoth")} />
-            <DistrictIconAction tt={props.tt} icon="marker" onClick={() => trigger("camera", "focusEntity", row.entity)}
+            <DistrictIconAction tt={props.tt} icon="marker" onClick={() => props.onFocusDistrict(row.entity)}
                 label={l("HoverColors.UI.DistrictNames.Focus") + ": " + row.name} />
         </div>
     );
@@ -378,7 +379,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 action={() => step(delta)}>{delta < 0 ? "-" : "+"}</RepeatDistrictButton>
         );
         return (
-            <div className={styles.districtStepper}>
+            <div className={`${styles.districtStepper} ${kind === "DrawingWidth" ? styles.districtStepperInline : ""}`}>
                 <div className={`${styles.districtStepperHeading} ${kind === "FillOpacity" ? styles.districtFillHeading : ""}`}>
                     <SideTooltip tooltip={props.tt(tip)} side="right">
                         <span className={styles.districtStepperLabel}>{label}</span>

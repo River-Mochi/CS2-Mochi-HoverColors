@@ -49,6 +49,56 @@ namespace HoverColors.UI
         private ValueBinding<bool> m_DistrictFillOverrideActive = null!;
         private ValueBinding<bool> m_DistrictEdgeOverrideActive = null!;
 
+        // Same native orbit focus as the camera UI binding, with a one-shot
+        // screen-space offset when HC's panels would cover the focus point.
+        private void FocusDistrictWithOffset(Entity entity, float offsetX, float offsetY)
+        {
+            if (Game.SceneFlow.GameManager.instance?.gameMode != Game.GameMode.Game ||
+                entity == Entity.Null || !EntityManager.Exists(entity) ||
+                EntityManager.HasComponent<Game.Common.Deleted>(entity) ||
+                EntityManager.HasComponent<Game.Tools.Temp>(entity) ||
+                !(EntityManager.HasComponent<Game.Areas.District>(entity) ||
+                  EntityManager.HasComponent<Game.Areas.OverlayDistrict>(entity))) return;
+
+            Game.Rendering.CameraUpdateSystem? cameraSystem = World.GetExistingSystemManaged<Game.Rendering.CameraUpdateSystem>();
+            if (cameraSystem == null) return;
+            Game.OrbitCameraController orbit = cameraSystem.orbitCameraController;
+            if (orbit == null) return;
+            if (orbit.followedEntity != entity)
+            {
+                orbit.followedEntity = entity;
+                orbit.TryMatchPosition(cameraSystem.activeCameraController);
+                cameraSystem.activeCameraController = orbit;
+            }
+
+            if (offsetX == 0f && offsetY == 0f)
+            {
+                orbit.xOffset = 0f;
+                orbit.yOffset = 0f;
+                return;
+            }
+
+            Camera camera = cameraSystem.activeCamera;
+            if (camera == null || camera.orthographic ||
+                float.IsNaN(offsetX) || float.IsInfinity(offsetX) ||
+                float.IsNaN(offsetY) || float.IsInfinity(offsetY)) return;
+
+            // Vanilla adds the smallest half-extent to the orbit zoom distance.
+            int elementIndex = -1;
+            float radius = 0f;
+            if (Game.UI.InGame.SelectedInfoUISystem.TryGetPosition(entity, EntityManager, ref elementIndex,
+                out _, out _, out var bounds, out _, reinterpolate: true))
+            {
+                Unity.Mathematics.float3 half = (bounds.max - bounds.min) * 0.5f;
+                radius = Mathf.Max(0f, Mathf.Min(half.x, half.y, half.z));
+            }
+
+            float worldHeight = 2f * (orbit.zoom + radius) * Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad * 0.5f);
+            if (!(worldHeight > 0f) || float.IsInfinity(worldHeight)) return;
+            orbit.xOffset = -Mathf.Clamp(offsetX, -0.35f, 0.35f) * worldHeight * camera.aspect;
+            orbit.yOffset = Mathf.Clamp(offsetY, -0.35f, 0.35f) * worldHeight;
+        }
+
         private void RegisterDistrictNameBindings()
         {
             RegisterDistrictAreaControls();
@@ -83,6 +133,7 @@ namespace HoverColors.UI
             m_DistrictNameRows = new RawValueBinding(Mod.ModId, "DistrictNameRows", WriteDistrictNameRows);
             AddBinding(m_DistrictNameRows);
             RegisterDistrictRenameBindings();
+            AddBinding(new TriggerBinding<Entity, float, float>(Mod.ModId, "FocusDistrictWithOffset", FocusDistrictWithOffset));
             AddBinding(new TriggerBinding<Entity, float, float, float>(Mod.ModId, "SetDistrictNameColor", (entity, r, g, b) =>
             {
                 m_DistrictNames.SetIndividualColor(entity, r, g, b);

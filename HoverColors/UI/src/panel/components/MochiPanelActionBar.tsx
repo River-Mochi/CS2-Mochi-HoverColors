@@ -13,7 +13,7 @@ import React from "react";
 import { useRepeatStep } from "../hooks/useRepeatStep";
 import { bindValue, trigger, useValue } from "cs2/api";
 import { Button } from "cs2/ui";
-import { Color } from "cs2/bindings";
+import { Color, Entity } from "cs2/bindings";
 import { SideTooltip, SideTooltipProvider } from "../tooltip/SideTooltip";
 import { PanelSectionToggle } from "./MochiPanelPieces";
 import { useSideFlyout } from "../hooks/useSideFlyout";
@@ -236,6 +236,44 @@ export const MochiPanelActionBar = ({
     const districtMenuWidthRem = 280;
     const [districtLayoutRevision, setDistrictLayoutRevision] = React.useState(0);
     const onDistrictLayoutChanged = React.useCallback(() => setDistrictLayoutRevision(value => value + 1), []);
+    const onFocusDistrict = (entity: Entity) => {
+        const panel = panelElementRef.current?.getBoundingClientRect();
+        const menu = districtMenuRef.current?.getBoundingClientRect();
+        if (!panel || !menu || window.innerWidth <= 0 || window.innerHeight <= 0) {
+            trigger("camera", "focusEntity", entity);
+            return;
+        }
+
+        // Leave the saved panel position alone. Find a nearby viewport point
+        // outside the combined panel bounds, with room for the district label.
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const margin = Math.max(24, panel.width * 0.16);
+        const left = Math.min(panel.left, menu.left) - margin;
+        const right = Math.max(panel.right, menu.right) + margin;
+        const top = Math.min(panel.top, menu.top) - margin;
+        const bottom = Math.max(panel.bottom, menu.bottom) + margin;
+        if (cx < left || cx > right || cy < top || cy > bottom) {
+            // Clear any prior HC offset when neither panel covers the center.
+            trigger(CHANNEL, "FocusDistrictWithOffset", entity, 0, 0);
+            return;
+        }
+        const candidates = [
+            { x: left, y: cy }, { x: right, y: cy },
+            { x: cx, y: top }, { x: cx, y: bottom },
+        ].filter(point => point.x >= width * 0.15 && point.x <= width * 0.85 &&
+            point.y >= height * 0.15 && point.y <= height * 0.85);
+        candidates.sort((a, b) =>
+            Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy));
+        const target = candidates[0];
+        if (!target) {
+            trigger(CHANNEL, "FocusDistrictWithOffset", entity, 0, 0);
+            return;
+        }
+        trigger(CHANNEL, "FocusDistrictWithOffset", entity, (target.x - cx) / width, (target.y - cy) / height);
+    };
     const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef,
         positionRevision, districtLayoutRevision);
     React.useEffect(() => {
@@ -443,6 +481,7 @@ export const MochiPanelActionBar = ({
                         areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt}
                         onClose={onDistrictClose}
                         onLayoutChanged={onDistrictLayoutChanged}
+                        onFocusDistrict={onFocusDistrict}
                         onGlobalAreaChange={handleDistrictColorChange}
                         onGlobalAreaReset={handleResetDistrict} />
                     </SideTooltipProvider>

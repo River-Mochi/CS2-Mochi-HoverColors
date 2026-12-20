@@ -374,6 +374,25 @@
     justify-content: center;
 }
 
+// Drawing thickness has its own row: label and reset on the left,
+// the compact stepper on the right. Other three controls remain stacked.
+.districtStepperInline {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+.districtStepperInline .districtStepperHeading {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    justify-content: flex-start;
+    margin-right: 6rem;
+}
+.districtStepperInline .districtStepControl {
+    width: 96rem;
+    flex-shrink: 0;
+}
+
 .districtFillHeading {
     position: relative;
     left: 1rem;
