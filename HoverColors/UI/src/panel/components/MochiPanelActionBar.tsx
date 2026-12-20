@@ -13,7 +13,7 @@ import React from "react";
 import { useRepeatStep } from "../hooks/useRepeatStep";
 import { bindValue, trigger, useValue } from "cs2/api";
 import { Button } from "cs2/ui";
-import { Color, Entity } from "cs2/bindings";
+import { Color } from "cs2/bindings";
 import { SideTooltip, SideTooltipProvider } from "../tooltip/SideTooltip";
 import { PanelSectionToggle } from "./MochiPanelPieces";
 import { useSideFlyout } from "../hooks/useSideFlyout";
@@ -236,31 +236,6 @@ export const MochiPanelActionBar = ({
     const districtMenuWidthRem = 280;
     const [districtLayoutRevision, setDistrictLayoutRevision] = React.useState(0);
     const onDistrictLayoutChanged = React.useCallback(() => setDistrictLayoutRevision(value => value + 1), []);
-    const onFocusDistrict = (entity: Entity) => {
-        const panel = panelElementRef.current?.getBoundingClientRect();
-        const menu = districtMenuRef.current?.getBoundingClientRect();
-        const width = window.innerWidth;
-        const height = window.innerHeight;
-        if (!panel || !menu || width <= 0 || height <= 0) {
-            trigger(CHANNEL, "FocusDistrictWithOffset", entity, -1);
-            return;
-        }
-
-        // Keep the map name horizontally centered. Tell the game where its
-        // upper edge can fit below the HC and District panels.
-        const cx = width * 0.5;
-        const cy = height * 0.5;
-        const margin = Math.max(24, panel.width * 0.08);
-        const left = Math.min(panel.left, menu.left);
-        const right = Math.max(panel.right, menu.right);
-        const top = Math.min(panel.top, menu.top);
-        const bottom = Math.max(panel.bottom, menu.bottom);
-        const nearPanels = cx >= left - width * 0.25 &&
-            cx <= right + width * 0.25 && top <= cy + height * 0.08;
-        const minimumLabelTop = (bottom + margin) / height;
-        trigger(CHANNEL, "FocusDistrictWithOffset", entity,
-            nearPanels && minimumLabelTop <= 0.85 ? minimumLabelTop : -1);
-    };
     const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef,
         positionRevision, districtLayoutRevision);
     React.useEffect(() => {
@@ -468,7 +443,6 @@ export const MochiPanelActionBar = ({
                         areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt}
                         onClose={onDistrictClose}
                         onLayoutChanged={onDistrictLayoutChanged}
-                        onFocusDistrict={onFocusDistrict}
                         onGlobalAreaChange={handleDistrictColorChange}
                         onGlobalAreaReset={handleResetDistrict} />
                     </SideTooltipProvider>
