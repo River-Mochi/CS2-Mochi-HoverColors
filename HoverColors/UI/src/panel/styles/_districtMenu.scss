@@ -625,9 +625,28 @@
 .districtHeaderHover img {
     width: 15rem;
     height: 15rem;
+    opacity: 1;
+    transition-property: transform;
+    transition-duration: 120ms;
 }
 
-.districtHeaderHover img,
+.districtDrawingHeading .districtHeaderHover {
+    background-color: rgba(54, 78, 94, 0.45);
+    box-shadow: 1rem 2rem 2rem rgba(0, 0, 0, 0.45), -1rem -1rem 1rem rgba(255, 255, 255, 0.10);
+}
+
+.districtDrawingHeading .districtHeaderHover:hover {
+    background-color: rgba(81, 138, 167, 0.45);
+    border-top-color: #ffffff;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    border-left-color: #ffffff;
+}
+
+.districtDrawingHeading .districtHeaderHover:active {
+    box-shadow: inset 1rem 2rem 2rem rgba(0, 0, 0, 0.45);
+}
+
 .districtStepperHeading .districtIconCompact img {
     opacity: 0.78;
     transition-property: opacity, transform;
