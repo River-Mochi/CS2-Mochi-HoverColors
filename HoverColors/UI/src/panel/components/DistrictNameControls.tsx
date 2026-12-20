@@ -80,7 +80,6 @@ interface ControlsProps extends Props {
     onGlobalAreaReset: () => void;
     onClose: () => void;
     onLayoutChanged: () => void;
-    onTabChanging: () => void;
 }
 
 const palette = [0x6ee7e0, 0xffb76d, 0xff9fbd, 0xb3db7b, 0xaac2ff, 0xe0aeff, 0x70ccff, 0xffdf78, 0xff9b8e];
@@ -409,7 +408,6 @@ export const DistrictNameControls = (props: ControlsProps) => {
         <button type="button" className={`${(type === 5) === isPark ? styles.districtTabActive : styles.districtTab} ${isPark && parksLocked ? styles.districtIconInactive : ""}`}
             aria-pressed={(type === 5) === isPark} aria-disabled={isPark && parksLocked}
             onClick={isPark && parksLocked ? undefined : () => {
-                if ((type === 5) !== isPark) props.onTabChanging();
                 closeRename();
                 setParks(isPark);
             }}>

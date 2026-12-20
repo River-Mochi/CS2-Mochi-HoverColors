@@ -13,6 +13,8 @@
 
 .districtMenu {
     position: absolute;
+    display: flex;
+    flex-direction: column;
 
     // Shared useSideFlyout positioning overrides this right-side fallback.
     left: 100%;
@@ -42,6 +44,7 @@
 .districtMenuRow {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     min-height: 28rem; // row height used by .districtMenu max-height math
 }
 
@@ -172,12 +175,16 @@
     border-top-width: 1rem;
     border-top-style: solid;
     border-top-color: rgba(163, 192, 210, 0.25);
-    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 1;
+    min-height: 0;
 }
 
 .districtHeader {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     min-height: 25rem;
     margin-bottom: 3rem;
     padding-left: 4rem;
@@ -215,6 +222,8 @@
 .districtNameScroll {
     width: 100%;
     max-height: 218rem;
+    min-height: 0;
+    flex-shrink: 1;
 }
 
 .districtNamesStatus {
@@ -346,6 +355,7 @@
     align-items: center;
     margin-top: 4rem;
     margin-bottom: 4rem;
+    flex-shrink: 0;
 }
 
 .districtStepper {
@@ -497,7 +507,7 @@
     border-right-width: 1rem;
     border-right-style: solid;
     border-right-color: rgba(9, 17, 23, 0.8);
-    box-shadow: 0 3rem 2rem rgba(0, 0, 0, 0.68), -1rem -1rem 1rem rgba(255, 255, 255, 0.24), inset 1rem 1rem 0 rgba(255, 255, 255, 0.45), inset -1rem -2rem 0 rgba(0, 0, 0, 0.35);
+    box-shadow: 2rem 2rem 2rem rgba(0, 0, 0, 0.55), -1rem -1rem 1rem rgba(255, 255, 255, 0.20), inset 1rem 1rem 0 rgba(255, 255, 255, 0.45), inset -1rem -1rem 0 rgba(0, 0, 0, 0.35);
     border-top-left-radius: 3rem;
     border-top-right-radius: 3rem;
     border-bottom-right-radius: 3rem;
@@ -509,6 +519,7 @@
     border-left-color: #ffffff;
     border-bottom-color: #ffffff;
     border-right-color: #ffffff;
+    box-shadow: 0 0 0 1rem rgba(8, 15, 21, 0.95), 2rem 2rem 2rem rgba(0, 0, 0, 0.55), inset 1rem 1rem 0 rgba(255, 255, 255, 0.45), inset -1rem -1rem 0 rgba(0, 0, 0, 0.35);
 }
 
 .districtTabs {

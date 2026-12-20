@@ -24,23 +24,15 @@ export const useSideFlyout = (
     panelRef: React.RefObject<HTMLDivElement>,
     widthRem: number,
     heightRem: number,
-    stableTop = false,
+    alignTop = false,
     menuRef?: React.RefObject<HTMLDivElement>,
     positionRevision?: string,
     contentRevision?: number,
-    pinnedTop?: React.MutableRefObject<number | undefined>,
 ): Placement => {
     const textScale = useValue(textScale$);
     const [placement, setPlacement] = React.useState<Placement>({ side: "right" });
 
-    const previousPositionRevision = React.useRef(positionRevision);
     React.useLayoutEffect(() => {
-        // A tab switch pins the visible header before its list changes height.
-        // Moving, resizing or reopening the main panel starts a fresh alignment.
-        if (!open || previousPositionRevision.current !== positionRevision) {
-            if (pinnedTop) pinnedTop.current = undefined;
-        }
-        previousPositionRevision.current = positionRevision;
         if (!open) return;
         const place = () => {
             const actions = actionsRef.current?.getBoundingClientRect();
@@ -62,26 +54,20 @@ export const useSideFlyout = (
             let x: number;
             let y: number;
             let transform = "none";
-            let bottomAnchor: number | undefined;
             let availableHeight = window.innerHeight - 2 * edge;
+            // Reserve the same space for either District tab so a short list
+            // cannot change the header position, even near the screen bottom.
+            const reservedHeight = Math.min(heightRem * rem * scale, Math.max(0, availableHeight));
 
             if (right + width <= window.innerWidth - edge || left >= edge) {
                 side = right + width <= window.innerWidth - edge ? "right" : "left";
                 x = side === "right" ? right : left;
-                // Keep the header stationary when the District tab changes.
-                // If a longer list would leave the screen, move up only as far as needed.
-                if (stableTop && pinnedTop?.current !== undefined) {
-                    y = Math.max(edge, Math.min(pinnedTop.current, window.innerHeight - edge - height));
-                    availableHeight = window.innerHeight - edge - y;
+                if (alignTop) {
+                    y = Math.max(edge, Math.min(panel.top, window.innerHeight - edge - reservedHeight));
+                    availableHeight = Math.max(0, window.innerHeight - edge - y);
                 } else if (Math.min(panel.bottom, window.innerHeight - edge) - height >= edge) {
-                    // Initial open / main panel movement: align bottoms.
                     y = Math.min(panel.bottom, window.innerHeight - edge);
-                    if (stableTop) {
-                        // Anchor the actual bottom, not a potentially stale measured height.
-                        bottomAnchor = actions.bottom - y;
-                    } else {
-                        transform = "translateY(-100%)";
-                    }
+                    transform = "translateY(-100%)";
                 } else {
                     y = edge;
                 }
@@ -91,36 +77,32 @@ export const useSideFlyout = (
                 // viewport choose the larger free vertical space.
                 const below = window.innerHeight - edge - panel.bottom - gap;
                 const above = panel.top - gap - edge;
-                if (below >= height || below >= above) {
+                if (below >= (alignTop ? reservedHeight : height) || below >= above) {
                     side = "below";
                     y = panel.bottom + gap;
                     availableHeight = Math.max(0, below);
                 } else {
                     side = "above";
                     availableHeight = Math.max(0, above);
-                    y = panel.top - gap - (stableTop ? Math.min(height, availableHeight) : 0);
-                    if (stableTop && pinnedTop?.current !== undefined) {
-                        y = Math.max(edge, Math.min(pinnedTop.current, y));
-                    }
-                    transform = stableTop ? "none" : "translateY(-100%)";
+                    y = panel.top - gap - (alignTop ? Math.min(reservedHeight, availableHeight) : 0);
+                    transform = alignTop ? "none" : "translateY(-100%)";
                 }
             }
             const next: Placement = {
                 side,
                 style: {
                     left: `${x - actions.left}px`,
-                    top: bottomAnchor === undefined ? `${y - actions.top}px` : "auto",
-                    bottom: bottomAnchor === undefined ? (stableTop ? "auto" : undefined) : `${bottomAnchor}px`,
+                    top: `${y - actions.top}px`,
                     marginLeft: 0,
                     transform,
                     ...(width > window.innerWidth - 2 * edge ? { maxWidth: `${Math.max(0, window.innerWidth - 2 * edge)}px` } : {}),
-                    ...(availableHeight < height ? { maxHeight: `${availableHeight}px`, overflowY: "auto" as const } : {}),
+                    ...(alignTop || availableHeight < height ? { maxHeight: `${Math.max(0, availableHeight)}px` } : {}),
+                    ...(availableHeight < height ? { overflowY: "auto" as const } : {}),
                 },
             };
             setPlacement(previous => previous.side === next.side &&
                 previous.style?.left === next.style?.left &&
                 previous.style?.top === next.style?.top &&
-                previous.style?.bottom === next.style?.bottom &&
                 previous.style?.transform === next.style?.transform &&
                 previous.style?.maxWidth === next.style?.maxWidth &&
                 previous.style?.maxHeight === next.style?.maxHeight &&
@@ -133,16 +115,12 @@ export const useSideFlyout = (
             place();
             frame = requestAnimationFrame(place);
         });
-        const resize = () => {
-            if (pinnedTop) pinnedTop.current = undefined;
-            place();
-        };
-        window.addEventListener("resize", resize);
+        window.addEventListener("resize", place);
         return () => {
             cancelAnimationFrame(frame);
-            window.removeEventListener("resize", resize);
+            window.removeEventListener("resize", place);
         };
-    }, [open, actionsRef, panelRef, widthRem, heightRem, stableTop, menuRef, positionRevision, contentRevision, pinnedTop, textScale]);
+    }, [open, actionsRef, panelRef, widthRem, heightRem, alignTop, menuRef, positionRevision, contentRevision, textScale]);
 
     return placement;
 };
