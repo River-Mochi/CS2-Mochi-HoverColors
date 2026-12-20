@@ -201,7 +201,7 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.MochiDedicationText)),
                     "This mod is dedicated to Mochi.\n" +
                     "She was a beloved doggie, adopted at age 7,\n" +
-                    "and gave 13 years of love and joy.\n" +
+                    "and then gave 13 years of love and joy.\n" +
                     "This mod would not be possible without Mochi."
                 },
             };
