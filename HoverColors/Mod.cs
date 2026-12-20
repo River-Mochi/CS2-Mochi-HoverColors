@@ -172,6 +172,8 @@ namespace HoverColors
             // Recolor the native label mesh before Rendering (and City Watchdog visibility).
             world.GetOrCreateSystemManaged<DistrictNameColorSystem>();
             updateSystem.UpdateAfter<DistrictNameColorSystem, AreaBufferSystem>(SystemUpdatePhase.PreCulling);
+            world.GetOrCreateSystemManaged<DistrictNameVisibilitySystem>();
+            updateSystem.UpdateAfter<DistrictNameVisibilitySystem, DistrictNameColorSystem>(SystemUpdatePhase.PreCulling);
             world.GetOrCreateSystemManaged<DistrictAreaColorSystem>();
             updateSystem.UpdateAfter<DistrictAreaColorSystem, DistrictNameColorSystem>(SystemUpdatePhase.PreCulling);
             world.GetOrCreateSystemManaged<DistrictOutlineWidthSystem>();
@@ -205,6 +207,8 @@ namespace HoverColors
             catch (System.Exception ex) { s_Log.Warn($"[DistrictWidth] Teardown restoration failed: {ex.Message}"); }
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictAreaColorSystem>()?.RestoreVanilla(); }
             catch (System.Exception ex) { s_Log.Warn($"[DistrictAreas] Teardown restoration failed: {ex.Message}"); }
+            try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictNameVisibilitySystem>()?.RestoreVanilla(); }
+            catch (System.Exception ex) { s_Log.Warn($"[DistrictNames] Visibility restore failed: {ex.Message}"); }
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictNameColorSystem>()?.RestoreVanilla(); }
             catch (System.Exception ex) { s_Log.Warn($"[DistrictNames] Teardown restoration failed: {ex}"); }
 #if DEBUG

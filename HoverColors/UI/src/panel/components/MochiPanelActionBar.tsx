@@ -55,7 +55,8 @@ const AreaToolIcon = ({ src, fallbackSrc, className }: {
     );
 };
 
-const districtOverlayVisible$ = bindValue<boolean>(CHANNEL, "DistrictOverlayVisible", false);
+const districtVisibilityState$ = bindValue<number>(CHANNEL, "DistrictVisibilityState", 0);
+const nameVisibilityAvailable$ = bindValue<boolean>(CHANNEL, "DistrictNameVisibilityAvailable", false);
 
 type PickerDirection = "up" | "down";
 type TooltipFn = (text: string) => React.ReactNode | undefined;
@@ -229,7 +230,8 @@ export const MochiPanelActionBar = ({
     const toggleMenu = (menu: AreaMenu) => setOpenMenu(current => current === menu ? null : menu);
     const actionsRef = React.useRef<HTMLDivElement>(null);
     const districtsLocked = useValue(districtsLocked$);
-    const districtOverlayVisible = useValue(districtOverlayVisible$);
+    const districtVisibilityState = useValue(districtVisibilityState$);
+    const nameVisibilityAvailable = useValue(nameVisibilityAvailable$);
     const l = usePanelLocalization();
     const districtMenuWidthRem = 280;
     const [districtLayoutRevision, setDistrictLayoutRevision] = React.useState(0);
@@ -414,14 +416,18 @@ export const MochiPanelActionBar = ({
                         </Button>
                     </div>
                     </SideTooltip>
-                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : l(districtOverlayVisible ? "HoverColors.UI.DistrictNames.HidePreview" : "HoverColors.UI.DistrictNames.ShowPreview"))} side="below">
-                        <Button className={`${styles.actionButton} ${styles.surfaceButton} ${styles.districtSecondaryButton} ${districtsLocked ? styles.districtPickerButtonLocked : ""} ${!districtsLocked && districtOverlayVisible ? styles.districtPickerButtonActive : ""}`} variant="icon"
-                            onSelect={() => { if (!districtsLocked) trigger(CHANNEL, "ToggleDistrictOverlay"); }} focusKey={focusDisabled}>
-                            <img src={districtOverlayVisible ? eyeOnIcon : eyeOffIcon} className={styles.controlIcon} alt="" />
+                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : l(districtVisibilityState === 2 ? "HoverColors.UI.DistrictNames.HidePreview" : "HoverColors.UI.DistrictNames.ShowPreview"))} side="below">
+                        <Button className={`${styles.actionButton} ${styles.surfaceButton} ${styles.districtSecondaryButton} ${districtsLocked || !nameVisibilityAvailable ? styles.districtPickerButtonLocked : ""} ${!districtsLocked && districtVisibilityState === 2 ? styles.districtPickerButtonActive : ""}`} variant="icon"
+                            aria-label={l(districtVisibilityState === 2 ? "HoverColors.UI.DistrictNames.HidePreview" : "HoverColors.UI.DistrictNames.ShowPreview")}
+                            aria-pressed={districtVisibilityState === 2} aria-disabled={districtsLocked || !nameVisibilityAvailable}
+                            onSelect={() => { if (!districtsLocked && nameVisibilityAvailable) trigger(CHANNEL, "ToggleDistrictOverlay"); }} focusKey={focusDisabled}>
+                            <img src={districtVisibilityState !== 0 ? eyeOnIcon : eyeOffIcon} className={styles.controlIcon} alt="" />
+                            {districtVisibilityState === 1 && <span className={styles.districtEyeMixed} aria-hidden="true" />}
                         </Button>
                     </SideTooltip>
-                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : l(districtAreasOpen ? "HoverColors.UI.DistrictNames.CloseTool" : "HoverColors.UI.DistrictNames.OpenTool"))} side="below">
+                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : l("HoverColors.UI.DistrictNames.OpenTool"))} side="below">
                         <Button className={`${styles.actionButton} ${styles.surfaceButton} ${styles.districtSecondaryButton} ${districtsLocked ? styles.districtPickerButtonLocked : ""} ${!districtsLocked && districtAreasOpen ? styles.districtPickerButtonActive : ""}`} variant="icon"
+                            aria-label={l("HoverColors.UI.DistrictNames.OpenTool")} aria-pressed={districtAreasOpen}
                             onSelect={() => { if (!districtsLocked) onToggleDistrictPreview(); }} focusKey={focusDisabled}>
                             <AreaToolIcon src="Media/Glyphs/ChangeArea.svg" fallbackSrc={districtIconFallback} className={styles.controlIcon} />
                         </Button>

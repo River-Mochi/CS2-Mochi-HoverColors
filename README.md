@@ -9,15 +9,15 @@ Bright blue highlights getting in the way? **Change, dim or hide them** so you c
 - **Highlights:** change outline and fill colors, opacity and thickness. Hide highlights with one click and save four custom color presets.
 - **Districts and park districts:** customize area and name colors, randomize colors, or choose shared colors. Adjust fill opacity and border thickness. Rename or jump to districts from the list. Open district colors from the vanilla Visibility tab. Colors are saved with your city.
 - **Guidelines:** customize spacing guides, road previews, dashed lines and angle arcs.
-- **Area tools:** hide Surface and Extractor preview fills, adjust border thickness and control point size up to 300%, with optional zoom scaling.
+- **Area tools:** hide Surface and Extractor preview fills, adjust border thickness and control point size up to 300%, with optional zoom scaling to keep borders and points visible at a distance.
 - **Invisible networks:** show or hide invisible networks and adjust brightness.
 - **Map Borders:** customize or hide unlocked-tile borders and the outer map edge independently.
 
 ## District controls
 
 - **District:** open color controls.
-- **Eye:** show or hide district overlays.
-- **Edit:** open the district drawing tool.
+- **Eye:** show or hide district names and areas together. The two Eye buttons in the color panel control names and areas separately. Name visibility stays in sync with CityWatchdog when installed.
+- **Edit:** edit district areas.
 
 ## Make it yours
 

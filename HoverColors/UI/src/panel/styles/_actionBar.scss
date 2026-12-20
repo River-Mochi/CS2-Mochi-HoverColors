@@ -575,3 +575,14 @@
     text-align: left;
     flex-shrink: 1;
 }
+
+// The main district Eye shows a distinct dash when only some overlays are visible.
+.districtEyeMixed {
+    position: absolute;
+    bottom: 3rem;
+    left: 9rem;
+    right: 9rem;
+    height: 2rem;
+    background-color: #ffd36a;
+    pointer-events: none;
+}

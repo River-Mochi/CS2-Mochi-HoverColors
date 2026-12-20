@@ -23,6 +23,8 @@ import sortZAIcon from "../../../images/sort-arrow-za.svg";
 import resetIcon from "../../../images/intensity-reset.svg";
 import markerFallbackIcon from "../../../images/DistrictMarkerFallback.svg";
 import randomIcon from "../../../images/district-random.svg";
+import eyeOnIcon from "../../../images/EyeOnTransparent.svg";
+import eyeOffIcon from "../../../images/EyeOffRedSlash.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
 interface DistrictNameRow {
@@ -44,6 +46,11 @@ const parksAvailable$ = bindValue<boolean>(CHANNEL, "ParkDistrictsAvailable", fa
 const parksLocked$ = bindValue<boolean>(CHANNEL, "ParkDistrictsLocked", false);
 const areasAvailable$ = bindValue<boolean>(CHANNEL, "IndividualDistrictAreasAvailable", false);
 const available$ = bindValue<boolean>(CHANNEL, "DistrictNamesAvailable", false);
+const nameVisibilityAvailable$ = bindValue<boolean>(CHANNEL, "DistrictNameVisibilityAvailable", false);
+const cityNamesVisible$ = bindValue<boolean>(CHANNEL, "CityDistrictNamesVisible", true);
+const parkNamesVisible$ = bindValue<boolean>(CHANNEL, "ParkDistrictNamesVisible", true);
+const cityAreasVisible$ = bindValue<boolean>(CHANNEL, "CityDistrictAreasVisible", false);
+const parkAreasVisible$ = bindValue<boolean>(CHANNEL, "ParkDistrictAreasVisible", false);
 const borderWidth$ = bindValue<number>(CHANNEL, "DistrictBorderWidth", 1);
 const drawingWidth$ = bindValue<number>(CHANNEL, "DistrictDrawingWidth", 1);
 const borderOpacity$ = bindValue<number>(CHANNEL, "DistrictBorderOpacity", 0.5);
@@ -241,6 +248,11 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const l = usePanelLocalization();
     const rows = useValue(rows$);
     const available = useValue(available$);
+    const nameVisibilityAvailable = useValue(nameVisibilityAvailable$);
+    const cityNamesVisible = useValue(cityNamesVisible$);
+    const parkNamesVisible = useValue(parkNamesVisible$);
+    const cityAreasVisible = useValue(cityAreasVisible$);
+    const parkAreasVisible = useValue(parkAreasVisible$);
     const areasAvailable = useValue(areasAvailable$);
     const parksAvailable = useValue(parksAvailable$);
     const parksLocked = useValue(parksLocked$);
@@ -305,6 +317,23 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const resetGlobalArea = () => {
         trigger(CHANNEL, "ResetAllDistrictAreaColors", type);
     };
+    const visibilityEye = (name: boolean) => {
+        const visible = name ? (type === 5 ? parkNamesVisible : cityNamesVisible)
+            : (type === 5 ? parkAreasVisible : cityAreasVisible);
+        const inactive = districtsLocked || (name && !nameVisibilityAvailable);
+        const label = l(name
+            ? visible ? "HoverColors.UI.DistrictNames.HideNames" : "HoverColors.UI.DistrictNames.ShowNames"
+            : visible ? "HoverColors.UI.DistrictNames.HideAreas" : "HoverColors.UI.DistrictNames.ShowAreas");
+        return (
+            <SideTooltip tooltip={props.tt(label)} side="right">
+                <button type="button" className={`${styles.districtIconAction} ${styles.districtVisibilityEye} ${inactive ? styles.districtIconInactive : ""}`}
+                    aria-label={label} aria-pressed={visible} aria-disabled={inactive}
+                    onClick={inactive ? undefined : () => trigger(CHANNEL, name ? "ToggleDistrictNames" : "ToggleDistrictAreas", type)}>
+                    <img src={visible ? eyeOnIcon : eyeOffIcon} alt="" />
+                </button>
+            </SideTooltip>
+        );
+    };
     const globalRow = (name: boolean, color: Color) => (
         <div className={styles.districtMenuRow}>
             <DistrictPicker {...props} global color={color} alpha={!name && type === 1}
@@ -314,6 +343,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
             <span className={styles.districtMenuName}>{l(name
                 ? type === 5 ? "HoverColors.UI.DistrictNames.AllParks" : "HoverColors.UI.DistrictNames.AllDistricts"
                 : type === 5 ? "HoverColors.UI.DistrictNames.AllParkAreas" : "HoverColors.UI.DistrictMenu.AllDistricts")}</span>
+            {visibilityEye(name)}
             <DistrictIconAction tt={props.tt} icon="random" label={l(name ? "HoverColors.UI.DistrictNames.RandomAllNames" : "HoverColors.UI.DistrictNames.RandomAllAreas")}
                 inactive={!name && !areasAvailable}
                 onClick={() => {

@@ -246,6 +246,9 @@ namespace HoverColors
         public bool DistrictNameColorEnabled { get; set; }
 
         [SettingsUIHidden]
+        public bool HideDistrictNames { get; set; }
+
+        [SettingsUIHidden]
         public float DistrictNameR { get; set; }
 
         [SettingsUIHidden]

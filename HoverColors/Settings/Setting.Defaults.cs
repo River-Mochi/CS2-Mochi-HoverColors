@@ -68,6 +68,7 @@ namespace HoverColors
             DistrictB = 128f / 255f;
             DistrictA = 64f / 255f;
             DistrictNameColorEnabled = false;
+            HideDistrictNames = false;
             ParkAreaColorEnabled = false;
             ParkNameColorEnabled = false;
             DistrictBorderWidthScale = 1f;

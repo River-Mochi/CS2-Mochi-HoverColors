@@ -98,34 +98,57 @@ namespace HoverColors.Systems
         }
     }
 
-    // A render-only distance multiplier shared by border and guideline spans.
-    // The viewer is read on the main thread; jobs receive only value data.
+    // Read the active camera once per capture; jobs use projection data only.
+    // Surface/Lot sizes are fixed in world space in vanilla. Preserve the user's
+    // chosen size nearby, then compensate for perspective at drawing distances.
     internal struct AreaCameraScale
     {
-        private const float kNearDistance = 500f;
-        private const float kFarDistance = 4000f;
-        private const float kMaxFactor = 2f;
+        private const float kNearDepth = 100f;
+        private const float kFullDepth = 350f;
+        private const float kMaxVanillaFactor = 128f;
+        private const float kMaxWorldWidth = 96f;
 
         public bool Enabled;
         public float3 Position;
+        public float3 Forward;
+        public float WorldPerPixelAtUnitDepth;
 
         public static AreaCameraScale Read(CameraUpdateSystem? camera, bool enabled)
         {
             if (!enabled || camera == null || !camera.TryGetViewer(out _)) return default;
+            UnityEngine.Camera view = camera.activeCamera;
+            if (view == null || view.orthographic || view.pixelHeight <= 0) return default;
+            UnityEngine.Vector3 forward = view.transform.forward;
             float3 position = camera.position;
-            if (!math.all(math.isfinite(position))) return default;
-            return new AreaCameraScale { Enabled = true, Position = position };
+            float3 direction = new float3(forward.x, forward.y, forward.z);
+            float projectionScale = 2f * math.tan(math.radians(view.fieldOfView) * 0.5f) / view.pixelHeight;
+            if (!math.all(math.isfinite(position)) || !math.all(math.isfinite(direction))
+                || !math.isfinite(projectionScale) || projectionScale <= 0f) return default;
+            return new AreaCameraScale
+            {
+                Enabled = true, Position = position, Forward = direction,
+                WorldPerPixelAtUnitDepth = projectionScale
+            };
         }
 
-        public float Factor(in OverlayRenderSystem.CurveData curve)
+        // At full compensation, a 100% border targets 3 screen pixels and a
+        // point targets 6. Even a very thin nonzero preference gets a readable
+        // minimum at distance. 0% points remain hidden; hit targets never change.
+        public float Scale(in OverlayRenderSystem.CurveData curve, float manual, bool point)
         {
-            if (!Enabled) return 1f;
+            if (!Enabled || manual <= 0f || curve.m_Size.x <= 0.0001f) return manual;
             float3 a = new float3(curve.m_Curve.m00, curve.m_Curve.m10, curve.m_Curve.m20);
             float3 d = new float3(curve.m_Curve.m03, curve.m_Curve.m13, curve.m_Curve.m23);
-            float distance = math.distance(Position, (a + d) * 0.5f);
-            if (!math.isfinite(distance)) return 1f;
-            float t = math.saturate((distance - kNearDistance) / (kFarDistance - kNearDistance));
-            return math.lerp(1f, kMaxFactor, t * t * (3f - 2f * t));
+            float depth = math.dot(Forward, (a + d) * 0.5f - Position);
+            if (!math.isfinite(depth) || depth <= kNearDepth) return manual;
+
+            float t = math.saturate((depth - kNearDepth) / (kFullDepth - kNearDepth));
+            t = t * t * (3f - 2f * t);
+            float targetPixels = math.max(point ? 2f : 1.5f, (point ? 6f : 3f) * manual);
+            float targetWidth = targetPixels * WorldPerPixelAtUnitDepth * depth;
+            float targetScale = math.min(kMaxVanillaFactor,
+                math.min(kMaxWorldWidth, targetWidth) / curve.m_Size.x);
+            return math.lerp(manual, math.max(manual, targetScale), t);
         }
     }
 
@@ -453,7 +476,7 @@ namespace HoverColors.Systems
                             && MatchesHighPriorityColor(curve))
                         {
                             // Surface/Lot active control points emitted by GuideLinesSystem.
-                            ScaleNodeCircle(ref curve, ControlPointScale * Camera.Factor(in curve), ref bounds, ref dirty);
+                            ScaleNodeCircle(ref curve, Camera.Scale(in curve, ControlPointScale, true), ref bounds, ref dirty);
                         }
                         else if (Scale < 0.999f && (curve.m_DashLengths.x > 0f || highSolid))
                         {
@@ -485,7 +508,7 @@ namespace HoverColors.Systems
                             && IsFilledNodeCircle(curve, AreaSnapDistance * 0.3f)
                             && IsWhiteJoint(curve))
                         {
-                            ScaleNodeCircle(ref curve, ControlPointScale * Camera.Factor(in curve), ref bounds, ref dirty);
+                            ScaleNodeCircle(ref curve, Camera.Scale(in curve, ControlPointScale, true), ref bounds, ref dirty);
                             curves[i] = curve;
                         }
                         continue;
@@ -494,17 +517,19 @@ namespace HoverColors.Systems
                     // District, park district and map tile borders are projected.
                     if (projected) continue;
 
-                    bool authoredWidth = math.abs(curve.m_Size.x - AreaSnapDistance * 0.3f) <= 0.001f;
+                    bool authoredWidth = math.abs(curve.m_Size.x - AreaSnapDistance * 0.3f) <= 0.001f
+                        || (curve.m_DashLengths.x > 0f && math.abs(curve.m_Size.x - AreaSnapDistance * 0.2f) <= 0.001f);
                     // AreaBorderRenderSystem doubles the Lot snap distance for infoview borders.
                     bool infoviewLotWidth = IncludeInfoviewLotWidths
-                        && math.abs(curve.m_Size.x - AreaSnapDistance * 0.6f) <= 0.001f;
+                        && (math.abs(curve.m_Size.x - AreaSnapDistance * 0.6f) <= 0.001f
+                            || (curve.m_DashLengths.x > 0f && math.abs(curve.m_Size.x - AreaSnapDistance * 0.4f) <= 0.001f));
                     if (!authoredWidth && !infoviewLotWidth)
                     {
                         continue;
                     }
 
                     float oldWidth = curve.m_Size.x;
-                    float newWidth = oldWidth * Scale * Camera.Factor(in curve);
+                    float newWidth = oldWidth * Camera.Scale(in curve, Scale, false);
                     if (math.abs(newWidth - oldWidth) <= 0.0005f) continue;
                     if (!TryGrowProxy(ref curve, newWidth - oldWidth, newWidth, ref bounds, ref dirty)) continue;
                     curve.m_Size.x = newWidth;
