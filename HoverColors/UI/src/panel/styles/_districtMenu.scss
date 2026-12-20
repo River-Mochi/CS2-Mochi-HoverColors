@@ -20,7 +20,8 @@
     margin-left: 12rem;
 
     width: var(--hc-district-width);
-    max-height: 400rem;
+    // The inner district list owns the scroll height. Let the outer background
+    // enclose the entire header, controls and list, including scaled text.
 
     padding-top: 6rem;
     padding-right: 6rem;

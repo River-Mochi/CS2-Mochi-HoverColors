@@ -53,6 +53,7 @@ export const useSideFlyout = (
             let x: number;
             let y: number;
             let transform = "none";
+            let bottomAnchor: number | undefined;
             let availableHeight = window.innerHeight - 2 * edge;
 
             if (right + width <= window.innerWidth - edge || left >= edge) {
@@ -60,8 +61,13 @@ export const useSideFlyout = (
                 x = side === "right" ? right : left;
                 // Align the bottoms; when near the top, keep the menu inside the viewport.
                 if (Math.min(panel.bottom, window.innerHeight - edge) - height >= edge) {
-                    y = Math.max(edge, Math.min(panel.bottom, window.innerHeight - edge) - (stableTop ? height : 0));
-                    transform = stableTop ? "none" : "translateY(-100%)";
+                    y = Math.min(panel.bottom, window.innerHeight - edge);
+                    if (stableTop) {
+                        // Anchor the actual bottom, not a potentially stale measured height.
+                        bottomAnchor = actions.bottom - y;
+                    } else {
+                        transform = "translateY(-100%)";
+                    }
                 } else {
                     y = edge;
                 }
@@ -86,7 +92,8 @@ export const useSideFlyout = (
                 side,
                 style: {
                     left: `${x - actions.left}px`,
-                    top: `${y - actions.top}px`,
+                    top: bottomAnchor === undefined ? `${y - actions.top}px` : "auto",
+                    bottom: bottomAnchor === undefined ? undefined : `${bottomAnchor}px`,
                     marginLeft: 0,
                     transform,
                     ...(width > window.innerWidth - 2 * edge ? { maxWidth: `${Math.max(0, window.innerWidth - 2 * edge)}px` } : {}),
@@ -96,6 +103,7 @@ export const useSideFlyout = (
             setPlacement(previous => previous.side === next.side &&
                 previous.style?.left === next.style?.left &&
                 previous.style?.top === next.style?.top &&
+                previous.style?.bottom === next.style?.bottom &&
                 previous.style?.transform === next.style?.transform &&
                 previous.style?.maxWidth === next.style?.maxWidth &&
                 previous.style?.maxHeight === next.style?.maxHeight &&
