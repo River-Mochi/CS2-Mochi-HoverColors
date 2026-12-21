@@ -115,7 +115,7 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Pokaż nazwy i obszary dzielnic",
   "HoverColors.UI.DistrictNames.HidePreview": "Ukryj nazwy i obszary dzielnic",
   "HoverColors.UI.DistrictNames.MixedVisibility": "Mieszane: żółty pasek = niektóre nazwy lub obszary są ukryte.",
-  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Widoczne tymczasowo podczas edycji. Kliknij, aby pozostały widoczne po edycji.",
+  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Czerwone oko = ukryte. Obszary są widoczne tylko podczas edycji.",
   "HoverColors.UI.DistrictNames.OpenTool": "Edytuj obszary dzielnic",
   "HoverColors.UI.DistrictNames.CloseTool": "Edytuj obszary dzielnic",
   "HoverColors.UI.DistrictNames.ShowNames": "Pokaż nazwy (obie karty)",

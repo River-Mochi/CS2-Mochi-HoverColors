@@ -149,11 +149,11 @@ namespace HoverColors.UI
 
         private void RenameDistrict(Entity entity, string name, string originalName)
         {
-            if (!CanRenameDistrict(entity) || string.IsNullOrWhiteSpace(name)) return;
+            if (name == null || name.Length > kMaxDistrictNameLength || string.IsNullOrWhiteSpace(name) ||
+                !CanRenameDistrict(entity)) return;
 
             NameSystem names = World.GetOrCreateSystemManaged<NameSystem>();
             string trimmed = name.Trim();
-            if (trimmed.Length > kMaxDistrictNameLength) return;
             string current = names.GetRenderedLabelName(entity);
             if (current != originalName || current == trimmed) return;
 

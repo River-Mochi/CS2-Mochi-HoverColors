@@ -115,7 +115,7 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Mostra nomi e aree dei distretti",
   "HoverColors.UI.DistrictNames.HidePreview": "Nascondi nomi e aree dei distretti",
   "HoverColors.UI.DistrictNames.MixedVisibility": "Misto: barra gialla = alcuni nomi o aree sono nascosti.",
-  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Visibili temporaneamente durante la modifica. Clicca per mantenerli visibili dopo.",
+  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Occhio rosso = nascosto. Le aree appaiono durante la modifica, poi si nascondono.",
   "HoverColors.UI.DistrictNames.OpenTool": "Modifica aree dei distretti",
   "HoverColors.UI.DistrictNames.CloseTool": "Modifica aree dei distretti",
   "HoverColors.UI.DistrictNames.ShowNames": "Mostra nomi (entrambe le schede)",

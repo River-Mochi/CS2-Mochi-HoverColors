@@ -115,7 +115,7 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Показати назви й області районів",
   "HoverColors.UI.DistrictNames.HidePreview": "Приховати назви й області районів",
   "HoverColors.UI.DistrictNames.MixedVisibility": "Змішано: жовта смуга = деякі назви або області приховано.",
-  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Тимчасово видно під час редагування. Натисніть, щоб області залишалися видимими після нього.",
+  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Червоне око = приховано. Області видно лише під час редагування.",
   "HoverColors.UI.DistrictNames.OpenTool": "Редагувати області районів",
   "HoverColors.UI.DistrictNames.CloseTool": "Редагувати області районів",
   "HoverColors.UI.DistrictNames.ShowNames": "Показати назви (обидві вкладки)",

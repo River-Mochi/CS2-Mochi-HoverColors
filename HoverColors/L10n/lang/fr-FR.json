@@ -115,7 +115,7 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Afficher les noms et zones de district",
   "HoverColors.UI.DistrictNames.HidePreview": "Masquer les noms et zones de district",
   "HoverColors.UI.DistrictNames.MixedVisibility": "Mixte : barre jaune = certains noms ou zones sont masqués.",
-  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Visibles temporairement en édition. Cliquer pour les laisser visibles ensuite.",
+  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Œil rouge = masqué. Les zones s’affichent en édition, puis se masquent.",
   "HoverColors.UI.DistrictNames.OpenTool": "Modifier les zones de district",
   "HoverColors.UI.DistrictNames.CloseTool": "Modifier les zones de district",
   "HoverColors.UI.DistrictNames.ShowNames": "Afficher les noms (deux onglets)",

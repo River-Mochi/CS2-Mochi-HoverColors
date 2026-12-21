@@ -115,7 +115,7 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "地区名とエリアを表示",
   "HoverColors.UI.DistrictNames.HidePreview": "地区名とエリアを非表示",
   "HoverColors.UI.DistrictNames.MixedVisibility": "混在：黄色のバー＝一部の名前やエリアが非表示。",
-  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "編集中は一時的に表示。クリックすると編集後もエリアを表示。",
+  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "赤い目＝非表示。編集中だけエリアを表示。",
   "HoverColors.UI.DistrictNames.OpenTool": "地区エリアを編集",
   "HoverColors.UI.DistrictNames.CloseTool": "地区エリアを編集",
   "HoverColors.UI.DistrictNames.ShowNames": "名前を表示（両方のタブ）",

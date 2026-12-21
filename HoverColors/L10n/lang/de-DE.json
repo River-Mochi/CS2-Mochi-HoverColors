@@ -115,7 +115,7 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Bezirksnamen und -flächen anzeigen",
   "HoverColors.UI.DistrictNames.HidePreview": "Bezirksnamen und -flächen ausblenden",
   "HoverColors.UI.DistrictNames.MixedVisibility": "Gemischt: Gelber Balken = einige Namen oder Flächen sind ausgeblendet.",
-  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Beim Bearbeiten vorübergehend sichtbar. Klicken, um Flächen danach sichtbar zu lassen.",
+  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Rotes Auge = ausgeblendet. Flächen erscheinen beim Bearbeiten und werden danach wieder ausgeblendet.",
   "HoverColors.UI.DistrictNames.OpenTool": "Bezirksflächen bearbeiten",
   "HoverColors.UI.DistrictNames.CloseTool": "Bezirksflächen bearbeiten",
   "HoverColors.UI.DistrictNames.ShowNames": "Namen anzeigen (beide Tabs)",

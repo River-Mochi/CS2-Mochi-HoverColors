@@ -115,7 +115,7 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Hiện tên và khu vực quận",
   "HoverColors.UI.DistrictNames.HidePreview": "Ẩn tên và khu vực quận",
   "HoverColors.UI.DistrictNames.MixedVisibility": "Hỗn hợp: thanh vàng = một số tên hoặc khu vực đang ẩn.",
-  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Tạm hiển thị khi chỉnh sửa. Bấm để giữ khu vực hiển thị sau đó.",
+  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Mắt đỏ = ẩn. Khu vực chỉ hiện khi chỉnh sửa.",
   "HoverColors.UI.DistrictNames.OpenTool": "Chỉnh sửa khu vực quận",
   "HoverColors.UI.DistrictNames.CloseTool": "Chỉnh sửa khu vực quận",
   "HoverColors.UI.DistrictNames.ShowNames": "Hiện tên (cả hai tab)",

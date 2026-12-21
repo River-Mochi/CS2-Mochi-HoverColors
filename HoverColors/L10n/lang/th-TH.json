@@ -115,7 +115,7 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "แสดงชื่อและพื้นที่เขต",
   "HoverColors.UI.DistrictNames.HidePreview": "ซ่อนชื่อและพื้นที่เขต",
   "HoverColors.UI.DistrictNames.MixedVisibility": "ผสม: แถบสีเหลือง = มีบางชื่อหรือพื้นที่ถูกซ่อน",
-  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "แสดงชั่วคราวขณะแก้ไข คลิกเพื่อให้พื้นที่ยังแสดงหลังแก้ไข",
+  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "ตาแดง = ซ่อน แสดงพื้นที่เฉพาะขณะแก้ไข",
   "HoverColors.UI.DistrictNames.OpenTool": "แก้ไขพื้นที่เขต",
   "HoverColors.UI.DistrictNames.CloseTool": "แก้ไขพื้นที่เขต",
   "HoverColors.UI.DistrictNames.ShowNames": "แสดงชื่อ (ทั้งสองแท็บ)",

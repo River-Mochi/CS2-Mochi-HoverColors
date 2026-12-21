@@ -120,7 +120,7 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Show district names and areas",
   "HoverColors.UI.DistrictNames.HidePreview": "Hide district names and areas",
   "HoverColors.UI.DistrictNames.MixedVisibility": "Mixed: yellow bar = some names or areas are hidden.",
-  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Temporarily shown while editing. Click to keep areas visible afterwards.",
+  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Red eye = hidden. Areas show while editing, then hide again.",
   "HoverColors.UI.DistrictNames.OpenTool": "Edit district areas",
   "HoverColors.UI.DistrictNames.CloseTool": "Edit district areas",
   "HoverColors.UI.DistrictNames.ShowNames": "Show names (both tabs)",

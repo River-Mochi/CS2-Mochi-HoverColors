@@ -115,7 +115,7 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "顯示地區名稱和區域",
   "HoverColors.UI.DistrictNames.HidePreview": "隱藏地區名稱和區域",
   "HoverColors.UI.DistrictNames.MixedVisibility": "混合：黃色條表示部分名稱或區域已隱藏。",
-  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "編輯時暫時顯示。點擊可在編輯後繼續顯示區域。",
+  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "紅眼＝隱藏。僅編輯時顯示區域，結束後恢復隱藏。",
   "HoverColors.UI.DistrictNames.OpenTool": "編輯地區區域",
   "HoverColors.UI.DistrictNames.CloseTool": "編輯地區區域",
   "HoverColors.UI.DistrictNames.ShowNames": "顯示名稱（兩個分頁）",

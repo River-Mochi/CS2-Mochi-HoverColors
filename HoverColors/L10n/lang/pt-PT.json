@@ -115,7 +115,7 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Mostrar nomes e áreas de distritos",
   "HoverColors.UI.DistrictNames.HidePreview": "Ocultar nomes e áreas de distritos",
   "HoverColors.UI.DistrictNames.MixedVisibility": "Misto: barra amarela = alguns nomes ou áreas estão ocultos.",
-  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Visíveis temporariamente durante a edição. Clica para manter as áreas visíveis depois.",
+  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Olho vermelho = oculto. As áreas aparecem ao editar e depois ficam ocultas.",
   "HoverColors.UI.DistrictNames.OpenTool": "Editar áreas de distritos",
   "HoverColors.UI.DistrictNames.CloseTool": "Editar áreas de distritos",
   "HoverColors.UI.DistrictNames.ShowNames": "Mostrar nomes (ambos os separadores)",

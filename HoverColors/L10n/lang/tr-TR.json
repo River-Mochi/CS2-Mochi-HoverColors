@@ -115,7 +115,7 @@
   "HoverColors.UI.DistrictNames.ShowPreview": "Bölge adlarını ve alanlarını göster",
   "HoverColors.UI.DistrictNames.HidePreview": "Bölge adlarını ve alanlarını gizle",
   "HoverColors.UI.DistrictNames.MixedVisibility": "Karışık: sarı çubuk = bazı adlar veya alanlar gizli.",
-  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Düzenleme sırasında geçici olarak görünür. Sonrasında da görünmesi için tıkla.",
+  "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Kırmızı göz = gizli. Alanlar yalnızca düzenleme sırasında görünür.",
   "HoverColors.UI.DistrictNames.OpenTool": "Bölge alanlarını düzenle",
   "HoverColors.UI.DistrictNames.CloseTool": "Bölge alanlarını düzenle",
   "HoverColors.UI.DistrictNames.ShowNames": "Adları göster (iki sekme)",
