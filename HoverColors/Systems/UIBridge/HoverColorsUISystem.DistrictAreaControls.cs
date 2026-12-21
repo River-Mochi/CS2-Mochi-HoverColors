@@ -41,7 +41,7 @@ namespace HoverColors.UI
         {
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null || float.IsNaN(value) || float.IsInfinity(value)) return;
-            float scale = Mathf.Round(DistrictOutlineWidthSystem.Normalize(value) * 10f) / 10f;
+            float scale = Mathf.Round(DistrictDrawingWidthSystem.Normalize(value) * 10f) / 10f;
             if (Mathf.Approximately(scale, settings.DistrictDrawingWidthScale)) return;
             settings.DistrictDrawingWidthScale = scale;
             m_DistrictAreaSaveDue = UnityEngine.Time.unscaledTime + 0.35f;
@@ -82,7 +82,7 @@ namespace HoverColors.UI
 
             float fill = settings.DistrictFillOpacityOverride;
             float edge = settings.DistrictBorderOpacityOverride;
-            UpdateIfChanged(m_DistrictDrawingWidth, DistrictOutlineWidthSystem.Normalize(settings.DistrictDrawingWidthScale));
+            UpdateIfChanged(m_DistrictDrawingWidth, DistrictDrawingWidthSystem.Normalize(settings.DistrictDrawingWidthScale));
             UpdateIfChanged(m_DistrictBorderWidth, DistrictOutlineWidthSystem.Normalize(settings.DistrictBorderWidthScale));
             UpdateIfChanged(m_DistrictFillOpacity, fill >= 0f ? Mathf.Clamp01(fill * 0.25f) :
                 DistrictColorSystem.CapturedDistrictFillColor.a * 0.25f);

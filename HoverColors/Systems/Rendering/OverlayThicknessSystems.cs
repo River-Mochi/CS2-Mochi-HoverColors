@@ -186,6 +186,9 @@ namespace HoverColors.Systems
         private float4 m_LotOutlineColor;
         private float4 m_LotFillColor;
         private bool m_HideLot;
+#if DEBUG
+        private NativeArray<int> m_DebugCounts;
+#endif
 
         public bool IsActive => m_Active;
         public bool NeedsHighPriorityColor => math.abs(m_Scale - 1f) > 0.001f || m_AngleArcWidth > 0f || math.abs(m_ControlPointScale - 1f) > 0.001f || m_Camera.Enabled;
@@ -194,7 +197,24 @@ namespace HoverColors.Systems
         {
             m_Overlay = overlay;
             m_Start = new NativeArray<int2>(1, Allocator.Persistent);
+#if DEBUG
+            if (AreaCaptureDiagnostic.Enabled) m_DebugCounts = new NativeArray<int>(10, Allocator.Persistent);
+#endif
         }
+
+#if DEBUG
+        // Previous frame's ScaleCurvesJob counters (see ScaleCurvesJob.Bump). Debug diagnostic only.
+        internal bool TryReadDebug(out int[] counts)
+        {
+            counts = new int[10];
+            if (!m_DebugCounts.IsCreated) return false;
+            m_LastJob.Complete();
+            for (int i = 0; i < counts.Length; i++) counts[i] = m_DebugCounts[i];
+            return true;
+        }
+
+        internal AreaCameraScale DebugCamera => m_Camera;
+#endif
 
         private bool TryGetLists(
             out NativeList<OverlayRenderSystem.CurveData> projected,
@@ -288,6 +308,9 @@ namespace HoverColors.Systems
                 AngleArcWidth = m_AngleArcWidth,
                 Camera = m_Camera,
                 AngleArcColor = GetAngleArcColor(highPriorityColor.w),
+#if DEBUG
+                DebugCounts = dashedOnly ? default : m_DebugCounts,
+#endif
             }.Schedule(dependencies);
             m_Overlay.AddBufferWriter(m_LastJob);
             m_Active = false;
@@ -360,6 +383,9 @@ namespace HoverColors.Systems
             {
                 m_Start.Dispose();
             }
+#if DEBUG
+            if (m_DebugCounts.IsCreated) m_DebugCounts.Dispose();
+#endif
         }
 
         private struct CaptureLengthsJob : IJob
@@ -445,10 +471,41 @@ namespace HoverColors.Systems
             public float AngleArcWidth;
             public AreaCameraScale Camera;
             public UnityEngine.Color AngleArcColor;
+#if DEBUG
+            public NativeArray<int> DebugCounts;
+#endif
+
+            // Debug diagnostic counters: 0 ran, 1/2 projected/absolute range, 3 non-circle absolute,
+            // 4 width matched, 5 border scaled, 6 nodes scaled, 7 first size, 8 expected size,
+            // 9 first applied factor (7-9 in thousandths).
+            [System.Diagnostics.Conditional("DEBUG")]
+            private void Bump(int index, int amount = 1)
+            {
+#if DEBUG
+                if (DebugCounts.IsCreated) DebugCounts[index] += amount;
+#endif
+            }
+
+            [System.Diagnostics.Conditional("DEBUG")]
+            private void SetFirst(int index, float value)
+            {
+#if DEBUG
+                if (DebugCounts.IsCreated && DebugCounts[index] == 0) DebugCounts[index] = math.max(1, (int)(value * 1000f));
+#endif
+            }
 
             public void Execute()
             {
                 int2 start = Start[0];
+#if DEBUG
+                if (DebugCounts.IsCreated)
+                {
+                    for (int d = 0; d < DebugCounts.Length; d++) DebugCounts[d] = 0;
+                }
+#endif
+                Bump(0);
+                Bump(1, math.max(0, Projected.Length - start.x));
+                Bump(2, math.max(0, Absolute.Length - start.y));
                 OverlayRenderSystem.BoundsData bounds = Bounds.value;
                 bool dirty = false;
                 ScaleRange(Projected, start.x, true, ref bounds.m_CurveBounds, ref dirty);
@@ -521,12 +578,16 @@ namespace HoverColors.Systems
                         {
                             ScaleNodeCircle(ref curve, Camera.Scale(in curve, ControlPointScale, true), ref bounds, ref dirty);
                             curves[i] = curve;
+                            Bump(6);
                         }
                         continue;
                     }
 
                     // District, park district and map tile borders are projected.
                     if (projected) continue;
+                    Bump(3);
+                    SetFirst(7, curve.m_Size.x);
+                    SetFirst(8, AreaSnapDistance * 0.3f);
 
                     bool authoredWidth = math.abs(curve.m_Size.x - AreaSnapDistance * 0.3f) <= 0.001f
                         || (curve.m_DashLengths.x > 0f && math.abs(curve.m_Size.x - AreaSnapDistance * 0.2f) <= 0.001f);
@@ -539,10 +600,13 @@ namespace HoverColors.Systems
                         continue;
                     }
 
+                    Bump(4);
                     float oldWidth = curve.m_Size.x;
                     float newWidth = oldWidth * Camera.Scale(in curve, Scale, false);
+                    SetFirst(9, newWidth / oldWidth);
                     if (math.abs(newWidth - oldWidth) <= 0.0005f) continue;
                     if (!TryGrowProxy(ref curve, newWidth - oldWidth, newWidth, ref bounds, ref dirty)) continue;
+                    Bump(5);
                     curve.m_Size.x = newWidth;
                     if (curve.m_DashLengths.x == 0f)
                     {
@@ -789,6 +853,59 @@ namespace HoverColors.Systems
 
         protected override void OnUpdate()
         {
+            Decide();
+#if DEBUG
+            DebugReport();
+#endif
+        }
+
+#if DEBUG
+        private string m_DebugPath = string.Empty;
+        private bool m_DebugHasArea;
+        private AreaType m_DebugType;
+#endif
+
+        [System.Diagnostics.Conditional("DEBUG")]
+        private void Dbg(string path, bool hasArea = false, AreaType type = default)
+        {
+#if DEBUG
+            m_DebugPath = path;
+            m_DebugHasArea = hasArea;
+            m_DebugType = type;
+#endif
+        }
+
+#if DEBUG
+        // Opt-in (--hovercolors-area-capture-diagnostics). Logs only when the decision or the
+        // previous frame's scale result changes; camera height is shown but not part of the key.
+        private void DebugReport()
+        {
+            if (!AreaCaptureDiagnostic.Enabled || m_Span == null) return;
+            m_Span.TryReadDebug(out int[] c);
+            AreaCameraScale cam = m_Span.DebugCamera;
+            string tool = m_ToolSystem?.activeTool?.GetType().Name ?? "none";
+            string prefab = m_AreaToolSystem != null && ReferenceEquals(m_ToolSystem?.activeTool, m_AreaToolSystem)
+                ? (m_AreaToolSystem.GetPrefab()?.GetType().Name ?? "null") : "-";
+            bool infoview = m_ToolSystem?.activeInfoview != null;
+            bool zoom = Mod.Settings?.SurfaceScaleWithZoom == true;
+            bool queryEmpty = !infoview ? m_AreaBorderQuery.IsEmptyIgnoreFilter : m_AreaBorderInfoviewQuery.IsEmptyIgnoreFilter;
+            string key = string.Concat(m_DebugPath, '|', tool, '|', prefab, '|', infoview, '|', zoom, '|',
+                m_DebugHasArea, '|', m_DebugType, '|', cam.Enabled, '|', queryEmpty, '|',
+                c[0], c[3] > 0, c[4] > 0, c[5] > 0, c[6] > 0);
+            string detail = string.Concat("path=", m_DebugPath, " tool=", tool, " prefab=", prefab,
+                " infoview=", infoview, " hasArea=", m_DebugHasArea, " areaType=", m_DebugType,
+                " surfaceZoomSetting=", zoom, " surfaceScale=", Mod.Settings?.SurfaceBorderThicknessScale ?? 1f,
+                " cameraEnabled=", cam.Enabled, " cameraY=", System.Math.Round(cam.Position.y),
+                " sourceQueryEmpty=", queryEmpty,
+                " | prevFrameJob ran=", c[0], " projRange=", c[1], " absRange=", c[2], " nonCircleAbs=", c[3],
+                " widthMatched=", c[4], " borderScaled=", c[5], " nodesScaled=", c[6],
+                " firstSize=", c[7] / 1000f, " expectedSize=", c[8] / 1000f, " firstFactor=", c[9] / 1000f);
+            AreaCaptureDiagnostic.LogIfChanged(key, detail);
+        }
+#endif
+
+        private void Decide()
+        {
             float surfaceScale = Mod.Settings?.SurfaceBorderThicknessScale ?? 1f;
             float surfacePoints = Mod.Settings?.SurfaceControlPointScale ?? 1f;
             float extractorScale = Mod.Settings?.ExtractorBorderThicknessScale ?? 1f;
@@ -800,6 +917,7 @@ namespace HoverColors.Systems
                 || !ReferenceEquals(m_ToolSystem.activeTool, m_AreaToolSystem)))
             {
                 // A node preference alone must not inspect overlay buffers for unrelated tools.
+                Dbg("idle-or-not-area-tool");
                 m_Span?.Capture(1f);
                 return;
             }
@@ -809,6 +927,7 @@ namespace HoverColors.Systems
             if (m_ToolSystem?.activeInfoview == null && m_LotHoverQuery.IsEmptyIgnoreFilter
                 && !ReferenceEquals(m_ToolSystem?.activeTool, m_AreaToolSystem))
             {
+                Dbg("no-lot-hover-no-infoview");
                 m_Span?.Capture(1f);
                 return;
             }
@@ -818,6 +937,7 @@ namespace HoverColors.Systems
                 : m_AreaBorderQuery;
             if (sourceQuery.IsEmptyIgnoreFilter)
             {
+                Dbg("source-query-empty");
                 m_Span?.Capture(1f);
                 return;
             }
@@ -827,6 +947,7 @@ namespace HoverColors.Systems
                 out AreaGeometryData geometry);
             if (hasActiveArea && geometry.m_Type == AreaType.Surface)
             {
+                Dbg("surface", hasActiveArea, geometry.m_Type);
                 m_Span?.Capture(surfaceScale, geometry.m_SnapDistance, surfacePoints,
                     camera: AreaCameraScale.Read(m_CameraSystem, surfaceZoom));
                 return;
@@ -835,6 +956,7 @@ namespace HoverColors.Systems
             if (hasActiveArea && geometry.m_Type == AreaType.Lot)
             {
                 // Only resize extractor nodes during actual Lot area editing.
+                Dbg("lot", hasActiveArea, geometry.m_Type);
                 m_Span?.Capture(extractorScale, geometry.m_SnapDistance, extractorPoints,
                     includeInfoviewLotWidths: true, camera: AreaCameraScale.Read(m_CameraSystem, extractorZoom));
                 return;
@@ -843,6 +965,7 @@ namespace HoverColors.Systems
             if (hasActiveArea && (geometry.m_Type == AreaType.District
                 || geometry.m_Type == AreaType.OverlayDistrict || geometry.m_Type == AreaType.MapTile))
             {
+                Dbg("district-or-maptile-1f", hasActiveArea, geometry.m_Type);
                 m_Span?.Capture(1f);
                 return;
             }
@@ -851,11 +974,13 @@ namespace HoverColors.Systems
             {
                 // Keep the existing Lot hover width when no Lot area prefab is active.
                 // Do not apply the node preference here.
+                Dbg("extractor-fallback", hasActiveArea);
                 m_Span?.Capture(extractorScale, AreaUtils.GetMinNodeDistance(AreaType.Lot),
                     includeInfoviewLotWidths: true);
                 return;
             }
 
+            Dbg("default-1f", hasActiveArea);
             m_Span?.Capture(1f);
         }
 

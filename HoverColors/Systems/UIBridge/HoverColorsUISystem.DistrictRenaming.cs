@@ -23,6 +23,9 @@ namespace HoverColors.UI
 
     public partial class HoverColorsUISystem
     {
+        // Vanilla EllipsisTextInput: 64 (index.js, 1.7.0f1).
+        private const int kMaxDistrictNameLength = 64;
+
         private RawValueBinding m_DistrictRenamePreview = null!;
         private Entity m_PreviewEntity;
         private int m_PreviewRequest;
@@ -147,7 +150,8 @@ namespace HoverColors.UI
 
         private void RenameDistrict(Entity entity, string name, string originalName)
         {
-            if (!CanRenameDistrict(entity) || string.IsNullOrWhiteSpace(name)) return;
+            if (name == null || name.Length > kMaxDistrictNameLength || string.IsNullOrWhiteSpace(name) ||
+                !CanRenameDistrict(entity)) return;
 
             NameSystem names = World.GetOrCreateSystemManaged<NameSystem>();
             string trimmed = name.Trim();

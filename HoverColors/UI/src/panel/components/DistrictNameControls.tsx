@@ -61,6 +61,7 @@ const edgeOverride$ = bindValue<boolean>(CHANNEL, "DistrictEdgeOverrideActive", 
 interface RenameDraft { name: string; index: number; }
 interface RenamePreview extends RenameDraft { entity: Entity; request: number; }
 const renamePreview$ = bindValue<RenamePreview | null>(CHANNEL, "DistrictRenamePreview", null);
+const maxDistrictNameLength = 64;
 let nextRenameRequest = 0;
 const entityKey = (entity: Entity) => entity.index + ":" + entity.version;
 
@@ -76,6 +77,7 @@ interface Props {
 
 interface ControlsProps extends Props {
     launch?: DistrictLaunchRequest;
+    districtEditActive: boolean;
     onGlobalAreaChange: (color: Color) => void;
     onGlobalAreaReset: () => void;
     onClose: () => void;
@@ -197,8 +199,10 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
         setHistory(old => [...old, draft].slice(-3));
         setDraft({ name: preview.name, index: preview.index });
     }, [preview, pending, row.entity, draft]);
+    const canApply = !pending && !!draft.name.trim() && draft.name.trim() !== row.name &&
+        (draft.index >= 0 || draft.name.trim().length <= maxDistrictNameLength);
     const apply = () => {
-        if (pending || !draft.name.trim() || draft.name.trim() === row.name) return;
+        if (!canApply) return;
         if (draft.index >= 0) trigger(CHANNEL, "ApplyRandomDistrictName", row.entity, draft.index, draft.name, originalName.current);
         else trigger(CHANNEL, "RenameDistrict", row.entity, draft.name.trim(), originalName.current);
         // Close only when the authoritative district row reports a changed name.
@@ -211,9 +215,15 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
         </SideTooltip>
     );
     return <div className={styles.districtRenameRow}>
-        <input type="text" className={styles.districtRenameInput} value={draft.name}
+        <input type="text" className={styles.districtRenameInput} value={draft.name} maxLength={maxDistrictNameLength}
             aria-label={l("HoverColors.UI.DistrictNames.Rename")}
-            onChange={event => { setPending(0); setFailed(false); setDraft({ name: event.target.value, index: -1 }); }}
+            onChange={event => {
+                setPending(0); setFailed(false);
+                let name = event.target.value.slice(0, maxDistrictNameLength);
+                // Never leave half of a UTF-16 surrogate pair after a pasted name is capped.
+                if (/[\uD800-\uDBFF]$/.test(name)) name = name.slice(0, -1);
+                setDraft({ name, index: -1 });
+            }}
             onKeyUp={event => event.stopPropagation()}
             onKeyDown={event => {
                 event.stopPropagation();
@@ -231,7 +241,7 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
         {action("HoverColors.UI.DistrictNames.UndoName", undoNameIcon, !!pending || history.length === 0, () => {
             setDraft(history[history.length - 1]); setHistory(old => old.slice(0, -1)); setFailed(false);
         })}
-        {action("HoverColors.UI.DistrictNames.ApplyName", applyNameIcon, !!pending || !draft.name.trim() || draft.name.trim() === row.name, apply)}
+        {action("HoverColors.UI.DistrictNames.ApplyName", applyNameIcon, !canApply, apply)}
     </div>;
 };
 
@@ -323,7 +333,8 @@ export const DistrictNameControls = (props: ControlsProps) => {
         const inactive = districtsLocked || (name && !nameVisibilityAvailable);
         const label = l(name
             ? visible ? "HoverColors.UI.DistrictNames.HideNames" : "HoverColors.UI.DistrictNames.ShowNames"
-            : visible ? "HoverColors.UI.DistrictNames.HideAreas" : "HoverColors.UI.DistrictNames.ShowAreas");
+            : visible ? "HoverColors.UI.DistrictNames.HideAreas" : props.districtEditActive
+                ? "HoverColors.UI.DistrictNames.ShowAreasAfterEdit" : "HoverColors.UI.DistrictNames.ShowAreas");
         return (
             <SideTooltip tooltip={props.tt(label)} side="right">
                 <button type="button" className={`${styles.districtIconAction} ${styles.districtVisibilityEye} ${inactive ? styles.districtIconInactive : ""}`}
@@ -361,7 +372,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
 
     const stepper = (label: string, tip: string, binding: number, kind: string, width = false) => {
         const value = Math.round(binding * 100);
-        const min = width ? 30 : 0;
+        const min = width ? (kind === "DrawingWidth" ? 20 : 30) : 0;
         const stepSize = width ? 10 : 5;
         const max = width ? 300 : 100;
         const step = (delta: number) => {
@@ -377,9 +388,8 @@ export const DistrictNameControls = (props: ControlsProps) => {
             <RepeatDistrictButton label={label + (delta < 0 ? " -" : " +") + stepSize + "%"} inactive={inactive}
                 action={() => step(delta)}>{delta < 0 ? "-" : "+"}</RepeatDistrictButton>
         );
-        return (
-            <div className={styles.districtStepper}>
-                <div className={`${styles.districtStepperHeading} ${kind === "FillOpacity" ? styles.districtFillHeading : ""}`}>
+        const heading = (
+            <div className={`${styles.districtStepperHeading} ${kind === "FillOpacity" ? styles.districtFillHeading : ""}`}>
                     <SideTooltip tooltip={props.tt(tip)} side="right">
                         <span className={styles.districtStepperLabel}>{label}</span>
                     </SideTooltip>
@@ -387,6 +397,10 @@ export const DistrictNameControls = (props: ControlsProps) => {
                         label={l("HoverColors.UI.DistrictNames.ResetControl") + ": " + label}
                         onClick={() => trigger(CHANNEL, "ResetDistrict" + kind)} />
                 </div>
+        );
+        const control = (
+            <div className={styles.districtStepper}>
+                {kind !== "DrawingWidth" && heading}
                 <div className={styles.districtStepControl}>
                     {stepButton(-stepSize, value <= min)}
                     <div className={styles.districtStepValue}>{`${value}%`}</div>
@@ -394,13 +408,25 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 </div>
             </div>
         );
+        return kind === "DrawingWidth" ? <>
+            <div className={styles.districtDrawingHeading}>
+                <SideTooltip tooltip={props.tt(sortTip)} side="right">
+                    <button type="button" className={`${styles.districtIconAction} ${styles.districtHeaderHover}`} aria-label={sortTip}
+                        onClick={editingKey ? undefined : () => setDescending(value => !value)} aria-disabled={!!editingKey}>
+                        <img src={descending ? sortZAIcon : sortAZIcon} alt="" />
+                    </button>
+                </SideTooltip>
+                {heading}
+            </div>
+            {control}
+        </> : control;
     };
 
     const listHeight = Math.min(218, individualRows.length * Math.max(28, 24 * textScale + 4) + (editingKey ? Math.max(30, 24 * textScale + 6) : 0));
     React.useLayoutEffect(() => {
         props.onLayoutChanged();
     }, [listHeight, type, available, parksAvailable, !!global, !!globalArea, props.onLayoutChanged]);
-    const sortTip = l(descending ? "HoverColors.UI.DistrictNames.SortAZ" : "HoverColors.UI.DistrictNames.SortZA");
+    const sortTip = l(descending ? "HoverColors.UI.DistrictNames.SortZA" : "HoverColors.UI.DistrictNames.SortAZ");
     const districtCount = rows.filter(item => !item.global && item.type === 1).length;
     const parkCount = rows.filter(item => !item.global && item.type === 5).length;
     const tab = (isPark: boolean, count: number) => (
@@ -423,12 +449,6 @@ export const DistrictNameControls = (props: ControlsProps) => {
                         {tab(false, districtCount)}
                         {parksAvailable && tab(true, parkCount)}
                     </div>
-                <SideTooltip tooltip={props.tt(sortTip)} side="right">
-                    <button type="button" className={`${styles.districtIconAction} ${styles.districtHeaderHover}`} aria-label={sortTip}
-                        onClick={editingKey ? undefined : () => setDescending(value => !value)} aria-disabled={!!editingKey}>
-                        <img src={descending ? sortZAIcon : sortAZIcon} alt="" />
-                    </button>
-                </SideTooltip>
                 <DistrictIconAction tt={props.tt} icon="close" label={l("HoverColors.UI.DistrictNames.Close")}
                     onClick={props.onClose} />
             </div>

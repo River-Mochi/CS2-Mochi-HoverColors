@@ -233,6 +233,8 @@ export const MochiPanelActionBar = ({
     const districtVisibilityState = useValue(districtVisibilityState$);
     const nameVisibilityAvailable = useValue(nameVisibilityAvailable$);
     const l = usePanelLocalization();
+    const districtEyeLabel = l(districtVisibilityState === 2 ? "HoverColors.UI.DistrictNames.HidePreview"
+        : districtVisibilityState === 1 ? "HoverColors.UI.DistrictNames.MixedVisibility" : "HoverColors.UI.DistrictNames.ShowPreview");
     const districtMenuWidthRem = 280;
     const [districtLayoutRevision, setDistrictLayoutRevision] = React.useState(0);
     const onDistrictLayoutChanged = React.useCallback(() => setDistrictLayoutRevision(value => value + 1), []);
@@ -417,10 +419,10 @@ export const MochiPanelActionBar = ({
                         </Button>
                     </div>
                     </SideTooltip>
-                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : l(districtVisibilityState === 2 ? "HoverColors.UI.DistrictNames.HidePreview" : "HoverColors.UI.DistrictNames.ShowPreview"))} side="below">
+                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : districtEyeLabel)} side="below">
                         <Button className={`${styles.actionButton} ${styles.surfaceButton} ${styles.districtSecondaryButton} ${districtsLocked || !nameVisibilityAvailable ? styles.districtPickerButtonLocked : ""} ${!districtsLocked && districtVisibilityState === 2 ? styles.districtPickerButtonActive : ""}`} variant="icon"
-                            aria-label={l(districtVisibilityState === 2 ? "HoverColors.UI.DistrictNames.HidePreview" : "HoverColors.UI.DistrictNames.ShowPreview")}
-                            aria-pressed={districtVisibilityState === 2} aria-disabled={districtsLocked || !nameVisibilityAvailable}
+                            aria-label={districtEyeLabel}
+                            aria-pressed={districtVisibilityState === 1 ? "mixed" : districtVisibilityState === 2} aria-disabled={districtsLocked || !nameVisibilityAvailable}
                             onSelect={() => { if (!districtsLocked && nameVisibilityAvailable) trigger(CHANNEL, "ToggleDistrictOverlay"); }} focusKey={focusDisabled}>
                             <img src={districtVisibilityState !== 0 ? eyeOnIcon : eyeOffIcon} className={styles.controlIcon} alt="" />
                             {districtVisibilityState === 1 && <span className={styles.districtEyeMixed} aria-hidden="true" />}
@@ -439,7 +441,7 @@ export const MochiPanelActionBar = ({
             {districtMenuOpen && (
                 <div ref={districtMenuRef} className={styles.districtMenu} style={districtFlyout.style}>
                     <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={districtMenuWidthRem} adaptivePanelWidth preferOppositeSide>
-                    <DistrictNameControls launch={districtLaunch} ColorField={ColorField} focusDisabled={focusDisabled}
+                    <DistrictNameControls launch={districtLaunch} districtEditActive={districtAreasOpen} ColorField={ColorField} focusDisabled={focusDisabled}
                         areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt}
                         onClose={onDistrictClose}
                         onLayoutChanged={onDistrictLayoutChanged}

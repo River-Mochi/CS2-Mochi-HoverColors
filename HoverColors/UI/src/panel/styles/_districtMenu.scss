@@ -339,7 +339,7 @@
 .districtIconCompact {
     width: 16rem;
     height: 16rem;
-    margin-left: 3rem;
+    margin-left: 5rem;
     padding-top: 1rem;
     padding-right: 1rem;
     padding-bottom: 1rem;
@@ -372,6 +372,26 @@
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+// Match the combined width of two standard stepper columns, including their margins.
+.districtDrawingHeading {
+    display: flex;
+    align-items: center;
+    flex-grow: 2;
+    flex-shrink: 1;
+    flex-basis: 4rem;
+    min-width: 0;
+    margin-left: 2rem;
+    margin-right: 2rem;
+}
+
+.districtDrawingHeading .districtStepperHeading {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    justify-content: flex-end;
+    margin-right: 4rem;
 }
 
 .districtFillHeading {
@@ -571,7 +591,7 @@
 
 .districtTab:last-child,
 .districtTabActive:last-child {
-    margin-right: 6rem;
+    margin-right: 18rem;
 }
 
 .districtTabActive {
@@ -605,9 +625,28 @@
 .districtHeaderHover img {
     width: 15rem;
     height: 15rem;
+    opacity: 1;
+    transition-property: transform;
+    transition-duration: 120ms;
 }
 
-.districtHeaderHover img,
+.districtDrawingHeading .districtHeaderHover {
+    background-color: rgba(54, 78, 94, 0.45);
+    box-shadow: 1rem 2rem 2rem rgba(0, 0, 0, 0.45), -1rem -1rem 1rem rgba(255, 255, 255, 0.10);
+}
+
+.districtDrawingHeading .districtHeaderHover:hover {
+    background-color: rgba(81, 138, 167, 0.45);
+    border-top-color: #ffffff;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    border-left-color: #ffffff;
+}
+
+.districtDrawingHeading .districtHeaderHover:active {
+    box-shadow: inset 1rem 2rem 2rem rgba(0, 0, 0, 0.45);
+}
+
 .districtStepperHeading .districtIconCompact img {
     opacity: 0.78;
     transition-property: opacity, transform;
