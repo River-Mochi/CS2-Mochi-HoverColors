@@ -23,6 +23,7 @@ namespace HoverColors.UI
 
     public partial class HoverColorsUISystem
     {
+        // Vanilla EllipsisTextInput: 64 (index.js, 1.7.0f1).
         private const int kMaxDistrictNameLength = 64;
 
         private RawValueBinding m_DistrictRenamePreview = null!;
