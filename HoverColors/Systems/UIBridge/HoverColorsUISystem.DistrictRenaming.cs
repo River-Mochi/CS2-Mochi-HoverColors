@@ -23,6 +23,8 @@ namespace HoverColors.UI
 
     public partial class HoverColorsUISystem
     {
+        private const int kMaxDistrictNameLength = 64;
+
         private RawValueBinding m_DistrictRenamePreview = null!;
         private Entity m_PreviewEntity;
         private int m_PreviewRequest;
@@ -151,6 +153,7 @@ namespace HoverColors.UI
 
             NameSystem names = World.GetOrCreateSystemManaged<NameSystem>();
             string trimmed = name.Trim();
+            if (trimmed.Length > kMaxDistrictNameLength) return;
             string current = names.GetRenderedLabelName(entity);
             if (current != originalName || current == trimmed) return;
 

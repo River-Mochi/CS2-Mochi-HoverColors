@@ -23,6 +23,9 @@ namespace HoverColors.Systems
         private float m_Written;
         private bool m_InCity;
 
+        internal static float Normalize(float value) =>
+            float.IsNaN(value) || float.IsInfinity(value) || value <= 0f ? 1f : Mathf.Clamp(value, 0.2f, 3f);
+
         protected override void OnCreate()
         {
             base.OnCreate();
@@ -45,7 +48,7 @@ namespace HoverColors.Systems
         {
             RestoreVanilla();
             if (!m_InCity) return;
-            float scale = DistrictOutlineWidthSystem.Normalize(Mod.Settings?.DistrictDrawingWidthScale ?? 1f);
+            float scale = Normalize(Mod.Settings?.DistrictDrawingWidthScale ?? 1f);
             if (scale == 1f || m_SettingsQuery.CalculateEntityCount() != 1) return;
 
             Entity entity = m_SettingsQuery.GetSingletonEntity();
