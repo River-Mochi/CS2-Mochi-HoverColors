@@ -7,17 +7,19 @@
 // ================= </copyright> ======================
 
 // File: Systems/Rendering/AreaToolOverlaySystem.cs
-// Purpose: Optional Area-tool overlay suppression. Surface and Specialized Industry both write
-// ToolBaseSystem.requireAreas, so one system owns the combined mask to avoid toggle conflicts.
+// Purpose: One owner for Area-tool overlay suppression (Surface, Extractor and districts).
 
 namespace HoverColors.Systems
 {
     using System;
     using System.Reflection;
+    using Colossal.Serialization.Entities;
     using CS2Shared.RiverMochi;
     using Game;
     using Game.Areas;
+    using Game.City;
     using Game.SceneFlow;
+    using Game.Simulation;
     using Game.Tools;
     using Unity.Entities;
 
@@ -33,6 +35,10 @@ namespace HoverColors.Systems
         private AreaTypeMask m_OriginalMask;
         private AreaTypeMask m_LastSuppressedMask;
         private bool m_HasSuppressedMask;
+        private CitySystem m_CitySystem = null!;
+        private Entity m_ObservedCity;
+        private AreaTypeMask m_LastVisibleDistricts;
+        private AreaTypeMask m_ExplicitlyHiddenDistricts;
 
         public static bool SuppressSurfaceToolAreas { get; private set; }
         public static bool SuppressSpecializedIndustryToolAreas { get; private set; }
@@ -63,7 +69,14 @@ namespace HoverColors.Systems
 
             m_ToolSystem = World.GetOrCreateSystemManaged<ToolSystem>();
             m_AreaToolSystem = World.GetOrCreateSystemManaged<AreaToolSystem>();
+            m_CitySystem = World.GetOrCreateSystemManaged<CitySystem>();
             Enabled = true;
+        }
+
+        protected override void OnGamePreload(Purpose purpose, GameMode mode)
+        {
+            RestoreIfNeeded();
+            ResetDistrictVisibility();
         }
 
         protected override void OnDestroy()
@@ -77,15 +90,24 @@ namespace HoverColors.Systems
             if (!IsInGameOrEditor() || m_ToolSystem == null || m_AreaToolSystem == null)
             {
                 RestoreIfNeeded();
+                ResetDistrictVisibility();
                 return;
             }
 
+            // Observe native SIP changes even while HC is closed. Only two city settings.
+            ObserveDistrictVisibility();
             bool activeAreaTool = ReferenceEquals(m_ToolSystem.activeTool, m_AreaToolSystem);
             AreaTypeMask suppressMask = GetSuppressMask();
             if (suppressMask == AreaTypeMask.None || !activeAreaTool)
             {
                 RestoreIfNeeded();
                 return;
+            }
+
+            // A show action must restore its bit even if another overlay remains suppressed.
+            if (m_HasSuppressedMask && (m_LastSuppressedMask & ~suppressMask) != AreaTypeMask.None)
+            {
+                RestoreIfNeeded();
             }
 
             AreaTypeMask current = m_AreaToolSystem.requireAreas;
@@ -130,7 +152,72 @@ namespace HoverColors.Systems
             m_LastSuppressedMask = AreaTypeMask.None;
         }
 
-        private static AreaTypeMask GetSuppressMask()
+        // Native defaults are OFF, but vanilla shows the active Area prefab anyway.
+        // Only an explicit hide action suppresses that tool request for this city session.
+        private void ObserveDistrictVisibility()
+        {
+            Entity city = m_CitySystem.City;
+            if (GameManager.instance?.gameMode != GameMode.Game || city == Entity.Null
+                || !EntityManager.Exists(city) || !EntityManager.HasBuffer<DistrictVisibilitySetting>(city))
+            {
+                ResetDistrictVisibility();
+                return;
+            }
+
+            DynamicBuffer<DistrictVisibilitySetting> buffer = EntityManager.GetBuffer<DistrictVisibilitySetting>(city, true);
+            AreaTypeMask visible = AreaTypeMask.None;
+            if (DistrictVisibilityUtils.GetSetting(buffer, DistrictVisibilityType.CityDistrict).m_AreaVisible)
+                visible |= AreaTypeMask.Districts;
+            if (DistrictVisibilityUtils.GetSetting(buffer, DistrictVisibilityType.LeisureDistrict).m_AreaVisible)
+                visible |= AreaTypeMask.OverlayDistricts;
+
+            if (city != m_ObservedCity)
+            {
+                ResetDistrictVisibility();
+                m_ObservedCity = city;
+            }
+            else
+            {
+                m_ExplicitlyHiddenDistricts |= m_LastVisibleDistricts & ~visible;
+                m_ExplicitlyHiddenDistricts &= ~visible;
+            }
+
+            m_LastVisibleDistricts = visible;
+        }
+
+        private void ResetDistrictVisibility()
+        {
+            m_ObservedCity = Entity.Null;
+            m_LastVisibleDistricts = AreaTypeMask.None;
+            m_ExplicitlyHiddenDistricts = AreaTypeMask.None;
+        }
+
+        public void RecordDistrictVisibility(DistrictVisibilityType type, bool visible)
+        {
+            ObserveDistrictVisibility();
+            if (m_ObservedCity == Entity.Null) return;
+
+            AreaTypeMask bit = AreaUtils.GetTypeMask(DistrictVisibilityUtils.GetAreaType(type));
+            if (visible)
+                m_ExplicitlyHiddenDistricts &= ~bit;
+            else
+                m_ExplicitlyHiddenDistricts |= bit;
+        }
+
+        public bool IsDistrictAreaVisible(DistrictVisibilityType type, bool nativeVisible)
+        {
+            if (nativeVisible) return true;
+
+            // HC's eye reflects the Area tool's temporary overlay too. Other tools retain
+            // their own vanilla snap/infoview controls.
+            AreaTypeMask bit = AreaUtils.GetTypeMask(DistrictVisibilityUtils.GetAreaType(type));
+            return m_ToolSystem != null && m_AreaToolSystem != null
+                && ReferenceEquals(m_ToolSystem.activeTool, m_AreaToolSystem)
+                && (m_ExplicitlyHiddenDistricts & bit) == AreaTypeMask.None
+                && (m_AreaToolSystem.requireAreas & bit) != AreaTypeMask.None;
+        }
+
+        private AreaTypeMask GetSuppressMask()
         {
             AreaTypeMask mask = AreaTypeMask.None;
             if (SuppressSurfaceToolAreas)
@@ -143,7 +230,7 @@ namespace HoverColors.Systems
                 mask |= AreaTypeMask.Lots;
             }
 
-            return mask;
+            return mask | m_ExplicitlyHiddenDistricts;
         }
 
         private static bool SetRequireAreas(ToolBaseSystem tool, AreaTypeMask mask)

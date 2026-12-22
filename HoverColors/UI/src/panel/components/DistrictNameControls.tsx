@@ -360,8 +360,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
         const inactive = districtsLocked || (name && !nameVisibilityAvailable);
         const label = l(name
             ? visible ? "HoverColors.UI.DistrictNames.HideNames" : "HoverColors.UI.DistrictNames.ShowNames"
-            : visible ? "HoverColors.UI.DistrictNames.HideAreas" : props.districtEditActive
-                ? "HoverColors.UI.DistrictNames.ShowAreasAfterEdit" : "HoverColors.UI.DistrictNames.ShowAreas");
+            : visible ? "HoverColors.UI.DistrictNames.HideAreas" : "HoverColors.UI.DistrictNames.ShowAreas");
         return (
             <SideTooltip tooltip={props.tt(label)} side="right">
                 <button type="button" className={`${styles.districtIconAction} ${styles.districtVisibilityEye} ${inactive ? styles.districtIconInactive : ""}`}
