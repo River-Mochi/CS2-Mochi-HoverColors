@@ -10,6 +10,7 @@ import React from "react";
 import renameIcon from "../../../images/district-rename.svg";
 import undoNameIcon from "../../../images/district-rename-undo.svg";
 import applyNameIcon from "../../../images/district-rename-apply.svg";
+import randomNameIcon from "../../../images/district-rename-random.svg";
 import { useRepeatStep } from "../hooks/useRepeatStep";
 import { bindValue, trigger, useValue } from "cs2/api";
 import { Color, Entity } from "cs2/bindings";
@@ -31,6 +32,7 @@ interface DistrictNameRow {
     entity: Entity;
     type: number;
     name: string;
+    canUndoName: boolean;
     color: Color;
     custom: boolean;
     global: boolean;
@@ -78,6 +80,7 @@ interface Props {
 interface ControlsProps extends Props {
     launch?: DistrictLaunchRequest;
     districtEditActive: boolean;
+    menuRef: React.RefObject<HTMLDivElement>;
     onGlobalAreaChange: (color: Color) => void;
     onGlobalAreaReset: () => void;
     onClose: () => void;
@@ -96,7 +99,7 @@ export const randomDistrictColor = (current: Color): Color => {
 };
 
 export const DistrictIconAction = ({ label, icon, onClick, inactive = false, compact = false, tt }: {
-    label: string; icon: "reset" | "marker" | "random" | "close"; onClick: () => void; inactive?: boolean; compact?: boolean; tt: TooltipFn;
+    label: string; icon: "reset" | "marker" | "random" | "close" | "apply"; onClick: () => void; inactive?: boolean; compact?: boolean; tt: TooltipFn;
 }) => (
     <SideTooltip tooltip={tt(label)} side="right">
         <button type="button" aria-label={label} aria-disabled={inactive}
@@ -108,7 +111,7 @@ export const DistrictIconAction = ({ label, icon, onClick, inactive = false, com
                         if (event.currentTarget.getAttribute("src") !== markerFallbackIcon)
                             event.currentTarget.src = markerFallbackIcon;
                     }} />
-            ) : <img src={icon === "close" ? "Media/Glyphs/Close.svg" : icon === "reset" ? resetIcon : randomIcon} alt="" />}
+            ) : <img src={icon === "close" ? "Media/Glyphs/Close.svg" : icon === "reset" ? resetIcon : icon === "apply" ? applyNameIcon : randomIcon} alt="" />}
         </button>
     </SideTooltip>
 );
@@ -162,8 +165,7 @@ const DistrictNameColorRow = ({ row, editing, onToggleRename, ...props }: Contro
                 label={row.name + " · " + l("HoverColors.UI.DistrictNames.EditColor")} />
             <SideTooltip tooltip={props.tt(l("HoverColors.UI.DistrictNames.Rename"))} side="right">
                 <button type="button" aria-label={l("HoverColors.UI.DistrictNames.Rename")} aria-pressed={editing}
-                    className={styles.districtIconAction} onClick={onToggleRename}
-                    style={{ backgroundColor: editing ? "rgba(65, 150, 220, 0.35)" : undefined }}>
+                    className={`${styles.districtIconAction} ${styles.districtPencil} ${editing ? styles.districtPencilActive : ""}`} onClick={onToggleRename}>
                     <img src={renameIcon} alt="" />
                 </button>
             </SideTooltip>
@@ -189,8 +191,13 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
     const [failed, setFailed] = React.useState(false);
     const originalName = React.useRef(row.name);
     React.useEffect(() => {
-        if (row.name !== originalName.current) close();
-    }, [row.name, close]);
+        if (row.name === originalName.current) return;
+        originalName.current = row.name;
+        setDraft({ name: row.name, index: -1 });
+        setHistory([]);
+        setPending(0);
+        setFailed(false);
+    }, [row.name]);
     React.useEffect(() => {
         if (!pending || !preview || preview.request !== pending || entityKey(preview.entity) !== entityKey(row.entity)) return;
         setPending(0);
@@ -205,12 +212,12 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
         if (!canApply) return;
         if (draft.index >= 0) trigger(CHANNEL, "ApplyRandomDistrictName", row.entity, draft.index, draft.name, originalName.current);
         else trigger(CHANNEL, "RenameDistrict", row.entity, draft.name.trim(), originalName.current);
-        // Close only when the authoritative district row reports a changed name.
+        // Keep the editor open for immediate undo; update from the authoritative row.
     };
     const action = (key: LocaleKey, icon: string, inactive: boolean, click: () => void) => (
         <SideTooltip tooltip={tt(l(key))} side="right">
             <button type="button" aria-label={l(key)} aria-disabled={inactive}
-                className={`${styles.districtIconAction} ${inactive ? styles.districtIconInactive : ""}`}
+                className={`${styles.districtIconAction} ${styles.districtRenameAction} ${inactive ? styles.districtIconInactive : ""}`}
                 onClick={inactive ? undefined : click}><img src={icon} alt="" /></button>
         </SideTooltip>
     );
@@ -222,6 +229,8 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
                 let name = event.target.value.slice(0, maxDistrictNameLength);
                 // Never leave half of a UTF-16 surrogate pair after a pasted name is capped.
                 if (/[\uD800-\uDBFF]$/.test(name)) name = name.slice(0, -1);
+                // Remember a draft once per typing session, not once per keystroke.
+                if (draft.index >= 0 || draft.name === row.name) setHistory(old => [...old, draft].slice(-3));
                 setDraft({ name, index: -1 });
             }}
             onKeyUp={event => event.stopPropagation()}
@@ -233,13 +242,20 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
                     if (event.key === "Enter") apply(); else close();
                 }
             }} />
-        {action(failed ? "HoverColors.UI.DistrictNames.RandomNameUnavailable" : "HoverColors.UI.DistrictNames.PreviewRandomName", "Media/Glyphs/RandomizeParkDistrict.svg", !!pending, () => {
+        {action(failed ? "HoverColors.UI.DistrictNames.RandomNameUnavailable" : "HoverColors.UI.DistrictNames.PreviewRandomName", randomNameIcon, !!pending, () => {
             const request = ++nextRenameRequest;
             setPending(request); setFailed(false);
             trigger(CHANNEL, "PreviewDistrictName", row.entity, request);
         })}
-        {action("HoverColors.UI.DistrictNames.UndoName", undoNameIcon, !!pending || history.length === 0, () => {
-            setDraft(history[history.length - 1]); setHistory(old => old.slice(0, -1)); setFailed(false);
+        {action("HoverColors.UI.DistrictNames.UndoName", undoNameIcon, !!pending || (!history.length && draft.name === row.name && !row.canUndoName), () => {
+            if (history.length) {
+                setDraft(history[history.length - 1]); setHistory(old => old.slice(0, -1));
+            } else if (draft.name !== row.name) {
+                setDraft({ name: row.name, index: -1 });
+            } else {
+                trigger(CHANNEL, "UndoDistrictName", row.entity, row.name);
+            }
+            setFailed(false);
         })}
         {action("HoverColors.UI.DistrictNames.ApplyName", applyNameIcon, !canApply, apply)}
     </div>;
@@ -279,7 +295,10 @@ export const DistrictNameControls = (props: ControlsProps) => {
     React.useEffect(() => {
         if (props.launch) setParks(props.launch.park);
     }, [props.launch]);
-    React.useEffect(() => { trigger(CHANNEL, "RefreshDistrictNameRows"); }, []);
+    React.useEffect(() => {
+        trigger(CHANNEL, "RefreshDistrictNameRows");
+        return () => { trigger(CHANNEL, "ClearDistrictRenameHistory"); };
+    }, []);
     // Preserve a requested park tab while its availability bindings initialize.
     // The effective type below still prevents access to unavailable parks.
     React.useEffect(() => {
@@ -294,6 +313,14 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const [frozenOrder, setFrozenOrder] = React.useState<string[]>([]);
     const closeRename = React.useCallback(() => { setEditingKey(null); setFrozenOrder([]); }, []);
     React.useEffect(() => { if (props.launch) closeRename(); }, [props.launch, closeRename]);
+    React.useEffect(() => {
+        if (!editingKey) return;
+        const closeOutside = (event: MouseEvent) => {
+            if (!props.menuRef.current?.contains(event.target as Node)) closeRename();
+        };
+        document.addEventListener("mousedown", closeOutside);
+        return () => document.removeEventListener("mousedown", closeOutside);
+    }, [editingKey, closeRename, props.menuRef]);
     React.useEffect(() => {
         if (editingKey && (!available || districtsLocked || !individualRows.some(row => entityKey(row.entity) === editingKey))) closeRename();
     }, [individualRows, editingKey, available, districtsLocked]);
@@ -355,6 +382,9 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 ? type === 5 ? "HoverColors.UI.DistrictNames.AllParks" : "HoverColors.UI.DistrictNames.AllDistricts"
                 : type === 5 ? "HoverColors.UI.DistrictNames.AllParkAreas" : "HoverColors.UI.DistrictMenu.AllDistricts")}</span>
             {visibilityEye(name)}
+            <DistrictIconAction tt={props.tt} icon="apply" label={l(name ? "HoverColors.UI.DistrictNames.ApplyAllNames" : "HoverColors.UI.DistrictNames.ApplyAllAreas")}
+                inactive={districtsLocked || (!name && !areasAvailable)}
+                onClick={() => trigger(CHANNEL, name ? "ApplyAllDistrictNameColors" : "ApplyAllDistrictAreaColors", type)} />
             <DistrictIconAction tt={props.tt} icon="random" label={l(name ? "HoverColors.UI.DistrictNames.RandomAllNames" : "HoverColors.UI.DistrictNames.RandomAllAreas")}
                 inactive={!name && !areasAvailable}
                 onClick={() => {
@@ -422,7 +452,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
         </> : control;
     };
 
-    const listHeight = Math.min(218, individualRows.length * Math.max(28, 24 * textScale + 4) + (editingKey ? Math.max(30, 24 * textScale + 6) : 0));
+    const listHeight = Math.min(218, individualRows.length * Math.max(28, 24 * textScale + 4) + (editingKey ? Math.max(40, 34 * textScale + 6) : 0));
     React.useLayoutEffect(() => {
         props.onLayoutChanged();
     }, [listHeight, type, available, parksAvailable, !!global, !!globalArea, props.onLayoutChanged]);

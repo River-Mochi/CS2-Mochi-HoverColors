@@ -315,7 +315,12 @@ namespace HoverColors.Systems
             }
         }
 
-        internal void ResetAll(int type)
+        internal void ApplyAllColor(int type)
+        {
+            ClearIndividualAreaColors(type);
+        }
+
+        private void ClearIndividualAreaColors(int type)
         {
             if (type != (int)AreaType.District && type != (int)AreaType.OverlayDistrict) return;
             bool park = type == (int)AreaType.OverlayDistrict;
@@ -331,12 +336,17 @@ namespace HoverColors.Systems
                 }
             }
 
-            // Reset All also returns this city and the preference to vanilla.
-            m_CityColors.ResetToVanilla(HCDistrictCityColors.AreaSlot((AreaType)type));
             if (changed)
             {
                 m_AreaBuffer.SetAreaTypeDirty((AreaType)type);
             }
+        }
+
+        internal void ResetAll(int type)
+        {
+            if (type != (int)AreaType.District && type != (int)AreaType.OverlayDistrict) return;
+            ClearIndividualAreaColors(type);
+            m_CityColors.ResetToVanilla(HCDistrictCityColors.AreaSlot((AreaType)type));
         }
 
         internal void SetParkColor(float r, float g, float b)
@@ -381,9 +391,43 @@ namespace HoverColors.Systems
             bool changed = false;
             using (NativeArray<Entity> entities = query.ToEntityArray(Allocator.Temp))
             {
+                // Bounds are a cheap approximation of neighbors. No polygon scans or
+                // tracking; cap the pairwise work and reuse the existing shuffled palette.
+                bool checkNeighbors = entities.Length <= 512;
+                List<(Bounds3 bounds, Color32 color)> assigned = new();
                 foreach (Entity entity in entities)
-                    if (IsEditable(entity) && IsPark(entity) == (type == (int)AreaType.OverlayDistrict))
-                        changed |= StoreAreaColor(entity, palette[index++ % palette.Length]);
+                {
+                    if (!IsEditable(entity) || IsPark(entity) != (type == (int)AreaType.OverlayDistrict)) continue;
+                    int start = index++ % palette.Length;
+                    Color32 color = palette[start];
+                    if (checkNeighbors && EntityManager.HasComponent<Geometry>(entity))
+                    {
+                        Bounds3 bounds = EntityManager.GetComponentData<Geometry>(entity).m_Bounds;
+                        int bestScore = -1;
+                        for (int i = 0; i < palette.Length; i++)
+                        {
+                            Color32 candidate = palette[(start + i) % palette.Length];
+                            int score = int.MaxValue;
+                            foreach ((Bounds3 other, Color32 previous) in assigned)
+                            {
+                                if (bounds.min.x > other.max.x + 2f || bounds.max.x + 2f < other.min.x ||
+                                    bounds.min.z > other.max.z + 2f || bounds.max.z + 2f < other.min.z) continue;
+                                int dr = candidate.r - previous.r;
+                                int dg = candidate.g - previous.g;
+                                int db = candidate.b - previous.b;
+                                score = Math.Min(score, dr * dr + dg * dg + db * db);
+                            }
+                            if (score > bestScore)
+                            {
+                                bestScore = score;
+                                color = candidate;
+                            }
+                            if (score == int.MaxValue) break;
+                        }
+                        assigned.Add((bounds, color));
+                    }
+                    changed |= StoreAreaColor(entity, color);
+                }
             }
             if (changed)
             {

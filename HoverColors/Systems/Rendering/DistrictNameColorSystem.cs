@@ -425,6 +425,14 @@ namespace HoverColors.Systems
             layer.Dirty = true;
         }
 
+        // Reapply the displayed All color without changing the saved preference.
+        internal void ApplyAllColor(int type)
+        {
+            Layer? layer = GetLayer(type);
+            if (!Available || layer == null) return;
+            layer.Dirty |= ClearNameColors(layer);
+        }
+
         // A single explicit player action, not a per-frame operation. Uses its own RNG,
         // leaving the game's simulation RNG untouched.
         internal void RandomizeColors(int type)

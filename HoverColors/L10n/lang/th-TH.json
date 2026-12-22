@@ -128,7 +128,9 @@
   "HoverColors.UI.DistrictNames.Rename": "เปลี่ยนชื่อเขต",
   "HoverColors.UI.DistrictNames.PreviewRandomName": "เสนอชื่อแบบสุ่ม",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "ไม่สามารถสุ่มชื่อได้ ลองอีกครั้ง",
-  "HoverColors.UI.DistrictNames.UndoName": "เลิกทำชื่อที่เสนอ",
+  "HoverColors.UI.DistrictNames.UndoName": "ย้อนการเปลี่ยนชื่อ",
+  "HoverColors.UI.DistrictNames.ApplyAllNames": "ใช้สีนี้กับชื่อทั้งหมด",
+  "HoverColors.UI.DistrictNames.ApplyAllAreas": "ใช้สีนี้กับพื้นที่ทั้งหมด",
   "HoverColors.UI.DistrictNames.ApplyName": "ใช้ชื่อ",
   "HoverColors.UI.DistrictNames.OpenColors": "สีเขต"
 }

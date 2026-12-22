@@ -663,8 +663,8 @@
     display: flex;
     flex-direction: row;
     align-items: center;
-    min-height: 30rem;
-    padding-left: 6rem;
+    min-height: 40rem;
+    padding-left: 4rem;
     padding-right: 2rem;
     box-sizing: border-box;
 }
@@ -674,7 +674,7 @@
     flex-shrink: 1;
     flex-basis: 0;
     min-width: 0;
-    height: var(--hc-input-height);
+    height: var(--hc-rename-input-height);
     box-sizing: border-box;
     margin-right: 4rem;
     padding-left: 8rem;
@@ -699,7 +699,51 @@
     border-bottom-right-radius: 12rem;
     background-color: rgba(20, 35, 48, 0.85);
     color: #ffffff;
-    font-size: var(--fontSizeS);
+    font-size: var(--hc-rename-font-size);
+}
+
+.districtRenameAction {
+    width: 32rem;
+    height: 32rem;
+    img {
+        width: 25rem;
+        height: 25rem;
+        transition-property: transform;
+        transition-duration: 120ms;
+    }
+    &:hover img {
+        transform: scale(1.12);
+    }
+}
+
+.districtRenameAction.districtIconInactive:hover img {
+    transform: none;
+}
+
+.districtPencil {
+    box-sizing: border-box;
+    border-top-width: 1rem;
+    border-right-width: 1rem;
+    border-bottom-width: 1rem;
+    border-left-width: 1rem;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-top-color: transparent;
+    border-right-color: transparent;
+    border-bottom-color: transparent;
+    border-left-color: transparent;
+}
+
+.districtPencilActive {
+    border-top-color: #54d7ff;
+    border-right-color: #54d7ff;
+    border-bottom-color: #54d7ff;
+    border-left-color: #54d7ff;
+    background-color: rgba(65, 150, 220, 0.16);
+    box-shadow: 1rem 2rem 2rem rgba(0, 0, 0, 0.45), -1rem -1rem 1rem rgba(255, 255, 255, 0.14);
+    img { transform: translateY(-1rem) scale(1.1); }
 }
 
 .districtVisibilityEye img {

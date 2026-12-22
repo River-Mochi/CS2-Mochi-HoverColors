@@ -98,6 +98,16 @@ namespace HoverColors.UI
                 m_DistrictNames.SetColor(type, Entity.Null, r, g, b);
                 RefreshDistrictNameRows(true);
             }));
+            AddBinding(new TriggerBinding<int>(Mod.ModId, "ApplyAllDistrictNameColors", type =>
+            {
+                m_DistrictNames.ApplyAllColor(type);
+                RefreshDistrictNameRows(true);
+            }));
+            AddBinding(new TriggerBinding<int>(Mod.ModId, "ApplyAllDistrictAreaColors", type =>
+            {
+                m_DistrictAreas.ApplyAllColor(type);
+                RefreshDistrictNameRows(true);
+            }));
             AddBinding(new TriggerBinding<int>(Mod.ModId, "RandomizeAllDistrictNameColors", type =>
             {
                 m_DistrictNames.RandomizeColors(type);
@@ -191,8 +201,18 @@ namespace HoverColors.UI
             Game.Areas.DistrictVisibilityType selected = VisibilityType(type);
             if (selected == Game.Areas.DistrictVisibilityType.LeisureDistrict && !m_DistrictNames.CanToggleParkOverlay()) return;
             Game.City.DistrictVisibilitySetting setting = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, selected);
+            setting.m_Type = selected;
             setting.m_AreaVisible = !setting.m_AreaVisible;
             Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, setting);
+            // The native area mask also includes infoviews and active tools.
+            // Log only on an explicit Park eye click, not while idle.
+            if (selected == Game.Areas.DistrictVisibilityType.LeisureDistrict)
+            {
+                Game.Rendering.AreaBufferSystem areaBuffer = World.GetOrCreateSystemManaged<Game.Rendering.AreaBufferSystem>();
+                bool readback = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, selected).m_AreaVisible;
+                areaBuffer.SetAreaTypeDirty(Game.Areas.AreaType.OverlayDistrict);
+                Mod.s_Log.Info($"[ParkVisibility] Native setting={setting.m_AreaVisible}; readback={readback}; infoview={areaBuffer.infoviewAreas}; tool={m_DistrictToolSystem.activeTool?.requireAreas}.");
+            }
             SyncDistrictVisibility();
         }
 
@@ -215,9 +235,11 @@ namespace HoverColors.UI
             Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, city);
             if (canTogglePark)
             {
+                park.m_Type = Game.Areas.DistrictVisibilityType.LeisureDistrict;
                 park.m_AreaVisible = show;
                 if (show) SetNativeNamesVisible(ref park);
                 Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, park);
+                World.GetOrCreateSystemManaged<Game.Rendering.AreaBufferSystem>().SetAreaTypeDirty(Game.Areas.AreaType.OverlayDistrict);
             }
             SyncDistrictVisibility();
         }
@@ -317,6 +339,7 @@ namespace HoverColors.UI
 
             if (!available)
             {
+                ClearDistrictRenameHistory();
                 ClearDistrictRenamePreview();
                 UpdateIfChanged(m_ParkDistrictsAvailable, false);
                 UpdateIfChanged(m_ParkDistrictsLocked, false);
@@ -329,7 +352,11 @@ namespace HoverColors.UI
                 }
                 return;
             }
-            if (!m_DistrictNameRows.active) return;
+            if (!m_DistrictNameRows.active)
+            {
+                if (m_DistrictRenameHistory.Count != 0) ClearDistrictRenameHistory();
+                return;
+            }
             float now = UnityEngine.Time.unscaledTime;
             if (!force && now < m_NextDistrictListRefresh) return;
             m_NextDistrictListRefresh = now + 0.5f;
@@ -361,6 +388,7 @@ namespace HoverColors.UI
                 writer.PropertyName("entity"); writer.Write(row.Entity);
                 writer.PropertyName("type"); writer.Write((int)row.Type);
                 writer.PropertyName("name"); writer.Write(row.Name);
+                writer.PropertyName("canUndoName"); writer.Write(!row.Global && CanUndoDistrictName(row.Entity, row.Name));
                 // Row colors are already display (sRGB) values.
                 writer.PropertyName("color"); writer.Write((Color)row.Color);
                 writer.PropertyName("custom"); writer.Write(row.Custom);

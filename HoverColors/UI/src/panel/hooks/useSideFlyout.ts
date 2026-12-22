@@ -37,7 +37,7 @@ export const useSideFlyout = (
         const place = () => {
             const actions = actionsRef.current?.getBoundingClientRect();
             const panel = panelRef.current?.getBoundingClientRect();
-            if (!actions || !panel || panel.width <= 0) return;
+            if (!actions || !panel || panel.width <= 0 || actions.width <= 0 || (menuRef && !menuRef.current)) return;
 
             // Match the main panel's 246rem width, as in SideTooltip.
             const scale = Number.isFinite(textScale) && textScale > 0 ? textScale : 1;
@@ -63,7 +63,8 @@ export const useSideFlyout = (
                 side = right + width <= window.innerWidth - edge ? "right" : "left";
                 x = side === "right" ? right : left;
                 if (alignTop) {
-                    y = Math.max(edge, Math.min(panel.top, window.innerHeight - edge - reservedHeight));
+                    // Keep the header at the main panel's top; scroll rather than jump up.
+                    y = Math.max(edge, panel.top);
                     availableHeight = Math.max(0, window.innerHeight - edge - y);
                 } else if (Math.min(panel.bottom, window.innerHeight - edge) - height >= edge) {
                     y = Math.min(panel.bottom, window.innerHeight - edge);
@@ -115,9 +116,12 @@ export const useSideFlyout = (
             place();
             frame = requestAnimationFrame(place);
         });
+        // Match the panel drag hook's delayed clamp after a collapse/expand.
+        const settle = window.setTimeout(place, 180);
         window.addEventListener("resize", place);
         return () => {
             cancelAnimationFrame(frame);
+            window.clearTimeout(settle);
             window.removeEventListener("resize", place);
         };
     }, [open, actionsRef, panelRef, widthRem, heightRem, alignTop, menuRef, positionRevision, contentRevision, textScale]);

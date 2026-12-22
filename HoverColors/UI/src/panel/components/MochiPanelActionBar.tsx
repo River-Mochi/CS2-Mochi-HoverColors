@@ -238,7 +238,7 @@ export const MochiPanelActionBar = ({
     const districtMenuWidthRem = 280;
     const [districtLayoutRevision, setDistrictLayoutRevision] = React.useState(0);
     const onDistrictLayoutChanged = React.useCallback(() => setDistrictLayoutRevision(value => value + 1), []);
-    const districtFlyout = useSideFlyout(districtMenuOpen, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef,
+    const districtFlyout = useSideFlyout(districtMenuOpen && areasExpanded, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef,
         positionRevision, districtLayoutRevision);
     React.useEffect(() => {
         // Drawing requires repeated world clicks: Surface and Extractor settings
@@ -439,9 +439,9 @@ export const MochiPanelActionBar = ({
             </div>
 
             {districtMenuOpen && (
-                <div ref={districtMenuRef} className={styles.districtMenu} style={districtFlyout.style}>
+                <div ref={districtMenuRef} className={styles.districtMenu} style={districtFlyout.style ?? { visibility: "hidden" }}>
                     <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={districtMenuWidthRem} adaptivePanelWidth preferOppositeSide>
-                    <DistrictNameControls launch={districtLaunch} districtEditActive={districtAreasOpen} ColorField={ColorField} focusDisabled={focusDisabled}
+                    <DistrictNameControls menuRef={districtMenuRef} launch={districtLaunch} districtEditActive={districtAreasOpen} ColorField={ColorField} focusDisabled={focusDisabled}
                         areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt}
                         onClose={onDistrictClose}
                         onLayoutChanged={onDistrictLayoutChanged}

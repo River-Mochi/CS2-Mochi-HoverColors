@@ -128,7 +128,9 @@
   "HoverColors.UI.DistrictNames.Rename": "Перейменувати район",
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Запропонувати випадкову назву",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Випадкова назва недоступна. Спробуйте ще раз.",
-  "HoverColors.UI.DistrictNames.UndoName": "Скасувати пропозицію назви",
+  "HoverColors.UI.DistrictNames.UndoName": "Скасувати зміну назви",
+  "HoverColors.UI.DistrictNames.ApplyAllNames": "Застосувати цей колір до всіх назв.",
+  "HoverColors.UI.DistrictNames.ApplyAllAreas": "Застосувати цей колір до всіх територій.",
   "HoverColors.UI.DistrictNames.ApplyName": "Застосувати назву",
   "HoverColors.UI.DistrictNames.OpenColors": "Кольори районів"
 }

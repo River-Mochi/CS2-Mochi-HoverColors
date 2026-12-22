@@ -128,7 +128,9 @@
   "HoverColors.UI.DistrictNames.Rename": "Zmień nazwę dzielnicy",
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Zaproponuj losową nazwę",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Losowa nazwa niedostępna. Spróbuj ponownie.",
-  "HoverColors.UI.DistrictNames.UndoName": "Cofnij propozycję nazwy",
+  "HoverColors.UI.DistrictNames.UndoName": "Cofnij zmianę nazwy",
+  "HoverColors.UI.DistrictNames.ApplyAllNames": "Zastosuj ten kolor do wszystkich nazw.",
+  "HoverColors.UI.DistrictNames.ApplyAllAreas": "Zastosuj ten kolor do wszystkich obszarów.",
   "HoverColors.UI.DistrictNames.ApplyName": "Zastosuj nazwę",
   "HoverColors.UI.DistrictNames.OpenColors": "Kolory dzielnic"
 }

@@ -1,0 +1,58 @@
+// <copyright file="DistrictVisibilityLauncher.module.scss" company="River-Mochi">
+// Copyright (C) 2026 River-Mochi.
+// Licensed under the GNU General Public License v3.0 or later,
+// with the Cities: Skylines II Linking Exception.
+// See LICENSE and LICENSE-EXCEPTION in the project root.
+// Copyright and license notices MUST be preserved.
+// ================= </copyright> ======================
+
+.launcher {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 34rem;
+    box-sizing: border-box;
+    padding-left: 10rem;
+    padding-right: 10rem;
+    background-color: #284451 !important;
+    border-top-left-radius: 8rem;
+    border-top-right-radius: 8rem;
+    border-bottom-left-radius: 8rem;
+    border-bottom-right-radius: 8rem;
+    color: #d6e2e8;
+    &:hover {
+        background-color: #2584a2 !important;
+        color: #ffffff;
+    }
+    &:active {
+        background-color: #40b6e0 !important;
+        color: #ffffff;
+    }
+}
+
+.icon {
+    width: 24rem;
+    height: 24rem;
+    margin-right: 10rem;
+    opacity: 0.70;
+    flex-shrink: 0;
+    pointer-events: none;
+}
+
+.launcher:hover .icon {
+    opacity: 1;
+}
+
+.label {
+    flex-grow: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.arrow {
+    width: 14rem;
+    height: 14rem;
+    flex-shrink: 0;
+    opacity: 0.8;
+    pointer-events: none;
+}
