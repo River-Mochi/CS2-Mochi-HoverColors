@@ -129,8 +129,8 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Zufallsnamen vorschlagen",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Kein Zufallsname verfügbar. Erneut versuchen.",
   "HoverColors.UI.DistrictNames.UndoName": "Namensänderung rückgängig",
-  "HoverColors.UI.DistrictNames.ApplyAllNames": "Diese Farbe auf alle Namen anwenden.",
-  "HoverColors.UI.DistrictNames.ApplyAllAreas": "Diese Farbe auf alle Gebiete anwenden.",
+  "HoverColors.UI.DistrictNames.ApplyAllNames": "Auf alle Namen anwenden, Einzelfarben ersetzen.",
+  "HoverColors.UI.DistrictNames.ApplyAllAreas": "Auf alle Gebiete anwenden, Einzelfarben ersetzen.",
   "HoverColors.UI.DistrictNames.ApplyName": "Namen übernehmen",
   "HoverColors.UI.DistrictNames.OpenColors": "Bezirksfarben"
 }

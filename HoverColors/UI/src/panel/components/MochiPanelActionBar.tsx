@@ -13,14 +13,10 @@ import React from "react";
 import { useRepeatStep } from "../hooks/useRepeatStep";
 import { bindValue, trigger, useValue } from "cs2/api";
 import { Button } from "cs2/ui";
-import { Color } from "cs2/bindings";
-import { SideTooltip, SideTooltipProvider } from "../tooltip/SideTooltip";
+import { SideTooltip } from "../tooltip/SideTooltip";
 import { PanelSectionToggle } from "./MochiPanelPieces";
-import { useSideFlyout } from "../hooks/useSideFlyout";
 import { useMochiPanelText } from "../hooks/useMochiPanelText";
 import { MapBoundaryControls } from "./MapBoundaryControls";
-import { DistrictLaunchRequest } from "../../entry/DistrictVisibilityLauncher";
-import { DistrictNameControls } from "./DistrictNameControls";
 import { CHANNEL, invisibleNetworkVisibility$, invisibleNetworkIntensity$, surfaceControlPointScale$, extractorControlPointScale$, surfaceScaleWithZoom$, extractorScaleWithZoom$, districtsLocked$ } from "../bindings/MochiPanelBindings";
 import surfaceIconFallback from "../../../images/SurfaceAreaTool.svg";
 import extractorIconFallback from "../../../images/LotTool-game.svg";
@@ -141,23 +137,18 @@ interface MochiPanelActionBarProps {
 
     surfaceToolAreasSuppressed: boolean;
     specializedIndustryAreasSuppressed: boolean;
-    districtLaunch?: DistrictLaunchRequest;
     districtMenuOpen: boolean;
-    onDistrictClose: () => void;
     districtAreasOpen: boolean;
     onToggleDistrictPreview: () => void;
     panelElementRef: React.RefObject<HTMLDivElement>;
     positionRevision: string;
-    districtColor: Color;
     districtPickerDirection: PickerDirection;
     districtSwatchHovered: boolean;
 
 
     districtPickerRef: React.RefObject<HTMLDivElement>;
-    districtMenuRef: React.RefObject<HTMLDivElement>;
     districtColorSwatchRef: React.RefObject<HTMLDivElement>;
 
-    setDistrictPickerOpen: React.Dispatch<React.SetStateAction<boolean>>;
     setDistrictSwatchHovered: React.Dispatch<React.SetStateAction<boolean>>;
 
     updateDistrictPickerDirection: () => void;
@@ -167,8 +158,6 @@ interface MochiPanelActionBarProps {
 
 
     handleDistrictClickCapture: () => void;
-    handleDistrictColorChange: (value: Color) => void;
-    handleResetDistrict: () => void;
 }
 
 export const MochiPanelActionBar = ({
@@ -190,21 +179,16 @@ export const MochiPanelActionBar = ({
     handleResetExtractorBorderThickness,
     surfaceToolAreasSuppressed,
     specializedIndustryAreasSuppressed,
-    districtLaunch,
     districtMenuOpen,
-    onDistrictClose,
     districtAreasOpen,
     onToggleDistrictPreview,
     panelElementRef,
     positionRevision,
-    districtColor,
     districtPickerDirection,
     districtSwatchHovered,
 
     districtPickerRef,
-    districtMenuRef,
     districtColorSwatchRef,
-    setDistrictPickerOpen,
     setDistrictSwatchHovered,
 
     updateDistrictPickerDirection,
@@ -213,8 +197,6 @@ export const MochiPanelActionBar = ({
 
 
     handleDistrictClickCapture,
-    handleDistrictColorChange,
-    handleResetDistrict,
 }: MochiPanelActionBarProps) => {
     const surfaceScaleWithZoom = useValue(surfaceScaleWithZoom$);
     const extractorScaleWithZoom = useValue(extractorScaleWithZoom$);
@@ -235,11 +217,6 @@ export const MochiPanelActionBar = ({
     const l = usePanelLocalization();
     const districtEyeLabel = l(districtVisibilityState === 2 ? "HoverColors.UI.DistrictNames.HidePreview"
         : districtVisibilityState === 1 ? "HoverColors.UI.DistrictNames.MixedVisibility" : "HoverColors.UI.DistrictNames.ShowPreview");
-    const districtMenuWidthRem = 280;
-    const [districtLayoutRevision, setDistrictLayoutRevision] = React.useState(0);
-    const onDistrictLayoutChanged = React.useCallback(() => setDistrictLayoutRevision(value => value + 1), []);
-    const districtFlyout = useSideFlyout(districtMenuOpen && areasExpanded, actionsRef, panelElementRef, districtMenuWidthRem, 380, true, districtMenuRef,
-        positionRevision, districtLayoutRevision);
     React.useEffect(() => {
         // Drawing requires repeated world clicks: Surface and Extractor settings
         // remain open until explicitly closed. Only brightness dismisses outside.
@@ -438,18 +415,6 @@ export const MochiPanelActionBar = ({
                 </div>
             </div>
 
-            {districtMenuOpen && (
-                <div ref={districtMenuRef} className={styles.districtMenu} style={districtFlyout.style ?? { visibility: "hidden" }}>
-                    <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={districtMenuWidthRem} adaptivePanelWidth preferOppositeSide>
-                    <DistrictNameControls menuRef={districtMenuRef} launch={districtLaunch} districtEditActive={districtAreasOpen} ColorField={ColorField} focusDisabled={focusDisabled}
-                        areaColor={districtColor} onPickerOpenChange={setDistrictPickerOpen} tt={tt}
-                        onClose={onDistrictClose}
-                        onLayoutChanged={onDistrictLayoutChanged}
-                        onGlobalAreaChange={handleDistrictColorChange}
-                        onGlobalAreaReset={handleResetDistrict} />
-                    </SideTooltipProvider>
-                </div>
-            )}
                 </>
             )}
         </div>

@@ -88,8 +88,8 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Preview random name",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Random name unavailable. Try again.",
   "HoverColors.UI.DistrictNames.UndoName": "Undo name change",
-  "HoverColors.UI.DistrictNames.ApplyAllNames": "Apply this color to all names.",
-  "HoverColors.UI.DistrictNames.ApplyAllAreas": "Apply this color to all areas.",
+  "HoverColors.UI.DistrictNames.ApplyAllNames": "Apply to all names, replacing individual colors.",
+  "HoverColors.UI.DistrictNames.ApplyAllAreas": "Apply to all areas, replacing individual colors.",
   "HoverColors.UI.DistrictNames.ApplyName": "Apply name",
   "HoverColors.UI.DistrictNames.EditColor": "Change name color",
   "HoverColors.UI.DistrictNames.RandomName": "Random name color",
@@ -132,5 +132,5 @@
   "HoverColors.UI.DistrictNames.EditAll": "Change default color. Keep already customized ones.",
   "HoverColors.UI.Tooltip.DistrictsLocked": "Districts not unlocked yet.",
   "HoverColors.UI.Tooltip.ParkDistrictsLocked": "Unlock Park districts in the Development Tree.",
-  "HoverColors.UI.DistrictNames.OpenColors": "District colors"
+  "HoverColors.UI.DistrictNames.OpenColors": "District Colors"
 }

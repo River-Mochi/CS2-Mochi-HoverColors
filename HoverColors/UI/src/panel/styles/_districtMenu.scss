@@ -699,7 +699,8 @@
     border-bottom-right-radius: 12rem;
     background-color: rgba(20, 35, 48, 0.85);
     color: #ffffff;
-    font-size: var(--hc-rename-font-size);
+    font-size: var(--hc-rename-font-size) !important;
+    line-height: var(--hc-rename-line-height) !important;
 }
 
 .districtRenameAction {

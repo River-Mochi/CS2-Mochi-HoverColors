@@ -352,11 +352,9 @@ namespace HoverColors.UI
                 }
                 return;
             }
-            if (!m_DistrictNameRows.active)
-            {
-                if (m_DistrictRenameHistory.Count != 0) ClearDistrictRenameHistory();
-                return;
-            }
+            // A binding can briefly unsubscribe during a UI layout change.
+            // Only the subpanel's explicit cleanup (or city unload) clears undo history.
+            if (!m_DistrictNameRows.active) return;
             float now = UnityEngine.Time.unscaledTime;
             if (!force && now < m_NextDistrictListRefresh) return;
             m_NextDistrictListRefresh = now + 0.5f;

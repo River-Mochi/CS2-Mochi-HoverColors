@@ -129,8 +129,8 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Sugerir nombre aleatorio",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Nombre aleatorio no disponible. Inténtalo de nuevo.",
   "HoverColors.UI.DistrictNames.UndoName": "Deshacer cambio de nombre",
-  "HoverColors.UI.DistrictNames.ApplyAllNames": "Aplicar este color a todos los nombres.",
-  "HoverColors.UI.DistrictNames.ApplyAllAreas": "Aplicar este color a todas las áreas.",
+  "HoverColors.UI.DistrictNames.ApplyAllNames": "Aplicar a todos los nombres, reemplazando colores individuales.",
+  "HoverColors.UI.DistrictNames.ApplyAllAreas": "Aplicar a todas las áreas, reemplazando colores individuales.",
   "HoverColors.UI.DistrictNames.ApplyName": "Aplicar nombre",
   "HoverColors.UI.DistrictNames.OpenColors": "Colores de distritos"
 }

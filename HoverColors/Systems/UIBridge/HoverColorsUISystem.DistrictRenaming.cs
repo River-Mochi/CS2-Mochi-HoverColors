@@ -26,6 +26,7 @@ namespace HoverColors.UI
     {
         // Vanilla EllipsisTextInput: 64 (index.js, 1.7.0f1).
         private const int kMaxDistrictNameLength = 64;
+        private const int kAppliedNameHistoryLimit = 4;
 
         private RawValueBinding m_DistrictRenamePreview = null!;
         private Entity m_PreviewEntity;
@@ -60,7 +61,7 @@ namespace HoverColors.UI
                 if (indices.Length == 1) index = indices[0].m_Index;
             }
             names.TryGetCustomName(entity, out string customName);
-            if (history.Count == 2) history.RemoveAt(0);
+            if (history.Count >= kAppliedNameHistoryLimit) history.RemoveAt(0);
             history.Add((customName, index, next));
         }
 

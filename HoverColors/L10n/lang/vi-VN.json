@@ -129,8 +129,8 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Gợi ý tên ngẫu nhiên",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Không có tên ngẫu nhiên. Hãy thử lại.",
   "HoverColors.UI.DistrictNames.UndoName": "Hoàn tác đổi tên",
-  "HoverColors.UI.DistrictNames.ApplyAllNames": "Áp dụng màu này cho mọi tên.",
-  "HoverColors.UI.DistrictNames.ApplyAllAreas": "Áp dụng màu này cho mọi khu vực.",
+  "HoverColors.UI.DistrictNames.ApplyAllNames": "Áp dụng cho mọi tên, ghi đè màu riêng.",
+  "HoverColors.UI.DistrictNames.ApplyAllAreas": "Áp dụng cho mọi khu vực, ghi đè màu riêng.",
   "HoverColors.UI.DistrictNames.ApplyName": "Áp dụng tên",
   "HoverColors.UI.DistrictNames.OpenColors": "Màu quận"
 }

@@ -129,8 +129,8 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "预览随机名称",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "无法生成随机名称，请重试。",
   "HoverColors.UI.DistrictNames.UndoName": "撤销名称修改",
-  "HoverColors.UI.DistrictNames.ApplyAllNames": "将此颜色应用于所有名称。",
-  "HoverColors.UI.DistrictNames.ApplyAllAreas": "将此颜色应用于所有区域。",
+  "HoverColors.UI.DistrictNames.ApplyAllNames": "应用于所有名称，覆盖自定义颜色。",
+  "HoverColors.UI.DistrictNames.ApplyAllAreas": "应用于所有区域，覆盖自定义颜色。",
   "HoverColors.UI.DistrictNames.ApplyName": "应用名称",
   "HoverColors.UI.DistrictNames.OpenColors": "地区颜色"
 }

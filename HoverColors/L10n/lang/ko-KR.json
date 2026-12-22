@@ -129,8 +129,8 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "무작위 이름 제안",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "무작위 이름을 사용할 수 없습니다. 다시 시도하세요.",
   "HoverColors.UI.DistrictNames.UndoName": "이름 변경 취소",
-  "HoverColors.UI.DistrictNames.ApplyAllNames": "모든 이름에 이 색상 적용.",
-  "HoverColors.UI.DistrictNames.ApplyAllAreas": "모든 구역에 이 색상 적용.",
+  "HoverColors.UI.DistrictNames.ApplyAllNames": "개별 색상을 덮어쓰고 모든 이름에 적용.",
+  "HoverColors.UI.DistrictNames.ApplyAllAreas": "개별 색상을 덮어쓰고 모든 구역에 적용.",
   "HoverColors.UI.DistrictNames.ApplyName": "이름 적용",
   "HoverColors.UI.DistrictNames.OpenColors": "구역 색상"
 }
