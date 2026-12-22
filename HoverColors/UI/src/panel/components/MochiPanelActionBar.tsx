@@ -405,9 +405,9 @@ export const MochiPanelActionBar = ({
                             {districtVisibilityState === 1 && <span className={styles.districtEyeMixed} aria-hidden="true" />}
                         </Button>
                     </SideTooltip>
-                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : l("HoverColors.UI.DistrictNames.OpenTool"))} side="below">
+                    <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : l(districtAreasOpen ? "HoverColors.UI.DistrictNames.CloseTool" : "HoverColors.UI.DistrictNames.OpenTool"))} side="below">
                         <Button className={`${styles.actionButton} ${styles.surfaceButton} ${styles.districtSecondaryButton} ${districtsLocked ? styles.districtPickerButtonLocked : ""} ${!districtsLocked && districtAreasOpen ? styles.districtPickerButtonActive : ""}`} variant="icon"
-                            aria-label={l("HoverColors.UI.DistrictNames.OpenTool")} aria-pressed={districtAreasOpen}
+                            aria-label={l(districtAreasOpen ? "HoverColors.UI.DistrictNames.CloseTool" : "HoverColors.UI.DistrictNames.OpenTool")} aria-pressed={districtAreasOpen}
                             onSelect={() => { if (!districtsLocked) onToggleDistrictPreview(); }} focusKey={focusDisabled}>
                             <AreaToolIcon src="Media/Glyphs/ChangeArea.svg" fallbackSrc={districtIconFallback} className={styles.controlIcon} />
                         </Button>

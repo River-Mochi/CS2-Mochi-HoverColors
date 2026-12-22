@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Đặt lại mặc định mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Đưa mọi cài đặt Hover Colors về như mới cài: màu, độ dày viền, công cụ, hướng dẫn, bảng và mẹo.\n" +
+                    "Khôi phục cài đặt ban đầu của Hover Colors, gồm màu chung của khu vực và bật thay đổi kích thước theo zoom.\n" +
                     "\n" +
-                    "**Preset đã lưu (Set A và Set B) cũng sẽ bị xóa.**\n" +
-                    "\n" +
-                    "Phím tắt không đổi.\n" +
-                    "Giống như cài Hover Colors lần đầu."
+                    "**Xóa các bộ màu đã lưu (nhóm A và B).**\n" +
+                    "Giữ màu riêng, tên khu vực và phím tắt."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Đặt lại mọi cài đặt Hover Colors?\n" +
@@ -149,13 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Đặt lại màu vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Trả lại giao diện gốc của game: viền, tô sáng công trình chủ quản, màu tô, độ dày, hướng dẫn và quận.\n" +
-                    "Viền và điểm của bề mặt và vùng khai thác về 100%; tắt tăng kích thước theo zoom.\n" +
+                    "Khôi phục màu tô sáng, đường dẫn, màu chung của khu vực, độ dày và ranh giới bản đồ mặc định của game.\n" +
+                    "Viền và điểm bề mặt/khu khai thác: 100%; tắt thay đổi kích thước theo zoom.\n" +
                     "\n" +
-                    "Mọi thứ khác giữ nguyên: Bulldozer/đường, xem trước, preset, bảng và phím tắt.\n" +
-                    "\n" +
-                    "Có thể gỡ mod mà không cần reset; tô sáng tự trở về mặc định game.\n" +
-                    "Đây chỉ là nút reset nhanh màu sắc."
+                    "Giữ màu riêng, tên, hành vi công cụ, bộ màu đã lưu, tùy chọn bảng và phím tắt.\n" +
+                    "Dùng đặt lại tất cả trong bảng khu vực để khôi phục màu riêng."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Đặt lại các màu do mod kiểm soát về giao diện gốc của game?\n" +

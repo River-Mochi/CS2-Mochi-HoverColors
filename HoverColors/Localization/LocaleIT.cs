@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Ripristina valori del mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Riporta tutte le impostazioni Hover Colors a una nuova installazione: colori, spessore contorno, strumenti, guide, pannello e tooltip.\n" +
+                    "Ripristina le impostazioni iniziali di Hover Colors, inclusi i colori comuni dei distretti e il ridimensionamento con lo zoom attivo.\n" +
                     "\n" +
-                    "**Cancella anche i preset salvati (Set A e Set B).**\n" +
-                    "\n" +
-                    "I tasti rapidi non cambiano.\n" +
-                    "È come installare Hover Colors per la prima volta."
+                    "**I preset salvati (gruppi A e B) vengono cancellati.**\n" +
+                    "I colori individuali, i nomi dei distretti e le scorciatoie restano invariati."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Ripristinare tutte le impostazioni Hover Colors?\n" +
@@ -149,13 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Ripristina colori vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Ripristina l’aspetto del gioco: contorno, evidenziazione dell’edificio proprietario, riempimento, spessore, guide e distretti.\n" +
-                    "Bordi e punti di superfici e aree estrattive tornano al 100%; scala con lo zoom disattivata.\n" +
+                    "Ripristina evidenziazioni, guide, colori comuni dei distretti, spessori e confini della mappa del gioco.\n" +
+                    "Bordi e punti di superfici ed estrazione: 100%; ridimensionamento con lo zoom disattivato.\n" +
                     "\n" +
-                    "Tutto il resto resta uguale: Bulldozer/strade, anteprime, preset, pannello e tasti rapidi.\n" +
-                    "\n" +
-                    "Puoi rimuovere il mod senza reset; le evidenziazioni tornano da sole ai valori del gioco.\n" +
-                    "Questo è solo un ripristino rapido dei colori."
+                    "Colori individuali, nomi, comportamento degli strumenti, preset, opzioni del pannello e scorciatoie restano invariati.\n" +
+                    "Usa Ripristina tutto nel pannello distretti per ripristinare i colori individuali."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Ripristinare i colori controllati dal mod all’aspetto del gioco?\n" +

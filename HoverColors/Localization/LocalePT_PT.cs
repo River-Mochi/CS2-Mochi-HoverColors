@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Repor padrões do mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Repõe todas as definições do Hover Colors como numa instalação nova: cores, espessura do contorno, ferramentas, guias, painel e dicas.\n" +
+                    "Repõe as definições iniciais do Hover Colors, incluindo cores comuns dos distritos e ajuste com zoom ativado.\n" +
                     "\n" +
-                    "**Também apaga os presets guardados (Set A e Set B).**\n" +
-                    "\n" +
-                    "Os atalhos não mudam.\n" +
-                    "É como instalar o Hover Colors pela primeira vez."
+                    "**As predefinições guardadas (grupos A e B) são apagadas.**\n" +
+                    "As cores individuais, nomes dos distritos e atalhos são mantidos."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Repor todas as definições do Hover Colors?\n" +
@@ -149,13 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Repor cores vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Devolve o aspeto original do jogo: contorno, destaque do proprietário, preenchimento, espessura, guias e distritos.\n" +
-                    "Contornos e pontos de superfícies e zonas de extração voltam a 100%; escala com o zoom desativada.\n" +
+                    "Repõe os realces, guias, cores comuns dos distritos, espessuras e limites do mapa do jogo.\n" +
+                    "Contornos e pontos de superfícies e extração: 100%; ajuste com zoom desativado.\n" +
                     "\n" +
-                    "Tudo o resto fica igual: Bulldozer/estradas, pré-visualizações, presets, painel e atalhos.\n" +
-                    "\n" +
-                    "Podes remover o mod sem repor as definições; os destaques voltam sozinhos aos padrões do jogo.\n" +
-                    "Este botão só faz uma reposição rápida das cores."
+                    "As cores individuais, nomes, comportamento das ferramentas, predefinições, opções do painel e atalhos são mantidos.\n" +
+                    "Use a reposição geral no painel de distritos para restaurar as cores individuais."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Repor as cores controladas pelo mod para o aspeto do jogo?\n" +

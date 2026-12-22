@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "重置为 Mod 默认值" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "将所有 Hover Colors 设置恢复到全新安装状态：颜色、轮廓粗细、工具颜色、辅助线、面板和提示。\n" +
+                    "恢复 Hover Colors 初始设置，包括区域共用颜色，并开启随缩放调整大小。\n" +
                     "\n" +
-                    "**保存的预设（Set A 和 Set B）也会被删除。**\n" +
-                    "\n" +
-                    "快捷键不会改变。\n" +
-                    "就像第一次安装 Hover Colors。"
+                    "**已保存的预设（A、B 组）将被清除。**\n" +
+                    "保留各区域自定义颜色、名称和快捷键。"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "重置所有 Hover Colors 设置？\n" +
@@ -149,13 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "重置为原版颜色" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "恢复游戏自己的外观：轮廓、所属建筑高亮、填充、轮廓粗细、辅助线和地区。\n" +
-                    "地表和采掘区的边框及控制点恢复至100%，并关闭随缩放调整大小。\n" +
+                    "恢复游戏默认高亮、辅助线、区域共用颜色、线宽和地图边界。\n" +
+                    "地表及采掘区边线、控制点：100%；关闭随缩放调整大小。\n" +
                     "\n" +
-                    "其他设置保持不变：推土机/道路、工具预览、预设、面板和快捷键。\n" +
-                    "\n" +
-                    "无需重置也可以移除 mod；高亮会自动恢复游戏默认值。\n" +
-                    "这只是快速恢复颜色的按钮。"
+                    "保留各区域自定义颜色、名称、工具行为、预设、面板设置和快捷键。\n" +
+                    "单独设置的颜色可在区域面板中全部重置。"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "将本 mod 控制的颜色恢复为游戏原版外观？\n" +

@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "MOD初期設定に戻す" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Hover Colorsの全設定を初回インストール状態に戻します：色、アウトライン太さ、ツール色、ガイド、パネル、ツールチップ。\n" +
+                    "Hover Colors を初期設定に戻します。地区の共通色も初期化し、ズーム連動をオンにします。\n" +
                     "\n" +
-                    "**保存したプリセット（Set A / Set B）も消去されます。**\n" +
-                    "\n" +
-                    "キー設定は変更しません。\n" +
-                    "Hover Colorsを初めて入れた状態と同じです。"
+                    "**保存済みプリセット（セット A・B）は消去されます。**\n" +
+                    "地区ごとの色、名前、キー設定は保持されます。"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Hover Colorsの全設定を初回状態に戻しますか？\n" +
@@ -149,13 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "色をバニラに戻す" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "ゲーム標準の見た目に戻します：アウトライン、所有者ハイライト、塗り、太さ、ガイド、地区。\n" +
-                    "サーフェスと採取区域の境界線・制御点を100%に戻し、ズーム拡大をオフにします。\n" +
+                    "ハイライト、ガイド、地区の共通色、線幅、マップ境界をゲーム標準に戻します。\n" +
+                    "サーフェス・採掘エリアの境界と制御点：100%、ズーム連動オフ。\n" +
                     "\n" +
-                    "その他はそのまま：ブルドーザー/道路、ツールプレビュー、プリセット、パネル、キー設定。\n" +
-                    "\n" +
-                    "リセットせずにMODを削除しても、ハイライトは自動でゲーム標準に戻ります。\n" +
-                    "これは色だけを素早く戻すボタンです。"
+                    "地区ごとの色、名前、ツール動作、プリセット、パネル設定、キー設定は保持されます。\n" +
+                    "個別色を戻すには地区パネルの一括リセットを使用してください。"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "このMODが変更する色をゲーム標準に戻しますか？\n" +

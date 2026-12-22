@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Mod varsayılanlarına sıfırla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Tüm Hover Colors ayarlarını yeni kurulum durumuna döndürür: renkler, dış çizgi kalınlığı, araçlar, kılavuzlar, panel ve ipuçları.\n" +
+                    "Hover Colors ilk kurulum ayarlarına döner; ortak bölge renkleri sıfırlanır ve yakınlaştırmaya göre ölçekleme açılır.\n" +
                     "\n" +
-                    "**Kayıtlı presetler (Set A ve Set B) de silinir.**\n" +
-                    "\n" +
-                    "Kısayollar değişmez.\n" +
-                    "Hover Colors ilk kez kurulmuş gibi olur."
+                    "**Kaydedilen ön ayarlar (A ve B setleri) silinir.**\n" +
+                    "Bölgelere özel renkler, adlar ve kısayollar korunur."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Tüm Hover Colors ayarları sıfırlansın mı?\n" +
@@ -149,13 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Renkleri vanilla olarak sıfırla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Oyunun kendi görünümünü geri getirir: dış çizgi, sahip vurgusu, dolgu, kalınlık, kılavuzlar ve bölgeler.\n" +
-                    "Yüzey ve çıkarma alanı sınırları ile noktaları %100’e döner; zoom ile ölçekleme kapanır.\n" +
+                    "Vurguları, kılavuzları, ortak bölge renklerini, kalınlıkları ve harita sınırlarını oyun varsayılanlarına döndürür.\n" +
+                    "Yüzey ve çıkarım alanı kenarları ve noktaları: %100; yakınlaştırmaya göre ölçekleme kapalı.\n" +
                     "\n" +
-                    "Diğer her şey aynı kalır: Bulldozer/yollar, araç önizlemeleri, presetler, panel ve kısayollar.\n" +
-                    "\n" +
-                    "Modu sıfırlamadan kaldırabilirsin; vurgular kendiliğinden oyun varsayılanlarına döner.\n" +
-                    "Bu sadece hızlı renk sıfırlamasıdır."
+                    "Özel bölge renkleri, adlar, araç davranışı, ön ayarlar, panel seçenekleri ve kısayollar korunur.\n" +
+                    "Özel renkleri sıfırlamak için bölge panelinde tümünü sıfırla seçeneğini kullanın."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Modun kontrol ettiği renkler oyun görünümüne dönsün mü?\n" +

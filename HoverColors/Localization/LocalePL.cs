@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Przywróć domyślne moda" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Przywraca wszystkie ustawienia Hover Colors jak po nowej instalacji: kolory, grubość obrysu, narzędzia, prowadnice, panel i dymki.\n" +
+                    "Przywraca ustawienia początkowe Hover Colors, w tym wspólne kolory dzielnic i włączone skalowanie z zoomem.\n" +
                     "\n" +
-                    "**Usuwa też zapisane presety (Set A i Set B).**\n" +
-                    "\n" +
-                    "Skróty klawiszowe pozostają bez zmian.\n" +
-                    "To jak pierwsza instalacja Hover Colors."
+                    "**Zapisane presety (zestawy A i B) zostaną usunięte.**\n" +
+                    "Indywidualne kolory, nazwy dzielnic i skróty pozostają bez zmian."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Przywrócić wszystkie ustawienia Hover Colors?\n" +
@@ -149,13 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Przywróć kolory vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Przywraca wygląd gry: obrys, podświetlenie budynku właściciela, wypełnienie, grubość, prowadnice i dzielnice.\n" +
-                    "Obrysy i punkty powierzchni oraz wydobycia wracają do 100%; skalowanie z zoomem zostaje wyłączone.\n" +
+                    "Przywraca domyślne podświetlenia, prowadnice, wspólne kolory dzielnic, grubości i granice mapy.\n" +
+                    "Obramowania i punkty powierzchni oraz obszarów wydobycia: 100%; skalowanie z zoomem wyłączone.\n" +
                     "\n" +
-                    "Wszystko inne zostaje: Buldożer/drogi, podglądy, presety, panel i skróty.\n" +
-                    "\n" +
-                    "Mod można usunąć bez resetu; podświetlenia same wrócą do ustawień gry.\n" +
-                    "To tylko szybki reset kolorów."
+                    "Indywidualne kolory, nazwy, działanie narzędzi, presety, opcje panelu i skróty pozostają bez zmian.\n" +
+                    "Aby przywrócić indywidualne kolory, użyj resetowania wszystkich w panelu dzielnic."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Przywrócić kolory sterowane przez mod do wyglądu gry?\n" +

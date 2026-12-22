@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Réinitialiser les valeurs du mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Remet tous les réglages Hover Colors comme après une nouvelle installation : couleurs, épaisseur du contour, outils, guides, panneau et infobulles.\n" +
+                    "Rétablit les réglages initiaux de Hover Colors, dont les couleurs communes des quartiers et la mise à l’échelle avec le zoom activée.\n" +
                     "\n" +
-                    "**Efface aussi les presets sauvegardés (Set A et Set B).**\n" +
-                    "\n" +
-                    "Les raccourcis clavier ne changent pas.\n" +
-                    "C’est comme installer Hover Colors pour la première fois."
+                    "**Les préréglages enregistrés (groupes A et B) sont effacés.**\n" +
+                    "Les couleurs individuelles, noms de quartiers et raccourcis sont conservés."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Réinitialiser tous les réglages Hover Colors ?\n" +
@@ -149,13 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Réinitialiser les couleurs vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Rend au jeu son apparence d’origine : contour, surbrillance du bâtiment propriétaire, remplissage, épaisseur, guides et districts.\n" +
-                    "Contours et points des surfaces et zones d’extraction reviennent à 100 % ; adaptation au zoom désactivée.\n" +
+                    "Rétablit la surbrillance, les guides, les couleurs communes des quartiers, les épaisseurs et les limites de carte du jeu.\n" +
+                    "Bords et points des surfaces et zones d’extraction : 100 % ; mise à l’échelle avec le zoom désactivée.\n" +
                     "\n" +
-                    "Tous les autres réglages sont conservés : Bulldozer/routes, aperçus, presets, panneau et raccourcis.\n" +
-                    "\n" +
-                    "Vous pouvez supprimer le mod sans réinitialisation : les surbrillances reviennent seules aux valeurs du jeu.\n" +
-                    "Ce bouton sert juste de reset rapide des couleurs."
+                    "Les couleurs individuelles, noms, comportements des outils, préréglages, options du panneau et raccourcis sont conservés.\n" +
+                    "Utilisez la réinitialisation globale dans le panneau des quartiers pour restaurer les couleurs individuelles."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Remettre les couleurs contrôlées par le mod à l’apparence du jeu ?\n" +

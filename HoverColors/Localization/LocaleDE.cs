@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Auf Mod-Standard zurücksetzen" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Setzt alle Hover-Colors-Einstellungen auf Neuinstallation zurück: Farben, Umrissdicke, Tool-Farben, Hilfslinien, Panel und Tooltips.\n" +
+                    "Hover Colors auf Werkseinstellungen zurücksetzen, inklusive gemeinsamer Bezirksfarben und Zoom-Skalierung AN.\n" +
                     "\n" +
-                    "**Gespeicherte Presets (Set A und Set B) werden ebenfalls gelöscht.**\n" +
-                    "\n" +
-                    "Tastenkürzel bleiben unverändert.\n" +
-                    "Wie eine frische Hover-Colors-Installation."
+                    "**Gespeicherte Presets (Satz A und B) werden gelöscht.**\n" +
+                    "Individuelle Bezirksfarben, Namen und Tastenkürzel bleiben erhalten."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Alle Hover-Colors-Einstellungen zurücksetzen?\n" +
@@ -149,13 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Farben auf Vanilla zurücksetzen" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Stellt den Spiel-Look wieder her: Umriss, Besitzer-Hervorhebung, Füllung, Umrissdicke, Hilfslinien und Bezirke.\n" +
-                    "Oberflächen- und Abbauränder sowie Kontrollpunkte zurück auf 100%; Zoom-Skalierung aus.\n" +
+                    "Standardfarben und -breiten für Hervorhebungen, Hilfslinien, gemeinsame Bezirksfarben und Kartengrenzen wiederherstellen.\n" +
+                    "Flächen- und Abbaugrenzen sowie Punkte: 100 %; Zoom-Skalierung AUS.\n" +
                     "\n" +
-                    "Alles andere bleibt: Bulldozer/Straßen-Verhalten, Tool-Vorschauen, Presets, Panel und Tastenkürzel.\n" +
-                    "\n" +
-                    "Der Mod kann ohne Reset entfernt werden; Hervorhebungen kehren automatisch zu den Spielstandards zurück.\n" +
-                    "Das ist nur ein schneller Farb-Reset."
+                    "Individuelle Bezirksfarben, Namen, Werkzeugverhalten, Presets, Paneloptionen und Tastenkürzel bleiben erhalten.\n" +
+                    "Für individuelle Farben „Alle zurücksetzen“ im Bezirksfenster nutzen."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Die vom Mod gesteuerten Farben auf den Spiel-Look zurücksetzen?\n" +

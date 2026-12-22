@@ -137,25 +137,21 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Reset to Mod Defaults" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Puts every Hover Colors setting back to a fresh install: colors, outline thickness, tool color behavior, guidelines, panel options and tooltips.\n" +
+                    "Restore fresh-install Hover Colors settings, including shared district colors and zoom scaling ON.\n" +
                     "\n" +
-                    "**This also wipes your saved presets (Set A and Set B).**\n" +
-                    "\n" +
-                    "Keybindings are not affected.\n" +
-                    "This is like installing Hover Colors for the first time."
+                    "**Saved presets (Set A and Set B) are erased.**\n" +
+                    "Individual district colors, names and keybindings are kept."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Reset every Hover Colors setting to a fresh install?\n\nYour saved presets (Set A and Set B) will be erased." },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Reset Colors to Vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Hands the game its own look back: outline, owner highlight, fill, outline thickness, guidelines and districts.\n" +
-                    "Surface and Extractor borders and control points return to 100%; Scale with zoom is turned off.\n" +
+                    "Restore game-default highlights, guidelines, shared district colors, widths and map borders.\n" +
+                    "Surface and Extractor borders and points: 100%; Scale with zoom OFF.\n" +
                     "\n" +
-                    "Everything else stays as you set it - Bulldozer/Roads behavior, tool preview areas, saved presets, panel options and keybindings.\n" +
-                    "\n" +
-                    "Note: this mod can be removed without any reset. Highlights go back to game defaults on their own.\n"+
-                    "This is just a Quick Reset button to game color defaults."
+                    "Individual district colors, names, tool behavior, saved presets, panel options and keybindings are kept.\n" +
+                    "Use Reset All in the District panel to restore individual colors."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Reset the colors this mod controls back to the game's own look?\n\nPresets, tool behavior and panel options are kept." },

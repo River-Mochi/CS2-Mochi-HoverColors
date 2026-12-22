@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "รีเซ็ตเป็นค่าเริ่มต้นของม็อด" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "คืนค่า Hover Colors ทั้งหมดเหมือนติดตั้งใหม่: สี ความหนาเส้นขอบ สีเครื่องมือ ไกด์ แผง และทูลทิป\n" +
+                    "คืนค่าเริ่มต้นของ Hover Colors รวมถึงสีเขตร่วมและเปิดการปรับขนาดตามซูม\n" +
                     "\n" +
-                    "**พรีเซ็ตที่บันทึกไว้ (Set A และ Set B) จะถูกลบด้วย**\n" +
-                    "\n" +
-                    "ปุ่มลัดไม่เปลี่ยน\n" +
-                    "เหมือนติดตั้ง Hover Colors ครั้งแรก"
+                    "**ลบพรีเซ็ตที่บันทึกไว้ (ชุด A และ B)**\n" +
+                    "เก็บสีรายเขต ชื่อเขต และปุ่มลัดไว้"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "รีเซ็ตค่า Hover Colors ทั้งหมดหรือไม่?\n" +
@@ -149,13 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "รีเซ็ตสีเป็น vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "คืนหน้าตาเดิมของเกม: เส้นขอบ ไฮไลต์เจ้าของ สีเติม ความหนา ไกด์ และเขต\n" +
-                    "คืนขอบและจุดของพื้นผิวและพื้นที่สกัดเป็น 100% และปิดการปรับขนาดตามซูม\n" +
+                    "คืนค่าไฮไลต์ เส้นช่วย สีเขตร่วม ความหนา และขอบแผนที่ตามค่าเกม\n" +
+                    "ขอบและจุดพื้นผิว/พื้นที่สกัด: 100%; ปิดการปรับขนาดตามซูม\n" +
                     "\n" +
-                    "ค่าอื่นคงเดิม: เครื่องมือรื้อถอน/ถนน พรีวิว พรีเซ็ต แผง และปุ่มลัด\n" +
-                    "\n" +
-                    "ลบม็อดได้โดยไม่ต้องรีเซ็ต ไฮไลต์จะกลับเป็นค่าเกมเอง\n" +
-                    "ปุ่มนี้เป็นแค่รีเซ็ตสีแบบเร็ว"
+                    "เก็บสีรายเขต ชื่อ การทำงานของเครื่องมือ พรีเซ็ต ตัวเลือกแผงและปุ่มลัดไว้\n" +
+                    "ใช้รีเซ็ตทั้งหมดในแผงเขตเพื่อคืนสีรายเขต"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "คืนสีที่ม็อดควบคุมเป็นหน้าตาเดิมของเกมหรือไม่?\n" +
