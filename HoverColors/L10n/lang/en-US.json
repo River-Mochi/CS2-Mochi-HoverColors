@@ -88,6 +88,7 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Preview random name",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Random name unavailable. Try again.",
   "HoverColors.UI.DistrictNames.UndoName": "Undo name change (up to 4 applied names)",
+  "HoverColors.UI.DistrictNames.CycleNames": "Cycle recent names",
   "HoverColors.UI.DistrictNames.ApplyAllNames": "Apply to all names, replacing individual colors.",
   "HoverColors.UI.DistrictNames.ApplyAllAreas": "Apply to all areas, replacing individual colors.",
   "HoverColors.UI.DistrictNames.ApplyName": "Apply name",

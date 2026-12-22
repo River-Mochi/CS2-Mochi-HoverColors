@@ -321,23 +321,34 @@
 }
 
 .invisibleNetworkArrow {
-    width: 16rem;
-    min-width: 16rem;
+    width: 21rem;
+    min-width: 21rem;
     margin-left: 1rem;
     flex-shrink: 0;
 }
 
 .invisibleNetworkArrowIcon {
     position: relative;
-    left: 0.75rem;
+    left: 0;
     width: 12rem;
     height: 12rem;
     flex-shrink: 0;
     pointer-events: none;
 }
 
-.areaArrowCentered .invisibleNetworkArrowIcon {
-    left: 0;
+.areaSettingsDot {
+    position: absolute;
+    left: 50%;
+    bottom: 3rem;
+    margin-left: -2rem;
+    width: 4rem;
+    height: 4rem;
+    border-top-left-radius: 2rem;
+    border-top-right-radius: 2rem;
+    border-bottom-left-radius: 2rem;
+    border-bottom-right-radius: 2rem;
+    background-color: #54d7ff;
+    pointer-events: none;
 }
 
 .invisibleNetworkArrowNormal,

@@ -129,6 +129,7 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Запропонувати випадкову назву",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Випадкова назва недоступна. Спробуйте ще раз.",
   "HoverColors.UI.DistrictNames.UndoName": "Скасувати перейменування (до 4 разів)",
+  "HoverColors.UI.DistrictNames.CycleNames": "Перебирати останні назви",
   "HoverColors.UI.DistrictNames.ApplyAllNames": "Застосувати до всіх назв, замінивши окремі кольори.",
   "HoverColors.UI.DistrictNames.ApplyAllAreas": "Застосувати до всіх територій, замінивши окремі кольори.",
   "HoverColors.UI.DistrictNames.ApplyName": "Застосувати назву",

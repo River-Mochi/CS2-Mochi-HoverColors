@@ -190,11 +190,23 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
     const [pending, setPending] = React.useState(0);
     const [failed, setFailed] = React.useState(false);
     const originalName = React.useRef(row.name);
+    const appliedDraft = React.useRef<RenameDraft | null>(null);
+    const editorRef = React.useRef<HTMLDivElement>(null);
+    React.useLayoutEffect(() => {
+        const editor = editorRef.current;
+        if (typeof editor?.scrollIntoView !== "function") return;
+        try { editor.scrollIntoView({ block: "nearest" }); }
+        catch { try { editor.scrollIntoView(false); } catch { /* Older Cohtml. */ } }
+    }, []);
     React.useEffect(() => {
         if (row.name === originalName.current) return;
         originalName.current = row.name;
-        setDraft({ name: row.name, index: -1 });
-        setHistory([]);
+        const applied = appliedDraft.current;
+        appliedDraft.current = null;
+        setDraft(applied?.name === row.name ? applied : { name: row.name, index: -1 });
+        // Keep three alternatives plus the applied draft while deciding.
+        // One ordinary rename uses the native applied-name undo stack instead.
+        setHistory(old => applied?.name === row.name && old.length > 1 ? old : []);
         setPending(0);
         setFailed(false);
     }, [row.name]);
@@ -203,13 +215,14 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
         setPending(0);
         if (preview.index < 0 || !preview.name) { setFailed(true); return; }
         if (preview.name === draft.name) { setFailed(true); return; }
-        setHistory(old => [...old, draft].slice(-3));
+        setHistory(old => [...old.filter(item => item.name !== draft.name && item.name !== preview.name), draft].slice(-3));
         setDraft({ name: preview.name, index: preview.index });
     }, [preview, pending, row.entity, draft]);
     const canApply = !pending && !!draft.name.trim() && draft.name.trim() !== row.name &&
         (draft.index >= 0 || draft.name.trim().length <= maxDistrictNameLength);
     const apply = () => {
         if (!canApply) return;
+        appliedDraft.current = { name: draft.name.trim(), index: draft.index };
         if (draft.index >= 0) trigger(CHANNEL, "ApplyRandomDistrictName", row.entity, draft.index, draft.name, originalName.current);
         else trigger(CHANNEL, "RenameDistrict", row.entity, draft.name.trim(), originalName.current);
         // Keep the editor open for immediate undo; update from the authoritative row.
@@ -221,7 +234,7 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
                 onClick={inactive ? undefined : click}><img src={icon} alt="" /></button>
         </SideTooltip>
     );
-    return <div className={styles.districtRenameRow}>
+    return <div ref={editorRef} className={styles.districtRenameRow}>
         <input type="text" className={styles.districtRenameInput} value={draft.name} maxLength={maxDistrictNameLength}
             aria-label={l("HoverColors.UI.DistrictNames.Rename")}
             onChange={event => {
@@ -230,7 +243,7 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
                 // Never leave half of a UTF-16 surrogate pair after a pasted name is capped.
                 if (/[\uD800-\uDBFF]$/.test(name)) name = name.slice(0, -1);
                 // Remember a draft once per typing session, not once per keystroke.
-                if (draft.index >= 0 || draft.name === row.name) setHistory(old => [...old, draft].slice(-3));
+                if (draft.index >= 0 || draft.name === row.name) setHistory(old => [...old.filter(item => item.name !== draft.name), draft].slice(-3));
                 setDraft({ name, index: -1 });
             }}
             onKeyUp={event => event.stopPropagation()}
@@ -247,9 +260,12 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
             setPending(request); setFailed(false);
             trigger(CHANNEL, "PreviewDistrictName", row.entity, request);
         })}
-        {action("HoverColors.UI.DistrictNames.UndoName", undoNameIcon, !!pending || (!history.length && draft.name === row.name && !row.canUndoName), () => {
+        {action(history.length ? "HoverColors.UI.DistrictNames.CycleNames" : "HoverColors.UI.DistrictNames.UndoName", undoNameIcon, !!pending || (!history.length && draft.name === row.name && !row.canUndoName), () => {
             if (history.length) {
-                setDraft(history[history.length - 1]); setHistory(old => old.slice(0, -1));
+                // Cycle recent previews instead of consuming them. Apply still commits explicitly.
+                setDraft(history[history.length - 1]);
+                setHistory(old => [draft, ...old.slice(0, -1)].filter((item, i, list) =>
+                    item.name !== history[history.length - 1].name && list.findIndex(other => other.name === item.name) === i).slice(-3));
             } else if (draft.name !== row.name) {
                 setDraft({ name: row.name, index: -1 });
             } else {
@@ -403,7 +419,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
         const value = Math.round(binding * 100);
         const min = width ? (kind === "DrawingWidth" ? 20 : 30) : 0;
         const stepSize = width ? 10 : 5;
-        const max = width ? 300 : 100;
+        const max = width ? (kind === "DrawingWidth" ? 200 : 300) : 100;
         const step = (delta: number) => {
             // A vanilla reset can produce a non-grid value (e.g. 99%). Preserve it
             // until a click, then step to the next clean 5% / 10% increment.
@@ -483,7 +499,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
             </div>
             {global && globalRow(true, global.color)}
             {globalArea && globalRow(false, globalArea)}
-            <div className={styles.districtStepperRow}>
+            <div className={`${styles.districtStepperRow} ${styles.districtGeometryDivider}`}>
                 {stepper(l("HoverColors.UI.DistrictNames.Width"), l("HoverColors.UI.DistrictNames.WidthTip"), borderWidth, "BorderWidth", true)}
                 {stepper(l("HoverColors.UI.DistrictNames.BorderOpacity"), l("HoverColors.UI.DistrictNames.BorderOpacityTip"), type === 5 && !edgeOverride ? global?.defaultEdgeOpacity ?? borderOpacity : borderOpacity, "BorderOpacity")}
                 {stepper(l("HoverColors.UI.DistrictNames.FillOpacity"), l("HoverColors.UI.DistrictNames.FillOpacityTip"), type === 5 && !fillOverride ? global ? global.defaultFillOpacity * 0.25 : fillOpacity : fillOpacity, "FillOpacity")}

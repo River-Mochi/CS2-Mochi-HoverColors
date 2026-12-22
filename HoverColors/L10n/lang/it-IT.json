@@ -129,6 +129,7 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Suggerisci nome casuale",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Nome casuale non disponibile. Riprova.",
   "HoverColors.UI.DistrictNames.UndoName": "Annulla cambio nome (fino a 4)",
+  "HoverColors.UI.DistrictNames.CycleNames": "Scorri i nomi recenti",
   "HoverColors.UI.DistrictNames.ApplyAllNames": "Applica a tutti i nomi, sostituendo i colori individuali.",
   "HoverColors.UI.DistrictNames.ApplyAllAreas": "Applica a tutte le aree, sostituendo i colori individuali.",
   "HoverColors.UI.DistrictNames.ApplyName": "Applica nome",

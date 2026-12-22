@@ -279,13 +279,14 @@ export const MochiPanelActionBar = ({
                                 </SideTooltip>
                                 <SideTooltip tooltip={tt(settingsTip)} side="below">
                                     <Button
-                                        className={`${styles.actionButton} ${styles.invisibleNetworkArrow} ${surface ? "" : styles.areaArrowCentered} ${customized ? styles.areaSettingsActive : ""}`}
+                                        className={`${styles.actionButton} ${styles.invisibleNetworkArrow}`}
                                         variant="icon" focusKey={focusDisabled} aria-label={settingsTip} aria-expanded={open}
                                         onSelect={() => toggleMenu(menu)}>
                                         <span className={styles.invisibleNetworkArrowIcon} aria-hidden="true">
                                             <img src={open ? chevronUpIcon : chevronDownIcon} className={styles.invisibleNetworkArrowNormal} alt="" />
                                             <img src={open ? chevronUpBoldIcon : chevronDownBoldIcon} className={styles.invisibleNetworkArrowBold} alt="" />
                                         </span>
+                                        {customized && <span className={styles.areaSettingsDot} aria-hidden="true" />}
                                     </Button>
                                 </SideTooltip>
                             </div>
@@ -339,7 +340,7 @@ export const MochiPanelActionBar = ({
                         </Button>
                     </SideTooltip>
                     <SideTooltip tooltip={tt(text.tooltipInvisibleNetworkBrightness)} side="below">
-                        <Button className={`${styles.actionButton} ${styles.invisibleNetworkArrow} ${styles.areaArrowCentered} ${invisibleNetworksBoosted ? styles.invisibleNetworksBoosted : ""}`}
+                        <Button className={`${styles.actionButton} ${styles.invisibleNetworkArrow}`}
                             variant="icon" focusKey={focusDisabled}
                             aria-label={text.tooltipInvisibleNetworkBrightness} aria-expanded={intensityOpen}
                             onSelect={() => toggleMenu("intensity")}>
@@ -347,6 +348,7 @@ export const MochiPanelActionBar = ({
                                 <img src={intensityOpen ? chevronUpIcon : chevronDownIcon} className={styles.invisibleNetworkArrowNormal} alt="" />
                                 <img src={intensityOpen ? chevronUpBoldIcon : chevronDownBoldIcon} className={styles.invisibleNetworkArrowBold} alt="" />
                             </span>
+                            {invisibleNetworksBoosted && <span className={styles.areaSettingsDot} aria-hidden="true" />}
                         </Button>
                     </SideTooltip>
                     </div>

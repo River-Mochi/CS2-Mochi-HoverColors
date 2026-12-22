@@ -129,6 +129,7 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "เสนอชื่อแบบสุ่ม",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "ไม่สามารถสุ่มชื่อได้ ลองอีกครั้ง",
   "HoverColors.UI.DistrictNames.UndoName": "ย้อนการเปลี่ยนชื่อ (สูงสุด 4 ครั้ง)",
+  "HoverColors.UI.DistrictNames.CycleNames": "วนชื่อที่ใช้ล่าสุด",
   "HoverColors.UI.DistrictNames.ApplyAllNames": "ใช้กับชื่อทั้งหมดและแทนที่สีรายเขต",
   "HoverColors.UI.DistrictNames.ApplyAllAreas": "ใช้กับพื้นที่ทั้งหมดและแทนที่สีรายเขต",
   "HoverColors.UI.DistrictNames.ApplyName": "ใช้ชื่อ",

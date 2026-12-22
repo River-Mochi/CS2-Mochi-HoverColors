@@ -129,6 +129,7 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Rastgele ad öner",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Rastgele ad kullanılamıyor. Tekrar deneyin.",
   "HoverColors.UI.DistrictNames.UndoName": "Ad değişikliğini geri al (en fazla 4)",
+  "HoverColors.UI.DistrictNames.CycleNames": "Son adlar arasında geçiş yap",
   "HoverColors.UI.DistrictNames.ApplyAllNames": "Tüm adlara uygula, ayrı renkleri değiştir.",
   "HoverColors.UI.DistrictNames.ApplyAllAreas": "Tüm alanlara uygula, ayrı renkleri değiştir.",
   "HoverColors.UI.DistrictNames.ApplyName": "Adı uygula",

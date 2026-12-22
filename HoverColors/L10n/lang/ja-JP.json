@@ -129,6 +129,7 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "ランダムな名前を提案",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "名前を生成できません。再試行してください。",
   "HoverColors.UI.DistrictNames.UndoName": "名前変更を元に戻す（最大4回）",
+  "HoverColors.UI.DistrictNames.CycleNames": "最近の名前を切り替え",
   "HoverColors.UI.DistrictNames.ApplyAllNames": "個別の色を上書きして全名称に適用。",
   "HoverColors.UI.DistrictNames.ApplyAllAreas": "個別の色を上書きして全エリアに適用。",
   "HoverColors.UI.DistrictNames.ApplyName": "名前を適用",

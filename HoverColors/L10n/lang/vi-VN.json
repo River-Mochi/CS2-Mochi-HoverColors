@@ -129,6 +129,7 @@
   "HoverColors.UI.DistrictNames.PreviewRandomName": "Gợi ý tên ngẫu nhiên",
   "HoverColors.UI.DistrictNames.RandomNameUnavailable": "Không có tên ngẫu nhiên. Hãy thử lại.",
   "HoverColors.UI.DistrictNames.UndoName": "Hoàn tác đổi tên (tối đa 4 lần)",
+  "HoverColors.UI.DistrictNames.CycleNames": "Chuyển qua các tên gần đây",
   "HoverColors.UI.DistrictNames.ApplyAllNames": "Áp dụng cho mọi tên, ghi đè màu riêng.",
   "HoverColors.UI.DistrictNames.ApplyAllAreas": "Áp dụng cho mọi khu vực, ghi đè màu riêng.",
   "HoverColors.UI.DistrictNames.ApplyName": "Áp dụng tên",

@@ -358,6 +358,13 @@
     flex-shrink: 0;
 }
 
+.districtGeometryDivider {
+    border-top-width: 1rem;
+    border-top-style: solid;
+    border-top-color: rgba(163, 192, 210, 0.25);
+    padding-top: 5rem;
+}
+
 .districtStepper {
     flex-grow: 1;
     flex-shrink: 1;
@@ -372,6 +379,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    padding-left: 4rem;
+    box-sizing: border-box;
 }
 
 // Match the combined width of two standard stepper columns, including their margins.
@@ -391,12 +400,13 @@
     flex-shrink: 1;
     min-width: 0;
     justify-content: flex-end;
+    padding-left: 0;
     margin-right: 4rem;
 }
 
 .districtFillHeading {
     position: relative;
-    left: 1rem;
+    left: 3rem;
 }
 
 .districtStepperLabel {
