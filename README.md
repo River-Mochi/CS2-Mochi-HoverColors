@@ -23,7 +23,7 @@ Bright blue highlights getting in the way? **Change, dim or hide them** so you c
 
 Drag or collapse the panel, choose Glass or Dark style, and customize hotkeys in Options. Hover over controls for quick help.
 
-HC works on its own and alongside Recolor. With [Civil Engineer (CEN)](https://github.com/River-Mochi/CS2-CivilEngineer) installed, the protractor button opens its Network Stats panel.
+HC works on its own and alongside Recolor. With [Civil Engineer (CIV)](https://github.com/River-Mochi/CS2-CivilEngineer) installed, the curve-radius button opens its Network Stats panel.
 
 Available in 16 languages. Thanks to StarQ for the Map Borders concept from the retired Boundary Lines Modifier mod.
 

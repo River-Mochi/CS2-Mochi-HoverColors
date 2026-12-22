@@ -28,7 +28,7 @@ import fillIconSrc from "../../../images/MainElements-Fill3.svg";
 import outlineThicknessIconSrc from "../../../images/outline-thickness.svg";
 import outlineIconSrc from "../../../images/MainElements_short_bigTriangle.svg";
 import guidelinesIconSrc from "../../../images/GuideLines4.svg";
-import protractorIcon from "../../../images/protractor.svg";
+import civilEngineerIcon from "../../../images/stats-curve-radius.svg";
 import switchIconSrc from "../../../images/icon-dbl-arrows.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
@@ -800,7 +800,7 @@ export const MochiPanelControlRows = ({
                 aria-label={text.tooltipRoadEngineerPanel}
                 aria-pressed={roadRailEngineerPanelVisible}
               >
-                <img src={protractorIcon} className={`${styles.angleTooltipIcon} ${styles.idleIcon}`} alt="" />
+                <img src={civilEngineerIcon} className={`${styles.angleTooltipIcon} ${styles.idleIcon}`} alt="" />
               </Button>
             </SideTooltip>}
           </div>
