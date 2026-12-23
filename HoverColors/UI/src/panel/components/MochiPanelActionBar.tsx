@@ -286,7 +286,7 @@ export const MochiPanelActionBar = ({
                                             <img src={open ? chevronUpIcon : chevronDownIcon} className={styles.invisibleNetworkArrowNormal} alt="" />
                                             <img src={open ? chevronUpBoldIcon : chevronDownBoldIcon} className={styles.invisibleNetworkArrowBold} alt="" />
                                         </span>
-                                        {customized && <span className={styles.areaSettingsDot} aria-hidden="true" />}
+                                        {customized && <span className={styles.areaSettingsBar} aria-hidden="true" />}
                                     </Button>
                                 </SideTooltip>
                             </div>
@@ -348,7 +348,7 @@ export const MochiPanelActionBar = ({
                                 <img src={intensityOpen ? chevronUpIcon : chevronDownIcon} className={styles.invisibleNetworkArrowNormal} alt="" />
                                 <img src={intensityOpen ? chevronUpBoldIcon : chevronDownBoldIcon} className={styles.invisibleNetworkArrowBold} alt="" />
                             </span>
-                            {invisibleNetworksBoosted && <span className={styles.areaSettingsDot} aria-hidden="true" />}
+                            {invisibleNetworksBoosted && <span className={styles.areaSettingsBar} aria-hidden="true" />}
                         </Button>
                     </SideTooltip>
                     </div>

@@ -336,17 +336,17 @@
     pointer-events: none;
 }
 
-.areaSettingsDot {
+.areaSettingsBar {
     position: absolute;
     left: 50%;
     bottom: 3rem;
-    margin-left: -2rem;
-    width: 4rem;
-    height: 4rem;
-    border-top-left-radius: 2rem;
-    border-top-right-radius: 2rem;
-    border-bottom-left-radius: 2rem;
-    border-bottom-right-radius: 2rem;
+    margin-left: -4rem;
+    width: 8rem;
+    height: 2rem;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+    border-bottom-left-radius: 1rem;
+    border-bottom-right-radius: 1rem;
     background-color: #54d7ff;
     pointer-events: none;
 }
