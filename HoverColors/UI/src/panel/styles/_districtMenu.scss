@@ -9,24 +9,21 @@
 // File: UI/src/panel/styles/_districtMenu.scss
 // Purpose: District flyout menu, District swatch launcher, and reset button.
 
-// ─── District flyout menu ─────────────────────────────────────────────────────
+// ─── District flyout menu ─────────────────────────────────────────────────
 
 .districtMenu {
     position: absolute;
+    display: flex;
+    flex-direction: column;
 
     // Shared useSideFlyout positioning overrides this right-side fallback.
     left: 100%;
     top: 0;
     margin-left: 12rem;
 
-    // Phase 2 district-list knobs.
-    // Row height is 28rem.
-    //   136rem = compact, starts scrolling after about 4 rows.
-    //   180rem = medium, starts scrolling after about 6 rows.
-    //   292rem = starts scrolling after about 10 rows.
-    // Current choice: 292rem because you asked for scrolling only after 10+ rows.
-    width: 170rem;
-    max-height: 292rem;
+    width: var(--hc-district-width);
+    // The inner district list owns the scroll height. Let the outer background
+    // enclose the entire header, controls and list, including scaled text.
 
     padding-top: 6rem;
     padding-right: 6rem;
@@ -40,13 +37,14 @@
     background-color: rgba(17, 27, 35, 0.94);
     box-shadow: 0 7rem 18rem rgba(0, 0, 0, 0.28);
     z-index: 80;
-    overflow-y: auto;
-    overflow-x: hidden;
+    overflow-y: visible;
+    overflow-x: visible;
 }
 
 .districtMenuRow {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     min-height: 28rem; // row height used by .districtMenu max-height math
 }
 
@@ -82,56 +80,16 @@
     min-width: 0;
     flex-grow: 1;
     flex-shrink: 1;
-    flex-basis: auto;
+    flex-basis: 0;
     margin-left: 7rem;
-    max-width: 118rem;
     color: rgba(254, 255, 255, 0.92);
-    font-size: 12rem;
+    font-size: var(--fontSizeS);
     font-weight: 650;
     line-height: 1;
     overflow-x: hidden;
     overflow-y: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.districtMenuReset {
-    height: 22rem;
-    flex-grow: 0;
-    flex-shrink: 0;
-    flex-basis: auto;
-    margin-left: 6rem;
-    padding-top: 0;
-    padding-right: 7rem;
-    padding-bottom: 0;
-    padding-left: 7rem;
-    border-top-width: 1rem;
-    border-top-style: solid;
-    border-top-color: transparent;
-    border-right-width: 1rem;
-    border-right-style: solid;
-    border-right-color: transparent;
-    border-bottom-width: 1rem;
-    border-bottom-style: solid;
-    border-bottom-color: transparent;
-    border-left-width: 1rem;
-    border-left-style: solid;
-    border-left-color: transparent;
-    border-top-left-radius: 4rem;
-    border-top-right-radius: 4rem;
-    border-bottom-right-radius: 4rem;
-    border-bottom-left-radius: 4rem;
-    background-color: rgba(36, 54, 66, 0.78);
-    color: rgba(254, 255, 255, 0.88);
-    font-size: 11.5rem;
-    font-weight: 700;
-    white-space: nowrap;
-    cursor: pointer;
-
-    &:hover {
-        background-color: rgba(72, 99, 114, 0.92);
-        color: #ffffff;
-    }
 }
 
 // Hidden ColorField target keeps vanilla popup layout and edge flipping.
@@ -206,4 +164,600 @@
     display: block;
     pointer-events: none;
     flex-shrink: 0;
+}
+
+
+.districtNameList {
+    margin-top: 5rem;
+    // Use some of the outer gutter for the vanilla scrollbar, not the row buttons.
+    margin-right: -4rem;
+    padding-top: 4rem;
+    border-top-width: 1rem;
+    border-top-style: solid;
+    border-top-color: rgba(163, 192, 210, 0.25);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.districtHeader {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 25rem;
+    margin-bottom: 3rem;
+    padding-left: 4rem;
+}
+
+.districtHeaderTitle {
+    display: flex;
+    align-items: center;
+    flex-grow: 1;
+    font-size: var(--fontSizeS);
+    font-weight: 650;
+    color: rgba(240, 249, 255, 0.92);
+}
+
+.districtCount {
+    display: block;
+    margin-left: 6rem;
+    min-width: 14rem;
+    flex-shrink: 0;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    padding-left: 3rem;
+    padding-right: 3rem;
+    box-sizing: border-box;
+    text-align: center;
+    font-size: var(--fontSizeXS);
+    font-weight: 700;
+    background-color: rgba(75, 139, 165, 0.36);
+    border-top-left-radius: 8rem;
+    border-top-right-radius: 8rem;
+    border-bottom-left-radius: 8rem;
+    border-bottom-right-radius: 8rem;
+}
+
+.districtNameScroll {
+    width: 100%;
+    max-height: 218rem;
+    min-height: 0;
+    flex-shrink: 1;
+}
+
+.districtNamesStatus {
+    padding-top: 3rem;
+    padding-bottom: 4rem;
+    padding-left: 3rem;
+    font-size: var(--fontSizeXS);
+    color: rgba(224, 238, 248, 0.78);
+}
+
+.districtNameRow {
+    min-height: 26rem;
+    background-color: rgba(53, 78, 94, 0.15);
+    margin-bottom: 2rem;
+}
+
+.districtNameScroll .districtNameRow {
+    margin-right: 3rem;
+}
+
+.districtNamePicker {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: var(--hc-input-height);
+    min-width: 0;
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    cursor: pointer;
+
+    &:hover {
+        background-color: rgba(101, 167, 194, 0.18);
+    }
+}
+
+.districtNamePreview {
+    display: block;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding-left: 4rem;
+    padding-right: 3rem;
+    font-size: var(--fontSizeS);
+    font-weight: 650;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.districtNamePreviewDark {
+    text-shadow: 0 0 3rem rgba(252, 255, 255, 0.92);
+}
+
+.districtAreaStrip {
+    display: block;
+    width: 4rem;
+    height: 19rem;
+    flex-grow: 0;
+    flex-shrink: 0;
+    border-top-left-radius: 2rem;
+    border-top-right-radius: 2rem;
+    border-bottom-left-radius: 2rem;
+    border-bottom-right-radius: 2rem;
+}
+
+.districtIconAction {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 22rem;
+    height: 22rem;
+    margin-left: 2rem;
+    padding-top: 2rem;
+    padding-right: 2rem;
+    padding-bottom: 2rem;
+    padding-left: 2rem;
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    border-top-left-radius: 4rem;
+    border-top-right-radius: 4rem;
+    border-bottom-left-radius: 4rem;
+    border-bottom-right-radius: 4rem;
+    background-color: transparent;
+    cursor: pointer;
+
+    img {
+        display: block;
+        width: 14rem;
+        height: 14rem;
+        pointer-events: none;
+    }
+
+    &:hover {
+        background-color: rgba(81, 138, 167, 0.45);
+    }
+}
+
+.districtIconInactive {
+    opacity: 0.36;
+    cursor: default;
+    &:hover {
+        background-color: transparent;
+    }
+}
+
+.districtIconCompact {
+    width: 16rem;
+    height: 16rem;
+    margin-left: 5rem;
+    padding-top: 1rem;
+    padding-right: 1rem;
+    padding-bottom: 1rem;
+    padding-left: 1rem;
+    img {
+        width: 13rem;
+        height: 13rem;
+    }
+}
+
+.districtStepperRow {
+    display: flex;
+    align-items: center;
+    margin-top: 4rem;
+    margin-bottom: 4rem;
+    flex-shrink: 0;
+}
+
+.districtGeometryDivider {
+    border-top-width: 1rem;
+    border-top-style: solid;
+    border-top-color: rgba(163, 192, 210, 0.25);
+    padding-top: 5rem;
+}
+
+.districtStepper {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    margin-left: 2rem;
+    margin-right: 2rem;
+}
+
+.districtStepperHeading {
+    min-height: 17rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 4rem;
+    box-sizing: border-box;
+}
+
+// Match the combined width of two standard stepper columns, including their margins.
+.districtDrawingHeading {
+    display: flex;
+    align-items: center;
+    flex-grow: 2;
+    flex-shrink: 1;
+    flex-basis: 4rem;
+    min-width: 0;
+    margin-left: 2rem;
+    margin-right: 2rem;
+}
+
+.districtDrawingHeading .districtStepperHeading {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    justify-content: flex-end;
+    padding-left: 0;
+    margin-right: 4rem;
+}
+
+.districtFillHeading {
+    position: relative;
+    left: 3rem;
+}
+
+.districtStepperLabel {
+    min-width: 0;
+    font-size: var(--fontSizeXS);
+    color: rgba(248, 253, 255, 0.89);
+    white-space: nowrap;
+    overflow-x: hidden;
+    text-overflow: ellipsis;
+}
+
+.districtStepControl {
+    position: relative;
+    height: 23rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: rgba(54, 78, 94, 0.45);
+    border-top-left-radius: 4rem;
+    border-top-right-radius: 4rem;
+    border-bottom-right-radius: 4rem;
+    border-bottom-left-radius: 4rem;
+}
+
+.districtStepButton {
+    width: 17rem;
+    height: 23rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background-color: transparent;
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 0;
+    border-left-width: 0;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    font-size: 17rem;
+    font-weight: 700;
+    color: rgba(248, 253, 255, 0.93);
+    cursor: pointer;
+    &:hover {
+        background-color: rgba(81, 138, 167, 0.45);
+    }
+}
+
+.districtStepButton.districtIconInactive {
+    cursor: default;
+    &:hover {
+        background-color: transparent;
+    }
+}
+
+.districtStepValue {
+    // One text node, centered between the two fixed buttons.
+    display: block;
+    min-width: 0;
+    flex-basis: 0;
+    flex-grow: 1;
+    flex-shrink: 0;
+    height: 23rem;
+    line-height: 23rem;
+    text-align: center;
+    pointer-events: none;
+    font-size: var(--fontSizeXS);
+    color: rgba(248, 253, 255, 0.93);
+    white-space: nowrap;
+}
+
+.districtCloseAction img {
+    filter: brightness(0) invert(1);
+    opacity: 0.70;
+    width: 16rem;
+    height: 16rem;
+    transform: scale(1);
+    transition-property: opacity, transform;
+    transition-duration: 120ms, 120ms;
+}
+
+.districtCloseAction:hover img {
+    opacity: 1;
+    transform: scale(1.10);
+}
+
+.districtAreaPicker,
+.districtGlobalSwatch {
+    position: relative;
+    flex-grow: 0;
+    flex-shrink: 0;
+    width: 15rem;
+    height: 24rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    &:hover {
+        background-color: rgba(81, 138, 167, 0.45);
+    }
+}
+
+.districtAreaStrip {
+    width: 5rem;
+    height: 19rem;
+    pointer-events: none;
+}
+
+.districtGlobalSwatch {
+    width: 17rem;
+}
+
+.districtGlobalSwatchPreview {
+    width: 14rem;
+    height: 19rem;
+    box-sizing: border-box;
+    pointer-events: none;
+    border-top-width: 1rem;
+    border-top-style: solid;
+    border-top-color: rgba(255, 255, 255, 0.8);
+    border-left-width: 1rem;
+    border-left-style: solid;
+    border-left-color: rgba(255, 255, 255, 0.62);
+    border-bottom-width: 1rem;
+    border-bottom-style: solid;
+    border-bottom-color: rgba(9, 17, 23, 0.95);
+    border-right-width: 1rem;
+    border-right-style: solid;
+    border-right-color: rgba(9, 17, 23, 0.8);
+    box-shadow: 2rem 2rem 2rem rgba(0, 0, 0, 0.55), -1rem -1rem 1rem rgba(255, 255, 255, 0.20), inset 1rem 1rem 0 rgba(255, 255, 255, 0.45), inset -1rem -1rem 0 rgba(0, 0, 0, 0.35);
+    border-top-left-radius: 3rem;
+    border-top-right-radius: 3rem;
+    border-bottom-right-radius: 3rem;
+    border-bottom-left-radius: 3rem;
+}
+
+.districtGlobalSwatch:hover .districtGlobalSwatchPreview {
+    border-top-color: #ffffff;
+    border-left-color: #ffffff;
+    border-bottom-color: #ffffff;
+    border-right-color: #ffffff;
+    box-shadow: 0 0 0 1rem rgba(8, 15, 21, 0.95), 2rem 2rem 2rem rgba(0, 0, 0, 0.55), inset 1rem 1rem 0 rgba(255, 255, 255, 0.45), inset -1rem -1rem 0 rgba(0, 0, 0, 0.35);
+}
+
+.districtTabs {
+    display: flex;
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    height: 26rem;
+}
+
+.districtTab,
+.districtTabActive {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-shrink: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-left: 2rem;
+    padding-right: 2rem;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: var(--fontSizeXS);
+    color: rgba(240, 249, 255, 0.86);
+    background-color: rgba(53, 78, 94, 0.55);
+    margin-right: 2rem;
+    border-top-left-radius: 5rem;
+    border-top-right-radius: 5rem;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-top-width: 0;
+    border-right-width: 0;
+    border-bottom-width: 2rem;
+    border-bottom-style: solid;
+    border-bottom-color: transparent;
+    border-left-width: 0;
+    cursor: pointer;
+    &:hover {
+        background-color: rgba(81, 138, 167, 0.45);
+    }
+}
+
+.districtTab:first-child,
+.districtTabActive:first-child {
+    flex-grow: 0.78;
+    margin-right: 4.5rem;
+}
+
+.districtTab:last-child,
+.districtTabActive:last-child {
+    margin-right: 18rem;
+}
+
+.districtTabActive {
+    border-bottom-color: #65b9d4;
+    background-color: rgba(81, 138, 167, 0.45);
+}
+
+.districtTabLabel {
+    min-width: 0;
+    overflow-x: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.districtHeaderHover {
+    border-top-width: 1rem;
+    border-top-style: solid;
+    border-top-color: rgba(220, 235, 245, 0.38);
+    border-right-width: 1rem;
+    border-right-style: solid;
+    border-right-color: rgba(220, 235, 245, 0.38);
+    border-bottom-width: 1rem;
+    border-bottom-style: solid;
+    border-bottom-color: rgba(220, 235, 245, 0.38);
+    border-left-width: 1rem;
+    border-left-style: solid;
+    border-left-color: rgba(220, 235, 245, 0.38);
+    box-sizing: border-box;
+}
+
+.districtHeaderHover img {
+    width: 15rem;
+    height: 15rem;
+    opacity: 1;
+    transition-property: transform;
+    transition-duration: 120ms;
+}
+
+.districtDrawingHeading .districtHeaderHover {
+    background-color: rgba(54, 78, 94, 0.45);
+    box-shadow: 1rem 2rem 2rem rgba(0, 0, 0, 0.45), -1rem -1rem 1rem rgba(255, 255, 255, 0.10);
+}
+
+.districtDrawingHeading .districtHeaderHover:hover {
+    background-color: rgba(81, 138, 167, 0.45);
+    border-top-color: #ffffff;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    border-left-color: #ffffff;
+}
+
+.districtDrawingHeading .districtHeaderHover:active {
+    box-shadow: inset 1rem 2rem 2rem rgba(0, 0, 0, 0.45);
+}
+
+.districtStepperHeading .districtIconCompact img {
+    opacity: 0.78;
+    transition-property: opacity, transform;
+    transition-duration: 120ms, 120ms;
+}
+
+.districtHeaderHover:hover img,
+.districtStepperHeading .districtIconCompact:hover img {
+    opacity: 1;
+    transform: scale(1.10);
+}
+
+.districtRenameRow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    min-height: 40rem;
+    padding-left: 4rem;
+    padding-right: 2rem;
+    box-sizing: border-box;
+}
+
+.districtRenameInput {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    height: var(--hc-rename-input-height);
+    box-sizing: border-box;
+    margin-right: 4rem;
+    padding-left: 8rem;
+    padding-right: 8rem;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-top-width: 1rem;
+    border-right-width: 1rem;
+    border-bottom-width: 1rem;
+    border-left-width: 1rem;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-top-color: rgba(190, 220, 240, 0.65);
+    border-right-color: rgba(190, 220, 240, 0.65);
+    border-bottom-color: rgba(190, 220, 240, 0.65);
+    border-left-color: rgba(190, 220, 240, 0.65);
+    border-top-left-radius: 12rem;
+    border-top-right-radius: 12rem;
+    border-bottom-left-radius: 12rem;
+    border-bottom-right-radius: 12rem;
+    background-color: rgba(20, 35, 48, 0.85);
+    color: #ffffff;
+    font-size: var(--hc-rename-font-size) !important;
+    line-height: var(--hc-rename-line-height) !important;
+}
+
+.districtRenameAction {
+    width: 32rem;
+    height: 32rem;
+    img {
+        width: 25rem;
+        height: 25rem;
+        transition-property: transform;
+        transition-duration: 120ms;
+    }
+    &:hover img {
+        transform: scale(1.12);
+    }
+}
+
+.districtRenameAction.districtIconInactive:hover img {
+    transform: none;
+}
+
+.districtPencil {
+    box-sizing: border-box;
+    border-top-width: 1rem;
+    border-right-width: 1rem;
+    border-bottom-width: 1rem;
+    border-left-width: 1rem;
+    border-top-style: solid;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-left-style: solid;
+    border-top-color: transparent;
+    border-right-color: transparent;
+    border-bottom-color: transparent;
+    border-left-color: transparent;
+}
+
+.districtPencilActive {
+    border-top-color: #54d7ff;
+    border-right-color: #54d7ff;
+    border-bottom-color: #54d7ff;
+    border-left-color: #54d7ff;
+    background-color: rgba(65, 150, 220, 0.16);
+    box-shadow: 1rem 2rem 2rem rgba(0, 0, 0, 0.45), -1rem -1rem 1rem rgba(255, 255, 255, 0.14);
+    img { transform: translateY(-1rem) scale(1.1); }
+}
+
+.districtVisibilityEye img {
+    width: 18rem;
+    height: 18rem;
 }

@@ -31,9 +31,7 @@
 .actionButton.engineerPanelOpen,
 .panelDarker .actionButton.engineerPanelOpen,
 .actionButton.invisibleNetworksVisible,
-.panelDarker .actionButton.invisibleNetworksVisible,
-.actionButton.invisibleNetworksBoosted,
-.panelDarker .actionButton.invisibleNetworksBoosted {
+.panelDarker .actionButton.invisibleNetworksVisible {
   @include activeRing(#54d7ff);
 }
 

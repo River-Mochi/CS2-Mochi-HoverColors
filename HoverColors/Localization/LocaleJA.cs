@@ -53,7 +53,7 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
                     "ブルドーザーや道路ツール使用中の一時的なアウトライン色を調整します。\n" +
                     "\n" +
-                    "**1. 推奨** 解体では警告色（黄）を使用。道路/歩道ツールでは、新しいプレビューとツール下の既存区間のバニラ青をやわらげます。通常の既存道路ホバーは、選んだアウトライン色のままです。新しい道路の広い塗りは「ガイド」のプレビュー色に従います。\n" +
+                    "**1. 推奨** 解体では警告色（黄）を使用。道路/歩道ツールでは、新しいプレビューとツール下の既存区間のバニラ青をやわらげます。既存道路に通常どおりマウスを重ねた場合は、選んだアウトライン色のままです。新しい道路の面全体の塗りつぶしは「ガイド」のプレビュー色に従います。\n" +
                     "**2. バニラのツール色** ブルドーザー/道路ツール中は通常のバニラ青に戻します。\n" +
                     "**3. カスタム色を維持** 選んだ色をすべてで使います。\n" +
                     "\n" +
@@ -68,7 +68,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ 重なりオブジェクトのアウトラインを有効化" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<有効推奨>\n" +
-                    "重なりで配置できない時、ゲーム標準のサーモン赤アウトラインを表示します。\n" +
+                    "重なりで配置できない時、ゲーム標準のサーモンレッドアウトラインを表示します。\n" +
                     "特殊産業の農場半径など、エリア制限は変更しません。\n" +
                     "\n" +
                     "すべてのブルドーザー + 道路モードで動作し、保存色は上書きしません。"
@@ -81,7 +81,7 @@ namespace HoverColors
                     "\n" +
                     "- 通常の道路はブルドーザー + 道路設定に従います。\n" +
                     "- バニラ青を使いたい場合は無効にします。\n" +
-                    "- 重なりエラー色が有効なら、そちらが優先されます（バニラ = サーモン赤）。"
+                    "- 重なりエラー色が有効なら、そちらが優先されます（バニラ = サーモンレッド）。"
                 },
 
                 // Panel style
@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "MOD初期設定に戻す" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Hover Colorsの全設定を初回インストール状態に戻します：色、アウトライン太さ、ツール色、ガイド、パネル、ツールチップ。\n" +
+                    "Hover Colors を初期設定に戻します。地区の共通色も初期化し、ズーム連動をオンにします。\n" +
                     "\n" +
-                    "**保存したプリセット（Set A / Set B）も消去されます。**\n" +
-                    "\n" +
-                    "キー設定は変更しません。\n" +
-                    "Hover Colorsを初めて入れた状態と同じです。"
+                    "**保存済みプリセット（セット A・B）は消去されます。**\n" +
+                    "地区ごとの色、名前、キー設定は保持されます。"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Hover Colorsの全設定を初回状態に戻しますか？\n" +
@@ -149,12 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "色をバニラに戻す" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "ゲーム標準の見た目に戻します：アウトライン、所有者ハイライト、塗り、太さ、ガイド、地区。\n" +
+                    "ハイライト、ガイド、地区の共通色、線幅、マップ境界をゲーム標準に戻します。\n" +
+                    "サーフェス・採掘エリアの境界と制御点：100%、ズーム連動オフ。\n" +
                     "\n" +
-                    "その他はそのまま：ブルドーザー/道路、ツールプレビュー、プリセット、パネル、キー設定。\n" +
-                    "\n" +
-                    "リセットせずにMODを削除しても、ハイライトは自動でゲーム標準に戻ります。\n" +
-                    "これは色だけを素早く戻すボタンです。"
+                    "地区ごとの色、名前、ツール動作、プリセット、パネル設定、キー設定は保持されます。\n" +
+                    "個別色を戻すには地区パネルの一括リセットを使用してください。"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "このMODが変更する色をゲーム標準に戻しますか？\n" +

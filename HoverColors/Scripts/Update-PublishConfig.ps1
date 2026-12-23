@@ -7,7 +7,7 @@
 # ================= </copyright> ======================
 
 # File: Update-PublishConfig.ps1
-# Version: 0.6.1
+# Version: 0.6.3
 # Purpose:
 #   - Sync <ModVersion Value="..."/> in PublishConfiguration.xml to csproj <Version>.
 #   - Optionally sync <GameVersion Value="..."/> to csproj <GameVersion>.
@@ -214,6 +214,45 @@ function Should-SkipModJsonPath([string]$fullPath) {
   )
 }
 
+# Replace an existing file without first deleting its destination.
+# Keep the previous bytes in a backup for publication XML.
+function Write-SafeReplacement(
+  [string]$filePath,
+  [string]$content,
+  [System.Text.UTF8Encoding]$encoding,
+  [string]$backupPath
+) {
+  $filePath = [System.IO.Path]::GetFullPath($filePath)
+  if (-not [System.IO.File]::Exists($filePath)) {
+    throw "Refusing to replace missing file: $filePath"
+  }
+
+  $tmp = $filePath + "." + [Guid]::NewGuid().ToString("N") + ".tmp"
+  $recovery = $filePath + "." + [Guid]::NewGuid().ToString("N") + ".bak"
+  try {
+    [System.IO.File]::WriteAllText($tmp, $content, $encoding)
+    [System.IO.File]::Replace($tmp, $filePath, $recovery)
+    if (-not [System.IO.File]::Exists($filePath) -or
+        -not [string]::Equals([System.IO.File]::ReadAllText($filePath, $encoding), $content, [System.StringComparison]::Ordinal)) {
+      throw "Replacement verification failed: $filePath"
+    }
+    if (-not [string]::IsNullOrWhiteSpace($backupPath)) {
+      [System.IO.File]::Copy($recovery, $backupPath, $true)
+    }
+    [System.IO.File]::Delete($recovery)
+  } catch {
+    # Never overwrite an existing destination during error recovery.
+    if (-not [System.IO.File]::Exists($filePath) -and [System.IO.File]::Exists($recovery)) {
+      [System.IO.File]::Copy($recovery, $filePath, $false)
+    }
+    throw
+  } finally {
+    if ([System.IO.File]::Exists($tmp)) {
+      [System.IO.File]::Delete($tmp)
+    }
+  }
+}
+
 function Update-ModJsonVersions(
   [string]$searchRoot,
   [string]$versionValue,
@@ -268,15 +307,14 @@ function Update-ModJsonVersions(
     $jsonUpdated = Normalize-Eol $jsonUpdated $jsonEol
     $jsonUpdated = Ensure-FinalNewline $jsonUpdated $jsonEol
 
-    if (-not $jsonHadBom -and $jsonUpdated -eq $jsonOriginal) {
+    if (-not $jsonHadBom -and $jsonUpdated -ceq $jsonOriginal) {
       $relNoChange = Get-DisplayRelativePath $searchRoot $f.FullName
       Write-Host ("mod.json: already {0}: {1}" -f $versionValue, $relNoChange)
       continue
     }
 
-    $tmp = ($f.FullName + ".tmp")
-    [System.IO.File]::WriteAllText($tmp, $jsonUpdated, $utf8Encoding)
-    Move-Item -Force -LiteralPath $tmp -Destination $f.FullName
+    $null = ConvertFrom-Json -InputObject $jsonUpdated -ErrorAction Stop
+    Write-SafeReplacement $f.FullName $jsonUpdated $utf8Encoding ""
 
     $rel = Get-DisplayRelativePath $searchRoot $f.FullName
     Write-Host ("mod.json updated to [{0}]: {1}" -f $versionValue, $rel)
@@ -335,19 +373,24 @@ if ($Eol -eq 'crlf') {
 }
 
 # A BOM-only difference still requires a rewrite because output must be UTF-8 without BOM.
-$publishChanged = $publishHadBom -or ($text -ne $original)
+$publishChanged = $publishHadBom -or ($text -cne $original)
 
 # -----------------------------------------------------------
 # Step 3: write PublishConfiguration.xml only if changed
 # -----------------------------------------------------------
 
+# Validate even when the version and formatting are already current.
+# Never reserialize the publication text.
+$document = New-Object System.Xml.XmlDocument
+$document.XmlResolver = $null
+$document.LoadXml($text)
+if ($document.DocumentElement.Name -cne 'Publish') {
+  throw "Unexpected publication XML root: $Path"
+}
+
 if ($publishChanged) {
   $bak = "$Path.bak"
-  Copy-Item -Force -LiteralPath $Path -Destination $bak
-
-  $tmp = "$Path.tmp"
-  [System.IO.File]::WriteAllText($tmp, $text, $utf8NoBom)
-  Move-Item -Force -LiteralPath $tmp -Destination $Path
+  Write-SafeReplacement $Path $text $utf8NoBom $bak
 
   Write-Host ("PublishConfiguration.xml updated: ModVersion=[{0}] GameVersion=[{1}] EOL=[{2}] LeftAlignBlocks=[{3}] BOMRemoved=[{4}] BACKUP=[{5}]" -f `
     $Version, $gameVersionLog, $Eol, $LeftAlignBlocks.IsPresent, $publishHadBom, (Split-Path -Leaf $bak))

@@ -17,7 +17,7 @@ namespace HoverColors.UI
     using CS2Shared.RiverMochi;
     using Game;     // GameMode
     using Game.Input;
-    using Game.Tools;
+   // using Game.Tools;
     using Game.UI;
     using HoverColors.Systems;
 
@@ -48,6 +48,10 @@ namespace HoverColors.UI
         private ValueBinding<float> m_FillBBinding = null!;
         private ValueBinding<float> m_OutlineThicknessScaleBinding = null!;
         private ValueBinding<float> m_SurfaceBorderThicknessScaleBinding = null!;
+        private ValueBinding<float> m_SurfaceControlPointScaleBinding = null!;
+        private ValueBinding<bool> m_SurfaceScaleWithZoomBinding = null!;
+        private ValueBinding<bool> m_ExtractorScaleWithZoomBinding = null!;
+        private ValueBinding<float> m_ExtractorControlPointScaleBinding = null!;
         private ValueBinding<float> m_ExtractorBorderThicknessScaleBinding = null!;
         private ValueBinding<float> m_GuidelineDashedThicknessScaleBinding = null!;
         private ValueBinding<bool> m_RoadAngleTooltipsHiddenBinding = null!;
@@ -75,6 +79,7 @@ namespace HoverColors.UI
         private ValueBinding<int> m_GuidelineOpacityBinding = null!;
         private ValueBinding<int> m_GuidelineDefaultBinding = null!;
         private ValueBinding<bool> m_PanelOpenBinding = null!;
+        private ValueBinding<float> m_InterfaceTextScaleBinding = null!;
         private ValueBinding<bool> m_PanelTooltipsEnabledBinding = null!;
         private ValueBinding<bool> m_PanelCollapsedBinding = null!;
         private ValueBinding<bool> m_GuidelinesExpandedBinding = null!;
@@ -119,6 +124,7 @@ namespace HoverColors.UI
             RegisterMapBoundaryTriggerBindings();
             RegisterHoverToggleBindings();  // Behavior: toggle Outlines all off, only click object shows it.
             RegisterInvisibleNetworkVisibility();
+            RegisterDistrictNameBindings();
 
             // If this appears but no frontend "registrar-start" follows, the C# bridge
             // loaded successfully and failure is on the UI/TypeScript side.
@@ -135,6 +141,7 @@ namespace HoverColors.UI
             // CWD-style push bindings: do not call base.OnUpdate() because there are no
             // GetterValueBindings to poll. This keeps the panel idle unless a value actually changes.
             SyncValueBindings();
+            RefreshDistrictNameRows();
 
 
             // Re-fetch if the action wasn't ready at OnCreate (RegisterKeyBindings race) or got dropped.
@@ -196,6 +203,10 @@ namespace HoverColors.UI
             m_SurfaceBorderThicknessScaleBinding = AddValueBinding(
                 "SurfaceBorderThicknessScale",
                 settings?.SurfaceBorderThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
+            m_SurfaceControlPointScaleBinding = AddValueBinding("SurfaceControlPointScale", settings?.SurfaceControlPointScale ?? 1f);
+            m_SurfaceScaleWithZoomBinding = AddValueBinding("SurfaceScaleWithZoom", settings?.SurfaceScaleWithZoom ?? false);
+            m_ExtractorScaleWithZoomBinding = AddValueBinding("ExtractorScaleWithZoom", settings?.ExtractorScaleWithZoom ?? false);
+            m_ExtractorControlPointScaleBinding = AddValueBinding("ExtractorControlPointScale", settings?.ExtractorControlPointScale ?? 1f);
             m_ExtractorBorderThicknessScaleBinding = AddValueBinding(
                 "ExtractorBorderThicknessScale",
                 settings?.ExtractorBorderThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
@@ -236,6 +247,7 @@ namespace HoverColors.UI
             m_GuidelineOpacityBinding = AddValueBinding("GuidelineOpacityPercent", settings?.GuidelineOpacityPercent ?? HoverColorsSettings.kDefaultGuidelineOpacityPercent);
             m_GuidelineDefaultBinding = AddValueBinding("GuidelineDefaultPercent", settings?.GuidelineDefaultPercent ?? HoverColorsSettings.kDefaultGuidelineOpacityPercent);
             m_PanelOpenBinding = AddValueBinding("PanelOpen", s_PanelOpen);
+            m_InterfaceTextScaleBinding = AddValueBinding("InterfaceTextScale", GetInterfaceTextScale());
             m_PanelTooltipsEnabledBinding = AddValueBinding("PanelTooltipsEnabled", settings?.PanelTooltipsEnabled ?? true);
             m_PanelCollapsedBinding = AddValueBinding("PanelCollapsed", settings?.PanelCollapsed ?? false);
             m_GuidelinesExpandedBinding = AddValueBinding("GuidelinesExpanded", settings?.GuidelinesExpanded ?? true);
@@ -298,6 +310,10 @@ namespace HoverColors.UI
             UpdateIfChanged(
                 m_SurfaceBorderThicknessScaleBinding,
                 settings?.SurfaceBorderThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
+            UpdateIfChanged(m_SurfaceControlPointScaleBinding, settings?.SurfaceControlPointScale ?? 1f);
+            UpdateIfChanged(m_SurfaceScaleWithZoomBinding, settings?.SurfaceScaleWithZoom ?? false);
+            UpdateIfChanged(m_ExtractorScaleWithZoomBinding, settings?.ExtractorScaleWithZoom ?? false);
+            UpdateIfChanged(m_ExtractorControlPointScaleBinding, settings?.ExtractorControlPointScale ?? 1f);
             UpdateIfChanged(
                 m_ExtractorBorderThicknessScaleBinding,
                 settings?.ExtractorBorderThicknessScale ?? HoverColorsSettings.kMaxOverlayThicknessScale);
@@ -314,10 +330,12 @@ namespace HoverColors.UI
             UpdateIfChanged(
                 m_PanelOpacityPercentBinding,
                 settings?.PanelOpacityPercent ?? HoverColorsSettings.kDefaultPanelOpacityPercent);
-            UpdateIfChanged(m_DistrictRBinding, settings?.DistrictR ?? 128f / 255f);
-            UpdateIfChanged(m_DistrictGBinding, settings?.DistrictG ?? 128f / 255f);
-            UpdateIfChanged(m_DistrictBBinding, settings?.DistrictB ?? 128f / 255f);
-            UpdateIfChanged(m_DistrictABinding, settings?.DistrictA ?? 64f / 255f);
+            // The District swatch shows this city's color, never the remembered preference.
+            UnityEngine.Color district = CurrentDistrictColor();
+            UpdateIfChanged(m_DistrictRBinding, district.r);
+            UpdateIfChanged(m_DistrictGBinding, district.g);
+            UpdateIfChanged(m_DistrictBBinding, district.b);
+            UpdateIfChanged(m_DistrictABinding, district.a);
             SyncMapBoundaryValueBindings(settings);
 
             UnityEngine.Color guidelineLinesColor = GuidelineColorSystem.GetGuidelineLinesColor(settings);
@@ -337,6 +355,7 @@ namespace HoverColors.UI
             UpdateIfChanged(m_GuidelineOpacityBinding, settings?.GuidelineOpacityPercent ?? HoverColorsSettings.kDefaultGuidelineOpacityPercent);
             UpdateIfChanged(m_GuidelineDefaultBinding, settings?.GuidelineDefaultPercent ?? HoverColorsSettings.kDefaultGuidelineOpacityPercent);
             UpdateIfChanged(m_PanelOpenBinding, s_PanelOpen);
+            UpdateIfChanged(m_InterfaceTextScaleBinding, GetInterfaceTextScale());
             UpdateIfChanged(m_PanelTooltipsEnabledBinding, settings?.PanelTooltipsEnabled ?? true);
             UpdateIfChanged(m_PanelCollapsedBinding, settings?.PanelCollapsed ?? false);
             UpdateIfChanged(m_GuidelinesExpandedBinding, settings?.GuidelinesExpanded ?? true);
@@ -370,6 +389,9 @@ namespace HoverColors.UI
             UpdateIfChanged(m_Preset2ActiveBinding, IsPresetActive(2));
 
         }
+
+        private static float GetInterfaceTextScale() =>
+            UnityEngine.Mathf.Clamp(Game.Settings.SharedSettings.instance?.userInterface?.textScale ?? 1f, 1f, 1.5f);
 
         private static void UpdateIfChanged<T>(ValueBinding<T> binding, T value)
         {

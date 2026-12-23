@@ -53,7 +53,7 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
                     "Bulldozer veya yol araçları aktifken geçici dış çizgi renklerini kontrol eder.\n" +
                     "\n" +
-                    "**1. Önerilen** yıkımda sarı Uyarı rengini kullanır. Yol/patika aracı açıkken yeni önizlemelerde ve araç altındaki segmentlerde vanilla maviyi yumuşatır. Mevcut yollara normal şekilde gelince yine kendi Dış Çizgi rengin kullanılır. Yeni yolun geniş dolgusu Kılavuzlar önizleme rengini izler.\n" +
+                    "**1. Önerilen** yıkımda sarı Uyarı rengini kullanır. Yol/patika aracı açıkken yeni önizlemelerde ve araç altındaki segmentlerde vanilla maviyi yumuşatır. Fareyi mevcut yolların üzerine normal şekilde getirdiğinde yine kendi Dış Çizgi rengin kullanılır. Yeni yolun tüm yüzeyinin dolgu rengi Kılavuzlar önizleme rengini izler.\n" +
                     "**2. Vanilla araç renkleri** bulldozer veya yol araçlarında normal vanilla maviyi geri getirir.\n" +
                     "**3. Özel rengimi koru** seçtiğin rengi her yerde kullanır.\n" +
                     "\n" +
@@ -67,7 +67,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Çakışan öğe dış çizgisini etkinleştir" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
-                    "<Etkin önerilir>\n" +
+                    "<Etkinleştirilmesi önerilir>\n" +
                     "Nesne veya ağ yerleşimi çakışma yüzünden engellenince vanilla somon kırmızı dış çizgiyi gösterir.\n" +
                     "Özel Sanayi çiftlik yarıçapı gibi alan sınırlarına dokunmaz.\n" +
                     "\n" +
@@ -76,7 +76,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ NetLanes için özel renklere izin ver" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
-                    "<Etkin önerilir>\n" +
+                    "<Etkinleştirilmesi önerilir>\n" +
                     "Çit, çalı, işaretleme gibi NetLane detaylarında kayıtlı HC renk/şeffaflığını kullanır.\n" +
                     "\n" +
                     "- Normal yollar Bulldozer + yollar ayarını izlemeye devam eder.\n" +
@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Mod varsayılanlarına sıfırla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Tüm Hover Colors ayarlarını yeni kurulum durumuna döndürür: renkler, dış çizgi kalınlığı, araçlar, kılavuzlar, panel ve ipuçları.\n" +
+                    "Hover Colors ilk kurulum ayarlarına döner; ortak bölge renkleri sıfırlanır ve yakınlaştırmaya göre ölçekleme açılır.\n" +
                     "\n" +
-                    "**Kayıtlı presetler (Set A ve Set B) de silinir.**\n" +
-                    "\n" +
-                    "Kısayollar değişmez.\n" +
-                    "Hover Colors ilk kez kurulmuş gibi olur."
+                    "**Kaydedilen ön ayarlar (A ve B setleri) silinir.**\n" +
+                    "Bölgelere özel renkler, adlar ve kısayollar korunur."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Tüm Hover Colors ayarları sıfırlansın mı?\n" +
@@ -149,12 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Renkleri vanilla olarak sıfırla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Oyunun kendi görünümünü geri getirir: dış çizgi, sahip vurgusu, dolgu, kalınlık, kılavuzlar ve bölgeler.\n" +
+                    "Vurguları, kılavuzları, ortak bölge renklerini, kalınlıkları ve harita sınırlarını oyun varsayılanlarına döndürür.\n" +
+                    "Yüzey ve çıkarım alanı kenarları ve noktaları: %100; yakınlaştırmaya göre ölçekleme kapalı.\n" +
                     "\n" +
-                    "Diğer her şey aynı kalır: Bulldozer/yollar, araç önizlemeleri, presetler, panel ve kısayollar.\n" +
-                    "\n" +
-                    "Modu sıfırlamadan kaldırabilirsin; vurgular kendiliğinden oyun varsayılanlarına döner.\n" +
-                    "Bu sadece hızlı renk sıfırlamasıdır."
+                    "Özel bölge renkleri, adlar, araç davranışı, ön ayarlar, panel seçenekleri ve kısayollar korunur.\n" +
+                    "Özel renkleri sıfırlamak için bölge panelinde tümünü sıfırla seçeneğini kullanın."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Modun kontrol ettiği renkler oyun görünümüne dönsün mü?\n" +

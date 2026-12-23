@@ -5,17 +5,30 @@
 // See LICENSE and LICENSE-EXCEPTION in the project root.
 // Copyright and license notices MUST be preserved.
 // ================= </copyright> ======================
+
+#if DEBUG
+// <copyright file="NativeMarkerIntensityExperiment.cs" company="River-Mochi">
+// Copyright (C) 2026 River-Mochi.
+// Licensed under the GNU General Public License v3.0 or later,
+// with the Cities: Skylines II Linking Exception.
+// See LICENSE and LICENSE-EXCEPTION in the project root.
+// Copyright and license notices MUST be preserved.
+// ================= </copyright> ======================
 using System;
-using System.Reflection;
-using UnityEngine.Rendering;
 using System.Collections.Generic;
+using System.Reflection;
 using Colossal.Rendering;
 using Colossal.Serialization.Entities;
 using Game;
 using Game.Prefabs;
 using Game.Rendering;
 using Game.Tools;
+using Unity.Collections;
+using Unity.Entities;
+using Unity.Jobs;
 using UnityEngine;
+using UnityEngine.Experimental.Rendering;
+using UnityEngine.Rendering;
 using UnityEngine.Scripting;
 
 namespace HoverColors.Systems
@@ -48,7 +61,7 @@ namespace HoverColors.Systems
         private int m_Stage = -1;
         private int m_LastStageSample;
         private int m_ReadyAttempts;
-        private readonly HashSet<int> m_SampledTextures = new HashSet<int>();
+        private readonly HashSet<int> m_SampledTextures = new();
         private static readonly FieldInfo? s_BufferField = typeof(ManagedBatches<OptionalProperties>).GetField("m_GpuBuffer", BindingFlags.Instance | BindingFlags.NonPublic);
         private bool m_Finished;
 
@@ -194,7 +207,7 @@ namespace HoverColors.Systems
         {
             // Read-only reflection is limited to locating the renderer's private buffer.
             // Addresses come from CURRENT native metadata, never a previous capture.
-            var managed = m_Manager.GetManagedBatches();
+            ManagedBatches<OptionalProperties> managed = m_Manager.GetManagedBatches();
             string capture = $"stage={stage}; sample={sample}; elapsed={elapsed:F2}s; frame={UnityEngine.Time.frameCount}";
             GraphicsBuffer? buffer = s_BufferField?.GetValue(managed) as GraphicsBuffer;
             if (buffer == null || !SystemInfo.supportsAsyncGPUReadback)
@@ -202,11 +215,11 @@ namespace HoverColors.Systems
                 Mod.s_Log.Warn("[NativeMarkerAB] GPU readback unavailable; no GPU verification claimed.");
                 return 0;
             }
-            var groups = m_Manager.GetNativeBatchGroups(true, out var groupDependency);
-            var instances = m_Manager.GetNativeBatchInstances(true, out var instanceDependency);
+            NativeBatchGroups<CullingData, GroupData, BatchData, InstanceData> groups = m_Manager.GetNativeBatchGroups(true, out JobHandle groupDependency);
+            NativeBatchInstances<CullingData, GroupData, BatchData, InstanceData> instances = m_Manager.GetNativeBatchInstances(true, out JobHandle instanceDependency);
             groupDependency.Complete();
             instanceDependency.Complete();
-            HashSet<string> sampled = new HashSet<string>();
+            HashSet<string> sampled = new();
             int markerGroups = 0, activeInstances = 0, missingColor = 0, unmatchedInstances = 0, targetBatches = 0;
             int colorId = Shader.PropertyToID("_BaseColor");
             for (int group = 0; group < groups.GetGroupCount() && sampled.Count < 3; ++group)
@@ -219,7 +232,7 @@ namespace HoverColors.Systems
                 activeInstances += instanceCount;
                 for (int batch = 0; batch < groups.GetBatchCount(group); ++batch)
                 {
-                    var accessor = groups.GetBatchPropertyAccessor(group, batch);
+                    NativeBatchPropertyAccessor accessor = groups.GetBatchPropertyAccessor(group, batch);
                     int managedIndex = groups.GetManagedBatchIndex(group, batch);
                     if (managedIndex >= 0 && managed.GetBatch(managedIndex) is CustomBatch candidate && NativeMarkerBatchDefaults.IsTarget(candidate, data))
                     {
@@ -252,12 +265,12 @@ namespace HoverColors.Systems
                             Mod.s_Log.Warn("[NativeMarkerAB] Readback outside current buffer; skipped.");
                             continue;
                         }
-                        var entity = instances.GetInstanceData(group, instance).m_Entity;
+                        Entity entity = instances.GetInstanceData(group, instance).m_Entity;
                         string label = $"{capture}; surface={id}; type={data.m_MeshType}; group={group}; sourceGroup={sourceGroup}; instance={instance}; entity={entity.Index}:{entity.Version}; perInstance={perInstance}";
                         AsyncGPUReadback.Request(buffer, 16, (int)offset, request =>
                         {
                             if (request.hasError) { Mod.s_Log.Warn($"[NativeMarkerAB GPU] {label}; readback failed"); return; }
-                            var values = request.GetData<float>();
+                            NativeArray<float> values = request.GetData<float>();
                             Mod.s_Log.Info($"[NativeMarkerAB GPU] {label}; actualLinearRGBA=({values[0]:R},{values[1]:R},{values[2]:R},{values[3]:R})");
                         });
                         sampled.Add(id);
@@ -272,7 +285,7 @@ namespace HoverColors.Systems
         private void CaptureRenderState(int stage, string surface, CustomBatch batch)
         {
             Material material = batch.material;
-            var view = World.GetOrCreateSystemManaged<UndergroundViewSystem>();
+            UndergroundViewSystem view = World.GetOrCreateSystemManaged<UndergroundViewSystem>();
             string label = $"stage={stage}; surface={surface}; material={material.name}#{material.GetInstanceID()}";
             Mod.s_Log.Info($"[NativeMarkerAB Path] {label}; shader={material.shader.name}; queue={material.renderQueue}; underground={view.undergroundOn}; tunnels={view.tunnelsOn}; markers={view.markersOn}; keywords={string.Join(",", material.shaderKeywords)}");
             foreach (string property in new[] { "_SurfaceType", "_BlendMode", "_SrcBlend", "_DstBlend", "_AlphaSrcBlend", "_AlphaDstBlend", "_ZWrite", "_ZTestDepthEqualForOpaque", "_AlphaCutoffEnable", "_AlphaCutoff" })
@@ -284,7 +297,7 @@ namespace HoverColors.Systems
                 Mod.s_Log.Info($"[NativeMarkerAB Path] {label}; pass={name}; enabled={material.GetShaderPassEnabled(name)}");
             }
             // Record atlas coordinates without changing any existing custom properties.
-            var area = m_Manager.GetPropertyData(MaterialProperty.TextureArea);
+            PropertyData area = m_Manager.GetPropertyData(MaterialProperty.TextureArea);
             if (batch.customProps != null && batch.customProps.HasProperty(area.m_NameID))
                 Mod.s_Log.Info($"[NativeMarkerAB Path] {label}; textureArea={batch.customProps.GetVector(area.m_NameID)}");
             foreach (string property in material.GetTexturePropertyNames())
@@ -300,7 +313,7 @@ namespace HoverColors.Systems
                 // Unity validates the SOURCE format even when a conversion is requested.
                 // Compressed DXT5 cannot be read on some devices. Skip before Request,
                 // which otherwise logs a Unity error before our callback can handle it.
-                var destinationFormat = UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_UNorm;
+                GraphicsFormat destinationFormat = UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_UNorm;
                 if (!SystemInfo.supportsAsyncGPUReadback ||
                     !SystemInfo.IsFormatSupported(texture.graphicsFormat, UnityEngine.Experimental.Rendering.FormatUsage.ReadPixels) ||
                     !SystemInfo.IsFormatSupported(destinationFormat, UnityEngine.Experimental.Rendering.FormatUsage.ReadPixels))
@@ -311,7 +324,7 @@ namespace HoverColors.Systems
                 AsyncGPUReadback.Request(texture, 0, destinationFormat, request =>
                 {
                     if (request.hasError) { Mod.s_Log.Warn($"[NativeMarkerAB Texture] {textureLabel}; readback failed"); return; }
-                    var pixels = request.GetData<Color32>();
+                    NativeArray<Color32> pixels = request.GetData<Color32>();
                     int min = 255, max = 0, nonzero = 0, aboveHalf = 0;
                     for (int i = 0; i < pixels.Length; ++i)
                     {
@@ -328,3 +341,4 @@ namespace HoverColors.Systems
 
     }
 }
+#endif

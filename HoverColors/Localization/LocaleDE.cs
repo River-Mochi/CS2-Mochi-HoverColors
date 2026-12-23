@@ -53,12 +53,12 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
                     "Steuert temporäre Umrissfarben bei Bulldozer- oder Straßen-Tools.\n" +
                     "\n" +
-                    "**1. Empfohlen** nutzt beim Abriss die Warnfarbe Gelb. Mit Straßen-/Weg-Tool wird das Vanilla-Blau an neuen Vorschauen und Segmenten unter dem Tool weicher. Normales Hover über bestehende Straßen nutzt weiter deine Umrissfarbe. Die große Füllung neuer Straßen folgt dem Vorschau-Farbfeld der Guidelines.\n" +
+                    "**1. Empfohlen** nutzt beim Abriss die Warnfarbe Gelb. Mit Straßen-/Weg-Tool wird das Vanilla-Blau an neuen Vorschauen und Segmenten unter dem Tool weicher. Normales Überfahren bestehender Straßen mit der Maus nutzt weiter deine Umrissfarbe. Die flächige Füllung neuer Straßen folgt dem Vorschau-Farbfeld der Hilfslinien.\n" +
                     "**2. Vanilla-Toolfarben** stellt bei Bulldozer- oder Straßen-Tools das normale Vanilla-Blau wieder her.\n" +
                     "**3. Eigene Farbe behalten** nutzt deine Farbe überall.\n" +
                     "\n" +
                     "Hilfreich, wenn deine Farbe beim Abriss schlecht sichtbar ist.\n" +
-                    "Auch der separate Straßen-Footprint-Guide folgt dem Vorschau-Farbfeld der Guidelines.\n" +
+                    "Auch der separate Hilfslinie für die Straßenfläche folgt dem Vorschau-Farbfeld der Hilfslinien.\n" +
                     "Deine gespeicherte Farbe im Farbwähler wird nicht überschrieben."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Empfohlen" },
@@ -67,7 +67,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Umriss für überlappende Objekte aktivieren" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
-                    "<Aktiviert empfohlen>\n" +
+                    "<Aktivierung empfohlen>\n" +
                     "Zeigt den Vanilla-lachsroten Umriss, wenn Objekt- oder Netzwerkplatzierung wegen Überlappung blockiert ist.\n" +
                     "Bereichsgrenzen wie Farmradius-Guides der Spezialindustrie bleiben unverändert.\n" +
                     "\n" +
@@ -76,7 +76,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Eigene Farben für NetLanes erlauben" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
-                    "<Aktiviert empfohlen>\n" +
+                    "<Aktivierung empfohlen>\n" +
                     "Nutzt deine gespeicherte HC-Farbe/Transparenz für NetLane-Details wie Zäune, Hecken und Markierungen.\n" +
                     "\n" +
                     "- Normale Straßen folgen weiter deiner Bulldozer + Straßen-Auswahl.\n" +
@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Auf Mod-Standard zurücksetzen" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Setzt alle Hover-Colors-Einstellungen auf Neuinstallation zurück: Farben, Umrissdicke, Tool-Farben, Guidelines, Panel und Tooltips.\n" +
+                    "Hover Colors auf Werkseinstellungen zurücksetzen, inklusive gemeinsamer Bezirksfarben und Zoom-Skalierung AN.\n" +
                     "\n" +
-                    "**Gespeicherte Presets (Set A und Set B) werden ebenfalls gelöscht.**\n" +
-                    "\n" +
-                    "Tastenkürzel bleiben unverändert.\n" +
-                    "Wie eine frische Hover-Colors-Installation."
+                    "**Gespeicherte Presets (Satz A und B) werden gelöscht.**\n" +
+                    "Individuelle Bezirksfarben, Namen und Tastenkürzel bleiben erhalten."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Alle Hover-Colors-Einstellungen zurücksetzen?\n" +
@@ -149,12 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Farben auf Vanilla zurücksetzen" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Stellt den Spiel-Look wieder her: Umriss, Besitzer-Hervorhebung, Füllung, Umrissdicke, Guidelines und Bezirke.\n" +
+                    "Standardfarben und -breiten für Hervorhebungen, Hilfslinien, gemeinsame Bezirksfarben und Kartengrenzen wiederherstellen.\n" +
+                    "Flächen- und Abbaugrenzen sowie Punkte: 100 %; Zoom-Skalierung AUS.\n" +
                     "\n" +
-                    "Alles andere bleibt: Bulldozer/Straßen-Verhalten, Tool-Vorschauen, Presets, Panel und Tastenkürzel.\n" +
-                    "\n" +
-                    "Der Mod kann ohne Reset entfernt werden; Hervorhebungen kehren automatisch zu den Spielstandards zurück.\n" +
-                    "Das ist nur ein schneller Farb-Reset."
+                    "Individuelle Bezirksfarben, Namen, Werkzeugverhalten, Presets, Paneloptionen und Tastenkürzel bleiben erhalten.\n" +
+                    "Für individuelle Farben „Alle zurücksetzen“ im Bezirksfenster nutzen."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Die vom Mod gesteuerten Farben auf den Spiel-Look zurücksetzen?\n" +
@@ -179,7 +176,7 @@ namespace HoverColors
 
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Unsichtbare Netze ein-/ausblenden" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Optional: Netzmarkierungen ein-/ausblenden. Standard: nicht belegt." },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Optional: Striche unsichtbarer Netze ein-/ausblenden. Standard: nicht belegt." },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleInvisibleNetworksActionName), "Unsichtbare Netze ein-/ausblenden" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "Presets 1+2 umschalten" },

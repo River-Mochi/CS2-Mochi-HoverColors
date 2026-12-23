@@ -36,7 +36,10 @@ namespace HoverColors
         internal const string kToggleInvisibleNetworksActionName = "ToggleInvisibleNetworks";
 
         public static readonly string ModVersion =
-            Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.0";
+            Assembly.GetExecutingAssembly().GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version is string fileVersion
+                && System.Version.TryParse(fileVersion, out System.Version? version)
+                ? version.ToString(3)
+                : "1.0.0";
 
 #if DEBUG
         public const string BuildDisplayName = "Debug";
@@ -90,8 +93,8 @@ namespace HoverColors
             localizationManager.AddSource("tr-TR", new LocaleTR(setting));
             localizationManager.AddSource("uk-UA", new LocaleUK(setting));
 
-            // Normal CS2 settings startup. If loading fails, do not continue with
-            // a partially initialized mod.
+            // Vanilla LoadSettings handles malformed setting fragments and missing files.
+            // City colors are deserialized separately; settings only seed cities without HC data.
             AssetDatabase.global.LoadSettings(
                 ModId,
                 setting,
@@ -111,6 +114,10 @@ namespace HoverColors
                 SystemUpdatePhase.Rendering);
 
             // Narrow post-processing spans cover only each vanilla producer's own curves.
+            updateSystem.UpdateBefore<DistrictDrawingWidthSystem, AreaBorderRenderSystem>(
+                SystemUpdatePhase.Rendering);
+            updateSystem.UpdateAfter<DistrictDrawingWidthRestoreSystem, AreaBorderRenderSystem>(
+                SystemUpdatePhase.Rendering);
             updateSystem.UpdateBefore<AreaBorderWidthCaptureSystem, AreaBorderRenderSystem>(
                 SystemUpdatePhase.Rendering);
             updateSystem.UpdateAfter<AreaBorderWidthApplySystem, AreaBorderRenderSystem>(
@@ -130,6 +137,7 @@ namespace HoverColors
             updateSystem.UpdateAt<AreaToolOverlaySystem>(
                 SystemUpdatePhase.Rendering);
 
+#if DEBUG
             if (NativeMarkerIntensityExperiment.Requested)
             {
                 // Sample the current batch metadata only after vanilla commits its GPU upload.
@@ -148,10 +156,38 @@ namespace HoverColors
                 updateSystem.UpdateAfter<NativeMarkerIntensitySystem, CompleteRenderingSystem>(SystemUpdatePhase.LateUpdate);
             }
 
+#else
+            updateSystem.UpdateAfter<NativeMarkerIntensitySystem, CompleteRenderingSystem>(SystemUpdatePhase.LateUpdate);
+#endif
+
+            // Holds the city's saved "All" district colors. It must exist before the first load
+            // so the game's serializer includes it.
+            world.GetOrCreateSystemManaged<HCDistrictCityColors>();
+
             world.GetOrCreateSystemManaged<DistrictColorSystem>();
             // Publish the color and Updated signal just before vanilla consumes them.
             updateSystem.UpdateBefore<DistrictColorSystem, AreaBufferSystem>(
                 SystemUpdatePhase.PreCulling);
+
+            // Recolor the native label mesh before Rendering (and City Watchdog visibility).
+            world.GetOrCreateSystemManaged<DistrictNameColorSystem>();
+            updateSystem.UpdateAfter<DistrictNameColorSystem, AreaBufferSystem>(SystemUpdatePhase.PreCulling);
+            world.GetOrCreateSystemManaged<DistrictNameVisibilitySystem>();
+            updateSystem.UpdateAfter<DistrictNameVisibilitySystem, DistrictNameColorSystem>(SystemUpdatePhase.PreCulling);
+            world.GetOrCreateSystemManaged<DistrictAreaColorSystem>();
+            updateSystem.UpdateAfter<DistrictAreaColorSystem, DistrictNameColorSystem>(SystemUpdatePhase.PreCulling);
+            world.GetOrCreateSystemManaged<DistrictOutlineWidthSystem>();
+            updateSystem.UpdateAfter<DistrictOutlineWidthSystem, AreaBufferSystem>(SystemUpdatePhase.PreCulling);
+
+#if DEBUG
+            if (DistrictTriangleBufferProbeSystem.Requested)
+            {
+                world.GetOrCreateSystemManaged<DistrictTriangleBufferProbeSystem>();
+                updateSystem.UpdateAfter<DistrictTriangleBufferProbeSystem, DistrictNameColorSystem>(SystemUpdatePhase.PreCulling);
+                s_Log.Info("[DistrictTriangles] Read-only native area buffer probe armed.");
+            }
+
+#endif
 
             // Apply changes immediately before the vanilla boundary mesh is generated.
             world.GetOrCreateSystemManaged<MapBoundaryColorSystem>();
@@ -167,8 +203,18 @@ namespace HoverColors
 
         public void OnDispose()
         {
+            try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictOutlineWidthSystem>()?.RestoreVanilla(); }
+            catch (System.Exception ex) { s_Log.Warn($"[DistrictWidth] Teardown restoration failed: {ex.Message}"); }
+            try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictAreaColorSystem>()?.RestoreVanilla(); }
+            catch (System.Exception ex) { s_Log.Warn($"[DistrictAreas] Teardown restoration failed: {ex.Message}"); }
+            try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictNameVisibilitySystem>()?.RestoreVanilla(); }
+            catch (System.Exception ex) { s_Log.Warn($"[DistrictNames] Visibility restore failed: {ex.Message}"); }
+            try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictNameColorSystem>()?.RestoreVanilla(); }
+            catch (System.Exception ex) { s_Log.Warn($"[DistrictNames] Teardown restoration failed: {ex}"); }
+#if DEBUG
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<NativeMarkerIntensityExperiment>()?.Restore(); }
             catch (System.Exception ex) { s_Log.Warn($"[NativeMarkerAB] Teardown restoration failed: {ex}"); }
+#endif
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<NativeMarkerIntensitySystem>()?.Restore(); }
             catch (System.Exception ex) { s_Log.Warn($"[NativeMarkers] Teardown restoration failed: {ex}"); }
             // Hand the original boundary prefab back when disabling in a live city.
@@ -183,6 +229,8 @@ namespace HoverColors
                 LogUtils.Warn(() => $"{ModTag} Could not restore map borders on shutdown: {ex.Message}");
             }
 
+            try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<HoverColorsUISystem>()?.FlushDistrictAreaSettings(); }
+            catch (System.Exception ex) { s_Log.Warn($"[DistrictArea] Settings flush failed: {ex.Message}"); }
             RoadEngineerBridge.Release();
             Settings?.UnregisterInOptionsUI();
             Settings = null;

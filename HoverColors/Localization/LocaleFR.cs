@@ -67,7 +67,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Activer le contour des objets en chevauchement" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
-                    "<Activé recommandé>\n" +
+                    "<Activation recommandée>\n" +
                     "Garde le contour rouge saumon vanilla quand un objet ou réseau ne peut pas être placé à cause d’un chevauchement.\n" +
                     "Les limites de zone, comme les rayons des fermes spécialisées, ne changent pas.\n" +
                     "\n" +
@@ -76,7 +76,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Autoriser les couleurs perso pour NetLanes" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
-                    "<Activé recommandé>\n" +
+                    "<Activation recommandée>\n" +
                     "Utilise votre couleur/transparence HC pour les détails NetLane : clôtures, haies, marquages, etc.\n" +
                     "\n" +
                     "- Les routes normales suivent toujours le réglage Bulldozer + routes.\n" +
@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Réinitialiser les valeurs du mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Remet tous les réglages Hover Colors comme après une nouvelle installation : couleurs, épaisseur du contour, outils, guides, panneau et infobulles.\n" +
+                    "Rétablit les réglages initiaux de Hover Colors, dont les couleurs communes des quartiers et la mise à l’échelle avec le zoom activée.\n" +
                     "\n" +
-                    "**Efface aussi les presets sauvegardés (Set A et Set B).**\n" +
-                    "\n" +
-                    "Les raccourcis clavier ne changent pas.\n" +
-                    "C’est comme installer Hover Colors pour la première fois."
+                    "**Les préréglages enregistrés (groupes A et B) sont effacés.**\n" +
+                    "Les couleurs individuelles, noms de quartiers et raccourcis sont conservés."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Réinitialiser tous les réglages Hover Colors ?\n" +
@@ -149,12 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Réinitialiser les couleurs vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Rend au jeu son apparence d’origine : contour, surbrillance propriétaire, remplissage, épaisseur, guides et districts.\n" +
+                    "Rétablit la surbrillance, les guides, les couleurs communes des quartiers, les épaisseurs et les limites de carte du jeu.\n" +
+                    "Bords et points des surfaces et zones d’extraction : 100 % ; mise à l’échelle avec le zoom désactivée.\n" +
                     "\n" +
-                    "Tout le reste reste comme réglé : Bulldozer/routes, aperçus, presets, panneau et raccourcis.\n" +
-                    "\n" +
-                    "Vous pouvez supprimer le mod sans reset : les surbrillances reviennent seules aux valeurs du jeu.\n" +
-                    "Ce bouton sert juste de reset rapide des couleurs."
+                    "Les couleurs individuelles, noms, comportements des outils, préréglages, options du panneau et raccourcis sont conservés.\n" +
+                    "Utilisez la réinitialisation globale dans le panneau des quartiers pour restaurer les couleurs individuelles."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Remettre les couleurs contrôlées par le mod à l’apparence du jeu ?\n" +

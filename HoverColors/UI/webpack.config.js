@@ -119,7 +119,11 @@ module.exports = {
       apply(compiler) {
         let runCount = 0;
         compiler.hooks.done.tap("AfterDonePlugin", (stats) => {
-          console.log(stats.toString({ colors: true }));
+          console.log(stats.toString({ preset: "errors-warnings", colors: true, errorDetails: true }));
+          if (stats.hasErrors()) {
+            console.error(`\n${MOD.id} UI build failed.`);
+            return;
+          }
           console.log(`\n🔨 ${!runCount++ ? "Built" : "Updated"} ${MOD.id}`);
           console.log("   " + gray(OUTPUT_DIR) + "\n");
         });

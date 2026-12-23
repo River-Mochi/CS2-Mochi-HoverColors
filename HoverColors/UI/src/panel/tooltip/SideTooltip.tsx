@@ -126,15 +126,25 @@ export const SideTooltipProvider = ({ anchorRef, panelRef, disabled = false, pan
             placed = "right";
         }
 
+        const room = ABOVE_MIN_ROOM_REM * remPx;
+        const fitsLeft = panel.left - GAP_PX - maxWidth >= EDGE_PX;
+        const fitsRight = panel.right + GAP_PX + maxWidth <= window.innerWidth - EDGE_PX;
+        const fitsAbove = panel.top - GAP_PX >= room + EDGE_PX;
+        if (placed === "below" && window.innerHeight - panel.bottom - GAP_PX < room + EDGE_PX) {
+            placed = fitsLeft ? "left" : fitsRight ? "right" : fitsAbove ? "above" : "below";
+        }
+        if (placed === "right" && !fitsRight && fitsLeft) placed = "left";
+        const safeMidY = Math.max(room / 2 + EDGE_PX, Math.min(window.innerHeight - room / 2 - EDGE_PX, controlMidY + anchor.top)) - anchor.top;
+
         // Centered variants hang off the panel's midpoint instead of its left edge.
         const centered = align === "center" && (placed === "above" || placed === "below");
         const alignedLeft = centered ? panelLeft + panel.width / 2 : panelLeft;
         const alignX = centered ? "translateX(-50%) " : "";
 
         if (placed === "left") {
-            setTip({ content, left: panelLeft - GAP_PX, top: controlMidY, transform: "translate(-100%, -50%)", maxWidth });
+            setTip({ content, left: panelLeft - GAP_PX, top: safeMidY, transform: "translate(-100%, -50%)", maxWidth });
         } else if (placed === "right") {
-            setTip({ content, left: panelLeft + panel.width + GAP_PX, top: controlMidY, transform: "translateY(-50%)", maxWidth });
+            setTip({ content, left: panelLeft + panel.width + GAP_PX, top: safeMidY, transform: "translateY(-50%)", maxWidth });
         } else if (placed === "above") {
             setTip({ content, left: alignedLeft, top: panelTop - GAP_PX, transform: `${alignX}translateY(-100%)`, maxWidth });
         } else {
@@ -179,7 +189,7 @@ export const SideTooltipProvider = ({ anchorRef, panelRef, disabled = false, pan
                     borderRightColor: "rgba(120, 220, 255, 0.45)",
                     borderBottomColor: "rgba(120, 220, 255, 0.45)",
                     borderLeftColor: "rgba(120, 220, 255, 0.45)",
-                    fontSize: "13rem",
+                    fontSize: "var(--fontSizeS)",
                     lineHeight: "1.35",
                     whiteSpace: "normal",
                     overflowWrap: "break-word"

@@ -34,19 +34,208 @@
 }
 
 .surfaceControlsRow,
-.extractorControlsRow,
 .districtActionsRow {
     display: flex;
     align-items: center;
 }
 
-.surfaceControlsRow,
-.extractorControlsRow {
+.surfaceControlsRow {
     min-height: 36rem;
 }
 
-.extractorControlsRow {
-    margin-top: 2rem;
+// Three controls share one row. Popups are positioned against the full row
+// so they remain inside the main panel width instead of overhanging their group.
+.areaSplitRow {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    min-height: 34rem;
+}
+
+.areaSplitGroup {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 0;
+    flex-shrink: 0;
+    flex-basis: auto;
+    min-width: 0;
+    align-items: center;
+    margin-right: 10rem;
+}
+
+.areaSplitSpacer {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+}
+
+.areaSplitRight {
+    margin-right: 0;
+}
+
+.areaSplitButtons {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+// Anchor above the split button so the same arrow always remains clickable.
+.areaSettingsMenu {
+    position: absolute;
+    bottom: 100%;
+    margin-bottom: 4rem;
+    width: 192rem;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    padding-top: 6rem;
+    padding-right: 6rem;
+    padding-bottom: 6rem;
+    padding-left: 6rem;
+    background-color: rgba(36, 54, 66, 0.98);
+    border-top-left-radius: 4rem;
+    border-top-right-radius: 4rem;
+    border-bottom-left-radius: 4rem;
+    border-bottom-right-radius: 4rem;
+    z-index: 20;
+}
+
+.areaSettingsLeft {
+    left: 0;
+}
+
+.areaSettingsCenter {
+    left: 50%;
+    margin-left: -96rem;
+}
+
+// Persistent editing popup: keep the explicit close control visible while drawing.
+.areaSettingsHeader {
+    display: flex;
+    align-items: center;
+    margin-bottom: 3rem;
+    min-height: 20rem;
+}
+
+.areaSettingsTitle {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    font-size: var(--fontSizeS);
+    font-weight: 650;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    text-overflow: ellipsis;
+}
+
+.areaSettingsClose {
+    border-top-left-radius: 4rem;
+    border-top-right-radius: 4rem;
+    border-bottom-left-radius: 4rem;
+    border-bottom-right-radius: 4rem;
+}
+
+.areaSettingsClose img {
+    width: 15rem;
+    height: 15rem;
+    filter: brightness(0) invert(1);
+    opacity: 0.7;
+    pointer-events: none;
+    transition-property: opacity, transform;
+    transition-duration: 120ms, 120ms;
+    transition-timing-function: ease-out, ease-out;
+}
+
+.areaSettingsClose:hover img {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.areaSettingRow {
+    display: flex;
+    align-items: center;
+    min-height: 24rem;
+}
+
+.areaSettingLabel {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    min-width: 0;
+    font-size: var(--fontSizeXS);
+    color: rgba(254, 255, 255, 0.96);
+    white-space: nowrap;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    text-overflow: ellipsis;
+}
+
+.areaSettingStepper {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    width: var(--hc-stepper-width);
+    height: 22rem;
+    margin-left: 3rem;
+    background-color: rgba(54, 78, 94, 0.45);
+    border-top-left-radius: 4rem;
+    border-top-right-radius: 4rem;
+    border-bottom-left-radius: 4rem;
+    border-bottom-right-radius: 4rem;
+}
+
+.areaSettingStepButton {
+    width: 19rem;
+    min-width: 19rem;
+    height: 22rem;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: 0;
+    padding-right: 0;
+    padding-bottom: 0;
+    padding-left: 0;
+    font-size: 16rem;
+    font-weight: 700;
+    line-height: 22rem;
+    color: rgba(248, 253, 255, 0.93);
+    background-color: transparent;
+    cursor: pointer;
+
+    &:hover {
+        color: #ffffff;
+        background-color: rgba(81, 138, 167, 0.45);
+    }
+}
+
+.areaSettingValue {
+    width: var(--hc-step-value-width);
+    height: 22rem;
+    flex-shrink: 0;
+    display: block;
+    font-size: var(--fontSizeXS);
+    line-height: 22rem;
+    text-align: center;
+    white-space: nowrap;
+    color: rgba(248, 253, 255, 0.93);
+    pointer-events: none;
+}
+
+.areaSettingReset {
+    margin-left: 3rem;
+}
+
+.areaSettingInactive {
+    opacity: 0.4;
+    cursor: default;
+
+    &:hover {
+        background-color: transparent;
+    }
 }
 
 .areaThicknessControl {
@@ -71,7 +260,7 @@
 
 .areaThicknessLabel {
     color: rgba(254, 255, 255, 0.96);
-    font-size: 10rem;
+    font-size: var(--fontSizeXS);
     line-height: 1;
     text-align: center;
 }
@@ -91,7 +280,7 @@
     flex-shrink: 0;
     flex-basis: 24rem;
     color: rgba(254, 255, 255, 0.96);
-    font-size: 12rem;
+    font-size: var(--fontSizeS);
     text-align: center;
 }
 
@@ -118,17 +307,13 @@
 .districtActionLauncher {
     flex-grow: 0;
     flex-shrink: 0;
-    flex-basis: 32rem;
+    flex-basis: auto;
     display: flex;
     align-items: center;
 }
 
-.invisibleNetworkSplit {
-    position: relative;
-    display: flex;
-    align-items: center;
-    margin-left: 6rem;
-    flex-shrink: 0;
+.districtActionLauncher .districtSecondaryButton {
+    margin-left: 4rem;
 }
 
 .invisibleNetworksButton {
@@ -136,18 +321,33 @@
 }
 
 .invisibleNetworkArrow {
-    width: 16rem;
-    min-width: 16rem;
+    width: 21rem;
+    min-width: 21rem;
     margin-left: 1rem;
     flex-shrink: 0;
 }
 
 .invisibleNetworkArrowIcon {
     position: relative;
-    left: 0.75rem;
+    left: 0;
     width: 12rem;
     height: 12rem;
     flex-shrink: 0;
+    pointer-events: none;
+}
+
+.areaSettingsBar {
+    position: absolute;
+    left: 50%;
+    bottom: 3rem;
+    margin-left: -4rem;
+    width: 8rem;
+    height: 2rem;
+    border-top-left-radius: 1rem;
+    border-top-right-radius: 1rem;
+    border-bottom-left-radius: 1rem;
+    border-bottom-right-radius: 1rem;
+    background-color: #54d7ff;
     pointer-events: none;
 }
 
@@ -201,9 +401,12 @@
 
 .invisibleNetworkIntensityMenu {
     position: absolute;
-    bottom: 36rem;
-    left: 0;
-    width: 165rem;
+    bottom: 100%;
+    left: 38rem;
+    margin-left: 0;
+    margin-bottom: 4rem;
+    width: 192rem;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     padding-top: 6rem;
@@ -222,7 +425,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 12rem;
+    font-size: var(--fontSizeS);
     color: #ffffff;
 }
 
@@ -306,8 +509,91 @@
 }
 
 
+// Districts are not unlocked yet.
+.actionButton.districtPickerButtonLocked,
+.panelDarker .actionButton.districtPickerButtonLocked {
+    background-color: rgba(255, 204, 0, 0.28) !important;
+
+    &:hover,
+    &:active {
+        background-color: rgba(255, 204, 0, 0.38) !important;
+    }
+}
+
 .districtPickerIcon {
     position: relative;
     z-index: 1;
+    pointer-events: none;
+}
+
+.areaZoomToggle {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 24rem;
+    width: 100%;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    padding-left: 0;
+    padding-right: 0;
+    background-color: transparent;
+    color: rgba(254, 255, 255, 0.96);
+    cursor: pointer;
+}
+
+.areaZoomCheck {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 14rem;
+    height: 14rem;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    border-top-width: 1rem;
+    border-top-style: solid;
+    border-top-color: rgba(190, 218, 235, 0.85);
+    border-right-width: 1rem;
+    border-right-style: solid;
+    border-right-color: rgba(190, 218, 235, 0.85);
+    border-bottom-width: 1rem;
+    border-bottom-style: solid;
+    border-bottom-color: rgba(190, 218, 235, 0.85);
+    border-left-width: 1rem;
+    border-left-style: solid;
+    border-left-color: rgba(190, 218, 235, 0.85);
+    margin-right: 5rem;
+}
+
+.areaZoomChecked {
+    background-color: #3688ad;
+}
+
+.areaZoomTick {
+    width: 4rem;
+    height: 8rem;
+    border-right-width: 2rem;
+    border-bottom-width: 2rem;
+    border-right-style: solid;
+    border-bottom-style: solid;
+    border-right-color: #ffffff;
+    border-bottom-color: #ffffff;
+    transform: rotate(45deg);
+}
+
+.areaZoomLabel {
+    font-size: var(--fontSizeXS);
+    white-space: normal;
+    text-align: left;
+    flex-shrink: 1;
+}
+
+// The main district Eye shows a distinct dash when only some overlays are visible.
+.districtEyeMixed {
+    position: absolute;
+    bottom: 3rem;
+    left: 9rem;
+    right: 9rem;
+    height: 2rem;
+    background-color: #ffd36a;
     pointer-events: none;
 }

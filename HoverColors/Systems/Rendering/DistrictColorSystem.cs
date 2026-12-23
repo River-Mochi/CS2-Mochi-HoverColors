@@ -45,32 +45,43 @@ namespace HoverColors.Systems
         public static Color CapturedDistrictFillColor { get; private set; } = s_FallbackDistrictFill;
         public static Color CapturedDistrictEdgeColor { get; private set; } = s_FallbackDistrictEdge;
         private static Color CapturedDistrictSelectionFillColor { get; set; } = s_FallbackDistrictSelectionFill;
-        private static Color CapturedDistrictSelectionEdgeColor { get; set; } = s_FallbackDistrictSelectionEdge;
+        internal static Color CapturedDistrictSelectionEdgeColor { get; set; } = s_FallbackDistrictSelectionEdge;
         public static bool HasCapturedDistrictDefaults { get; private set; }
 
         private PrefabSystem? m_PrefabSystem;
+        private HCDistrictCityColors m_CityColors = null!;
         private EntityQuery m_DistrictAreaQuery;
+        private Entity m_DefaultDistrictPrefab;
 
         private bool m_CaptureLogged;
-        private bool m_SeededSettingsFromCapture;
         private bool m_Applied;
         private bool m_LastEnabled;
         private float m_LastR;
         private float m_LastG;
         private float m_LastB;
         private float m_LastA;
+        private float m_LastFillOpacity;
+        private float m_LastBorderOpacity;
 
         protected override void OnCreate()
         {
             base.OnCreate();
 
             m_PrefabSystem = World.GetOrCreateSystemManaged<PrefabSystem>();
+            m_CityColors = World.GetOrCreateSystemManaged<HCDistrictCityColors>();
             m_DistrictAreaQuery = SystemAPI.QueryBuilder()
                 .WithAll<AreaComponent, DistrictComponent, AreaNode, AreaTriangle>()
                 .WithNone<Deleted>()
                 .Build();
 
             Enabled = true;
+        }
+
+        protected override void OnGamePreload(Purpose purpose, GameMode mode)
+        {
+            base.OnGamePreload(purpose, mode);
+            m_DefaultDistrictPrefab = Entity.Null;
+            m_Applied = false;
         }
 
         protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
@@ -88,51 +99,55 @@ namespace HoverColors.Systems
             }
 
             TryCaptureDefaults();
-            SeedSettingsFromCapture(settings);
+            if (!TryGetDefaultDistrictPrefab(out _))
+            {
+                return;
+            }
 
-            bool enabled = settings.DistrictColorEnabled;
-            float r = enabled ? Mathf.Clamp01(settings.DistrictR) : CapturedDistrictFillColor.r;
-            float g = enabled ? Mathf.Clamp01(settings.DistrictG) : CapturedDistrictFillColor.g;
-            float b = enabled ? Mathf.Clamp01(settings.DistrictB) : CapturedDistrictFillColor.b;
-            float a = enabled ? Mathf.Clamp01(settings.DistrictA) : CapturedDistrictFillColor.a;
+            bool enabled = m_CityColors.TryGet(HCDistrictCityColors.Slot.DistrictArea, out Color32 stored);
+            Color city = stored;
+            float r = enabled ? city.r : CapturedDistrictFillColor.r;
+            float g = enabled ? city.g : CapturedDistrictFillColor.g;
+            float b = enabled ? city.b : CapturedDistrictFillColor.b;
+            float a = enabled ? city.a : CapturedDistrictSelectionEdgeColor.a;
 
+            float fillOpacity = settings.DistrictFillOpacityOverride;
+            float borderOpacity = settings.DistrictBorderOpacityOverride;
             if (m_Applied
                 && enabled == m_LastEnabled
                 && ApproximatelyEqual(r, m_LastR)
                 && ApproximatelyEqual(g, m_LastG)
                 && ApproximatelyEqual(b, m_LastB)
-                && ApproximatelyEqual(a, m_LastA))
+                && ApproximatelyEqual(a, m_LastA)
+                && ApproximatelyEqual(fillOpacity, m_LastFillOpacity)
+                && ApproximatelyEqual(borderOpacity, m_LastBorderOpacity))
             {
-                return;
-            }
-
-            if (!enabled)
-            {
-                ApplyDistrictColors(
-                    CapturedDistrictFillColor,
-                    CapturedDistrictEdgeColor,
-                    CapturedDistrictSelectionFillColor,
-                    CapturedDistrictSelectionEdgeColor);
-                MarkDistrictAreasUpdated();
-
-                m_LastEnabled = false;
-                m_LastR = r;
-                m_LastG = g;
-                m_LastB = b;
-                m_LastA = a;
-                m_Applied = true;
                 return;
             }
 
             Color customColor = new(r, g, b, a);
-            ApplyDistrictColors(customColor, customColor, customColor, customColor);
+            Color fill = enabled ? customColor : CapturedDistrictFillColor;
+            Color edge = enabled ? customColor : CapturedDistrictEdgeColor;
+            fill.a = fillOpacity >= 0f ? Mathf.Clamp01(fillOpacity) : CapturedDistrictFillColor.a;
+            edge.a = borderOpacity >= 0f ? Mathf.Clamp01(borderOpacity) : CapturedDistrictEdgeColor.a;
+
+            // AreaBorderRenderSystem draws a second native selection/hover stroke.
+            // Shared picker alpha controls the native hover/selection edge, independently
+            // of the normal fill and outline steppers.
+            Color selectionFill = enabled ? customColor : CapturedDistrictSelectionFillColor;
+            Color selectionEdge = enabled ? customColor : CapturedDistrictSelectionEdgeColor;
+            selectionFill.a = fillOpacity >= 0f ? Mathf.Clamp01(fillOpacity) : CapturedDistrictSelectionFillColor.a;
+            selectionEdge.a = enabled ? a : CapturedDistrictSelectionEdgeColor.a;
+            ApplyDistrictColors(fill, edge, selectionFill, selectionEdge);
             MarkDistrictAreasUpdated();
 
-            m_LastEnabled = true;
+            m_LastEnabled = enabled;
             m_LastR = r;
             m_LastG = g;
             m_LastB = b;
             m_LastA = a;
+            m_LastFillOpacity = fillOpacity;
+            m_LastBorderOpacity = borderOpacity;
             m_Applied = true;
         }
 
@@ -178,22 +193,6 @@ namespace HoverColors.Systems
             }
         }
 
-        private void SeedSettingsFromCapture(HoverColorsSettings settings)
-        {
-            if (m_SeededSettingsFromCapture || settings.DistrictColorEnabled || !HasCapturedDistrictDefaults)
-            {
-                return;
-            }
-
-            // In-memory only: this lets the panel show the real captured vanilla color without
-            // writing to .coc until the player chooses a custom District color.
-            settings.DistrictR = CapturedDistrictFillColor.r;
-            settings.DistrictG = CapturedDistrictFillColor.g;
-            settings.DistrictB = CapturedDistrictFillColor.b;
-            settings.DistrictA = CapturedDistrictFillColor.a;
-            m_SeededSettingsFromCapture = true;
-        }
-
         private void ApplyDistrictColors(
             Color fillColor,
             Color edgeColor,
@@ -231,7 +230,16 @@ namespace HoverColors.Systems
         internal bool TryGetDefaultDistrictPrefab(out Entity prefabEntity)
         {
             prefabEntity = Entity.Null;
+            if (m_DefaultDistrictPrefab != Entity.Null
+                && EntityManager.Exists(m_DefaultDistrictPrefab)
+                && EntityManager.HasComponent<PrefabAreaColorData>(m_DefaultDistrictPrefab)
+                && EntityManager.HasComponent<DistrictData>(m_DefaultDistrictPrefab))
+            {
+                prefabEntity = m_DefaultDistrictPrefab;
+                return true;
+            }
 
+            m_DefaultDistrictPrefab = Entity.Null;
             if (m_PrefabSystem == null
                 || !m_PrefabSystem.TryGetPrefab(s_VanillaDistrictPrefabId, out PrefabBase prefabBase)
                 || !m_PrefabSystem.TryGetEntity(prefabBase, out Entity candidate)
@@ -243,6 +251,7 @@ namespace HoverColors.Systems
                 return false;
             }
 
+            m_DefaultDistrictPrefab = candidate;
             prefabEntity = candidate;
             return true;
         }

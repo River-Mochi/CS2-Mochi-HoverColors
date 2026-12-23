@@ -18,8 +18,8 @@ namespace HoverColors
     using Game.Modding;     // IMod
     using Game.Settings;    // ModSetting, attributes
     using Game.UI;          // Unit.kPercentage
-    using HoverColors.Systems;
-    using Unity.Entities;
+    // using HoverColors.Systems;
+   // using Unity.Entities;
 
     [FileLocation("ModsSettings/HoverColors/HoverColors")]
     [SettingsUITabOrder(Actions, KeyBindings, About)]
@@ -184,7 +184,19 @@ namespace HoverColors
         public float SurfaceBorderThicknessScale { get; set; }
 
         [SettingsUIHidden]
+        public float SurfaceControlPointScale { get; set; } = 1f;
+
+        [SettingsUIHidden]
         public float ExtractorBorderThicknessScale { get; set; }
+
+        [SettingsUIHidden]
+        public float ExtractorControlPointScale { get; set; } = 1f;
+
+        [SettingsUIHidden]
+        public bool SurfaceScaleWithZoom { get; set; }
+
+        [SettingsUIHidden]
+        public bool ExtractorScaleWithZoom { get; set; }
 
         [SettingsUIHidden]
         public float GuidelineDashedThicknessScale { get; set; }
@@ -227,6 +239,60 @@ namespace HoverColors
 
         [SettingsUIHidden]
         public float DistrictA { get; set; }
+
+        // Latest "All" name and park colors the player picked. Each city saves its own effective
+        // colors (HCDistrictCityColors); these only initialize cities without HC data.
+        [SettingsUIHidden]
+        public bool DistrictNameColorEnabled { get; set; }
+
+        [SettingsUIHidden]
+        public bool HideDistrictNames { get; set; }
+
+        [SettingsUIHidden]
+        public float DistrictNameR { get; set; }
+
+        [SettingsUIHidden]
+        public float DistrictNameG { get; set; }
+
+        [SettingsUIHidden]
+        public float DistrictNameB { get; set; }
+
+        [SettingsUIHidden]
+        public bool ParkAreaColorEnabled { get; set; }
+
+        [SettingsUIHidden]
+        public float ParkAreaR { get; set; }
+
+        [SettingsUIHidden]
+        public float ParkAreaG { get; set; }
+
+        [SettingsUIHidden]
+        public float ParkAreaB { get; set; }
+
+        [SettingsUIHidden]
+        public bool ParkNameColorEnabled { get; set; }
+
+        [SettingsUIHidden]
+        public float ParkNameR { get; set; }
+
+        [SettingsUIHidden]
+        public float ParkNameG { get; set; }
+
+        [SettingsUIHidden]
+        public float ParkNameB { get; set; }
+
+        [SettingsUIHidden]
+        public float DistrictBorderWidthScale { get; set; } = 1f;
+
+        [SettingsUIHidden]
+        public float DistrictDrawingWidthScale { get; set; } = 1f;
+
+        // A negative opacity inherits the authored or existing global color opacity.
+        [SettingsUIHidden]
+        public float DistrictBorderOpacityOverride { get; set; } = -1f;
+
+        [SettingsUIHidden]
+        public float DistrictFillOpacityOverride { get; set; } = -1f;
 
         // -----------------------------------------------------------------------
         // Player-editable preset slots (slots 1 + 2 on the in-city panel)

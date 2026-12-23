@@ -47,7 +47,11 @@ namespace HoverColors
             OutlineThicknessScale = kModDefaultOutlineThicknessScale;
             OutlineThicknessInitialized = true;
             SurfaceBorderThicknessScale = kMaxOverlayThicknessScale;
+            SurfaceControlPointScale = 1f;
             ExtractorBorderThicknessScale = kMaxOverlayThicknessScale;
+            ExtractorControlPointScale = 1f;
+            SurfaceScaleWithZoom = true;
+            ExtractorScaleWithZoom = true;
             GuidelineDashedThicknessScale = 0.7f;
             RoadAngleTooltipsHidden = false;
             AngleArcR = kDefaultAngleArcR;
@@ -63,6 +67,14 @@ namespace HoverColors
             DistrictG = 128f / 255f;
             DistrictB = 128f / 255f;
             DistrictA = 64f / 255f;
+            DistrictNameColorEnabled = false;
+            HideDistrictNames = false;
+            ParkAreaColorEnabled = false;
+            ParkNameColorEnabled = false;
+            DistrictBorderWidthScale = 1f;
+            DistrictDrawingWidthScale = 1f;
+            DistrictBorderOpacityOverride = -1f;
+            DistrictFillOpacityOverride = -1f;
 
             // Map borders start exactly vanilla, independently of District overrides.
             ResetMapBoundarySettings();
@@ -155,6 +167,7 @@ namespace HoverColors
             GuidelineBackupPreviewA = GuidelinePreviewA;
 
             PanelTooltipsEnabled = true;
+            HoverHighlightsSuppressed = false;
             BoostInvisibleNetworks = false;
             InvisibleNetworkIntensityPercent = 50;
             SurfaceToolAreasSuppressed = true;

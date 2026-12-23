@@ -28,7 +28,7 @@ import fillIconSrc from "../../../images/MainElements-Fill3.svg";
 import outlineThicknessIconSrc from "../../../images/outline-thickness.svg";
 import outlineIconSrc from "../../../images/MainElements_short_bigTriangle.svg";
 import guidelinesIconSrc from "../../../images/GuideLines4.svg";
-import protractorIcon from "../../../images/protractor.svg";
+import civilEngineerIcon from "../../../images/stats-curve-radius.svg";
 import switchIconSrc from "../../../images/icon-dbl-arrows.svg";
 import styles from "../../MochiColorPickerPanel.module.scss";
 
@@ -269,7 +269,8 @@ export const MochiPanelControlRows = ({
             <SideTooltip tooltip={tt(text.tooltipOutlineSwatch)} side="right">
               <div
                 ref={outlineSwatchRef}
-                className={`${styles.outlineFieldShell} ${swatchHovered ? styles.outlineFieldShellHovered : ""} ${outlineSwatchActive ? styles.outlineFieldShellActive : ""}`}
+                className={`${styles.guidelineColorShell} ${swatchHovered ? styles.guidelineColorShellHovered : ""} ${outlineSwatchActive ? styles.outlineFieldShellActive : ""}`}
+                style={compactShellStyle(outline, swatchHovered)}
                 onMouseOver={() => {
                   if (!swatchHovered) {
                     setSwatchHovered(true);
@@ -287,7 +288,7 @@ export const MochiPanelControlRows = ({
               >
                 <ColorField
                   focusKey={focusDisabled}
-                  className={styles.outlineField}
+                  className={styles.guidelineColorField}
                   value={outline}
                   alpha={true}
                   popupDirection={colorPickerDirection}
@@ -303,7 +304,7 @@ export const MochiPanelControlRows = ({
                   }}
                   onClosePicker={() => setOutlinePickerOpen(false)}
                 />
-                <span className={styles.outlineFieldHoverRing} aria-hidden="true" />
+                <span className={styles.guidelineColorPreview} style={compactSwatchStyle(outline, swatchHovered, useDarkerPanel)} aria-hidden="true" />
                 <span className={styles.outlineFieldActiveDot} aria-hidden="true" />
               </div>
             </SideTooltip>
@@ -484,7 +485,8 @@ export const MochiPanelControlRows = ({
               <SideTooltip tooltip={tt(text.tooltipFillSwatch)} side="right">
                 <div
                   ref={fillSwatchRef}
-                  className={`${styles.outlineFieldShell} ${fillSwatchHovered ? styles.outlineFieldShellHovered : ""}`}
+                  className={`${styles.guidelineColorShell} ${styles.fillFieldShell} ${fillSwatchHovered ? styles.guidelineColorShellHovered : ""}`}
+                  style={compactShellStyle(fillColor, fillSwatchHovered)}
                   onMouseOver={() => {
                     if (!fillSwatchHovered) {
                       setFillSwatchHovered(true);
@@ -502,7 +504,7 @@ export const MochiPanelControlRows = ({
                 >
                   <ColorField
                     focusKey={focusDisabled}
-                    className={styles.outlineField}
+                    className={styles.guidelineColorField}
                     value={fillColor}
                     alpha={true}
                     popupDirection={fillPickerDirection}
@@ -520,7 +522,7 @@ export const MochiPanelControlRows = ({
                     }}
                     onClosePicker={() => setFillPickerOpen(false)}
                   />
-                  <span className={styles.outlineFieldHoverRing} aria-hidden="true" />
+                  <span className={styles.guidelineColorPreview} style={compactSwatchStyle(fillColor, fillSwatchHovered, useDarkerPanel)} aria-hidden="true" />
                 </div>
               </SideTooltip>
 
@@ -730,7 +732,7 @@ export const MochiPanelControlRows = ({
             <SideTooltip tooltip={tt(text.tooltipAngleArcColor)} side="right">
               <div
                 ref={angleArcPickerRef}
-                className={`${styles.guidelineColorShell} ${styles.guidelineDashedColorShell} ${angleArcHovered ? styles.guidelineColorShellHovered : ""}`}
+                className={`${styles.guidelineColorShell} ${styles.angleArcColorShell} ${angleArcHovered ? styles.guidelineColorShellHovered : ""}`}
                 style={compactShellStyle(angleArcColor, angleArcHovered)}
                 onMouseOver={() => {
                   if (!angleArcHovered) {
@@ -798,7 +800,7 @@ export const MochiPanelControlRows = ({
                 aria-label={text.tooltipRoadEngineerPanel}
                 aria-pressed={roadRailEngineerPanelVisible}
               >
-                <img src={protractorIcon} className={`${styles.angleTooltipIcon} ${styles.idleIcon}`} alt="" />
+                <img src={civilEngineerIcon} className={`${styles.angleTooltipIcon} ${styles.idleIcon}`} alt="" />
               </Button>
             </SideTooltip>}
           </div>

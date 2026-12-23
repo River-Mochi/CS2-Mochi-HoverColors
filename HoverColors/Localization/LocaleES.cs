@@ -53,11 +53,11 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
                     "Controla los colores temporales del contorno con el bulldozer o las herramientas de carretera.\n" +
                     "\n" +
-                    "**1. Recomendado** usa el amarillo de aviso para demoler. Con una herramienta de carretera/camino, suaviza el azul vanilla en las nuevas vistas previas y los segmentos bajo la herramienta. Al pasar por una carretera existente normalmente, sigue usando tu color de Contorno. El relleno grande de una carretera nueva sigue el color de vista previa de Guías.\n" +
+                    "**1. Recomendado** usa el amarillo de aviso para demoler. Con una herramienta de carretera/camino, suaviza el azul vanilla en las nuevas vistas previas y los segmentos bajo la herramienta. Al pasar por una carretera existente normalmente, sigue usando tu color de Contorno. El relleno de toda la superficie de una carretera nueva sigue el color de vista previa de Guías.\n" +
                     "**2. Colores vanilla** restaura el azul vanilla normal con bulldozer o carreteras.\n" +
                     "**3. Mantener mi color** usa tu color en todo.\n" +
                     "\n" +
-                    "Útil si tu color cuesta ver al demoler.\n" +
+                    "Útil si cuesta distinguir tu color al demoler.\n" +
                     "La guía separada de la huella de la carretera también sigue el color de vista previa de Guías.\n" +
                     "No cambia el color personalizado guardado en el selector."
                 },
@@ -67,7 +67,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Activar contorno de objetos superpuestos" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
-                    "<Activado recomendado>\n" +
+                    "<Se recomienda activar>\n" +
                     "Mantiene el contorno rojo salmón vanilla cuando no se puede colocar un objeto o red por solape.\n" +
                     "Los límites de área, como el radio de granjas de Industria especializada, no cambian.\n" +
                     "\n" +
@@ -76,7 +76,7 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Permitir colores propios para NetLanes" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
-                    "<Activado recomendado>\n" +
+                    "<Se recomienda activar>\n" +
                     "Usa tu color/transparencia HC guardado al colocar detalles NetLane: vallas, setos, marcas, etc.\n" +
                     "\n" +
                     "- Las carreteras normales siguen el ajuste Bulldozer + carreteras.\n" +
@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Restablecer valores del mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Devuelve todos los ajustes de Hover Colors a una instalación nueva: colores, grosor del contorno, herramientas, guías, panel y ayudas.\n" +
+                    "Restaura los ajustes iniciales de Hover Colors, incluidos los colores comunes de distritos y el escalado con zoom activado.\n" +
                     "\n" +
-                    "**También borra tus presets guardados (Set A y Set B).**\n" +
-                    "\n" +
-                    "Los atajos no cambian.\n" +
-                    "Es como instalar Hover Colors por primera vez."
+                    "**Se borran los ajustes guardados (grupos A y B).**\n" +
+                    "Se conservan los colores individuales, nombres de distritos y atajos."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "¿Restablecer todos los ajustes de Hover Colors?\n" +
@@ -149,12 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Restablecer colores vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Devuelve al juego su aspecto original: contorno, resaltado del propietario, relleno, grosor, guías y distritos.\n" +
+                    "Restaura los resaltados, guías, colores comunes de distritos, grosores y límites del mapa del juego.\n" +
+                    "Bordes y puntos de superficies y extracción: 100 %; escalado con zoom desactivado.\n" +
                     "\n" +
-                    "Todo lo demás queda igual: Bulldozer/carreteras, vistas previas, presets, panel y atajos.\n" +
-                    "\n" +
-                    "Puedes quitar el mod sin restablecer nada; los resaltados vuelven solos a los valores del juego.\n" +
-                    "Este botón solo hace un reset rápido de colores."
+                    "Se conservan los colores individuales, nombres, comportamiento de herramientas, ajustes guardados, opciones del panel y atajos.\n" +
+                    "Usa Restablecer todo en el panel de distritos para restaurar los colores individuales."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "¿Restablecer los colores que controla el mod al aspecto del juego?\n" +
@@ -179,7 +176,7 @@ namespace HoverColors
 
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Mostrar u ocultar redes invisibles" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Opcional: mostrar u ocultar las líneas de redes invisibles. Sin asignar por defecto." },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Opcional: mostrar u ocultar las líneas discontinuas de las redes invisibles. Sin asignar por defecto." },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleInvisibleNetworksActionName), "Mostrar u ocultar redes invisibles" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "Alternar presets 1+2" },

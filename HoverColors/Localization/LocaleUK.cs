@@ -58,7 +58,7 @@ namespace HoverColors
                     "**3. Мій колір:** використовує ваш колір усюди.\n" +
                     "\n" +
                     "- Допомагає, якщо власний колір погано видно під час знесення.\n" +
-                    "- Заливка й окрема напрямна нової дороги залежать від кольору попереднього вигляду в розділі «Напрямні».\n" +
+                    "- Заливка й окрема напрямна нової дороги залежать від кольору попереднього перегляду в розділі «Напрямні».\n" +
                     "- Ваш збережений колір не змінюється."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Рекомендовано" },
@@ -135,11 +135,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Скинути до налаштувань мода" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Повертає всі налаштування Hover Colors до початкових: кольори, товщину контурів, поведінку інструментів, напрямні, панель і підказки.\n" +
+                    "Відновлює початкові налаштування Hover Colors, зокрема спільні кольори районів та ввімкнене масштабування із зумом.\n" +
                     "\n" +
-                    "**Також видаляє всі збережені пресети (набори A і B).**\n" +
-                    "\n" +
-                    "Призначення клавіш не змінюються. Це як перше встановлення мода."
+                    "**Збережені пресети (набори A і B) буде видалено.**\n" +
+                    "Індивідуальні кольори й назви районів та гарячі клавіші зберігаються."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Скинути всі налаштування Hover Colors до початкових?\n" +
@@ -148,11 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Повернути кольори гри" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Повертає ігровий вигляд контурів, підсвічування головних будівель, заливки, товщини контурів, напрямних і районів.\n" +
+                    "Відновлює стандартні ігрові підсвічування, напрямні, спільні кольори районів, товщину та межі мапи.\n" +
+                    "Межі й точки поверхонь і видобувних зон: 100%; масштабування із зумом вимкнено.\n" +
                     "\n" +
-                    "- Решта зберігається: поведінка бульдозера й доріг, попередній вигляд зон, пресети, панель і клавіші.\n" +
-                    "- Мод можна видалити без скидання: підсвічування повернеться до ігрових значень автоматично.\n" +
-                    "- Ця кнопка лише швидко повертає кольори гри."
+                    "Індивідуальні кольори, назви, поведінка інструментів, пресети, параметри панелі та гарячі клавіші зберігаються.\n" +
+                    "Для відновлення індивідуальних кольорів скористайтеся загальним скиданням у панелі районів."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Повернути кольори, якими керує мод, до ігрових?\n" +
@@ -174,7 +173,7 @@ namespace HoverColors
 
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Показати або приховати невидимі мережі" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Необов’язкова клавіша для показу або приховування штрихів невидимих мереж. Типово не призначена." },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "Необов’язкова клавіша для показу або приховування штрихів невидимих мереж. За замовчуванням не призначена." },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleInvisibleNetworksActionName), "Показати або приховати невидимі мережі" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "Перемикати пресети 1+2" },

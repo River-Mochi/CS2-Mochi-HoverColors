@@ -48,6 +48,10 @@ export const fillB$ = bindValue<number>(CHANNEL, "FillB", 1);
 // before the real setting arrives.
 export const outlineThicknessScale$ = bindValue<number>(CHANNEL, "OutlineThicknessScale", 1);
 export const surfaceBorderThicknessScale$ = bindValue<number>(CHANNEL, "SurfaceBorderThicknessScale", 1);
+export const surfaceControlPointScale$ = bindValue<number>(CHANNEL, "SurfaceControlPointScale", 1);
+export const surfaceScaleWithZoom$ = bindValue<boolean>(CHANNEL, "SurfaceScaleWithZoom", false);
+export const extractorScaleWithZoom$ = bindValue<boolean>(CHANNEL, "ExtractorScaleWithZoom", false);
+export const extractorControlPointScale$ = bindValue<number>(CHANNEL, "ExtractorControlPointScale", 1);
 export const extractorBorderThicknessScale$ = bindValue<number>(CHANNEL, "ExtractorBorderThicknessScale", 1);
 export const guidelineDashedThicknessScale$ = bindValue<number>(CHANNEL, "GuidelineDashedThicknessScale", 0.7);
 export const roadAngleTooltipsHidden$ = bindValue<boolean>(CHANNEL, "RoadAngleTooltipsHidden", false);
@@ -61,6 +65,7 @@ export const districtR$ = bindValue<number>(CHANNEL, "DistrictR", 128 / 255);
 export const districtG$ = bindValue<number>(CHANNEL, "DistrictG", 128 / 255);
 export const districtB$ = bindValue<number>(CHANNEL, "DistrictB", 128 / 255);
 export const districtA$ = bindValue<number>(CHANNEL, "DistrictA", 64 / 255);
+export const districtsLocked$ = bindValue<boolean>(CHANNEL, "DistrictsLocked", false);
 
 // Map tile and outer-map boundary colors are independent of District overlays.
 export const mapBoundaryTileR$ = bindValue<number>(CHANNEL, "MapBoundaryTileR", 1);

@@ -53,7 +53,7 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
                     "控制推土機或道路工具啟用時的暫時輪廓顏色。\n" +
                     "\n" +
-                    "**1. 推薦** 拆除時使用黃色警告色。使用道路/步道工具時，會柔化新預覽和工具下既有路段的原版藍色。一般滑過既有道路時仍使用你的「輪廓」顏色。新道路的大面積填充跟隨「輔助線」的預覽色。\n" +
+                    "**1. 推薦** 拆除時使用黃色警告色。使用道路/步道工具時，會柔化新預覽和工具下既有路段的原版藍色。一般滑過既有道路時仍使用你的「輪廓」顏色。新道路的大面積填色跟隨「輔助線」的預覽色。\n" +
                     "**2. 原版工具顏色** 使用推土機或道路工具時恢復正常原版藍色。\n" +
                     "**3. 保留我的自訂色** 到處使用你選的顏色。\n" +
                     "\n" +
@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "重設為 Mod 預設值" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "將所有 Hover Colors 設定恢復到全新安裝狀態：顏色、輪廓粗細、工具顏色、輔助線、面板和提示。\n" +
+                    "恢復 Hover Colors 初始設定，包括區域共用顏色，並開啟隨縮放調整大小。\n" +
                     "\n" +
-                    "**儲存的預設（Set A 和 Set B）也會被刪除。**\n" +
-                    "\n" +
-                    "快捷鍵不會改變。\n" +
-                    "就像第一次安裝 Hover Colors。"
+                    "**已儲存的預設（A、B 組）將被清除。**\n" +
+                    "保留各區域自訂顏色、名稱及快捷鍵。"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "重設所有 Hover Colors 設定？\n" +
@@ -149,12 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "重設為原版顏色" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "恢復遊戲自己的外觀：輪廓、擁有者高亮、填充、輪廓粗細、輔助線和區域。\n" +
+                    "恢復遊戲預設高亮、輔助線、區域共用顏色、線寬及地圖邊界。\n" +
+                    "地表及採掘區邊線、控制點：100%；關閉隨縮放調整大小。\n" +
                     "\n" +
-                    "其他設定保持不變：推土機/道路、工具預覽、預設、面板和快捷鍵。\n" +
-                    "\n" +
-                    "無需重設也可以移除 mod；高亮會自動恢復遊戲預設值。\n" +
-                    "這只是快速恢復顏色的按鈕。"
+                    "保留各區域自訂顏色、名稱、工具行為、預設、面板設定及快捷鍵。\n" +
+                    "個別設定的顏色可在區域面板中全部重設。"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "將本 mod 控制的顏色恢復為遊戲原版外觀？\n" +
@@ -179,7 +176,7 @@ namespace HoverColors
 
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "顯示或隱藏隱形網路" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "選用：顯示/隱藏隱形網路虛線。預設未綁定。" },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "選用：顯示/隱藏隱形網路虛線。預設未綁定快捷鍵。" },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleInvisibleNetworksActionName), "顯示或隱藏隱形網路" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "切換預設 1+2" },

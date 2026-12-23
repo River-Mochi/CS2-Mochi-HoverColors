@@ -27,7 +27,7 @@
 }
 
 .valueField {
-    width: 40rem;
+    width: var(--hc-value-width);
     height: 28rem;
     flex-grow: 0;
     flex-shrink: 0;
@@ -54,7 +54,7 @@
     background-color: transparent; // plain text readout; dark boxes make Standard panel heavy
     box-shadow: none;
     color: rgba(254, 255, 255, 0.96);
-    font-size: 12rem;
+    font-size: var(--fontSizeS);
     line-height: 1;
 }
 
@@ -76,7 +76,7 @@
 // partials compile in.
 .controlRow .fillControlBody {
     justify-content: flex-start;
-    padding-left: 4rem; // lines the swatch up with the Outline swatch one row above
+    padding-left: 0; // align with the first guideline swatch
 }
 
 .fillSliderRow {

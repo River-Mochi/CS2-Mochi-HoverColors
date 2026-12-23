@@ -43,13 +43,14 @@ interface MapBoundaryControlsProps {
     districtMenuOpen: boolean;
     actionsRef: React.RefObject<HTMLDivElement>;
     panelElementRef: React.RefObject<HTMLDivElement>;
+    positionRevision: string;
     onOpen: () => void;
     onPickerOpenChange: (open: boolean) => void;
 }
 
 export const MapBoundaryControls = ({
     text, tt, ColorField, focusDisabled, useDarkerPanel,
-    districtMenuOpen, actionsRef, panelElementRef, onOpen, onPickerOpenChange,
+    districtMenuOpen, actionsRef, panelElementRef, positionRevision, onOpen, onPickerOpenChange,
 }: MapBoundaryControlsProps) => {
     const boundTile: Color = {
         r: useValue(mapBoundaryTileR$),
@@ -76,11 +77,11 @@ export const MapBoundaryControls = ({
     const [menuOpen, setMenuOpen] = React.useState(false);
     const [activePicker, setActivePicker] = React.useState<"tile" | "map" | null>(null);
     const [pickerDirection, setPickerDirection] = React.useState<PickerDirection>("up");
-    const flyout = useSideFlyout(menuOpen, actionsRef, panelElementRef, 195, 210);
-    const menuOnLeft = flyout.side === "left";
 
     const launcherRef = React.useRef<HTMLDivElement>(null);
     const menuRef = React.useRef<HTMLDivElement>(null);
+    const flyout = useSideFlyout(menuOpen, actionsRef, panelElementRef, 195, 210, false, menuRef, positionRevision);
+    const menuOnLeft = flyout.side === "left";
     const tileSwatchRef = React.useRef<HTMLDivElement>(null);
     const mapSwatchRef = React.useRef<HTMLDivElement>(null);
 
@@ -184,7 +185,7 @@ export const MapBoundaryControls = ({
 
             {menuOpen && (
                 <div ref={menuRef} className={styles.mapBoundaryMenu} style={flyout.style}>
-                    <SideTooltipProvider anchorRef={menuRef} panelRef={menuRef} panelWidthRem={195} preferOppositeSide>
+                    <SideTooltipProvider anchorRef={menuRef} panelRef={menuRef} panelWidthRem={195} adaptivePanelWidth preferOppositeSide>
                     <div className={styles.mapBoundaryMenuHeader}>
                         <div className={styles.mapBoundaryMenuTitle}>{text.mapBoundaryTitle}</div>
                         <SideTooltip tooltip={tt(text.tooltipMapBoundaryReset)} side={menuOnLeft ? "below" : "right"}>

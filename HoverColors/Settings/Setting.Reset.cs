@@ -33,6 +33,10 @@ namespace HoverColors
 
                 SetDefaults();
 
+                // Reset the loaded city's shared colors too, without deleting individual overrides.
+                Unity.Entities.World.DefaultGameObjectInjectionWorld?
+                    .GetExistingSystemManaged<HCDistrictCityColors>()?.ClearCity();
+
                 // AreaToolOverlaySystem keeps its own static switches, so they need the new values.
                 AreaToolOverlaySystem.SetSurfaceSuppression(SurfaceToolAreasSuppressed);
                 AreaToolOverlaySystem.SetSpecializedIndustrySuppression(SpecializedIndustryAreasSuppressed);
@@ -86,7 +90,11 @@ namespace HoverColors
             OutlineThicknessScale = kVanillaOutlineThicknessScale;
             OutlineThicknessInitialized = true;
             SurfaceBorderThicknessScale = kMaxOverlayThicknessScale;
+            SurfaceControlPointScale = 1f;
             ExtractorBorderThicknessScale = kMaxOverlayThicknessScale;
+            ExtractorControlPointScale = 1f;
+            SurfaceScaleWithZoom = false;
+            ExtractorScaleWithZoom = false;
             GuidelineDashedThicknessScale = kMaxOverlayThicknessScale;
             RoadAngleTooltipsHidden = false;
 
@@ -139,6 +147,17 @@ namespace HoverColors
             DistrictG = district.g;
             DistrictB = district.b;
             DistrictA = district.a;
+            DistrictNameColorEnabled = false;
+            ParkAreaColorEnabled = false;
+            ParkNameColorEnabled = false;
+            // The loaded city saves its own "All" colors, so hand those back too.
+            // Individual district colors are left to the panel's Reset All buttons.
+            Unity.Entities.World.DefaultGameObjectInjectionWorld?
+                .GetExistingSystemManaged<HCDistrictCityColors>()?.ClearCity();
+            DistrictBorderWidthScale = 1f;
+            DistrictDrawingWidthScale = 1f;
+            DistrictBorderOpacityOverride = -1f;
+            DistrictFillOpacityOverride = -1f;
 
             // Restore the original tile/map border color, visibility and geometry as well.
             ResetMapBoundarySettings();

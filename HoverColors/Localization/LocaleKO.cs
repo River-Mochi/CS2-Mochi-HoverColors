@@ -53,7 +53,7 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
                     "불도저나 도로 도구를 사용할 때 임시 외곽선 색을 조절합니다.\n" +
                     "\n" +
-                    "**1. 추천** 철거에는 노란 경고색을 사용합니다. 도로/보행로 도구 사용 중에는 새 미리보기와 도구 아래 기존 구간의 바닐라 파랑을 부드럽게 합니다. 기존 도로에 평소처럼 마우스를 올리면 내 외곽선 색을 계속 사용합니다. 새 도로의 넓은 채움은 가이드 미리보기 색을 따릅니다.\n" +
+                    "**1. 추천** 철거에는 노란 경고색을 사용합니다. 도로/보행로 도구 사용 중에는 새 미리보기와 도구 아래 기존 구간의 바닐라 파랑을 부드럽게 합니다. 기존 도로에 평소처럼 마우스를 올리면 내 외곽선 색을 계속 사용합니다. 새 도로 전체 영역의 채우기 색상은 가이드 미리보기 색을 따릅니다.\n" +
                     "**2. 바닐라 도구 색** 불도저/도로 도구 사용 중 기본 바닐라 파랑으로 돌아갑니다.\n" +
                     "**3. 내 색 유지** 선택한 색을 모든 곳에 사용합니다.\n" +
                     "\n" +
@@ -68,7 +68,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ 겹친 항목 외곽선 켜기" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<켜기 추천>\n" +
-                    "겹침 때문에 오브젝트/네트워크를 배치할 수 없을 때 기본 연어색 외곽선을 표시합니다.\n" +
+                    "겹침 때문에 오브젝트/네트워크를 배치할 수 없을 때 게임 기본 연분홍빛 빨간색 외곽선을 표시합니다.\n" +
                     "특수 산업 농장 반경 같은 영역 제한은 그대로 둡니다.\n" +
                     "\n" +
                     "모든 불도저 + 도로 모드에서 작동하며 저장한 색을 덮어쓰지 않습니다."
@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "모드 기본값으로 초기화" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "모든 Hover Colors 설정을 새 설치 상태로 되돌립니다: 색상, 외곽선 두께, 도구 색, 가이드, 패널, 툴팁.\n" +
+                    "Hover Colors를 처음 설치했을 때의 설정으로 되돌립니다. 지구 공통 색상 초기화 및 줌 연동 켜짐.\n" +
                     "\n" +
-                    "**저장한 프리셋(Set A, Set B)도 삭제됩니다.**\n" +
-                    "\n" +
-                    "키 설정은 바뀌지 않습니다.\n" +
-                    "Hover Colors를 처음 설치한 상태와 같습니다."
+                    "**저장한 프리셋(세트 A/B)은 삭제됩니다.**\n" +
+                    "지구별 색상, 이름, 단축키는 유지됩니다."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "모든 Hover Colors 설정을 초기화할까요?\n" +
@@ -149,12 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "색상을 바닐라로 초기화" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "게임 기본 모습으로 되돌립니다: 외곽선, 소유자 강조, 채움, 두께, 가이드, 구역.\n" +
+                    "강조, 안내선, 지구 공통 색상, 두께, 지도 경계를 게임 기본값으로 복원합니다.\n" +
+                    "표면 및 채굴 구역의 경계와 점: 100%, 줌 연동 꺼짐.\n" +
                     "\n" +
-                    "그 외 설정은 유지됩니다: 불도저/도로, 도구 미리보기, 프리셋, 패널, 키 설정.\n" +
-                    "\n" +
-                    "초기화 없이 모드를 삭제해도 강조 표시는 자동으로 게임 기본값으로 돌아갑니다.\n" +
-                    "색상만 빠르게 되돌리는 버튼입니다."
+                    "지구별 색상, 이름, 도구 동작, 프리셋, 패널 옵션, 단축키는 유지됩니다.\n" +
+                    "개별 색상은 지구 패널의 전체 초기화로 복원하세요."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "이 모드가 바꾸는 색상을 게임 기본 모습으로 되돌릴까요?\n" +
@@ -179,7 +176,7 @@ namespace HoverColors
 
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "보이지 않는 네트워크 표시 전환" },
-                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "선택 사항: 보이지 않는 네트워크 점선 표시 전환. 기본값은 미지정." },
+                { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleInvisibleNetworksBinding)), "선택 사항: 보이지 않는 네트워크 점선 표시 전환. 기본적으로 단축키가 지정되지 않음." },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kToggleInvisibleNetworksActionName), "보이지 않는 네트워크 표시 전환" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.TogglePresetBinding)), "프리셋 1+2 전환" },

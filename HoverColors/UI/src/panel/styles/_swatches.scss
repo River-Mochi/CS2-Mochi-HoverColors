@@ -59,8 +59,8 @@
 }
 
 .angleArcColorShell {
-    margin-left: 3rem;
-    margin-right: 3rem;
+    margin-left: 4rem;
+    margin-right: 0;
 }
 
 .guidelineColorField {
@@ -149,8 +149,8 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    width: 24rem; // match owner swatch size
-    height: 24rem; // match preset slot height visually while staying square
+    width: 20rem; // match guideline and owner swatch widths
+    height: 24rem; // match preset slot height
     box-sizing: border-box;
     padding-top: 0;
     padding-right: 0;
@@ -170,10 +170,7 @@
     transition-delay: 0ms, 0ms;
 }
 
-.outlineFieldShell:hover,
-.outlineFieldShellHovered {
-    transform: scale(1.08);
-}
+
 
 // Real child span is more reliable than pseudo-elements over vanilla ColorField.
 .outlineFieldHoverRing {
@@ -207,25 +204,13 @@
     transition-delay: 0ms, 0ms, 0ms, 0ms, 0ms;
 }
 
-.outlineFieldShell:hover .outlineFieldHoverRing,
-.outlineFieldShellHovered .outlineFieldHoverRing {
-    border-top-color: rgba(254, 255, 255, 1);
-    border-right-color: rgba(254, 255, 255, 1);
-    border-bottom-color: rgba(254, 255, 255, 1);
-    border-left-color: rgba(254, 255, 255, 1);
-    box-shadow: 0 0 6rem rgba(254, 255, 255, 0.22);
-}
 
-.outlineFieldShell:hover .outlineField,
-.outlineFieldShell:hover .outlineField button,
-.outlineFieldShellHovered .outlineField,
-.outlineFieldShellHovered .outlineField button {
-    box-shadow: inset 0 0 0 2rem rgba(254, 255, 255, 0.82) !important;
-}
+
+
 
 // Clips the vanilla swatch to rounded corners. Width must match the shell.
 .outlineField {
-    width: 24rem !important;
+    width: 20rem !important;
     height: 24rem !important;
     display: block !important;
     position: relative !important;
@@ -238,13 +223,10 @@
     box-shadow: none !important;
 }
 
-.outlineField:hover,
-.outlineFieldShellHovered .outlineField {
-    box-shadow: 0 0 0 2rem rgba(254, 255, 255, 1) !important;
-}
+
 
 .outlineField button {
-    width: 24rem !important;
+    width: 20rem !important;
     height: 24rem !important;
     padding-top: 0 !important;
     padding-right: 0 !important;
@@ -272,11 +254,7 @@
     cursor: pointer !important;
 }
 
-.outlineField:hover button,
-.outlineField button:hover,
-.outlineFieldShellHovered .outlineField button {
-    box-shadow: inset 0 0 0 2rem rgba(254, 255, 255, 1) !important;
-}
+
 
 // Pink dot marks the live outline selection (neither preset slot owns the active state).
 .outlineFieldActiveDot {
@@ -330,7 +308,7 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    width: 24rem;
+    width: 20rem;
     height: 24rem;
     box-sizing: border-box;
     padding-top: 0;
@@ -426,4 +404,56 @@
     transition-duration: 120ms;
     transition-timing-function: ease-out;
     transition-delay: 0ms;
+}
+
+
+// Raised shells keep a hard, contrasting edge even with very dark/light colors.
+// No blur/backdrop filter, and hover has an explicit bright boundary.
+.guidelineColorShell,
+.ownerFieldShell {
+    box-sizing: border-box;
+    border-top-width: 1rem;
+    border-top-style: solid;
+    border-top-color: rgba(255, 255, 255, 0.8);
+    border-left-width: 1rem;
+    border-left-style: solid;
+    border-left-color: rgba(255, 255, 255, 0.62);
+    border-bottom-width: 1rem;
+    border-bottom-style: solid;
+    border-bottom-color: rgba(9, 17, 23, 0.95);
+    border-right-width: 1rem;
+    border-right-style: solid;
+    border-right-color: rgba(9, 17, 23, 0.8);
+    box-shadow: 2rem 2rem 2rem rgba(0, 0, 0, 0.55), -1rem -1rem 1rem rgba(255, 255, 255, 0.20) !important;
+}
+
+.guidelineColorShell:hover,
+.ownerFieldShell:hover,
+.guidelineColorShellHovered,
+.ownerFieldShellHovered {
+    border-top-color: #ffffff;
+    border-left-color: #ffffff;
+    border-bottom-color: #ffffff;
+    border-right-color: #ffffff;
+    box-shadow: 0 0 0 1rem rgba(8, 15, 21, 0.95), 2rem 2rem 2rem rgba(0, 0, 0, 0.55) !important;
+}
+
+// The live outline uses a native ColorField with a separate hover ring.
+.outlineFieldShell {
+    box-shadow: 2rem 2rem 2rem rgba(0, 0, 0, 0.55), -1rem -1rem 1rem rgba(255, 255, 255, 0.20);
+}
+
+// Shared appearance for the seven main swatches; native alpha preview stays intact.
+.guidelineColorPreview,
+.ownerColorPreview,
+.outlineField button {
+    box-shadow: inset 1rem 1rem 0 rgba(255, 255, 255, 0.58), inset -1rem -1rem 0 rgba(0, 0, 0, 0.42) !important;
+}
+.guidelineColorShell:hover .guidelineColorPreview,
+.ownerFieldShell:hover .ownerColorPreview,
+.guidelineColorShellHovered .guidelineColorPreview,
+.ownerFieldShellHovered .ownerColorPreview,
+.outlineFieldShell:hover .outlineField button,
+.outlineFieldShellHovered .outlineField button {
+    box-shadow: inset 0 0 0 1rem rgba(255, 255, 255, 0.9), inset -1rem -1rem 0 rgba(0, 0, 0, 0.35) !important;
 }

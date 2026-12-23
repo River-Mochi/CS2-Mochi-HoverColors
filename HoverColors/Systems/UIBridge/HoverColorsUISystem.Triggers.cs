@@ -20,11 +20,9 @@ namespace HoverColors.UI
     {
         // Publish the menu entity selected by the District tool, so the UI can compare
         // against vanilla's live toolbar selection without guessing a prefab name.
-        private ValueBinding<Unity.Entities.Entity> m_DistrictAreasMenuBinding = null!;
 
         private void RegisterTriggerBindings()
         {
-            m_DistrictAreasMenuBinding = AddValueBinding("DistrictAreasMenu", Unity.Entities.Entity.Null);
             AddBinding(new TriggerBinding<float, float, float, float>(Mod.ModId, "SetOutlineColor", SetOutlineColor));
             AddBinding(new TriggerBinding<float, float, float, float>(Mod.ModId, "SetOwnerColor", SetOwnerColor));
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetFillAlpha", SetFillAlpha));
@@ -34,6 +32,10 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding(Mod.ModId, "ResetOutlineThickness", ResetOutlineThickness));
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetSurfaceBorderThickness", SetSurfaceBorderThickness));
             AddBinding(new TriggerBinding(Mod.ModId, "ResetSurfaceBorderThickness", ResetSurfaceBorderThickness));
+            AddBinding(new TriggerBinding<float>(Mod.ModId, "SetSurfaceControlPointScale", SetSurfaceControlPointScale));
+            AddBinding(new TriggerBinding<bool>(Mod.ModId, "SetSurfaceScaleWithZoom", SetSurfaceScaleWithZoom));
+            AddBinding(new TriggerBinding<bool>(Mod.ModId, "SetExtractorScaleWithZoom", SetExtractorScaleWithZoom));
+            AddBinding(new TriggerBinding<float>(Mod.ModId, "SetExtractorControlPointScale", SetExtractorControlPointScale));
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetExtractorBorderThickness", SetExtractorBorderThickness));
             AddBinding(new TriggerBinding(Mod.ModId, "ResetExtractorBorderThickness", ResetExtractorBorderThickness));
             AddBinding(new TriggerBinding<float>(Mod.ModId, "SetGuidelineDashedThickness", SetGuidelineDashedThickness));
@@ -272,7 +274,7 @@ namespace HoverColors.UI
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null) return;
 
-            scale = SnapOverlayThickness(scale);
+            scale = SnapAreaThickness(scale);
             if (ApproxEqual(settings.SurfaceBorderThicknessScale, scale)) return;
             settings.SurfaceBorderThicknessScale = scale;
             ApplySaveAndSync(settings);
@@ -283,12 +285,50 @@ namespace HoverColors.UI
             SetSurfaceBorderThickness(HoverColorsSettings.kMaxOverlayThicknessScale);
         }
 
+        private void SetSurfaceScaleWithZoom(bool enabled)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || settings.SurfaceScaleWithZoom == enabled) return;
+            settings.SurfaceScaleWithZoom = enabled;
+            ApplySaveAndSync(settings);
+        }
+
+        private void SetExtractorScaleWithZoom(bool enabled)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || settings.ExtractorScaleWithZoom == enabled) return;
+            settings.ExtractorScaleWithZoom = enabled;
+            ApplySaveAndSync(settings);
+        }
+
+        private void SetSurfaceControlPointScale(float scale)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || float.IsNaN(scale) || float.IsInfinity(scale)) return;
+
+            scale = (float)Math.Round(Math.Max(0f, Math.Min(3f, scale)) * 10.0) / 10f;
+            if (ApproxEqual(settings.SurfaceControlPointScale, scale)) return;
+            settings.SurfaceControlPointScale = scale;
+            ApplySaveAndSync(settings);
+        }
+
+        private void SetExtractorControlPointScale(float scale)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || float.IsNaN(scale) || float.IsInfinity(scale)) return;
+
+            scale = (float)Math.Round(Math.Max(0f, Math.Min(3f, scale)) * 10.0) / 10f;
+            if (ApproxEqual(settings.ExtractorControlPointScale, scale)) return;
+            settings.ExtractorControlPointScale = scale;
+            ApplySaveAndSync(settings);
+        }
+
         private void SetExtractorBorderThickness(float scale)
         {
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null) return;
 
-            scale = SnapOverlayThickness(scale);
+            scale = SnapAreaThickness(scale);
             if (ApproxEqual(settings.ExtractorBorderThicknessScale, scale)) return;
             settings.ExtractorBorderThicknessScale = scale;
             ApplySaveAndSync(settings);
@@ -313,6 +353,12 @@ namespace HoverColors.UI
         private void ResetGuidelineDashedThickness()
         {
             SetGuidelineDashedThickness(HoverColorsSettings.kMaxOverlayThicknessScale);
+        }
+
+        private static float SnapAreaThickness(float scale)
+        {
+            if (float.IsNaN(scale) || float.IsInfinity(scale)) return 1f;
+            return (float)Math.Round(Math.Max(0.1f, Math.Min(3f, scale)) * 10.0) / 10f;
         }
 
         private static float SnapOverlayThickness(float scale)
@@ -430,7 +476,8 @@ namespace HoverColors.UI
         {
             // The normal game toolbar is not available in the Editor.
             if (Game.SceneFlow.GameManager.instance == null
-                || Game.SceneFlow.GameManager.instance.gameMode != Game.GameMode.Game)
+                || Game.SceneFlow.GameManager.instance.gameMode != Game.GameMode.Game
+                || AreDistrictsLocked())
             {
                 return;
             }
@@ -446,68 +493,32 @@ namespace HoverColors.UI
                 return;
             }
 
-            // Resolve the same asset menu as vanilla SelectAsset. The frontend compares
-            // this with toolbar.selectedAssetMenu before clearing the selection.
-            Game.Prefabs.UIObjectData uiObject = EntityManager.GetComponentData<Game.Prefabs.UIObjectData>(prefabEntity);
-            Unity.Entities.Entity menuEntity = Unity.Entities.Entity.Null;
-            if (uiObject.m_Group != Unity.Entities.Entity.Null
-                && EntityManager.HasComponent<Game.Prefabs.UIAssetCategoryData>(uiObject.m_Group))
-            {
-                menuEntity = EntityManager.GetComponentData<Game.Prefabs.UIAssetCategoryData>(uiObject.m_Group).m_Menu;
-            }
             // Vanilla resolves the asset's actual category and menu, updates the
             // selected button and activates AreaToolSystem with this exact prefab.
             toolbarSystem.SelectUIObject(prefabEntity);
-            m_DistrictAreasMenuBinding.Update(menuEntity);
         }
 
         private void SetDistrictColor(float r, float g, float b, float a)
         {
-            HoverColorsSettings? settings = Mod.Settings;
-            if (settings == null) return;
+            UnityEngine.Color32 color = new UnityEngine.Color(Clamp01(r), Clamp01(g), Clamp01(b), Clamp01(a));
 
-            r = Clamp01(r);
-            g = Clamp01(g);
-            b = Clamp01(b);
-            a = Clamp01(a);
-
-            bool changed = !settings.DistrictColorEnabled
-                || !SameColor(settings.DistrictR, settings.DistrictG, settings.DistrictB, settings.DistrictA, r, g, b, a);
-
-            if (!changed)
+            // Re-sending the shown color is not a choice, so it must not replace the preference.
+            // Individually colored districts keep their colors.
+            if (Components.HCDistrictColor.Same(CurrentDistrictColor(), color))
             {
                 return;
             }
 
-            settings.DistrictColorEnabled = true;
-            settings.DistrictR = r;
-            settings.DistrictG = g;
-            settings.DistrictB = b;
-            settings.DistrictA = a;
-            ApplySaveAndSync(settings);
+            m_CityColors.Set(HCDistrictCityColors.Slot.DistrictArea, color);
+            SyncValueBindings();
+            RefreshDistrictNameRows(true);
         }
 
         private void ResetDistrictToVanilla()
         {
-            HoverColorsSettings? settings = Mod.Settings;
-            if (settings == null) return;
-
-            UnityEngine.Color district = DistrictColorSystem.CapturedDistrictFillColor;
-            bool changed = settings.DistrictColorEnabled
-                || !SameColor(settings.DistrictR, settings.DistrictG, settings.DistrictB, settings.DistrictA,
-                    district.r, district.g, district.b, district.a);
-
-            if (!changed)
-            {
-                return;
-            }
-
-            settings.DistrictColorEnabled = false;
-            settings.DistrictR = district.r;
-            settings.DistrictG = district.g;
-            settings.DistrictB = district.b;
-            settings.DistrictA = district.a;
-            ApplySaveAndSync(settings);
+            m_CityColors.ResetToVanilla(HCDistrictCityColors.Slot.DistrictArea);
+            SyncValueBindings();
+            RefreshDistrictNameRows(true);
         }
 
         private void ResetToVanilla()

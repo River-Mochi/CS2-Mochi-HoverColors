@@ -13,7 +13,7 @@
 import React from "react";
 import { Button, FormattedParagraphs } from "cs2/ui";
 import { Color } from "cs2/bindings";
-import { trigger, useValue } from "cs2/api";
+import { bindValue, trigger, useValue } from "cs2/api";
 import { VanillaComponentResolver } from "./utils/vanilla/VanillaComponentResolver";
 import { getLastLauncherLocation, getRecentLauncherBounds } from "./entry/launcherSelection";
 import {
@@ -80,12 +80,14 @@ import {
     vanillaOutlineActive$,
 } from "./panel/bindings/MochiPanelBindings";
 import { MochiPanelActionBar } from "./panel/components/MochiPanelActionBar";
+import { DistrictNameControls } from "./panel/components/DistrictNameControls";
+import { useSideFlyout } from "./panel/hooks/useSideFlyout";
 import { MochiPanelControlRows } from "./panel/components/MochiPanelControlRows";
 import { DragGrip } from "./panel/components/MochiPanelPieces";
 import { normalizeColorFieldValue } from "./panel/helpers/MochiPanelColorUtils";
-import { useDistrictHold } from "./panel/hooks/useDistrictHold";
 import { useDistrictToolPanel } from "./panel/hooks/useDistrictToolPanel";
 import { useMochiPanelText } from "./panel/hooks/useMochiPanelText";
+import { DistrictLaunchRequest, listenForDistrictLaunch, takeDistrictLaunchRequest } from "./entry/DistrictVisibilityLauncher";
 import { usePanelDrag } from "./panel/hooks/usePanelDrag";
 import { usePresetHold } from "./panel/hooks/usePresetHold";
 import { SideTooltip, SideTooltipProvider } from "./panel/tooltip/SideTooltip";
@@ -94,6 +96,8 @@ import infoIconSrc from "../images/AdvisorInfoViewWhite.svg";
 import eyeOffIconSrc from "../images/EyeOffRedSlash.svg";
 import eyeOnIconSrc from "../images/EyeOnTransparent.svg";
 import styles from "./MochiColorPickerPanel.module.scss";
+
+const interfaceTextScale$ = bindValue<number>(CHANNEL, "InterfaceTextScale", 1);
 
 // Snaps to the 5-step grid the Options slider produces and looks up the matching background
 // class. CSS opacity is deliberately avoided: it would fade text, icons, sliders and swatches too.
@@ -211,6 +215,7 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
         b: useValue(angleArcB$),
         a: 1,
     };
+    const interfaceTextScale = useValue(interfaceTextScale$);
     const useDarkerPanel = useValue(useDarkerPanel$);
     const panelOpacityPercent = useValue(panelOpacityPercent$);
     const surfaceToolAreasSuppressed = useValue(surfaceToolAreasSuppressed$);
@@ -278,6 +283,17 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
     const [districtPickerOpen, setDistrictPickerOpen] = React.useState(false);
     const [mapBoundaryPickerOpen, setMapBoundaryPickerOpen] = React.useState(false);
     const [districtMenuOpen, setDistrictMenuOpen] = React.useState(false);
+    const [districtLaunch, setDistrictLaunch] = React.useState<DistrictLaunchRequest>();
+    React.useEffect(() => {
+        if (editorMode) return;
+        return listenForDistrictLaunch(() => {
+            const request = takeDistrictLaunchRequest();
+            if (!request) return;
+            setDistrictLaunch(request);
+            setDistrictMenuOpen(true);
+            setMapBoundaryPickerOpen(false);
+        });
+    }, [editorMode]);
     const [guidelineLinesPickerOpen, setGuidelineLinesPickerOpen] = React.useState(false);
     const [guidelinePreviewPickerOpen, setGuidelinePreviewPickerOpen] = React.useState(false);
     const [guidelineDashedPickerOpen, setGuidelineDashedPickerOpen] = React.useState(false);
@@ -305,6 +321,9 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
     const angleArcPickerRef = React.useRef<HTMLDivElement>(null);
     const districtPickerRef = React.useRef<HTMLDivElement>(null);
     const districtMenuRef = React.useRef<HTMLDivElement>(null);
+    const panelContentRef = React.useRef<HTMLDivElement>(null);
+    const [districtLayoutRevision, setDistrictLayoutRevision] = React.useState(0);
+    const onDistrictLayoutChanged = React.useCallback(() => setDistrictLayoutRevision(value => value + 1), []);
     const districtColorSwatchRef = React.useRef<HTMLDivElement>(null);
 
     const [gamePanelOrigin, setGamePanelOrigin] = React.useState<PanelOrigin>(getGamePanelOrigin);
@@ -324,7 +343,13 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
         panelDragging,
         panelElementRef,
         handlePanelDragStart,
-    } = usePanelDrag(editorMode ? "editor" : "game", gamePanelOrigin, editorMode ? null : savedPanelPosition, savePanelPosition);
+    } = usePanelDrag(editorMode ? "editor" : "game", gamePanelOrigin, editorMode ? null : savedPanelPosition, savePanelPosition, `${interfaceTextScale}:${panelCollapsed}:${guidelinesExpanded}:${areasExpanded}`);
+
+    // Anchor to the stationary panel content, not the moving Areas action bar.
+    const districtFlyout = useSideFlyout(!panelCollapsed && areasExpanded && districtMenuOpen,
+        panelContentRef, panelElementRef, 280, 380, true, districtMenuRef,
+        `${gamePanelOrigin.left + panelOffset.x}:${gamePanelOrigin.top + panelOffset.y}:${panelDragging}:${interfaceTextScale}:${panelCollapsed}:${guidelinesExpanded}:${areasExpanded}`,
+        districtLayoutRevision);
 
     // Re-measured on open rather than once at module load, so the origin is right even when the
     // launcher has shifted, the selected host changed, or the UI rescaled.
@@ -438,66 +463,27 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
         };
     }, [districtPickerOpen, mapBoundaryPickerOpen, fillPickerOpen, guidelineDashedPickerOpen, angleArcPickerOpen, guidelineLinesPickerOpen, guidelinePreviewPickerOpen, outlinePickerOpen, ownerPickerOpen]);
 
-    React.useEffect(() => {
-        if (!districtMenuOpen || typeof document === "undefined") {
-            return;
-        }
-
-        const onMouseDown = (event: MouseEvent) => {
-            const target = event.target as Element | null;
-            if (
-                target == null
-                || districtPickerRef.current?.contains(target)
-                || districtMenuRef.current?.contains(target)
-                || target.closest(".color-picker-container_Sj5")
-            ) {
-                return;
-            }
-
-            setDistrictMenuOpen(false);
-        };
-
-        document.addEventListener("mousedown", onMouseDown);
-        return () => document.removeEventListener("mousedown", onMouseDown);
-    }, [districtMenuOpen]);
-
     const handleResetDistrict = React.useCallback(() => {
         trigger(CHANNEL, "ResetDistrictToVanilla");
         setDistrictPickerOpen(false);
     }, []);
 
-    // If vanilla closes Areas (X, Esc, or another toolbar menu), close HC's
-    // District flyout as well. Do not close while the initial selection is pending.
-    const areasWereOpen = React.useRef(false);
-    React.useEffect(() => {
-        if (areasWereOpen.current && !areasToolOpen) {
-            setDistrictMenuOpen(false);
-            setDistrictPickerOpen(false);
-        }
-        areasWereOpen.current = areasToolOpen;
-    }, [areasToolOpen]);
+    // A real editing panel: world clicks and changes to the active vanilla tool
+    // must not dismiss it. Explicit close only; the vanilla tool is independent.
+    const handleCloseDistrictMenu = React.useCallback(() => {
+        setDistrictMenuOpen(false);
+        setDistrictLaunch(undefined);
+        setDistrictPickerOpen(false);
+    }, []);
 
     const handleOpenDistrictMenu = React.useCallback(() => {
-        if (districtMenuOpen || areasToolOpen) {
-            closeAreasToolPanel();
-            setDistrictMenuOpen(false);
-            setDistrictPickerOpen(false);
+        if (districtMenuOpen) {
+            handleCloseDistrictMenu();
         } else {
-            openAreasToolPanel();
             setDistrictMenuOpen(true);
         }
-    }, [districtMenuOpen, areasToolOpen, openAreasToolPanel, closeAreasToolPanel]);
+    }, [districtMenuOpen, handleCloseDistrictMenu]);
 
-    const {
-        districtHoldProgress,
-        cancelDistrictHold,
-        handleDistrictMouseDownCapture,
-        handleDistrictMouseUpCapture,
-        handleDistrictClickCapture,
-    } = useDistrictHold({
-        onReset: handleResetDistrict,
-        onQuickClick: handleOpenDistrictMenu,
-    });
 
     const handleOutlineChange = (value: Color) => {
         setOutline(value);
@@ -525,13 +511,13 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
     };
 
     const handleSurfaceBorderThicknessChange = (v: number) => {
-        const value = Math.round(Math.max(0.1, Math.min(1, v)) * 10) / 10;
+        const value = Math.round(Math.max(0.1, Math.min(3, v)) * 10) / 10;
         setSurfaceBorderThicknessScale(value);
         trigger(CHANNEL, "SetSurfaceBorderThickness", value);
     };
 
     const handleExtractorBorderThicknessChange = (v: number) => {
-        const value = Math.round(Math.max(0.1, Math.min(1, v)) * 10) / 10;
+        const value = Math.round(Math.max(0.1, Math.min(3, v)) * 10) / 10;
         setExtractorBorderThicknessScale(value);
         trigger(CHANNEL, "SetExtractorBorderThickness", value);
     };
@@ -553,7 +539,6 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
     };
 
     const handleDistrictColorChange = (value: Color) => {
-        cancelDistrictHold();
         setDistrictColor(value);
         trigger(CHANNEL, "SetDistrictColor", value.r, value.g, value.b, value.a);
     };
@@ -595,7 +580,10 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
 
     const handleClosePanel = () => trigger(CHANNEL, "SetPanelOpen", false);
     const handleToggleHighlights = () => trigger(CHANNEL, "ToggleHighlights");
-    const handleToggleCollapse = () => trigger(CHANNEL, "SetPanelCollapsed", !panelCollapsed);
+    const handleToggleCollapse = () => {
+        if (!panelCollapsed && districtMenuOpen) handleCloseDistrictMenu();
+        trigger(CHANNEL, "SetPanelCollapsed", !panelCollapsed);
+    };
     const handleResetOutline = () => trigger(CHANNEL, "ResetOutlineToVanilla");
     const handleResetFill = () => trigger(CHANNEL, "ResetFillToVanilla");
     const handleResetOutlineThickness = () => trigger(CHANNEL, "ResetOutlineThickness");
@@ -660,9 +648,9 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                 transform: `translate(${panelOffset.x}px, ${panelOffset.y}px)`,
             }}
         >
-            <SideTooltipProvider anchorRef={panelAnchorRef} panelRef={panelElementRef} disabled={panelDragging}>
+            <SideTooltipProvider anchorRef={panelAnchorRef} panelRef={panelElementRef} panelWidthRem={246 * interfaceTextScale} disabled={panelDragging}>
             <div ref={panelElementRef} className={panelFrameClass}>
-                <div className={panelContentClass}>
+                <div ref={panelContentRef} className={panelContentClass} style={{ "--hc-panel-width": `${246 * interfaceTextScale}rem`, "--hc-value-width": `${40 * interfaceTextScale}rem`, "--hc-stepper-width": `${76 + 38 * (interfaceTextScale - 1)}rem`, "--hc-step-value-width": `${38 * interfaceTextScale}rem`, "--hc-input-height": `${24 * interfaceTextScale}rem`, "--hc-rename-input-height": `${34 * interfaceTextScale}rem`, "--hc-rename-font-size": `${20 * interfaceTextScale}rem`, "--hc-rename-line-height": `${32 * interfaceTextScale}rem`, "--hc-district-width": `${280 * interfaceTextScale}rem`, "--hc-map-width": `${195 * interfaceTextScale}rem` } as React.CSSProperties}>
                     <div className={styles.titleBar}>
                         <SideTooltip tooltip={ttAlways(text.tooltipInfo)} side="above">
                             <Button
@@ -866,25 +854,22 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                                 specializedIndustryAreasSuppressed={specializedIndustryAreasSuppressed}
                                 districtMenuOpen={districtMenuOpen}
                                 districtAreasOpen={areasToolOpen}
+                                onToggleDistrictPreview={areasToolOpen ? closeAreasToolPanel : openAreasToolPanel}
                                 panelElementRef={panelElementRef}
-                                districtColor={districtColor}
+                                positionRevision={`${gamePanelOrigin.left + panelOffset.x}:${gamePanelOrigin.top + panelOffset.y}:${panelDragging}:${interfaceTextScale}:${panelCollapsed}:${guidelinesExpanded}:${areasExpanded}`}
                                 districtPickerDirection={districtPickerDirection}
                                 districtSwatchHovered={districtSwatchHovered}
-                                districtHoldProgress={districtHoldProgress}
+
                                 districtPickerRef={districtPickerRef}
-                                districtMenuRef={districtMenuRef}
                                 districtColorSwatchRef={districtColorSwatchRef}
-                                setDistrictPickerOpen={setDistrictPickerOpen}
                                 setDistrictSwatchHovered={setDistrictSwatchHovered}
-                                cancelDistrictHold={cancelDistrictHold}
+
                                 updateDistrictPickerDirection={updateDistrictPickerDirection}
                                 handleToggleSurfaceToolAreas={handleToggleSurfaceToolAreas}
                                 handleToggleSpecializedIndustryAreas={handleToggleSpecializedIndustryAreas}
-                                handleDistrictMouseDownCapture={handleDistrictMouseDownCapture}
-                                handleDistrictMouseUpCapture={handleDistrictMouseUpCapture}
-                                handleDistrictClickCapture={handleDistrictClickCapture}
-                                handleDistrictColorChange={handleDistrictColorChange}
-                                handleResetDistrict={handleResetDistrict}
+
+
+                                handleDistrictClickCapture={handleOpenDistrictMenu}
                             />
 
                             <DragGrip
@@ -894,6 +879,17 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                                 onMouseDown={handlePanelDragStart}
                             />
                         </>
+                    )}
+                    {!panelCollapsed && areasExpanded && districtMenuOpen && (
+                        <div ref={districtMenuRef} className={styles.districtMenu} style={districtFlyout.style ?? { visibility: "hidden" }}>
+                            <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={280} adaptivePanelWidth preferOppositeSide>
+                                <DistrictNameControls menuRef={districtMenuRef} launch={districtLaunch} districtEditActive={areasToolOpen}
+                                    ColorField={ColorField} focusDisabled={focusDisabled} areaColor={districtColor}
+                                    onPickerOpenChange={setDistrictPickerOpen} tt={tt} onClose={handleCloseDistrictMenu}
+                                    onLayoutChanged={onDistrictLayoutChanged} onGlobalAreaChange={handleDistrictColorChange}
+                                    onGlobalAreaReset={handleResetDistrict} />
+                            </SideTooltipProvider>
+                        </div>
                     )}
                 </div>
             </div>

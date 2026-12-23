@@ -23,10 +23,11 @@
         <Nullable>enable</Nullable>
 
         <!-- Versioning: single source of truth -->
-        <Version>1.6.0</Version>
+        <Version>1.7.0</Version>
 		<GameVersion>1.7.*</GameVersion>
 
-        <AssemblyVersion>$(Version).0</AssemblyVersion>
+        <!-- Stable identity for serialized ECS components. -->
+        <AssemblyVersion>1.0.0.0</AssemblyVersion>
         <FileVersion>$(Version).0</FileVersion>
 
         <!-- Assembly identity -->
@@ -62,6 +63,7 @@
     <ItemGroup>
         <Reference Include="Game"><Private>false</Private></Reference>
         <Reference Include="Colossal.Core"><Private>false</Private></Reference>
+        <Reference Include="Colossal.PSI.Common"><Private>false</Private></Reference>
         <Reference Include="Colossal.Logging"><Private>false</Private></Reference>
         <Reference Include="Colossal.IO.AssetDatabase"><Private>false</Private></Reference>
         <Reference Include="Colossal.UI"><Private>false</Private></Reference>
@@ -96,8 +98,10 @@
          a "Solution Items" solution folder in HoverColors.sln — NOT linked under this project. -->
 
  <!-- AUTO UPDATE PublishConfiguration.xml GameVersion + ModVersion + nested mod.json "version" from $(Version). -->
-    <Target Name="UpdatePublishConfigVersion" BeforeTargets="PrepareForBuild" Condition="Exists('$(PublishConfigScript)') AND Exists('$(MSBuildProjectDirectory)\$(PublishConfigurationPath)')">
+    <Target Name="UpdatePublishConfigVersion" BeforeTargets="PrepareForBuild">
 
+        <Error Condition="!Exists('$(MSBuildProjectDirectory)\$(PublishConfigurationPath)')" Text="PublishConfiguration.xml is missing. Restore it before building." />
+        <Error Condition="!Exists('$(PublishConfigScript)')" Text="Update-PublishConfig.ps1 is missing." />
         <Message Text="$(AssemblyTitle) PublishConfig: syncing ModVersion/GameVersion + normalizing EOL/BOM + left-aligning blocks..." Importance="high" />
 
         <Exec Command="&quot;$(SystemRoot)\System32\WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;$(PublishConfigScript)&quot; -Path &quot;$(MSBuildProjectDirectory)\$(PublishConfigurationPath)&quot; -Version &quot;$(Version)&quot; -GameVersion &quot;$(GameVersion)&quot; -Eol lf -LeftAlignBlocks" />

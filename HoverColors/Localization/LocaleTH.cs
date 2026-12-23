@@ -49,16 +49,16 @@ namespace HoverColors
                 { m_Settings.GetOptionGroupLocaleID(HoverColorsSettings.kAboutDedication), "อุทิศให้" },
 
                 // Tool color behavior
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ Bulldozer + ถนน" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ เครื่องมือรื้อถอน + ถนน" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
-                    "ควบคุมสีเส้นขอบชั่วคราวเมื่อใช้ bulldozer หรือเครื่องมือถนน\n" +
+                    "ควบคุมสีเส้นขอบชั่วคราวเมื่อใช้ เครื่องมือรื้อถอน หรือเครื่องมือถนน\n" +
                     "\n" +
-                    "**1. แนะนำ** ใช้สีเตือนเหลืองตอนรื้อ เมื่อใช้เครื่องมือถนน/ทางเดิน จะลดความสดของสีน้ำเงิน vanilla ในพรีวิวใหม่และช่วงถนนใต้เครื่องมือ การชี้ถนนเดิมตามปกติยังใช้สีเส้นขอบของคุณ ส่วนพื้นที่เติมกว้างของถนนใหม่ใช้สีพรีวิวจาก Guidelines\n" +
-                    "**2. สีเครื่องมือ vanilla** คืนสีน้ำเงิน vanilla ปกติเมื่อใช้ bulldozer หรือถนน\n" +
+                    "**1. แนะนำ** ใช้สีเตือนเหลืองตอนรื้อ เมื่อใช้เครื่องมือถนน/ทางเดิน จะลดความสดของสีน้ำเงิน vanilla ในพรีวิวใหม่และช่วงถนนใต้เครื่องมือ การชี้ถนนเดิมตามปกติยังใช้สีเส้นขอบของคุณ ส่วนสีเติมพื้นที่ถนนใหม่ทั้งหมดใช้สีพรีวิวจาก เส้นช่วย\n" +
+                    "**2. สีเครื่องมือ vanilla** คืนสีน้ำเงิน vanilla ปกติเมื่อใช้ เครื่องมือรื้อถอน หรือถนน\n" +
                     "**3. ใช้สีของฉัน** ใช้สีที่คุณเลือกทุกที่\n" +
                     "\n" +
                     "เหมาะเมื่อสีของคุณมองยากตอนรื้อ\n" +
-                    "ไกด์พื้นที่ถนนแยกก็ใช้สีพรีวิวจาก Guidelines เช่นกัน\n" +
+                    "ไกด์พื้นที่ถนนแยกก็ใช้สีพรีวิวจาก เส้นช่วย เช่นกัน\n" +
                     "ไม่เขียนทับสีที่บันทึกไว้ในตัวเลือกสี"
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. แนะนำ" },
@@ -71,7 +71,7 @@ namespace HoverColors
                     "แสดงเส้นขอบแดงแซลมอน vanilla เมื่อวางวัตถุหรือเน็ตเวิร์กไม่ได้เพราะซ้อนทับ\n" +
                     "ขอบเขตพื้นที่ เช่น รัศมีฟาร์ม Specialized Industry จะไม่เปลี่ยน\n" +
                     "\n" +
-                    "ใช้ได้กับทุกโหมด Bulldozer + ถนน และไม่เขียนทับสีที่บันทึกไว้"
+                    "ใช้ได้กับทุกโหมด เครื่องมือรื้อถอน + ถนน และไม่เขียนทับสีที่บันทึกไว้"
                 },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ อนุญาตสีเองสำหรับ NetLanes" },
@@ -79,7 +79,7 @@ namespace HoverColors
                     "<แนะนำให้เปิด>\n" +
                     "ใช้สี/ความโปร่งใส HC ที่บันทึกไว้กับรายละเอียด NetLane เช่น รั้ว พุ่มไม้ และเส้นมาร์ก\n" +
                     "\n" +
-                    "- ถนนปกติยังใช้ค่า Bulldozer + ถนน\n" +
+                    "- ถนนปกติยังใช้ค่า เครื่องมือรื้อถอน + ถนน\n" +
                     "- ปิดถ้าต้องการสีน้ำเงิน vanilla ของเกม\n" +
                     "- สีข้อผิดพลาดการซ้อนทับยังมาก่อนเสมอ (vanilla = แดงแซลมอน)"
                 },
@@ -134,12 +134,10 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "รีเซ็ตเป็นค่าเริ่มต้นของม็อด" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "คืนค่า Hover Colors ทั้งหมดเหมือนติดตั้งใหม่: สี ความหนาเส้นขอบ สีเครื่องมือ ไกด์ แผง และทูลทิป\n" +
+                    "คืนค่าเริ่มต้นของ Hover Colors รวมถึงสีเขตร่วมและเปิดการปรับขนาดตามซูม\n" +
                     "\n" +
-                    "**พรีเซ็ตที่บันทึกไว้ (Set A และ Set B) จะถูกลบด้วย**\n" +
-                    "\n" +
-                    "ปุ่มลัดไม่เปลี่ยน\n" +
-                    "เหมือนติดตั้ง Hover Colors ครั้งแรก"
+                    "**ลบพรีเซ็ตที่บันทึกไว้ (ชุด A และ B)**\n" +
+                    "เก็บสีรายเขต ชื่อเขต และปุ่มลัดไว้"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "รีเซ็ตค่า Hover Colors ทั้งหมดหรือไม่?\n" +
@@ -149,12 +147,11 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "รีเซ็ตสีเป็น vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "คืนหน้าตาเดิมของเกม: เส้นขอบ ไฮไลต์เจ้าของ สีเติม ความหนา ไกด์ และเขต\n" +
+                    "คืนค่าไฮไลต์ เส้นช่วย สีเขตร่วม ความหนา และขอบแผนที่ตามค่าเกม\n" +
+                    "ขอบและจุดพื้นผิว/พื้นที่สกัด: 100%; ปิดการปรับขนาดตามซูม\n" +
                     "\n" +
-                    "ค่าอื่นคงเดิม: Bulldozer/ถนน พรีวิว พรีเซ็ต แผง และปุ่มลัด\n" +
-                    "\n" +
-                    "ลบม็อดได้โดยไม่ต้องรีเซ็ต ไฮไลต์จะกลับเป็นค่าเกมเอง\n" +
-                    "ปุ่มนี้เป็นแค่รีเซ็ตสีแบบเร็ว"
+                    "เก็บสีรายเขต ชื่อ การทำงานของเครื่องมือ พรีเซ็ต ตัวเลือกแผงและปุ่มลัดไว้\n" +
+                    "ใช้รีเซ็ตทั้งหมดในแผงเขตเพื่อคืนสีรายเขต"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "คืนสีที่ม็อดควบคุมเป็นหน้าตาเดิมของเกมหรือไม่?\n" +

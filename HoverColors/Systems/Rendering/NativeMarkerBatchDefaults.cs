@@ -5,10 +5,13 @@
 // See LICENSE and LICENSE-EXCEPTION in the project root.
 // Copyright and license notices MUST be preserved.
 // ================= </copyright> ======================
+
 using System.Collections.Generic;
+using Colossal.IO.AssetDatabase;
 using Colossal.Rendering;
 using Game.Prefabs;
 using Game.Rendering;
+using Unity.Jobs;
 using UnityEngine;
 
 namespace HoverColors.Systems
@@ -23,10 +26,10 @@ namespace HoverColors.Systems
 
         private readonly BatchManagerSystem m_Manager;
         private readonly int m_ColorId = Shader.PropertyToID("_BaseColor");
-        private readonly HashSet<CustomBatch> m_Touched = new HashSet<CustomBatch>();
-        private readonly HashSet<CustomBatch> m_CurrentTargets = new HashSet<CustomBatch>();
-        private readonly HashSet<int> m_ChangedGroups = new HashSet<int>();
-        private readonly Dictionary<string, Color> m_Colors = new Dictionary<string, Color>();
+        private readonly HashSet<CustomBatch> m_Touched = new();
+        private readonly HashSet<CustomBatch> m_CurrentTargets = new();
+        private readonly HashSet<int> m_ChangedGroups = new();
+        private readonly Dictionary<string, Color> m_Colors = new();
 
         internal NativeMarkerBatchDefaults(BatchManagerSystem manager)
         {
@@ -47,9 +50,9 @@ namespace HoverColors.Systems
 
         private void UpdateDefaults(float multiplier, float rgbMultiplier, bool restore)
         {
-            var groups = m_Manager.GetNativeBatchGroups(false, out var dependency);
+            NativeBatchGroups<CullingData, GroupData, BatchData, InstanceData> groups = m_Manager.GetNativeBatchGroups(false, out JobHandle dependency);
             dependency.Complete();
-            var managed = m_Manager.GetManagedBatches();
+            ManagedBatches<OptionalProperties> managed = m_Manager.GetManagedBatches();
             m_ChangedGroups.Clear();
             m_CurrentTargets.Clear();
             for (int group = 0; group < groups.GetGroupCount(); ++group)
@@ -62,12 +65,12 @@ namespace HoverColors.Systems
                     int index = groups.GetManagedBatchIndex(group, batch);
                     if (index < 0 || !(managed.GetBatch(index) is CustomBatch custom)) continue;
                     if (restore ? !m_Touched.Contains(custom) : !IsTarget(custom, data)) continue;
-                    var surface = custom.sourceSurface;
+                    SurfaceAsset surface = custom.sourceSurface;
                     if (surface == null) continue;
                     m_Colors.Clear();
-                    foreach (var pair in surface.colors) m_Colors.Add(pair.Key, pair.Value);
+                    foreach (KeyValuePair<string, Color> pair in surface.colors) m_Colors.Add(pair.Key, pair.Value);
                     if (!m_Colors.TryGetValue("_BaseColor", out Color original)) continue;
-                    var props = custom.customProps;
+                    MaterialPropertyBlock? props = custom.customProps;
                     bool customColor = props != null && props.HasProperty(m_ColorId);
                     Color previous = customColor ? props!.GetColor(m_ColorId) : original;
                     Color adjusted = previous;
@@ -75,7 +78,7 @@ namespace HoverColors.Systems
                     {
                         // SetDefaults converts serialized colors to linear in a linear project.
                         // Scale in GPU color space, then encode back for that conversion.
-                        // Do not clamp HDR components: that would change channel ratios.
+                        // Do not clamp HDR components: it would change channel ratios.
                         bool linear = QualitySettings.activeColorSpace == ColorSpace.Linear;
                         Color gpuColor = linear ? previous.linear : previous;
                         gpuColor.r *= rgbMultiplier;
@@ -88,7 +91,7 @@ namespace HoverColors.Systems
                     BatchFlags flags = custom.sourceFlags;
                     if (!m_Manager.IsMotionVectorsEnabled()) flags &= ~BatchFlags.MotionVectors;
                     if (!m_Manager.IsLodFadeEnabled()) flags &= ~BatchFlags.LodFade;
-                    var properties = managed.GetBatchProperties(custom.material.shader,
+                    NativeBatchProperties properties = managed.GetBatchProperties(custom.material.shader,
                         new OptionalProperties(flags, custom.sourceType));
                     // Track before writing so an exception still triggers restoration.
                     if (!restore)
