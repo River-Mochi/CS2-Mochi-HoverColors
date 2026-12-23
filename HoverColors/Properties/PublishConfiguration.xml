@@ -147,11 +147,11 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
 - Added District and Park district Colors for Areas and Names, either or both, aligned with vanilla District panels.
-    - Randomize colors, reset to defaults, or jump to districts from the HC list.
-    - District colors are remembered as long as mod installed.
-    - Safe to remove HC anytime, Districts go back to vanilla blue color.
-    - New District visibility "Eyeball" button, hide or show name or areas independently.
-    - Adjust district fill opacity, border and drawing thickness.
+- Randomize colors, reset to defaults, or jump to districts from the HC list.
+- District colors are remembered as long as mod installed.
+- Safe to remove HC anytime, Districts go back to vanilla blue color.
+- New District visibility "Eyeball" button, hide or show name or areas independently.
+- Adjust district fill opacity, border and drawing thickness.
 - Surface and Extractor border and control-point sizes up to 300%, and optional "Scale with Zoom" (recommended ON).
 - Rename districts directly in the HC list, just click the name on the row.
 - Improved compact controls, color pickers, panel positioning and translations.
