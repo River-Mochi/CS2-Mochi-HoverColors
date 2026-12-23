@@ -30,6 +30,21 @@ namespace HoverColors.Systems
                 nameof(ToolBaseSystem.requireAreas),
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 
+        // NetTool rebuilds requireAreas every update. Bind once to avoid boxing masks per frame.
+        private static readonly Action<ToolBaseSystem, AreaTypeMask>? s_WriteAreas = BindAreaSetter();
+
+        private static Action<ToolBaseSystem, AreaTypeMask>? BindAreaSetter()
+        {
+            MethodInfo? setter = s_RequireAreasProperty?.GetSetMethod(true);
+            if (setter == null) return null;
+            try
+            {
+                return (Action<ToolBaseSystem, AreaTypeMask>)setter.CreateDelegate(typeof(Action<ToolBaseSystem, AreaTypeMask>));
+            }
+            catch (ArgumentException) { return null; }
+            catch (MemberAccessException) { return null; }
+        }
+
         private ToolSystem? m_ToolSystem;
         private AreaToolSystem? m_AreaToolSystem;
         private AreaTypeMask m_OriginalMask;
@@ -39,6 +54,13 @@ namespace HoverColors.Systems
         private Entity m_ObservedCity;
         private AreaTypeMask m_LastVisibleDistricts;
         private AreaTypeMask m_ExplicitlyHiddenDistricts;
+
+        private Game.Prefabs.PrefabBase? m_EditPrefab;
+        private AreaTypeMask m_RoadOverrides;
+        private NetToolSystem? m_RoadTool;
+        private Snap m_LastRoadSnap;
+        private AreaTypeMask m_RoadChanged;
+        private AreaTypeMask m_RoadOriginal;
 
         public static bool SuppressSurfaceToolAreas { get; private set; }
         public static bool SuppressSpecializedIndustryToolAreas { get; private set; }
@@ -81,6 +103,7 @@ namespace HoverColors.Systems
 
         protected override void OnDestroy()
         {
+            RestoreRoadOverlay();
             RestoreIfNeeded();
             base.OnDestroy();
         }
@@ -97,6 +120,14 @@ namespace HoverColors.Systems
             // Observe native SIP changes even while HC is closed. Only two city settings.
             ObserveDistrictVisibility();
             bool activeAreaTool = ReferenceEquals(m_ToolSystem.activeTool, m_AreaToolSystem);
+            UpdateRoadOverlay();
+            Game.Prefabs.PrefabBase? editPrefab = activeAreaTool ? m_AreaToolSystem.GetPrefab() : null;
+            if (!ReferenceEquals(editPrefab, m_EditPrefab))
+            {
+                // Each new edit starts with vanilla's visible geometry, even after Hide All.
+                m_EditPrefab = editPrefab;
+                m_ExplicitlyHiddenDistricts = AreaTypeMask.None;
+            }
             AreaTypeMask suppressMask = GetSuppressMask();
             if (suppressMask == AreaTypeMask.None || !activeAreaTool)
             {
@@ -153,7 +184,7 @@ namespace HoverColors.Systems
         }
 
         // Native defaults are OFF, but vanilla shows the active Area prefab anyway.
-        // Only an explicit hide action suppresses that tool request for this city session.
+        // Only an explicit hide action suppresses that tool request until the edit ends.
         private void ObserveDistrictVisibility()
         {
             Entity city = m_CitySystem.City;
@@ -178,6 +209,7 @@ namespace HoverColors.Systems
             }
             else
             {
+                m_RoadOverrides |= m_LastVisibleDistricts ^ visible;
                 m_ExplicitlyHiddenDistricts |= m_LastVisibleDistricts & ~visible;
                 m_ExplicitlyHiddenDistricts &= ~visible;
             }
@@ -187,6 +219,9 @@ namespace HoverColors.Systems
 
         private void ResetDistrictVisibility()
         {
+            RestoreRoadOverlay();
+            m_RoadOverrides = AreaTypeMask.None;
+            m_EditPrefab = null;
             m_ObservedCity = Entity.Null;
             m_LastVisibleDistricts = AreaTypeMask.None;
             m_ExplicitlyHiddenDistricts = AreaTypeMask.None;
@@ -198,6 +233,7 @@ namespace HoverColors.Systems
             if (m_ObservedCity == Entity.Null) return;
 
             AreaTypeMask bit = AreaUtils.GetTypeMask(DistrictVisibilityUtils.GetAreaType(type));
+            m_RoadOverrides |= bit;
             if (visible)
                 m_ExplicitlyHiddenDistricts &= ~bit;
             else
@@ -206,15 +242,68 @@ namespace HoverColors.Systems
 
         public bool IsDistrictAreaVisible(DistrictVisibilityType type, bool nativeVisible)
         {
-            if (nativeVisible) return true;
-
-            // HC's eye reflects the Area tool's temporary overlay too. Other tools retain
-            // their own vanilla snap/infoview controls.
             AreaTypeMask bit = AreaUtils.GetTypeMask(DistrictVisibilityUtils.GetAreaType(type));
+            if (m_ToolSystem?.activeTool is NetToolSystem road &&
+                (road.districtOverlaySnapControlledAreas & bit) != AreaTypeMask.None &&
+                (m_RoadOverrides & bit) == AreaTypeMask.None)
+                return (road.requireAreas & bit) != AreaTypeMask.None;
+            if (nativeVisible) return true;
             return m_ToolSystem != null && m_AreaToolSystem != null
                 && ReferenceEquals(m_ToolSystem.activeTool, m_AreaToolSystem)
                 && (m_ExplicitlyHiddenDistricts & bit) == AreaTypeMask.None
                 && (m_AreaToolSystem.requireAreas & bit) != AreaTypeMask.None;
+        }
+
+        // NetTool masks out the city preference. Mirror explicit eye actions only in
+        // its render request. Assigning selectedSnap would save the player's road options.
+        private void UpdateRoadOverlay()
+        {
+            if (m_ObservedCity == Entity.Null || !(m_ToolSystem?.activeTool is NetToolSystem road))
+            {
+                RestoreRoadOverlay();
+                return;
+            }
+
+            Snap snap = road.selectedSnap;
+            if (ReferenceEquals(road, m_RoadTool))
+            {
+                Snap changed = snap ^ m_LastRoadSnap;
+                if ((changed & Snap.ShowDistricts) != 0) m_RoadOverrides &= ~AreaTypeMask.Districts;
+                if ((changed & Snap.ShowOverlayDistricts) != 0) m_RoadOverrides &= ~AreaTypeMask.OverlayDistricts;
+            }
+            else
+            {
+                RestoreRoadOverlay();
+                m_RoadTool = road;
+            }
+            m_LastRoadSnap = snap;
+
+            AreaTypeMask controlled = road.districtOverlaySnapControlledAreas & m_RoadOverrides;
+            AreaTypeMask current = road.requireAreas;
+            AreaTypeMask target = (current & ~controlled) | (m_LastVisibleDistricts & controlled);
+            m_RoadChanged &= controlled;
+            if (target == current) return;
+
+            AreaTypeMask changedBits = target ^ current;
+            if (SetRequireAreas(road, target))
+            {
+                // If the eye toggled back to vanilla, that bit no longer needs restoring.
+                AreaTypeMask fresh = changedBits & ~m_RoadChanged;
+                m_RoadOriginal = (m_RoadOriginal & ~fresh) | (current & fresh);
+                m_RoadChanged = (m_RoadChanged | changedBits) & (target ^ m_RoadOriginal);
+            }
+        }
+
+        private void RestoreRoadOverlay()
+        {
+            if (m_RoadTool != null && m_RoadChanged != AreaTypeMask.None &&
+                ReferenceEquals(m_ToolSystem?.activeTool, m_RoadTool))
+            {
+                AreaTypeMask current = m_RoadTool.requireAreas;
+                SetRequireAreas(m_RoadTool, (current & ~m_RoadChanged) | (m_RoadOriginal & m_RoadChanged));
+            }
+            m_RoadTool = null;
+            m_RoadChanged = AreaTypeMask.None;
         }
 
         private AreaTypeMask GetSuppressMask()
@@ -245,7 +334,8 @@ namespace HoverColors.Systems
 
             try
             {
-                s_RequireAreasProperty.SetValue(tool, mask);
+                if (s_WriteAreas != null) s_WriteAreas(tool, mask);
+                else s_RequireAreasProperty.SetValue(tool, mask);
                 return true;
             }
             catch (Exception ex)

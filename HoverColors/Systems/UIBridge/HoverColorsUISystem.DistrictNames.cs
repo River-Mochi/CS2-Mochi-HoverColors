@@ -207,11 +207,6 @@ namespace HoverColors.UI
             setting.m_AreaVisible = !m_AreaToolOverlays.IsDistrictAreaVisible(selected, setting.m_AreaVisible);
             Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, setting);
             m_AreaToolOverlays.RecordDistrictVisibility(selected, setting.m_AreaVisible);
-            // Click-only diagnostics distinguish the native preference from a tool request.
-            Game.Rendering.AreaBufferSystem areaBuffer = World.GetOrCreateSystemManaged<Game.Rendering.AreaBufferSystem>();
-            string tag = selected == Game.Areas.DistrictVisibilityType.LeisureDistrict ? "ParkVisibility" : "DistrictVisibility";
-            bool readback = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, selected).m_AreaVisible;
-            Mod.s_Log.Info($"[{tag}] Native setting={setting.m_AreaVisible}; readback={readback}; tool={m_DistrictToolSystem.activeTool?.GetType().Name}; required={m_DistrictToolSystem.activeTool?.requireAreas}; infoview={areaBuffer.infoviewAreas}.");
             SyncDistrictVisibility();
         }
 

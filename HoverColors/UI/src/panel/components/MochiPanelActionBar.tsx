@@ -230,9 +230,6 @@ export const MochiPanelActionBar = ({
     React.useEffect(() => {
         setOpenMenu(null);
     }, [areasExpanded, districtMenuOpen]);
-    React.useEffect(() => {
-        if (editorMode) setOpenMenu(current => current === "intensity" ? null : current);
-    }, [editorMode]);
     const invisibleNetworksVisible = invisibleNetworkVisibility !== 0;
     const invisibleNetworksBoosted = invisibleNetworkIntensity > 50;
     const invisibleNetworksLabel = !invisibleNetworksVisible
@@ -324,48 +321,46 @@ export const MochiPanelActionBar = ({
                     );
                 })}
                 <div className={styles.areaSplitSpacer} />
-                {!editorMode && (
-                    <div ref={intensityRef} className={`${styles.areaSplitGroup} ${styles.areaSplitRight}`}>
-                    <div className={styles.areaSplitButtons}>
-                    <SideTooltip tooltip={tt(text.tooltipInvisibleNetworks)} side="below">
-                        <Button
-                            className={`${styles.actionButton} ${styles.surfaceButton} ${styles.invisibleNetworksButton} ${invisibleNetworksVisible ? styles.invisibleNetworksVisible : ""}`}
-                            variant="icon"
-                            focusKey={focusDisabled}
-                            aria-label={invisibleNetworksLabel}
-                            aria-pressed={invisibleNetworksVisible}
-                            onSelect={() => trigger(CHANNEL, "ToggleInvisibleNetworkVisibility")}
-                        >
-                            <img src={invisibleNetworksVisible ? invisibleNetworksOnIcon : invisibleNetworksOffIcon} className={styles.controlIcon} alt="" />
-                        </Button>
-                    </SideTooltip>
-                    <SideTooltip tooltip={tt(text.tooltipInvisibleNetworkBrightness)} side="below">
-                        <Button className={`${styles.actionButton} ${styles.invisibleNetworkArrow}`}
-                            variant="icon" focusKey={focusDisabled}
-                            aria-label={text.tooltipInvisibleNetworkBrightness} aria-expanded={intensityOpen}
-                            onSelect={() => toggleMenu("intensity")}>
-                            <span className={styles.invisibleNetworkArrowIcon} aria-hidden="true">
-                                <img src={intensityOpen ? chevronUpIcon : chevronDownIcon} className={styles.invisibleNetworkArrowNormal} alt="" />
-                                <img src={intensityOpen ? chevronUpBoldIcon : chevronDownBoldIcon} className={styles.invisibleNetworkArrowBold} alt="" />
-                            </span>
-                            {invisibleNetworksBoosted && <span className={styles.areaSettingsBar} aria-hidden="true" />}
-                        </Button>
-                    </SideTooltip>
-                    </div>
-                    {intensityOpen && (
-                        <div className={styles.invisibleNetworkIntensityMenu}>
-                            <AreaStepper label={text.invisibleNetworkIntensity}
-                                tooltip={text.tooltipInvisibleNetworkIntensity}
-                                resetTooltip={text.invisibleNetworkIntensityReset}
-                                value={invisibleNetworkIntensity} min={50} max={100} step={25}
-                                format={value => value + "%"}
-                                change={value => trigger(CHANNEL, "SetInvisibleNetworkIntensity", value)}
-                                reset={() => trigger(CHANNEL, "SetInvisibleNetworkIntensity", 50)}
-                                resetValue={50} tt={tt} focusDisabled={focusDisabled} />
-                        </div>
-                    )}
+                <div ref={intensityRef} className={`${styles.areaSplitGroup} ${styles.areaSplitRight}`}>
+                <div className={styles.areaSplitButtons}>
+                <SideTooltip tooltip={tt(text.tooltipInvisibleNetworks)} side="below">
+                    <Button
+                        className={`${styles.actionButton} ${styles.surfaceButton} ${styles.invisibleNetworksButton} ${invisibleNetworksVisible ? styles.invisibleNetworksVisible : ""}`}
+                        variant="icon"
+                        focusKey={focusDisabled}
+                        aria-label={invisibleNetworksLabel}
+                        aria-pressed={invisibleNetworksVisible}
+                        onSelect={() => trigger(CHANNEL, "ToggleInvisibleNetworkVisibility")}
+                    >
+                        <img src={invisibleNetworksVisible ? invisibleNetworksOnIcon : invisibleNetworksOffIcon} className={styles.controlIcon} alt="" />
+                    </Button>
+                </SideTooltip>
+                <SideTooltip tooltip={tt(text.tooltipInvisibleNetworkBrightness)} side="below">
+                    <Button className={`${styles.actionButton} ${styles.invisibleNetworkArrow}`}
+                        variant="icon" focusKey={focusDisabled}
+                        aria-label={text.tooltipInvisibleNetworkBrightness} aria-expanded={intensityOpen}
+                        onSelect={() => toggleMenu("intensity")}>
+                        <span className={styles.invisibleNetworkArrowIcon} aria-hidden="true">
+                            <img src={intensityOpen ? chevronUpIcon : chevronDownIcon} className={styles.invisibleNetworkArrowNormal} alt="" />
+                            <img src={intensityOpen ? chevronUpBoldIcon : chevronDownBoldIcon} className={styles.invisibleNetworkArrowBold} alt="" />
+                        </span>
+                        {invisibleNetworksBoosted && <span className={styles.areaSettingsBar} aria-hidden="true" />}
+                    </Button>
+                </SideTooltip>
+                </div>
+                {intensityOpen && (
+                    <div className={styles.invisibleNetworkIntensityMenu}>
+                        <AreaStepper label={text.invisibleNetworkIntensity}
+                            tooltip={text.tooltipInvisibleNetworkIntensity}
+                            resetTooltip={text.invisibleNetworkIntensityReset}
+                            value={invisibleNetworkIntensity} min={50} max={100} step={25}
+                            format={value => value + "%"}
+                            change={value => trigger(CHANNEL, "SetInvisibleNetworkIntensity", value)}
+                            reset={() => trigger(CHANNEL, "SetInvisibleNetworkIntensity", 50)}
+                            resetValue={50} tt={tt} focusDisabled={focusDisabled} />
                     </div>
                 )}
+                </div>
             </div>
 
             <div className={styles.districtActionsRow}>
@@ -382,6 +377,7 @@ export const MochiPanelActionBar = ({
                     onOpen={() => { setOpenMenu(null); onMapOpen(); }}
                     onPickerOpenChange={onMapPickerOpenChange}
                 />
+                {!editorMode && <>
                 <div className={styles.districtActionSpacer} />
                 <div className={styles.districtActionLauncher}>
                     <SideTooltip tooltip={tt(districtsLocked ? text.tooltipDistrictsLocked : text.tooltipDistrictColors)} side="below">
@@ -415,6 +411,7 @@ export const MochiPanelActionBar = ({
                         </Button>
                     </SideTooltip>
                 </div>
+                </>}
             </div>
 
                 </>

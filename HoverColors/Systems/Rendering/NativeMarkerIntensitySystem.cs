@@ -60,7 +60,7 @@ namespace HoverColors.Systems
 
         private void UpdateIntensity()
         {
-            int intensity = m_Rendering.markersVisible && m_Tools.actionMode.IsGame()
+            int intensity = m_Rendering.markersVisible && m_Tools.actionMode.IsGameOrEditor()
                 ? NormalizeIntensity(Mod.Settings?.InvisibleNetworkIntensityPercent ?? kVanillaIntensity)
                 : kVanillaIntensity;
 

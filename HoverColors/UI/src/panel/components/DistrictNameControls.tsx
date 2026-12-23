@@ -18,7 +18,7 @@ import { CHANNEL, districtsLocked$ } from "../bindings/MochiPanelBindings";
 import { DistrictLaunchRequest } from "../../entry/DistrictVisibilityLauncher";
 import { usePanelLocalization, type LocaleKey } from "../../localization";
 import { SideTooltip } from "../tooltip/SideTooltip";
-import { Scrollable } from "cs2/ui";
+import { Scrollable, ScrollController } from "cs2/ui";
 import sortAZIcon from "../../../images/sort-arrow-az.svg";
 import sortZAIcon from "../../../images/sort-arrow-za.svg";
 import resetIcon from "../../../images/intensity-reset.svg";
@@ -182,7 +182,7 @@ const DistrictNameColorRow = ({ row, editing, onToggleRename, ...props }: Contro
     );
 };
 
-const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close: () => void; tt: TooltipFn }) => {
+const DistrictRenameEditor = ({ row, close, tt, scroll }: { scroll: ScrollController; row: DistrictNameRow; close: () => void; tt: TooltipFn }) => {
     const l = usePanelLocalization();
     const preview = useValue(renamePreview$);
     const [draft, setDraft] = React.useState<RenameDraft>({ name: row.name, index: -1 });
@@ -193,11 +193,21 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
     const appliedDraft = React.useRef<RenameDraft | null>(null);
     const editorRef = React.useRef<HTMLDivElement>(null);
     React.useLayoutEffect(() => {
-        const editor = editorRef.current;
-        if (typeof editor?.scrollIntoView !== "function") return;
-        try { editor.scrollIntoView({ block: "nearest" }); }
-        catch { try { editor.scrollIntoView(false); } catch { /* Older Cohtml. */ } }
-    }, []);
+        // Let Scrollable measure the expanded list before revealing the input and buttons.
+        let frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() => {
+                const editor = editorRef.current;
+                const viewport = scroll.container;
+                if (!editor || !viewport) return;
+                const bounds = viewport.getBoundingClientRect();
+                const rowBounds = editor.getBoundingClientRect();
+                const delta = Math.max(0, rowBounds.bottom - bounds.bottom)
+                    + Math.min(0, rowBounds.top - bounds.top);
+                if (delta) scroll.scrollBy(0, delta);
+            });
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [scroll]);
     React.useEffect(() => {
         if (row.name === originalName.current) return;
         originalName.current = row.name;
@@ -346,6 +356,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
         return [...individualRows].sort((a, b) =>
             (order.get(entityKey(a.entity)) ?? frozenOrder.length) - (order.get(entityKey(b.entity)) ?? frozenOrder.length));
     }, [individualRows, editingKey, frozenOrder]);
+    const scroll = React.useMemo(() => new ScrollController(), []);
     const launchRowRef = React.useRef<HTMLDivElement>(null);
     const handledLaunch = React.useRef<DistrictLaunchRequest>();
     React.useLayoutEffect(() => {
@@ -513,7 +524,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 ) : individualRows.length === 0 ? (
                     <div className={styles.districtNamesStatus}>{l("HoverColors.UI.DistrictNames.Empty")}</div>
                 ) : (
-                    <Scrollable vertical horizontal={false} trackVisibility="scrollable" className={styles.districtNameScroll}
+                    <Scrollable controller={scroll} vertical horizontal={false} trackVisibility="scrollable" className={styles.districtNameScroll}
                         style={{ height: `${listHeight}rem` }}>
                         {displayRows.map(item => {
                             const key = entityKey(item.entity);
@@ -524,7 +535,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
                                         if (editing) closeRename();
                                         else { setFrozenOrder(displayRows.map(row => entityKey(row.entity))); setEditingKey(key); }
                                     }} />
-                                {editing && <DistrictRenameEditor row={item} close={closeRename} tt={props.tt} />}
+                                {editing && <DistrictRenameEditor scroll={scroll} row={item} close={closeRename} tt={props.tt} />}
                             </div>;
                         })}
                     </Scrollable>
