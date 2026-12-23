@@ -204,19 +204,19 @@ namespace HoverColors
         public void OnDispose()
         {
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictOutlineWidthSystem>()?.RestoreVanilla(); }
-            catch (System.Exception ex) { s_Log.Warn($"[DistrictWidth] Teardown restoration failed: {ex.Message}"); }
+            catch (System.Exception ex) { CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictWidth] Teardown restoration failed: {ex.Message}"); }
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictAreaColorSystem>()?.RestoreVanilla(); }
-            catch (System.Exception ex) { s_Log.Warn($"[DistrictAreas] Teardown restoration failed: {ex.Message}"); }
+            catch (System.Exception ex) { CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictAreas] Teardown restoration failed: {ex.Message}"); }
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictNameVisibilitySystem>()?.RestoreVanilla(); }
-            catch (System.Exception ex) { s_Log.Warn($"[DistrictNames] Visibility restore failed: {ex.Message}"); }
+            catch (System.Exception ex) { CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictNames] Visibility restore failed: {ex.Message}"); }
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<DistrictNameColorSystem>()?.RestoreVanilla(); }
-            catch (System.Exception ex) { s_Log.Warn($"[DistrictNames] Teardown restoration failed: {ex}"); }
+            catch (System.Exception ex) { CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictNames] Teardown restoration failed: {ex}"); }
 #if DEBUG
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<NativeMarkerIntensityExperiment>()?.Restore(); }
-            catch (System.Exception ex) { s_Log.Warn($"[NativeMarkerAB] Teardown restoration failed: {ex}"); }
+            catch (System.Exception ex) { CS2Shared.RiverMochi.LogUtils.Warn($"[NativeMarkerAB] Teardown restoration failed: {ex}"); }
 #endif
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<NativeMarkerIntensitySystem>()?.Restore(); }
-            catch (System.Exception ex) { s_Log.Warn($"[NativeMarkers] Teardown restoration failed: {ex}"); }
+            catch (System.Exception ex) { CS2Shared.RiverMochi.LogUtils.Warn($"[NativeMarkers] Teardown restoration failed: {ex}"); }
             // Hand the original boundary prefab back when disabling in a live city.
             // The game world may already be disposed during application shutdown.
             try
@@ -230,7 +230,7 @@ namespace HoverColors
             }
 
             try { World.DefaultGameObjectInjectionWorld?.GetExistingSystemManaged<HoverColorsUISystem>()?.FlushDistrictAreaSettings(); }
-            catch (System.Exception ex) { s_Log.Warn($"[DistrictArea] Settings flush failed: {ex.Message}"); }
+            catch (System.Exception ex) { CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictArea] Settings flush failed: {ex.Message}"); }
             RoadEngineerBridge.Release();
             Settings?.UnregisterInOptionsUI();
             Settings = null;

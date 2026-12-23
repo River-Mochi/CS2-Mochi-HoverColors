@@ -68,13 +68,17 @@ namespace HoverColors.Systems
         private bool m_Ready;
         private bool m_Failed;
         private bool m_LayoutUnsupported;
+#if DEBUG
         private bool m_Reported;
+#endif
         private readonly int[] m_MismatchRetries = new int[2];
         private const int kMaxMismatchRetries = 3;
         private const float kMismatchRecoveryQuietSeconds = 10f;
         private readonly float[] m_LastMismatchTime = new float[2];
         private readonly bool[] m_MismatchPending = new bool[2];
+#if DEBUG
         private string m_MismatchDetail = string.Empty;
+#endif
 
         private struct Range
         {
@@ -135,12 +139,14 @@ namespace HoverColors.Systems
                     ?? throw new InvalidOperationException("Missing list reader.");
                 m_ReadBuffer = (Func<object, NativeArray<NativeTriangle>>)reader.MakeGenericMethod(nativeTriangle)
                     .CreateDelegate(typeof(Func<object, NativeArray<NativeTriangle>>));
-                Mod.s_Log.Info($"[DistrictAreas] Native triangle layout verified: {Marshal.SizeOf(nativeTriangle)} bytes.");
+#if DEBUG
+                CS2Shared.RiverMochi.LogUtils.Info($"[DistrictAreas] Native triangle layout verified: {Marshal.SizeOf(nativeTriangle)} bytes.");
+#endif
             }
             catch (Exception ex)
             {
                 m_LayoutUnsupported = true;
-                Mod.s_Log.Warn($"[DistrictAreas] Area coloring disabled: {ex}");
+                CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictAreas] Area coloring disabled: {ex}");
             }
         }
 
@@ -169,7 +175,9 @@ namespace HoverColors.Systems
             m_Ready = false;
             m_Failed = false;
             m_Ranges.Clear();
+#if DEBUG
             m_Reported = false;
+#endif
             Array.Clear(m_MismatchRetries, 0, m_MismatchRetries.Length);
             Array.Clear(m_LastMismatchTime, 0, m_LastMismatchTime.Length);
             Array.Clear(m_MismatchPending, 0, m_MismatchPending.Length);
@@ -486,22 +494,29 @@ namespace HoverColors.Systems
                         m_LastMismatchTime[retryIndex] = now;
                         if (m_MismatchRetries[retryIndex] < kMaxMismatchRetries)
                         {
-                            int attempt = ++m_MismatchRetries[retryIndex];
-                            Mod.s_Log.Info($"[DistrictAreas] {type}: native area range mismatch ({m_MismatchDetail}); requesting rebuild {attempt}/{kMaxMismatchRetries}.");
+                            m_MismatchRetries[retryIndex]++;
+#if DEBUG
+                            CS2Shared.RiverMochi.LogUtils.Info($"[DistrictAreas] {type}: native area range mismatch ({m_MismatchDetail}); requesting rebuild {m_MismatchRetries[retryIndex]}/{kMaxMismatchRetries}.");
+#endif
                             m_AreaBuffer.SetAreaTypeDirty(type);
                         }
                         else if (m_MismatchRetries[retryIndex] == kMaxMismatchRetries)
                         {
                             m_MismatchRetries[retryIndex]++;
-                            Mod.s_Log.Info($"[DistrictAreas] {type}: recovery exhausted ({m_MismatchDetail}); retaining vanilla buffer until the next natural rebuild.");
+                            CS2Shared.RiverMochi.LogUtils.WarnOnce($"district-area-range-{type}",
+                                () => $"[DistrictAreas] {type}: recovery exhausted; keeping vanilla buffer until the next rebuild.");
                         }
                         continue;
                     }
+#if DEBUG
                     if (m_MismatchPending[retryIndex])
-                        Mod.s_Log.Info($"[DistrictAreas] {type}: native mapping recovered; {triangles.Length} triangles validated after {Math.Min(m_MismatchRetries[retryIndex], kMaxMismatchRetries)} rebuild requests.");
+                        CS2Shared.RiverMochi.LogUtils.Info($"[DistrictAreas] {type}: native mapping recovered; {triangles.Length} triangles validated after {Math.Min(m_MismatchRetries[retryIndex], kMaxMismatchRetries)} rebuild requests.");
+#endif
                     m_MismatchPending[retryIndex] = false;
                     // No writes until the entire native mapping passed validation.
+#if DEBUG
                     int count = 0;
+#endif
                     foreach (Range range in m_Ranges)
                     {
                         if (!range.Recolor && range.FillAlpha < 0f && range.EdgeAlpha < 0f) continue;
@@ -521,14 +536,18 @@ namespace HoverColors.Systems
                             if (range.FillAlpha >= 0f) triangle.m_FillColor.w = range.FillAlpha;
                             if (range.EdgeAlpha >= 0f) triangle.m_EdgeColor.w = Mathf.Clamp01(triangle.m_EdgeColor.w * range.EdgeAlpha);
                             triangles[i] = triangle;
+#if DEBUG
                             count++;
+#endif
                         }
                     }
+#if DEBUG
                     if (!m_Reported && count > 0)
                     {
                         m_Reported = true;
-                        Mod.s_Log.Info($"[DistrictAreas] {type}: recolored {count}/{triangles.Length} native triangles.");
+                        CS2Shared.RiverMochi.LogUtils.Info($"[DistrictAreas] {type}: recolored {count}/{triangles.Length} native triangles.");
                     }
+#endif
                 }
             }
             catch (Exception ex)
@@ -536,7 +555,7 @@ namespace HoverColors.Systems
                 m_Failed = true;
                 m_AreaBuffer.SetAreaTypeDirty(AreaType.District);
                 m_AreaBuffer.SetAreaTypeDirty(AreaType.OverlayDistrict);
-                Mod.s_Log.Warn($"[DistrictAreas] Native coloring disabled: {ex}");
+                CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictAreas] Native coloring disabled: {ex}");
             }
         }
 
@@ -559,7 +578,9 @@ namespace HoverColors.Systems
                         DynamicBuffer<Triangle> source = EntityManager.GetBuffer<Triangle>(entity, true);
                         if (source.Length > triangles.Length - index)
                         {
+#if DEBUG
                             if (reportMismatch) m_MismatchDetail = $"range overflow: entity={entity}, start={index}, source={source.Length}, native={triangles.Length}, temp={temp}";
+#endif
                             return false;
                         }
                         int start = index;
@@ -572,7 +593,9 @@ namespace HoverColors.Systems
                                 !actual.m_BPos.Equals((Vector3)points.b) ||
                                 !actual.m_CPos.Equals((Vector3)points.c))
                             {
+#if DEBUG
                                 if (reportMismatch) m_MismatchDetail = $"vertex mismatch: entity={entity}, index={index - 1}, native={triangles.Length}, temp={temp}, expected=({points.a}, {points.b}, {points.c}), actual=({actual.m_APos}, {actual.m_BPos}, {actual.m_CPos})";
+#endif
                                 return false;
                             }
                         }
@@ -602,7 +625,9 @@ namespace HoverColors.Systems
                 }
             }
             if (index == triangles.Length) return true;
+#if DEBUG
             if (reportMismatch) m_MismatchDetail = $"triangle count mismatch: mapped={index}, native={triangles.Length}";
+#endif
             return false;
         }
     }

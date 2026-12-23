@@ -106,10 +106,10 @@ namespace HoverColors.Systems
                 m_CwdSetHidden = null;
                 m_CwdSettings = null;
                 m_CwdUnsupported = true;
-                Mod.s_Log.Warn($"[DistrictNames] CityWatchdog visibility bridge unavailable: {ex.Message}");
+                CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictNames] CityWatchdog visibility bridge unavailable: {ex.Message}");
             }
             if (m_CwdUnsupported)
-                Mod.s_Log.Info("[DistrictNames] Existing CityWatchdog uses an unsupported names setting; HC will not override its visibility.");
+                CS2Shared.RiverMochi.LogUtils.Info("[DistrictNames] Existing CityWatchdog uses an unsupported names setting; HC will not override its visibility.");
         }
 
         internal bool Available
@@ -139,7 +139,7 @@ namespace HoverColors.Systems
             {
                 m_CwdSetHidden?.Invoke(hidden);
                 try { m_CwdSettings.ApplyAndSave(); }
-                catch (Exception ex) { Mod.s_Log.Warn($"[DistrictNames] CityWatchdog settings save failed: {ex.Message}"); }
+                catch (Exception ex) { CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictNames] CityWatchdog settings save failed: {ex.Message}"); }
                 return true;
             }
             if (Mod.Settings == null) return false;
@@ -180,7 +180,7 @@ namespace HoverColors.Systems
             {
                 m_Failed = true;
                 RestoreVanilla();
-                Mod.s_Log.Warn($"[DistrictNames] Name visibility unavailable: {ex.Message}");
+                CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictNames] Name visibility unavailable: {ex.Message}");
             }
         }
 
@@ -202,7 +202,7 @@ namespace HoverColors.Systems
                     }
                     m_ReadyField?.SetValue(m_AreaData[i], hasNames);
                 }
-                catch (Exception ex) { Mod.s_Log.Warn($"[DistrictNames] Name visibility restore failed: {ex.Message}"); }
+                catch (Exception ex) { CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictNames] Name visibility restore failed: {ex.Message}"); }
             }
         }
     }

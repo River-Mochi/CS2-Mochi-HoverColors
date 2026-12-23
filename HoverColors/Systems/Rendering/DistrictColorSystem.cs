@@ -181,6 +181,7 @@ namespace HoverColors.Systems
             if (!m_CaptureLogged && HasCapturedDistrictDefaults)
             {
                 m_CaptureLogged = true;
+#if DEBUG
                 LogUtils.Info(() => $"{Mod.ModTag} Captured vanilla District fill color: " +
                     $"RGBA=({CapturedDistrictFillColor.r:F3}, {CapturedDistrictFillColor.g:F3}, " +
                     $"{CapturedDistrictFillColor.b:F3}, {CapturedDistrictFillColor.a:F3}); edge " +
@@ -190,6 +191,7 @@ namespace HoverColors.Systems
                     $"{CapturedDistrictSelectionFillColor.b:F3}, {CapturedDistrictSelectionFillColor.a:F3}); selection edge " +
                     $"RGBA=({CapturedDistrictSelectionEdgeColor.r:F3}, {CapturedDistrictSelectionEdgeColor.g:F3}, " +
                     $"{CapturedDistrictSelectionEdgeColor.b:F3}, {CapturedDistrictSelectionEdgeColor.a:F3})");
+#endif
             }
         }
 

@@ -49,11 +49,11 @@ namespace HoverColors.Systems
             catch (Exception ex)
             {
                 Enabled = false;
-                Mod.s_Log.Warn($"[NativeMarkers] Intensity adjustment stopped for this session: {ex}");
+                CS2Shared.RiverMochi.LogUtils.Warn($"[NativeMarkers] Intensity adjustment stopped for this session: {ex}");
                 try { Restore(); }
                 catch (Exception restoreError)
                 {
-                    Mod.s_Log.Warn($"[NativeMarkers] Restoration failed; will retry at teardown: {restoreError}");
+                    CS2Shared.RiverMochi.LogUtils.Warn($"[NativeMarkers] Restoration failed; will retry at teardown: {restoreError}");
                 }
             }
         }

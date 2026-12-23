@@ -59,7 +59,9 @@ namespace HoverColors.Systems
             public EntityQuery AnchorQuery;
             public EntityQuery ColorQuery;
             public bool Dirty;
+#if DEBUG
             public bool ReportedMatch;
+#endif
             public Mesh? Mesh;
             public readonly List<Color32> Original = new List<Color32>();
             public readonly List<Color32> Colors = new List<Color32>();
@@ -80,7 +82,9 @@ namespace HoverColors.Systems
             public void Clear()
             {
                 Dirty = false;
+#if DEBUG
                 ReportedMatch = false;
+#endif
                 ReleaseSnapshot();
             }
         }
@@ -133,7 +137,7 @@ namespace HoverColors.Systems
             if (m_PendingField?.FieldType != typeof(bool))
             {
                 m_LayoutUnsupported = true;
-                Mod.s_Log.Warn("[DistrictNames] Unsupported vanilla name-buffer layout; name coloring disabled.");
+                CS2Shared.RiverMochi.LogUtils.Warn("[DistrictNames] Unsupported vanilla name-buffer layout; name coloring disabled.");
             }
         }
 
@@ -535,7 +539,9 @@ namespace HoverColors.Systems
                     {
                         BuildTargets(layer);
                         layer.Colors.Clear();
+#if DEBUG
                         int matched = 0;
+#endif
 
                         // Every glyph vertex of one label shares its UV2 anchor and the quads of a
                         // label are written consecutively inside a submesh, so the dictionary is
@@ -559,7 +565,9 @@ namespace HoverColors.Systems
                             Color32 color = layer.Original[i];
                             if (runTarget.Recolor)
                             {
+#if DEBUG
                                 matched++;
+#endif
                                 color = Retarget(color, runTarget.Vanilla, runTarget.Target);
                             }
                             layer.Colors.Add(color);
@@ -567,11 +575,13 @@ namespace HoverColors.Systems
                         if (layer.Colors.Count != 0)
                         {
                             mesh.SetColors(layer.Colors);
+#if DEBUG
                             if (!layer.ReportedMatch)
                             {
                                 layer.ReportedMatch = true;
-                                Mod.s_Log.Info($"[DistrictNames] {layer.Type}: recolored {matched}/{layer.Colors.Count} native label vertices.");
+                                CS2Shared.RiverMochi.LogUtils.Info($"[DistrictNames] {layer.Type}: recolored {matched}/{layer.Colors.Count} native label vertices.");
                             }
+#endif
                         }
                     }
                     else
@@ -586,7 +596,7 @@ namespace HoverColors.Systems
             {
                 m_Failed = true;
                 RestoreVanilla();
-                Mod.s_Log.Warn($"[DistrictNames] Disabled after native name mesh error: {ex}");
+                CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictNames] Disabled after native name mesh error: {ex}");
             }
         }
 

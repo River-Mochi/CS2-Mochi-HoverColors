@@ -99,8 +99,10 @@ namespace HoverColors.Systems
                 CapturedTilingLength = prefab.m_TilingLength;
                 CapturedTileColor = prefab.m_CityBorderColor;
                 CapturedMapColor = prefab.m_MapBorderColor;
+#if DEBUG
                 LogUtils.Info(() => $"{Mod.ModTag} Map borders captured: width={CapturedWidth:F1}, " +
                     $"spacing={CapturedTilingLength:F1}, tile={CapturedTileColor}, map={CapturedMapColor}");
+#endif
             }
 
             Color tile = GetTileColor(settings);

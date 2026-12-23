@@ -55,7 +55,7 @@ namespace HoverColors.Systems
             if (m_Material?.FieldType != typeof(Material))
             {
                 m_Failed = true;
-                Mod.s_Log.Warn("[DistrictWidth] Native district outline material unavailable.");
+                CS2Shared.RiverMochi.LogUtils.Warn("[DistrictWidth] Native district outline material unavailable.");
             }
         }
 
@@ -103,7 +103,7 @@ namespace HoverColors.Systems
             {
                 m_Failed = true;
                 RestoreVanilla();
-                Mod.s_Log.Warn($"[DistrictWidth] Disabled: {ex.Message}");
+                CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictWidth] Disabled: {ex.Message}");
             }
         }
 
