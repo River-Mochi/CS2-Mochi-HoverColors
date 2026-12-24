@@ -134,14 +134,16 @@ namespace HoverColors.Systems
         internal bool SetNamesHidden(bool hidden)
         {
             if (!Available) return false;
-            if (NamesHidden == hidden) return true;
             if (m_CwdSettings != null)
             {
+                // CWD 1.5.2 treats this setter as a player action. Call it even when
+                // the global flag matches, since the two native types can differ.
                 m_CwdSetHidden?.Invoke(hidden);
                 try { m_CwdSettings.ApplyAndSave(); }
                 catch (Exception ex) { CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictNames] CityWatchdog settings save failed: {ex.Message}"); }
                 return true;
             }
+            if (NamesHidden == hidden) return true;
             if (Mod.Settings == null) return false;
             Mod.Settings.HideDistrictNames = hidden;
             Mod.Settings.ApplyAndSave();
