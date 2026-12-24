@@ -38,7 +38,7 @@
 }
 
 // Editor has no city launcher to measure, so the same draggable panel starts at a fixed
-// viewport position near the bottom-right instead, inset from the screen edges.
+// viewport position near the top-right instead, so collapsing keeps the header stationary.
 // position: fixed rather than absolute, because the Editor root is not a
 // positioned ancestor.
 //
@@ -49,7 +49,7 @@
 .panelAnchorEditor {
   position: fixed;
   right: 32rem;
-  bottom: 64rem;
+  top: 64rem;
   margin-top: 0;
 }
 
