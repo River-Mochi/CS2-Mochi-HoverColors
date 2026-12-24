@@ -358,19 +358,29 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 overlay.style.visibility = "hidden";
                 return;
             }
-            overlay.style.left = (row.left - bounds.left) + "px";
-            overlay.style.width = row.width + "px";
+            const width = Math.min(row.width * 1.25, window.innerWidth);
+            const left = Math.max(0, Math.min(row.left, window.innerWidth - width));
+            overlay.style.left = (left - bounds.left - list.clientLeft) + "px";
+            overlay.style.width = width + "px";
             const height = overlay.getBoundingClientRect().height;
             const top = Math.max(0, Math.min(row.bottom, window.innerHeight - height));
             overlay.style.top = (top - bounds.top - list.clientTop) + "px";
             overlay.style.visibility = "visible";
         };
+        // Scroll notifications can precede the updated Cohtml layout.
+        let frame = 0;
+        const scheduleUpdate = () => {
+            if (frame) cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(() => { frame = 0; update(); });
+        };
         update();
-        listRef.current?.addEventListener("scroll", update, true);
+        scheduleUpdate();
+        listRef.current?.addEventListener("scroll", scheduleUpdate, true);
         window.addEventListener("resize", update);
         const list = listRef.current;
         return () => {
-            list?.removeEventListener("scroll", update, true);
+            if (frame) cancelAnimationFrame(frame);
+            list?.removeEventListener("scroll", scheduleUpdate, true);
             window.removeEventListener("resize", update);
         };
     }, [editingKey, displayRows, textScale]);
