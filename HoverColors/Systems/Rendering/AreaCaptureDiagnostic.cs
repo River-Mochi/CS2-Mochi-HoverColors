@@ -33,7 +33,7 @@ namespace HoverColors.Systems
         {
             if (!Enabled || key == s_LastKey) return;
             s_LastKey = key;
-            Mod.s_Log.Info("[AreaCapture] " + detail);
+            CS2Shared.RiverMochi.LogUtils.Info("[AreaCapture] " + detail);
         }
     }
 }

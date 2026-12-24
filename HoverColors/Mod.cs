@@ -142,14 +142,14 @@ namespace HoverColors
             {
                 // Sample the current batch metadata only after vanilla commits its GPU upload.
                 updateSystem.UpdateAfter<NativeMarkerIntensityExperiment, CompleteRenderingSystem>(SystemUpdatePhase.LateUpdate);
-                s_Log.Info("[NativeMarkerAB] Armed. Frame the dashes with markers hidden, then show them to start the fixed-camera comparison.");
+                CS2Shared.RiverMochi.LogUtils.Info("[NativeMarkerAB] Armed. Frame the dashes with markers hidden, then show them to start the fixed-camera comparison.");
             }
             else if (NativeMarkerDiagnosticSystem.Requested)
             {
                 // Observe only vanilla marker rendering during the opt-in investigation.
                 updateSystem.UpdateAfter<NativeMarkerDiagnosticSystem, BatchManagerSystem>(
                     SystemUpdatePhase.Rendering);
-                s_Log.Info("[NativeMarkers] Diagnostic armed. Three captures, ten seconds apart, begin after markers are visible in a city. The existing boost overlay is not registered for this diagnostic run.");
+                CS2Shared.RiverMochi.LogUtils.Info("[NativeMarkers] Diagnostic armed. Three captures, ten seconds apart, begin after markers are visible in a city. The existing boost overlay is not registered for this diagnostic run.");
             }
             else
             {
@@ -184,7 +184,7 @@ namespace HoverColors
             {
                 world.GetOrCreateSystemManaged<DistrictTriangleBufferProbeSystem>();
                 updateSystem.UpdateAfter<DistrictTriangleBufferProbeSystem, DistrictNameColorSystem>(SystemUpdatePhase.PreCulling);
-                s_Log.Info("[DistrictTriangles] Read-only native area buffer probe armed.");
+                CS2Shared.RiverMochi.LogUtils.Info("[DistrictTriangles] Read-only native area buffer probe armed.");
             }
 
 #endif

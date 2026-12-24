@@ -92,12 +92,12 @@ namespace HoverColors.Systems
             }
             catch (Exception ex)
             {
-                Mod.s_Log.Warn($"[NativeMarkers] Capture {m_Snapshots} failed: {ex}");
+                CS2Shared.RiverMochi.LogUtils.Warn($"[NativeMarkers] Capture {m_Snapshots} failed: {ex}");
             }
             if (m_Snapshots >= kMaxSnapshots)
             {
                 Enabled = false;
-                Mod.s_Log.Info("[NativeMarkers] Finished three captures; diagnostic disabled.");
+                CS2Shared.RiverMochi.LogUtils.Info("[NativeMarkers] Finished three captures; diagnostic disabled.");
             }
         }
 
@@ -229,7 +229,7 @@ namespace HoverColors.Systems
             }
             foreach (KeyValuePair<string, int> value in sharing)
                 text.AppendLine($"SHARING {value.Key}; batches={value.Value}");
-            Mod.s_Log.Info(text.ToString());
+            CS2Shared.RiverMochi.LogUtils.Info(text.ToString());
         }
 
         private string PrefabName(Entity entity)

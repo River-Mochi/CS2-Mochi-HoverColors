@@ -292,12 +292,12 @@ namespace HoverColors.UI
             return vanilla;
         }
 
-        // Vanilla's own lock state, so milestones, Unlock All and unlock mods are all respected.
+        // District management is only available in a city. Use the vanilla unlock state there.
         private bool AreDistrictsLocked()
         {
             if (Game.SceneFlow.GameManager.instance?.gameMode != Game.GameMode.Game)
             {
-                return false;
+                return true;
             }
 
             if ((m_DistrictPrefab == Entity.Null || !EntityManager.Exists(m_DistrictPrefab))

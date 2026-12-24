@@ -339,7 +339,6 @@ export const DistrictNameControls = (props: ControlsProps) => {
         return [...individualRows].sort((a, b) =>
             (order.get(entityKey(a.entity)) ?? frozenOrder.length) - (order.get(entityKey(b.entity)) ?? frozenOrder.length));
     }, [individualRows, editingKey, frozenOrder]);
-    const editingRow = editingKey ? displayRows.find(row => entityKey(row.entity) === editingKey) : undefined;
     const launchRowRef = React.useRef<HTMLDivElement>(null);
     const handledLaunch = React.useRef<DistrictLaunchRequest>();
     React.useLayoutEffect(() => {
@@ -461,7 +460,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
         </> : control;
     };
 
-    const listHeight = Math.min(218, individualRows.length * Math.max(28, 24 * textScale + 4));
+    const listHeight = Math.min(218, individualRows.length * Math.max(28, 24 * textScale + 4) + (editingKey ? Math.max(40, 34 * textScale + 6) : 0));
     React.useLayoutEffect(() => {
         props.onLayoutChanged();
     }, [listHeight, type, available, parksAvailable, !!global, !!globalArea, props.onLayoutChanged]);
@@ -501,7 +500,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
             <div className={styles.districtStepperRow}>
                 {stepper(l("HoverColors.UI.DistrictNames.DrawingWidth"), l("HoverColors.UI.DistrictNames.DrawingWidthTip"), drawingWidth, "DrawingWidth", true)}
             </div>
-            {editingRow && <DistrictRenameEditor key={editingKey!} row={editingRow} close={closeRename} tt={props.tt} />}
+
             <div className={styles.districtNameList}>
                 {!available ? (
                     <div className={styles.districtNamesStatus}>{l("HoverColors.UI.DistrictNames.Unavailable")}</div>
@@ -519,6 +518,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
                                         if (editing) closeRename();
                                         else { setFrozenOrder(displayRows.map(row => entityKey(row.entity))); setEditingKey(key); }
                                     }} />
+                                {editing && <DistrictRenameEditor row={item} close={closeRename} tt={props.tt} />}
                             </div>;
                         })}
                     </Scrollable>

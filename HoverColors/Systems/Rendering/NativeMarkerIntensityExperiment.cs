@@ -108,7 +108,7 @@ namespace HoverColors.Systems
                     m_Stage = stage;
                     m_LastStageSample = 0;
                     if (!boosted) Restore();
-                    Mod.s_Log.Info($"[NativeMarkerAB] stage={stage}; elapsed={elapsed:F2}s; frame={UnityEngine.Time.frameCount}; alphaMultiplier={alpha}; rgbMultiplier={rgb}.");
+                    CS2Shared.RiverMochi.LogUtils.Info($"[NativeMarkerAB] stage={stage}; elapsed={elapsed:F2}s; frame={UnityEngine.Time.frameCount}; alphaMultiplier={alpha}; rgbMultiplier={rgb}.");
                     m_NextApply = now;
                 }
 
@@ -129,7 +129,7 @@ namespace HoverColors.Systems
             }
             catch (Exception ex)
             {
-                Mod.s_Log.Warn($"[NativeMarkerAB] Experiment stopped: {ex}");
+                CS2Shared.RiverMochi.LogUtils.Warn($"[NativeMarkerAB] Experiment stopped: {ex}");
                 Stop("Comparison ended after an error. Restart to repeat.");
             }
         }
@@ -163,7 +163,7 @@ namespace HoverColors.Systems
             m_Underground = m_View.undergroundOn;
             m_Tunnels = m_View.tunnelsOn;
             m_Start = now;
-            Mod.s_Log.Info("[NativeMarkerAB] Starting 140-second fixed-camera comparison. Keep the camera, tool and visibility fixed. Stages 0=baseline, 1=high alpha, 2=baseline, 3=RGB x2, 4=baseline, 5=RGB x4, 6=restored.");
+            CS2Shared.RiverMochi.LogUtils.Info("[NativeMarkerAB] Starting 140-second fixed-camera comparison. Keep the camera, tool and visibility fixed. Stages 0=baseline, 1=high alpha, 2=baseline, 3=RGB x2, 4=baseline, 5=RGB x4, 6=restored.");
             return true;
         }
 
@@ -184,8 +184,8 @@ namespace HoverColors.Systems
             m_Finished = true;
             Enabled = false;
             try { Restore(); }
-            catch (Exception ex) { Mod.s_Log.Warn($"[NativeMarkerAB] Restoration failed; will retry at teardown: {ex}"); }
-            Mod.s_Log.Info($"[NativeMarkerAB] {reason}");
+            catch (Exception ex) { CS2Shared.RiverMochi.LogUtils.Warn($"[NativeMarkerAB] Restoration failed; will retry at teardown: {ex}"); }
+            CS2Shared.RiverMochi.LogUtils.Info($"[NativeMarkerAB] {reason}");
         }
 
         public void Restore() => m_Defaults?.Restore();
@@ -212,7 +212,7 @@ namespace HoverColors.Systems
             GraphicsBuffer? buffer = s_BufferField?.GetValue(managed) as GraphicsBuffer;
             if (buffer == null || !SystemInfo.supportsAsyncGPUReadback)
             {
-                Mod.s_Log.Warn("[NativeMarkerAB] GPU readback unavailable; no GPU verification claimed.");
+                CS2Shared.RiverMochi.LogUtils.Warn("[NativeMarkerAB] GPU readback unavailable; no GPU verification claimed.");
                 return 0;
             }
             NativeBatchGroups<CullingData, GroupData, BatchData, InstanceData> groups = m_Manager.GetNativeBatchGroups(true, out JobHandle groupDependency);
@@ -237,7 +237,7 @@ namespace HoverColors.Systems
                     if (managedIndex >= 0 && managed.GetBatch(managedIndex) is CustomBatch candidate && NativeMarkerBatchDefaults.IsTarget(candidate, data))
                     {
                         ++targetBatches;
-                        Mod.s_Log.Info($"[NativeMarkerAB Scan] {capture}; surface={candidate.sourceSurface.id.guid}; group={group}; type={data.m_MeshType}; instances={instanceCount}; properties={accessor.PropertyCount}; mergedChildren={groups.GetMergedGroupCount(group)}");
+                        CS2Shared.RiverMochi.LogUtils.Info($"[NativeMarkerAB Scan] {capture}; surface={candidate.sourceSurface.id.guid}; group={group}; type={data.m_MeshType}; instances={instanceCount}; properties={accessor.PropertyCount}; mergedChildren={groups.GetMergedGroupCount(group)}");
                     }
                     if (instanceCount == 0) continue;
                     uint size = 0;
@@ -262,23 +262,23 @@ namespace HoverColors.Systems
                         long offset = (address & 0x7fffffffu) + (perInstance ? instance * 16L : 0L);
                         if (offset + 16 > (long)buffer.count * buffer.stride || offset > int.MaxValue)
                         {
-                            Mod.s_Log.Warn("[NativeMarkerAB] Readback outside current buffer; skipped.");
+                            CS2Shared.RiverMochi.LogUtils.Warn("[NativeMarkerAB] Readback outside current buffer; skipped.");
                             continue;
                         }
                         Entity entity = instances.GetInstanceData(group, instance).m_Entity;
                         string label = $"{capture}; surface={id}; type={data.m_MeshType}; group={group}; sourceGroup={sourceGroup}; instance={instance}; entity={entity.Index}:{entity.Version}; perInstance={perInstance}";
                         AsyncGPUReadback.Request(buffer, 16, (int)offset, request =>
                         {
-                            if (request.hasError) { Mod.s_Log.Warn($"[NativeMarkerAB GPU] {label}; readback failed"); return; }
+                            if (request.hasError) { CS2Shared.RiverMochi.LogUtils.Warn($"[NativeMarkerAB GPU] {label}; readback failed"); return; }
                             NativeArray<float> values = request.GetData<float>();
-                            Mod.s_Log.Info($"[NativeMarkerAB GPU] {label}; actualLinearRGBA=({values[0]:R},{values[1]:R},{values[2]:R},{values[3]:R})");
+                            CS2Shared.RiverMochi.LogUtils.Info($"[NativeMarkerAB GPU] {label}; actualLinearRGBA=({values[0]:R},{values[1]:R},{values[2]:R},{values[3]:R})");
                         });
                         sampled.Add(id);
                         if (captureRenderState) CaptureRenderState(stage, id, source);
                     }
                 }
             }
-            Mod.s_Log.Info($"[NativeMarkerAB GPU] {capture}; submittedSurfaces={sampled.Count}/3; targetBatches={targetBatches}; markerGroups={markerGroups}; activeInstances={activeInstances}; batchesWithoutBaseColor={missingColor}; unmatchedInstances={unmatchedInstances}. Submitted requests are not completed readbacks or proof of visible pixels.");
+            CS2Shared.RiverMochi.LogUtils.Info($"[NativeMarkerAB GPU] {capture}; submittedSurfaces={sampled.Count}/3; targetBatches={targetBatches}; markerGroups={markerGroups}; activeInstances={activeInstances}; batchesWithoutBaseColor={missingColor}; unmatchedInstances={unmatchedInstances}. Submitted requests are not completed readbacks or proof of visible pixels.");
             return sampled.Count;
         }
 
@@ -287,25 +287,25 @@ namespace HoverColors.Systems
             Material material = batch.material;
             UndergroundViewSystem view = World.GetOrCreateSystemManaged<UndergroundViewSystem>();
             string label = $"stage={stage}; surface={surface}; material={material.name}#{material.GetInstanceID()}";
-            Mod.s_Log.Info($"[NativeMarkerAB Path] {label}; shader={material.shader.name}; queue={material.renderQueue}; underground={view.undergroundOn}; tunnels={view.tunnelsOn}; markers={view.markersOn}; keywords={string.Join(",", material.shaderKeywords)}");
+            CS2Shared.RiverMochi.LogUtils.Info($"[NativeMarkerAB Path] {label}; shader={material.shader.name}; queue={material.renderQueue}; underground={view.undergroundOn}; tunnels={view.tunnelsOn}; markers={view.markersOn}; keywords={string.Join(",", material.shaderKeywords)}");
             foreach (string property in new[] { "_SurfaceType", "_BlendMode", "_SrcBlend", "_DstBlend", "_AlphaSrcBlend", "_AlphaDstBlend", "_ZWrite", "_ZTestDepthEqualForOpaque", "_AlphaCutoffEnable", "_AlphaCutoff" })
                 if (material.HasProperty(property))
-                    Mod.s_Log.Info($"[NativeMarkerAB Path] {label}; {property}={material.GetFloat(property):R}");
+                    CS2Shared.RiverMochi.LogUtils.Info($"[NativeMarkerAB Path] {label}; {property}={material.GetFloat(property):R}");
             for (int pass = 0; pass < material.passCount; ++pass)
             {
                 string name = material.GetPassName(pass);
-                Mod.s_Log.Info($"[NativeMarkerAB Path] {label}; pass={name}; enabled={material.GetShaderPassEnabled(name)}");
+                CS2Shared.RiverMochi.LogUtils.Info($"[NativeMarkerAB Path] {label}; pass={name}; enabled={material.GetShaderPassEnabled(name)}");
             }
             // Record atlas coordinates without changing any existing custom properties.
             PropertyData area = m_Manager.GetPropertyData(MaterialProperty.TextureArea);
             if (batch.customProps != null && batch.customProps.HasProperty(area.m_NameID))
-                Mod.s_Log.Info($"[NativeMarkerAB Path] {label}; textureArea={batch.customProps.GetVector(area.m_NameID)}");
+                CS2Shared.RiverMochi.LogUtils.Info($"[NativeMarkerAB Path] {label}; textureArea={batch.customProps.GetVector(area.m_NameID)}");
             foreach (string property in material.GetTexturePropertyNames())
             {
                 Texture texture = material.GetTexture(property);
                 if (texture == null) continue;
                 string textureLabel = $"{label}; property={property}; texture={texture.name}#{texture.GetInstanceID()}";
-                Mod.s_Log.Info($"[NativeMarkerAB Path] {textureLabel}; size={texture.width}x{texture.height}; format={texture.graphicsFormat}; mips={texture.mipmapCount}; filter={texture.filterMode}; wrap={texture.wrapModeU}/{texture.wrapModeV}; aniso={texture.anisoLevel}; mipBias={texture.mipMapBias}");
+                CS2Shared.RiverMochi.LogUtils.Info($"[NativeMarkerAB Path] {textureLabel}; size={texture.width}x{texture.height}; format={texture.graphicsFormat}; mips={texture.mipmapCount}; filter={texture.filterMode}; wrap={texture.wrapModeU}/{texture.wrapModeV}; aniso={texture.anisoLevel}; mipBias={texture.mipMapBias}");
                 // Bounded read-only inspection, once per texture and at most three textures.
                 // Whole-texture extrema are not necessarily extrema of this surface's atlas region.
                 if (!(texture is Texture2D) || m_SampledTextures.Count >= 3 ||
@@ -318,12 +318,12 @@ namespace HoverColors.Systems
                     !SystemInfo.IsFormatSupported(texture.graphicsFormat, UnityEngine.Experimental.Rendering.FormatUsage.ReadPixels) ||
                     !SystemInfo.IsFormatSupported(destinationFormat, UnityEngine.Experimental.Rendering.FormatUsage.ReadPixels))
                 {
-                    Mod.s_Log.Info($"[NativeMarkerAB Texture] {textureLabel}; skipped: source or destination format does not support GPU ReadPixels. Color-buffer readbacks remain enabled.");
+                    CS2Shared.RiverMochi.LogUtils.Info($"[NativeMarkerAB Texture] {textureLabel}; skipped: source or destination format does not support GPU ReadPixels. Color-buffer readbacks remain enabled.");
                     continue;
                 }
                 AsyncGPUReadback.Request(texture, 0, destinationFormat, request =>
                 {
-                    if (request.hasError) { Mod.s_Log.Warn($"[NativeMarkerAB Texture] {textureLabel}; readback failed"); return; }
+                    if (request.hasError) { CS2Shared.RiverMochi.LogUtils.Warn($"[NativeMarkerAB Texture] {textureLabel}; readback failed"); return; }
                     NativeArray<Color32> pixels = request.GetData<Color32>();
                     int min = 255, max = 0, nonzero = 0, aboveHalf = 0;
                     for (int i = 0; i < pixels.Length; ++i)
@@ -334,7 +334,7 @@ namespace HoverColors.Systems
                         if (alpha > 0) ++nonzero;
                         if (alpha > 128) ++aboveHalf;
                     }
-                    Mod.s_Log.Info($"[NativeMarkerAB Texture] {textureLabel}; mip=0; wholeTextureAlphaBytes={min}..{max}; nonzero={nonzero}/{pixels.Length}; above128={aboveHalf}. RGBA32-converted readback; no texture writes.");
+                    CS2Shared.RiverMochi.LogUtils.Info($"[NativeMarkerAB Texture] {textureLabel}; mip=0; wholeTextureAlphaBytes={min}..{max}; nonzero={nonzero}/{pixels.Length}; above128={aboveHalf}. RGBA32-converted readback; no texture writes.");
                 });
             }
         }
