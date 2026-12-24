@@ -218,7 +218,7 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
         appliedDraft.current = { name: draft.name.trim(), index: draft.index };
         if (draft.index >= 0) trigger(CHANNEL, "ApplyRandomDistrictName", row.entity, draft.index, draft.name, originalName.current);
         else trigger(CHANNEL, "RenameDistrict", row.entity, draft.name.trim(), originalName.current);
-        // Keep the editor open for immediate undo; update from the authoritative row.
+        close();
     };
     const action = (key: LocaleKey, icon: string, inactive: boolean, click: () => void) => (
         <SideTooltip tooltip={tt(l(key))} side="right">
@@ -495,7 +495,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
         </> : control;
     };
 
-    const listHeight = Math.min(218, individualRows.length * Math.max(28, 24 * textScale + 4) + (editingKey ? Math.max(40, 34 * textScale + 6) : 0));
+    const listHeight = Math.min(218, individualRows.length * Math.max(28, 24 * textScale + 4));
     React.useLayoutEffect(() => {
         props.onLayoutChanged();
     }, [listHeight, type, available, parksAvailable, !!global, !!globalArea, props.onLayoutChanged]);
@@ -555,7 +555,6 @@ export const DistrictNameControls = (props: ControlsProps) => {
                                         else { setFrozenOrder(displayRows.map(row => entityKey(row.entity))); setEditingKey(key); }
                                     }} />
                                 </div>
-                                {editing && <div style={{ height: `${Math.max(40, 34 * textScale + 6)}rem` }} />}
                             </div>;
                         })}
                     </Scrollable>
