@@ -339,6 +339,41 @@ export const DistrictNameControls = (props: ControlsProps) => {
         return [...individualRows].sort((a, b) =>
             (order.get(entityKey(a.entity)) ?? frozenOrder.length) - (order.get(entityKey(b.entity)) ?? frozenOrder.length));
     }, [individualRows, editingKey, frozenOrder]);
+    const listRef = React.useRef<HTMLDivElement>(null);
+    const renameAnchorRef = React.useRef<HTMLDivElement>(null);
+    const renameOverlayRef = React.useRef<HTMLDivElement>(null);
+    const editingRow = displayRows.find(row => entityKey(row.entity) === editingKey);
+    // The editor is a sibling of Scrollable, not a child of its clipping region.
+    // Coordinates are local to the list so dragging the parent moves both together.
+    React.useLayoutEffect(() => {
+        if (!editingKey) return;
+        const update = () => {
+            const list = listRef.current;
+            const anchor = renameAnchorRef.current;
+            const overlay = renameOverlayRef.current;
+            if (!list || !anchor || !overlay) return;
+            const bounds = list.getBoundingClientRect();
+            const row = anchor.getBoundingClientRect();
+            if (row.bottom <= bounds.top || row.top >= bounds.bottom) {
+                overlay.style.visibility = "hidden";
+                return;
+            }
+            overlay.style.left = (row.left - bounds.left) + "px";
+            overlay.style.width = row.width + "px";
+            const height = overlay.getBoundingClientRect().height;
+            const top = Math.max(0, Math.min(row.bottom, window.innerHeight - height));
+            overlay.style.top = (top - bounds.top - list.clientTop) + "px";
+            overlay.style.visibility = "visible";
+        };
+        update();
+        listRef.current?.addEventListener("scroll", update, true);
+        window.addEventListener("resize", update);
+        const list = listRef.current;
+        return () => {
+            list?.removeEventListener("scroll", update, true);
+            window.removeEventListener("resize", update);
+        };
+    }, [editingKey, displayRows, textScale]);
     const launchRowRef = React.useRef<HTMLDivElement>(null);
     const handledLaunch = React.useRef<DistrictLaunchRequest>();
     React.useLayoutEffect(() => {
@@ -501,7 +536,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 {stepper(l("HoverColors.UI.DistrictNames.DrawingWidth"), l("HoverColors.UI.DistrictNames.DrawingWidthTip"), drawingWidth, "DrawingWidth", true)}
             </div>
 
-            <div className={styles.districtNameList}>
+            <div ref={listRef} className={styles.districtNameList} style={{ position: "relative" }}>
                 {!available ? (
                     <div className={styles.districtNamesStatus}>{l("HoverColors.UI.DistrictNames.Unavailable")}</div>
                 ) : individualRows.length === 0 ? (
@@ -513,16 +548,21 @@ export const DistrictNameControls = (props: ControlsProps) => {
                             const key = entityKey(item.entity);
                             const editing = editingKey === key;
                             return <div key={key} ref={props.launch && key === entityKey(props.launch.entity) ? launchRowRef : undefined}>
+                                <div ref={editing ? renameAnchorRef : undefined}>
                                 <DistrictNameColorRow row={item} {...props} areasAvailable={areasAvailable}
                                     editing={editing} onToggleRename={() => {
                                         if (editing) closeRename();
                                         else { setFrozenOrder(displayRows.map(row => entityKey(row.entity))); setEditingKey(key); }
                                     }} />
-                                {editing && <DistrictRenameEditor row={item} close={closeRename} tt={props.tt} />}
+                                </div>
+                                {editing && <div style={{ height: `${Math.max(40, 34 * textScale + 6)}rem` }} />}
                             </div>;
                         })}
                     </Scrollable>
                 )}
+                {editingRow && <div key={editingKey} ref={renameOverlayRef} style={{ position: "absolute", zIndex: 10, visibility: "hidden", backgroundColor: "rgb(38, 53, 65)", pointerEvents: "auto" }}>
+                    <DistrictRenameEditor row={editingRow} close={closeRename} tt={props.tt} />
+                </div>}
             </div>
         </>
     );
