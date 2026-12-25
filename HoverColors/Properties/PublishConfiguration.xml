@@ -13,6 +13,9 @@ Bright blue highlights getting in the way? Want cleaner road guides, thinner col
 
 **Hover Colors lets you Dim, hide, or change highlights, guidelines, and tool overlays so you can see your city instead of the UI.**
 
+### NEW - Custom colors for every District or Park district. Randomize colors of NAMES or AREAS, rename districts, adjust fill opacity and border thickness.
+
+
 ### Highlights
 
 - Change highlight color, transparency, fill, and outline thickness.
@@ -28,7 +31,6 @@ Bright blue highlights getting in the way? Want cleaner road guides, thinner col
 - Show/hide invisible networks and adjust brightness.
 - Adjust Surface and Extractor border thickness and control point size up to 300%, with optional zoom scaling to keep them visible at a distance.
 - Hide Surface and Specialized Industry preview fills.
-- Customize District and Park district area and name colors, individually or together. Randomize colors, rename districts, adjust fill opacity and border thickness. Toggle names and areas independently. Colors are saved with your city. Open district colors from the vanilla Visibility tab.
 
 ### Map Borders
 
