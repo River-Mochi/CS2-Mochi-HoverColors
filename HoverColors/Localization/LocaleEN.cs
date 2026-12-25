@@ -51,15 +51,20 @@ namespace HoverColors
                 // Tool color behavior
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ Bulldozer + Roads" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
-                    "Controls temporary outline colors while bulldozer or road tools are active.\n" +
+                    "Controls outline colors while bulldozing or using road and path tools.\n" +
                     "\n" +
-                    "**1. Recommended** uses the game's Warning color (yellow) for bulldoze. With a road or path tool active, it softens vanilla-blue highlight edges on new previews and existing segments under that tool. Ordinary existing-road hover still uses your Outline color. The broad new-road fill is controlled by the Guidelines preview swatch.\n" +
-                    "**2. Vanilla tool colors** restores the game's normal vanilla blue while bulldoze or road tools are active.\n" +
-                    "**3. Keep my custom color** uses your chosen color everywhere.\n" +
+                    "**1. Recommended**\n" +
+                    "Yellow for bulldozing; softer blue edges when building roads and paths. Ordinary road hover keeps your custom Outline color.\n" +
                     "\n" +
-                    "Useful if your custom color is hard to see while bulldozing.\n" +
-                    "The separate road footprint guide follows the Guidelines preview swatch.\n" +
-                    "This does not overwrite your automatically saved custom color in the color picker."
+                    "**2. Vanilla tool colors**\n" +
+                    "Uses the game's normal blue.\n" +
+                    "\n" +
+                    "**3. Keep my custom color**\n" +
+                    "Uses your chosen outline color everywhere.\n" +
+                    "\n" +
+                    "Road preview fill follows the Guidelines preview swatch.\n" +
+                    "\n" +
+                    "Your saved custom color is kept."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Recommended" },
                 { m_Settings.GetToolColorModeLocaleID("Vanilla"), "2. Vanilla tool colors" },
@@ -77,28 +82,27 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Custom colors for fences/markings (NetLanes)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
                     "<Enabled is recommended>\n" +
-                    "Use your saved HC color/transparency while placing NetLane detail items such as fences, hedges, markings, and similar lane-based tools.\n" +
                     "\n" +
-                    "- Normal roads still follow the Bulldozer + Roads setting you picked from the drop-down list.\n" +
-                    "- Disable this if you want those tools to use the game's vanilla blue outline color instead.\n" +
-                    "- Overlapping error color still wins when enabled (vanilla error color = salmon red)."
+                    "Use your custom outline color and opacity when placing fences, hedges, markings and similar items.\n" +
+                    "\n" +
+                    "- Normal roads follow the Bulldozer + Roads setting.\n" +
+                    "- Disable to use vanilla blue instead.\n" +
+                    "- Overlap warning color takes priority when enabled."
                 },
 
                 // Panel style
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Pick dark or glass panel" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Panel style" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
-                    "**Dark (Vanilla)** uses the game's own panel surface.\n" +
-                    "- Matches your Legacy or Modern UI skin automatically.\n" +
-                    "- Follows the game's own Interface Opacity setting.\n" +
+                    "**Dark (Vanilla)**\n" +
+                    "- Matches your Legacy or Modern UI skin.\n" +
+                    "- Follows the game's Interface Opacity setting.\n" +
                     "\n" +
-                    "**Glass (Custom)** uses the lighter Hover Colors glass surface.\n" +
-                    "- Keeps a trace of the city showing even at 100%.\n" +
-                    "- Adds a Panel opacity slider below.\n" +
+                    "**Glass (Custom)**\n" +
+                    "- Lighter, slightly transparent background.\n" +
+                    "- Adjustable opacity using the slider below.\n" +
                     "\n" +
-                    "Try both and see which you prefer! This only changes the background of this mod panel and not the game's UI.\n" +
-                    "\n" +
-                    "Tip: the game blurs panel backgrounds for readability. Interface Transparency at 0% disables blur for all panels; 1% or higher keeps it."
+                    "Only affects the Hover Colors panel."
                 },
                 { m_Settings.GetPanelStyleLocaleID("Dark"), "Dark (Vanilla)" },
                 { m_Settings.GetPanelStyleLocaleID("Glass"), "Glass (Custom)" },
@@ -128,10 +132,13 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ Show tooltips (recommended)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)),
-                    "<Keep this ON> is recommended for most players.\n" +
-                    "Shows short help when hovering Hover Colors buttons.\n" +
-                    "If disabled, click the title-bar Info (i) button to turn them back on. Or this checkbox at any time for tooltips on.\n" +
-                    "To prevent mishaps: tooltips can only be disabled inside this Options menu."
+                    "<Keep this ON>\n" +
+                    "\n" +
+                    "Shows help when hovering over panel buttons.\n" +
+                    "\n" +
+                    "If disabled, click the title-bar (i) button to turn tooltips back on.\n" +
+                    "\n" +
+                    "Tooltips can only be disabled here in Options."
                 },
 
 
