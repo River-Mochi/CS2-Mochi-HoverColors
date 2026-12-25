@@ -340,11 +340,12 @@ export const DistrictNameControls = (props: ControlsProps) => {
             (order.get(entityKey(a.entity)) ?? frozenOrder.length) - (order.get(entityKey(b.entity)) ?? frozenOrder.length));
     }, [individualRows, editingKey, frozenOrder]);
     const listRef = React.useRef<HTMLDivElement>(null);
+    const scrollRef = React.useRef<HTMLDivElement>(null);
     const renameAnchorRef = React.useRef<HTMLDivElement>(null);
     const renameOverlayRef = React.useRef<HTMLDivElement>(null);
+    const renameScrollUpdate = React.useRef<(() => void) | null>(null);
     const editingRow = displayRows.find(row => entityKey(row.entity) === editingKey);
-    // The editor is a sibling of Scrollable, not a child of its clipping region.
-    // Coordinates are local to the list so dragging the parent moves both together.
+    // Keep the editor outside the scroll clipping region, anchored to the selected row.
     React.useLayoutEffect(() => {
         if (!editingKey) return;
         const update = () => {
@@ -353,37 +354,69 @@ export const DistrictNameControls = (props: ControlsProps) => {
             const overlay = renameOverlayRef.current;
             if (!list || !anchor || !overlay) return;
             const bounds = list.getBoundingClientRect();
+            const scroll = scrollRef.current;
+            const scrollBounds = typeof scroll?.getBoundingClientRect === "function" ? scroll.getBoundingClientRect() : undefined;
+            const visibleTop = Math.max(bounds.top, scrollBounds && scrollBounds.height > 0 ? scrollBounds.top : bounds.top);
+            const visibleBottom = Math.min(bounds.bottom, scrollBounds && scrollBounds.height > 0 ? scrollBounds.bottom : bounds.bottom);
             const row = anchor.getBoundingClientRect();
-            if (row.bottom <= bounds.top || row.top >= bounds.bottom) {
+            if (row.bottom <= visibleTop || row.top >= visibleBottom) {
                 overlay.style.visibility = "hidden";
                 return;
             }
-            const width = Math.min(row.width * 1.25, window.innerWidth);
-            const left = Math.max(0, Math.min(row.left, window.innerWidth - width));
+
+            // A constrained flyout can itself clip the editor; respect its edges in that case.
+            const menu = props.menuRef.current;
+            const clipped = menu?.style.overflowY === "auto";
+            const menuBounds = clipped ? menu?.getBoundingClientRect() : undefined;
+            const minX = Math.max(0, menuBounds?.left ?? 0);
+            const maxX = Math.min(window.innerWidth, menuBounds?.right ?? window.innerWidth);
+            const minY = Math.max(0, menuBounds?.top ?? 0);
+            const maxY = Math.min(window.innerHeight - 4, menuBounds?.bottom ?? window.innerHeight);
+            const width = Math.min(row.width * 1.25, Math.max(0, maxX - minX));
+            const left = Math.max(minX, Math.min(row.left, maxX - width));
             overlay.style.left = (left - bounds.left - list.clientLeft) + "px";
             overlay.style.width = width + "px";
-            const height = overlay.getBoundingClientRect().height;
-            const top = Math.max(0, Math.min(row.bottom, window.innerHeight - height));
+            const height = overlay.getBoundingClientRect().height || row.height * 1.5;
+            // Prefer below; flip above near the bottom of the screen instead of clipping.
+            const preferredTop = row.bottom + height <= maxY || row.top - height < minY
+                ? row.bottom : row.top - height;
+            const top = Math.max(minY, Math.min(preferredTop, maxY - height));
             overlay.style.top = (top - bounds.top - list.clientTop) + "px";
             overlay.style.visibility = "visible";
         };
-        // Scroll notifications can precede the updated Cohtml layout.
+
+        // Native Scrollable notifications can precede Cohtml's layout update.
+        // Measure on the next two frames and once after scrolling settles, only while editing.
         let frame = 0;
+        let settle = 0;
         const scheduleUpdate = () => {
-            if (frame) cancelAnimationFrame(frame);
-            frame = requestAnimationFrame(() => { frame = 0; update(); });
+            if (!frame) {
+                frame = requestAnimationFrame(() => {
+                    update();
+                    frame = requestAnimationFrame(() => { frame = 0; update(); });
+                });
+            }
+            if (settle) window.clearTimeout(settle);
+            settle = window.setTimeout(() => { settle = 0; update(); }, 80);
         };
+        renameScrollUpdate.current = scheduleUpdate;
         update();
         scheduleUpdate();
-        listRef.current?.addEventListener("scroll", scheduleUpdate, true);
-        window.addEventListener("resize", update);
-        const list = listRef.current;
+        const menu = props.menuRef.current;
+        menu?.addEventListener("scroll", scheduleUpdate, true);
+        menu?.addEventListener("wheel", scheduleUpdate, true);
+        window.addEventListener("resize", scheduleUpdate);
         return () => {
+            renameScrollUpdate.current = null;
             if (frame) cancelAnimationFrame(frame);
-            list?.removeEventListener("scroll", scheduleUpdate, true);
-            window.removeEventListener("resize", update);
+            if (settle) window.clearTimeout(settle);
+            menu?.removeEventListener("scroll", scheduleUpdate, true);
+            menu?.removeEventListener("wheel", scheduleUpdate, true);
+            window.removeEventListener("resize", scheduleUpdate);
         };
-    }, [editingKey, displayRows, textScale]);
+    }, [editingKey, displayRows, textScale, props.menuRef]);
+    // Recheck placement when the containing panel is moved or laid out again.
+    React.useLayoutEffect(() => { renameScrollUpdate.current?.(); });
     const launchRowRef = React.useRef<HTMLDivElement>(null);
     const handledLaunch = React.useRef<DistrictLaunchRequest>();
     React.useLayoutEffect(() => {
@@ -552,8 +585,8 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 ) : individualRows.length === 0 ? (
                     <div className={styles.districtNamesStatus}>{l("HoverColors.UI.DistrictNames.Empty")}</div>
                 ) : (
-                    <Scrollable vertical horizontal={false} trackVisibility="scrollable" className={styles.districtNameScroll}
-                        style={{ height: `${listHeight}rem` }}>
+                    <Scrollable ref={scrollRef} vertical horizontal={false} trackVisibility="scrollable" className={styles.districtNameScroll}
+                        onScroll={() => renameScrollUpdate.current?.()} style={{ height: `${listHeight}rem` }}>
                         {displayRows.map(item => {
                             const key = entityKey(item.entity);
                             const editing = editingKey === key;
