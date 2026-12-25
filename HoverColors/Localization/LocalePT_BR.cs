@@ -135,6 +135,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Redefinir para padrões do mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Restaura as configurações iniciais do Hover Colors, incluindo cores comuns dos distritos e ajuste com zoom ativado.\n" +
+                    "Redefine também a visibilidade de distritos e distritos-parque do HC.\n" +
                     "\n" +
                     "**As predefinições salvas (grupos A e B) serão apagadas.**\n" +
                     "Cores individuais, nomes dos distritos e atalhos são mantidos."
@@ -151,6 +152,7 @@ namespace HoverColors
                     "Bordas e pontos de superfícies e extração: 100%; ajuste com zoom desativado.\n" +
                     "\n" +
                     "Cores individuais, nomes, comportamento das ferramentas, predefinições, opções do painel e atalhos são mantidos.\n" +
+                    "A visibilidade dos nomes e áreas é mantida.\n" +
                     "Use a opção de redefinir tudo no painel de distritos para restaurar as cores individuais."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),

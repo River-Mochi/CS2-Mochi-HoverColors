@@ -135,6 +135,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Mod varsayılanlarına sıfırla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Hover Colors ilk kurulum ayarlarına döner; ortak bölge renkleri sıfırlanır ve yakınlaştırmaya göre ölçekleme açılır.\n" +
+                    "HC bölge ve park bölgesi görünürlük ayarlarını da sıfırlar.\n" +
                     "\n" +
                     "**Kaydedilen ön ayarlar (A ve B setleri) silinir.**\n" +
                     "Bölgelere özel renkler, adlar ve kısayollar korunur."
@@ -151,6 +152,7 @@ namespace HoverColors
                     "Yüzey ve çıkarım alanı kenarları ve noktaları: %100; yakınlaştırmaya göre ölçekleme kapalı.\n" +
                     "\n" +
                     "Özel bölge renkleri, adlar, araç davranışı, ön ayarlar, panel seçenekleri ve kısayollar korunur.\n" +
+                    "Bölge adı ve alan görünürlüğü korunur.\n" +
                     "Özel renkleri sıfırlamak için bölge panelinde tümünü sıfırla seçeneğini kullanın."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),

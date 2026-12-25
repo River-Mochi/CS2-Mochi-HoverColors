@@ -135,6 +135,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Przywróć domyślne moda" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Przywraca ustawienia początkowe Hover Colors, w tym wspólne kolory dzielnic i włączone skalowanie z zoomem.\n" +
+                    "Resetuje też ustawienia widoczności dzielnic i dzielnic parkowych w HC.\n" +
                     "\n" +
                     "**Zapisane presety (zestawy A i B) zostaną usunięte.**\n" +
                     "Indywidualne kolory, nazwy dzielnic i skróty pozostają bez zmian."
@@ -151,6 +152,7 @@ namespace HoverColors
                     "Obramowania i punkty powierzchni oraz obszarów wydobycia: 100%; skalowanie z zoomem wyłączone.\n" +
                     "\n" +
                     "Indywidualne kolory, nazwy, działanie narzędzi, presety, opcje panelu i skróty pozostają bez zmian.\n" +
+                    "Widoczność nazw i obszarów pozostaje bez zmian.\n" +
                     "Aby przywrócić indywidualne kolory, użyj resetowania wszystkich w panelu dzielnic."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),

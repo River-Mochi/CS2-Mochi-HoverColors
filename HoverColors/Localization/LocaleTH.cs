@@ -135,6 +135,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "รีเซ็ตเป็นค่าเริ่มต้นของม็อด" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "คืนค่าเริ่มต้นของ Hover Colors รวมถึงสีเขตร่วมและเปิดการปรับขนาดตามซูม\n" +
+                    "รีเซ็ตการตั้งค่าการแสดงเขตและเขตสวนสาธารณะของ HC ด้วย\n" +
                     "\n" +
                     "**ลบพรีเซ็ตที่บันทึกไว้ (ชุด A และ B)**\n" +
                     "เก็บสีรายเขต ชื่อเขต และปุ่มลัดไว้"
@@ -151,6 +152,7 @@ namespace HoverColors
                     "ขอบและจุดพื้นผิว/พื้นที่สกัด: 100%; ปิดการปรับขนาดตามซูม\n" +
                     "\n" +
                     "เก็บสีรายเขต ชื่อ การทำงานของเครื่องมือ พรีเซ็ต ตัวเลือกแผงและปุ่มลัดไว้\n" +
+                    "เก็บการตั้งค่าการแสดงชื่อและพื้นที่เขตไว้\n" +
                     "ใช้รีเซ็ตทั้งหมดในแผงเขตเพื่อคืนสีรายเขต"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),

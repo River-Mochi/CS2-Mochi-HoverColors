@@ -58,7 +58,7 @@ namespace HoverColors
                     "**3. Eigene Farbe behalten** nutzt deine Farbe überall.\n" +
                     "\n" +
                     "Hilfreich, wenn deine Farbe beim Abriss schlecht sichtbar ist.\n" +
-                    "Auch der separate Hilfslinie für die Straßenfläche folgt dem Vorschau-Farbfeld der Hilfslinien.\n" +
+                    "Auch die separate Hilfslinie für die Straßenfläche folgt dem Vorschau-Farbfeld der Hilfslinien.\n" +
                     "Deine gespeicherte Farbe im Farbwähler wird nicht überschrieben."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Empfohlen" },
@@ -135,6 +135,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Auf Mod-Standard zurücksetzen" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Hover Colors auf Werkseinstellungen zurücksetzen, inklusive gemeinsamer Bezirksfarben und Zoom-Skalierung AN.\n" +
+                    "Die Sichtbarkeitseinstellungen für Bezirke und Parkbezirke in HC werden zurückgesetzt.\n" +
                     "\n" +
                     "**Gespeicherte Presets (Satz A und B) werden gelöscht.**\n" +
                     "Individuelle Bezirksfarben, Namen und Tastenkürzel bleiben erhalten."
@@ -151,6 +152,7 @@ namespace HoverColors
                     "Flächen- und Abbaugrenzen sowie Punkte: 100 %; Zoom-Skalierung AUS.\n" +
                     "\n" +
                     "Individuelle Bezirksfarben, Namen, Werkzeugverhalten, Presets, Paneloptionen und Tastenkürzel bleiben erhalten.\n" +
+                    "Die Sichtbarkeit von Bezirksnamen und -flächen bleibt erhalten.\n" +
                     "Für individuelle Farben „Alle zurücksetzen“ im Bezirksfenster nutzen."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),

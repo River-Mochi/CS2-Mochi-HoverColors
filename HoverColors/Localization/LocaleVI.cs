@@ -135,6 +135,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Đặt lại mặc định mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Khôi phục cài đặt ban đầu của Hover Colors, gồm màu chung của khu vực và bật thay đổi kích thước theo zoom.\n" +
+                    "Đặt lại cả cài đặt hiển thị quận và quận công viên của HC.\n" +
                     "\n" +
                     "**Xóa các bộ màu đã lưu (nhóm A và B).**\n" +
                     "Giữ màu riêng, tên khu vực và phím tắt."
@@ -151,6 +152,7 @@ namespace HoverColors
                     "Viền và điểm bề mặt/khu khai thác: 100%; tắt thay đổi kích thước theo zoom.\n" +
                     "\n" +
                     "Giữ màu riêng, tên, hành vi công cụ, bộ màu đã lưu, tùy chọn bảng và phím tắt.\n" +
+                    "Giữ cài đặt hiển thị tên và vùng quận.\n" +
                     "Dùng đặt lại tất cả trong bảng khu vực để khôi phục màu riêng."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
