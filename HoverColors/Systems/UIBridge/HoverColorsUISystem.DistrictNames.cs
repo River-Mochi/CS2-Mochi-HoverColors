@@ -153,6 +153,8 @@ namespace HoverColors.UI
         {
             buffer = default;
             if (Game.SceneFlow.GameManager.instance?.gameMode != Game.GameMode.Game) return false;
+            m_AreaToolOverlays.EnsureDistrictPreferences();
+            m_NameVisibility.EnsureDistrictPreferences();
             Entity city = m_DistrictVisibilityCity.City;
             if (city == Entity.Null || !EntityManager.Exists(city) || !EntityManager.HasBuffer<Game.City.DistrictVisibilitySetting>(city)) return false;
             buffer = EntityManager.GetBuffer<Game.City.DistrictVisibilitySetting>(city, readOnly);
@@ -207,12 +209,14 @@ namespace HoverColors.UI
             // Refresh the buffer after the optional mod action and keep its mode changes.
             if (!TryGetDistrictVisibility(out buffer, false)) return;
             city = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.CityDistrict);
+            city.m_Type = Game.Areas.DistrictVisibilityType.CityDistrict;
             city.m_AreaVisible = show;
             Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, city);
             m_AreaToolOverlays.RecordDistrictVisibility(Game.Areas.DistrictVisibilityType.CityDistrict, show);
             if (canTogglePark)
             {
                 park = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.LeisureDistrict);
+                park.m_Type = Game.Areas.DistrictVisibilityType.LeisureDistrict;
                 park.m_AreaVisible = show;
                 Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, park);
                 m_AreaToolOverlays.RecordDistrictVisibility(Game.Areas.DistrictVisibilityType.LeisureDistrict, show);

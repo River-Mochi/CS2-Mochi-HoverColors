@@ -98,15 +98,23 @@ namespace HoverColors.Systems
 
         protected override void OnGamePreload(Purpose purpose, GameMode mode)
         {
-            m_CityReady = false;
-            RestoreIfNeeded();
-            ResetDistrictVisibility();
+            if (mode != GameMode.Game || purpose == Purpose.NewGame || purpose == Purpose.LoadGame)
+            {
+                m_CityReady = false;
+                RestoreIfNeeded();
+                ResetDistrictVisibility();
+            }
+            base.OnGamePreload(purpose, mode);
         }
 
         protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
         {
             base.OnGameLoadingComplete(purpose, mode);
-            m_CityReady = mode == GameMode.Game;
+            if (mode == GameMode.Game && (purpose == Purpose.NewGame || purpose == Purpose.LoadGame))
+            {
+                m_CityReady = true;
+                EnsureDistrictPreferences();
+            }
         }
 
         protected override void OnDestroy()
@@ -191,8 +199,20 @@ namespace HoverColors.Systems
             m_LastSuppressedMask = AreaTypeMask.None;
         }
 
-        // Native defaults are OFF, but vanilla shows the active Area prefab anyway.
-        // Only an explicit hide action suppresses that tool request until the edit ends.
+        internal void EnsureDistrictPreferences()
+        {
+            if (m_CityReady && (m_ObservedCity == Entity.Null || m_ObservedCity != m_CitySystem.City))
+                ObserveDistrictVisibility();
+        }
+
+        internal void ResetDistrictPreferences()
+        {
+            if (!m_CityReady) return;
+            ResetDistrictVisibility();
+            EnsureDistrictPreferences();
+        }
+
+        // Native Area tools can request geometry independently of the saved preference.
         private void ObserveDistrictVisibility()
         {
             Entity city = m_CitySystem.City;
@@ -203,7 +223,7 @@ namespace HoverColors.Systems
                 return;
             }
 
-            DynamicBuffer<DistrictVisibilitySetting> buffer = EntityManager.GetBuffer<DistrictVisibilitySetting>(city, false);
+            DynamicBuffer<DistrictVisibilitySetting> buffer = EntityManager.GetBuffer<DistrictVisibilitySetting>(city, city == m_ObservedCity);
             AreaTypeMask visible = AreaTypeMask.None;
             if (DistrictVisibilityUtils.GetSetting(buffer, DistrictVisibilityType.CityDistrict).m_AreaVisible)
                 visible |= AreaTypeMask.Districts;
@@ -269,11 +289,12 @@ namespace HoverColors.Systems
 
         public void RecordDistrictVisibility(DistrictVisibilityType type, bool visible)
         {
-            ObserveDistrictVisibility();
+            // UI restores preferences before acquiring the writable native buffer.
             if (m_ObservedCity == Entity.Null) return;
 
             AreaTypeMask bit = AreaUtils.GetTypeMask(DistrictVisibilityUtils.GetAreaType(type));
             m_RoadOverrides |= bit;
+            m_LastVisibleDistricts = visible ? m_LastVisibleDistricts | bit : m_LastVisibleDistricts & ~bit;
             SaveAreaPreferences(m_LastVisibleDistricts);
             if (visible)
                 m_ExplicitlyHiddenDistricts &= ~bit;

@@ -241,6 +241,7 @@ namespace HoverColors
         [SettingsUIHidden]
         public bool DistrictNameColorEnabled { get; set; }
 
+        // Global visibility preferences, independent of city-save colors.
         [SettingsUIHidden]
         public bool HideDistrictNames { get; set; }
 

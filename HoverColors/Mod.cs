@@ -163,7 +163,7 @@ namespace HoverColors
             // Holds the city's saved "All" district colors. It must exist before the first load
             // so the game's serializer includes it.
             world.GetOrCreateSystemManaged<HCDistrictCityColors>();
-            // Separate save block; do not change the released color data format.
+            // Keep old experimental saves readable; visibility preferences live in mod settings.
             world.GetOrCreateSystemManaged<HCDistrictNameVisibilityState>();
 
             world.GetOrCreateSystemManaged<DistrictColorSystem>();

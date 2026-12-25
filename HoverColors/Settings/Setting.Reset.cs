@@ -41,6 +41,11 @@ namespace HoverColors
                 AreaToolOverlaySystem.SetSurfaceSuppression(SurfaceToolAreasSuppressed);
                 AreaToolOverlaySystem.SetSpecializedIndustrySuppression(SpecializedIndustryAreasSuppressed);
 
+                Unity.Entities.World.DefaultGameObjectInjectionWorld?
+                    .GetExistingSystemManaged<AreaToolOverlaySystem>()?.ResetDistrictPreferences();
+                Unity.Entities.World.DefaultGameObjectInjectionWorld?
+                    .GetExistingSystemManaged<DistrictNameVisibilitySystem>()?.ResetDistrictPreferences();
+
                 ApplyAndSave();
             }
         }
