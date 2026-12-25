@@ -52,6 +52,7 @@ namespace HoverColors.Systems
         private bool m_HasSuppressedMask;
         private CitySystem m_CitySystem = null!;
         private Entity m_ObservedCity;
+        private bool m_CityReady;
         private AreaTypeMask m_LastVisibleDistricts;
         private AreaTypeMask m_ExplicitlyHiddenDistricts;
 
@@ -97,8 +98,15 @@ namespace HoverColors.Systems
 
         protected override void OnGamePreload(Purpose purpose, GameMode mode)
         {
+            m_CityReady = false;
             RestoreIfNeeded();
             ResetDistrictVisibility();
+        }
+
+        protected override void OnGameLoadingComplete(Purpose purpose, GameMode mode)
+        {
+            base.OnGameLoadingComplete(purpose, mode);
+            m_CityReady = mode == GameMode.Game;
         }
 
         protected override void OnDestroy()
@@ -188,14 +196,14 @@ namespace HoverColors.Systems
         private void ObserveDistrictVisibility()
         {
             Entity city = m_CitySystem.City;
-            if (GameManager.instance?.gameMode != GameMode.Game || city == Entity.Null
+            if (!m_CityReady || GameManager.instance?.gameMode != GameMode.Game || city == Entity.Null
                 || !EntityManager.Exists(city) || !EntityManager.HasBuffer<DistrictVisibilitySetting>(city))
             {
                 ResetDistrictVisibility();
                 return;
             }
 
-            DynamicBuffer<DistrictVisibilitySetting> buffer = EntityManager.GetBuffer<DistrictVisibilitySetting>(city, true);
+            DynamicBuffer<DistrictVisibilitySetting> buffer = EntityManager.GetBuffer<DistrictVisibilitySetting>(city, false);
             AreaTypeMask visible = AreaTypeMask.None;
             if (DistrictVisibilityUtils.GetSetting(buffer, DistrictVisibilityType.CityDistrict).m_AreaVisible)
                 visible |= AreaTypeMask.Districts;
@@ -206,15 +214,47 @@ namespace HoverColors.Systems
             {
                 ResetDistrictVisibility();
                 m_ObservedCity = city;
+                if (Mod.Settings != null)
+                {
+                    visible = AreaTypeMask.None;
+                    if (Mod.Settings.ShowCityDistrictAreas) visible |= AreaTypeMask.Districts;
+                    if (Mod.Settings.ShowParkDistrictAreas) visible |= AreaTypeMask.OverlayDistricts;
+                    ApplyAreaPreference(buffer, DistrictVisibilityType.CityDistrict, Mod.Settings.ShowCityDistrictAreas);
+                    ApplyAreaPreference(buffer, DistrictVisibilityType.LeisureDistrict, Mod.Settings.ShowParkDistrictAreas);
+                    m_RoadOverrides = AreaTypeMask.Districts | AreaTypeMask.OverlayDistricts;
+                    World.GetExistingSystemManaged<Game.UI.InGame.SelectedInfoUISystem>()?.RequestUpdate();
+                }
             }
             else
             {
+                if (m_LastVisibleDistricts != visible) SaveAreaPreferences(visible);
                 m_RoadOverrides |= m_LastVisibleDistricts ^ visible;
                 m_ExplicitlyHiddenDistricts |= m_LastVisibleDistricts & ~visible;
                 m_ExplicitlyHiddenDistricts &= ~visible;
             }
 
             m_LastVisibleDistricts = visible;
+        }
+
+        private static void ApplyAreaPreference(DynamicBuffer<DistrictVisibilitySetting> buffer, DistrictVisibilityType type, bool visible)
+        {
+            DistrictVisibilitySetting setting = DistrictVisibilityUtils.GetSetting(buffer, type);
+            if (setting.m_AreaVisible == visible) return;
+            setting.m_Type = type;
+            setting.m_AreaVisible = visible;
+            DistrictVisibilityUtils.SetSetting(buffer, setting);
+        }
+
+        private static void SaveAreaPreferences(AreaTypeMask visible)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null) return;
+            bool city = (visible & AreaTypeMask.Districts) != AreaTypeMask.None;
+            bool park = (visible & AreaTypeMask.OverlayDistricts) != AreaTypeMask.None;
+            if (settings.ShowCityDistrictAreas == city && settings.ShowParkDistrictAreas == park) return;
+            settings.ShowCityDistrictAreas = city;
+            settings.ShowParkDistrictAreas = park;
+            settings.ApplyAndSave();
         }
 
         private void ResetDistrictVisibility()
@@ -234,6 +274,7 @@ namespace HoverColors.Systems
 
             AreaTypeMask bit = AreaUtils.GetTypeMask(DistrictVisibilityUtils.GetAreaType(type));
             m_RoadOverrides |= bit;
+            SaveAreaPreferences(m_LastVisibleDistricts);
             if (visible)
                 m_ExplicitlyHiddenDistricts &= ~bit;
             else

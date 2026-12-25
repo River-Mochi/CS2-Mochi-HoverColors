@@ -249,6 +249,12 @@ namespace HoverColors
         public bool HideDistrictNames { get; set; }
 
         [SettingsUIHidden]
+        public bool ShowCityDistrictAreas { get; set; }
+
+        [SettingsUIHidden]
+        public bool ShowParkDistrictAreas { get; set; }
+
+        [SettingsUIHidden]
         public float DistrictNameR { get; set; }
 
         [SettingsUIHidden]
