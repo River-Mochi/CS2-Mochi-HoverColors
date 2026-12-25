@@ -27,7 +27,7 @@ namespace HoverColors.Systems
     {
         private AreaBufferSystem m_AreaBuffer = null!;
         private CitySystem m_CitySystem = null!;
-        private HCDistrictNameVisibilityState m_SavedVisibility = null!;
+        private bool m_RestorePending;
         private SelectedInfoUISystem m_SelectedInfo = null!;
         private FieldInfo? m_AreaDataField;
         private FieldInfo? m_ReadyField;
@@ -54,7 +54,6 @@ namespace HoverColors.Systems
             base.OnCreate();
             m_AreaBuffer = World.GetOrCreateSystemManaged<AreaBufferSystem>();
             m_CitySystem = World.GetOrCreateSystemManaged<CitySystem>();
-            m_SavedVisibility = World.GetOrCreateSystemManaged<HCDistrictNameVisibilityState>();
             m_SelectedInfo = World.GetOrCreateSystemManaged<SelectedInfoUISystem>();
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             m_AreaDataField = typeof(AreaBufferSystem).GetField("m_AreaTypeData", flags);
@@ -71,7 +70,7 @@ namespace HoverColors.Systems
         {
             base.OnGameLoadingComplete(purpose, mode);
             m_CityReady = mode == GameMode.Game;
-            m_HiddenMask = m_CityReady && purpose == Purpose.LoadGame ? m_SavedVisibility.HiddenMask : 0u;
+            m_RestorePending = m_CityReady;
         }
 
         protected override void OnDestroy()
@@ -85,6 +84,7 @@ namespace HoverColors.Systems
             RestoreVanilla();
             m_HiddenMask = 0;
             m_CityReady = false;
+            m_RestorePending = false;
             m_CheckedCwd = false;
             m_CwdActive = false;
             m_CwdRestore = null;
@@ -193,6 +193,7 @@ namespace HoverColors.Systems
                     if (includeParks)
                         m_CwdSetType!(buffer, DistrictVisibilityType.LeisureDistrict, true, !visible);
                     m_CwdSync!(buffer, true);
+                    SavePreferences(buffer);
                     return true;
                 }
                 catch (Exception ex)
@@ -203,16 +204,38 @@ namespace HoverColors.Systems
                 }
             }
 
+            RestorePreferences(buffer);
             SetStandaloneNameVisible(buffer, type, visible);
             if (includeParks)
                 SetStandaloneNameVisible(buffer, DistrictVisibilityType.LeisureDistrict, visible);
+            SavePreferences(buffer);
             return true;
+        }
+
+        private void RestorePreferences(DynamicBuffer<DistrictVisibilitySetting> buffer)
+        {
+            if (!m_RestorePending) return;
+            m_RestorePending = false;
+            if (m_CwdActive || Mod.Settings == null) return;
+            SetStandaloneNameVisible(buffer, DistrictVisibilityType.CityDistrict, !Mod.Settings.HideDistrictNames);
+            SetStandaloneNameVisible(buffer, DistrictVisibilityType.LeisureDistrict, !Mod.Settings.HideParkDistrictNames);
+            m_SelectedInfo.RequestUpdate();
+        }
+
+        private void SavePreferences(DynamicBuffer<DistrictVisibilitySetting> buffer)
+        {
+            if (Mod.Settings == null || m_Failed) return;
+            bool city = !IsNameVisible(DistrictVisibilityUtils.GetSetting(buffer, DistrictVisibilityType.CityDistrict));
+            bool park = !IsNameVisible(DistrictVisibilityUtils.GetSetting(buffer, DistrictVisibilityType.LeisureDistrict));
+            if (Mod.Settings.HideDistrictNames == city && Mod.Settings.HideParkDistrictNames == park) return;
+            Mod.Settings.HideDistrictNames = city;
+            Mod.Settings.HideParkDistrictNames = park;
+            Mod.Settings.ApplyAndSave();
         }
 
         private void SetHiddenMask(uint mask)
         {
-            m_SavedVisibility.HiddenMask = mask;
-            m_HiddenMask = m_SavedVisibility.HiddenMask;
+            m_HiddenMask = mask & 3u;
         }
 
         private void SetStandaloneNameVisible(DynamicBuffer<DistrictVisibilitySetting> buffer, DistrictVisibilityType type, bool visible)
@@ -248,7 +271,7 @@ namespace HoverColors.Systems
 
         private void OnNativeModeSelected(int mode)
         {
-            if (!m_CityReady || m_CwdActive || m_HiddenMask == 0 || mode < 0 || mode > 2) return;
+            if (!m_CityReady || m_CwdActive || m_RestorePending || mode < 0 || mode > 2) return;
             Entity selected = m_SelectedInfo.selectedEntity;
             if (selected == Entity.Null || !EntityManager.Exists(selected) ||
                 !EntityManager.HasComponent<Area>(selected) ||
@@ -262,18 +285,38 @@ namespace HoverColors.Systems
 
         protected override void OnUpdate()
         {
-            // No city reads or rendering work on the normal native/CWD path.
-            if (!m_CityReady || m_HiddenMask == 0 || m_Failed) return;
-            // A restored standalone mask must work before the player opens HC.
-            // Resolve optional CWD first so we never suppress its name meshes.
+            if (!m_CityReady || m_Failed) return;
             BindCityWatchdog();
-            if (m_CwdActive || m_Failed || m_HiddenMask == 0) return;
+            if (!Available) return;
             Entity city = m_CitySystem.City;
             if (city == Entity.Null || !EntityManager.Exists(city) || !EntityManager.HasBuffer<DistrictVisibilitySetting>(city)) return;
 
             try
             {
-                DynamicBuffer<DistrictVisibilitySetting> buffer = EntityManager.GetBuffer<DistrictVisibilitySetting>(city, true);
+                DynamicBuffer<DistrictVisibilitySetting> buffer = EntityManager.GetBuffer<DistrictVisibilitySetting>(city, !m_RestorePending);
+                if (m_CwdActive && m_RestorePending)
+                {
+                    m_CwdRestore!(buffer);
+                    m_CwdSync!(buffer, true);
+                }
+                RestorePreferences(buffer);
+                if (m_CwdActive)
+                {
+                    SavePreferences(buffer);
+                    return;
+                }
+                for (int i = 0; i < m_Types.Length; i++)
+                {
+                    uint bit = 1u << i;
+                    if ((m_HiddenMask & bit) != 0 &&
+                        DistrictVisibilityUtils.GetSetting(buffer, DistrictVisibilityUtils.GetVisibilityType(i == 1)).m_Mode != DistrictVisibilityMode.NameOnly)
+                    {
+                        SetHiddenMask(m_HiddenMask & ~bit);
+                        RestoreType(bit);
+                    }
+                }
+                SavePreferences(buffer);
+                if (m_HiddenMask == 0) return;
                 if (!m_NameLayersResolved)
                 {
                     if (m_AreaDataField?.GetValue(m_AreaBuffer) is not Array data) return;
