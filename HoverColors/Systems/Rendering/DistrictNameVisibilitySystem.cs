@@ -27,6 +27,7 @@ namespace HoverColors.Systems
     {
         private AreaBufferSystem m_AreaBuffer = null!;
         private CitySystem m_CitySystem = null!;
+        private HCDistrictNameVisibilityState m_SavedVisibility = null!;
         private SelectedInfoUISystem m_SelectedInfo = null!;
         private FieldInfo? m_AreaDataField;
         private FieldInfo? m_ReadyField;
@@ -53,6 +54,7 @@ namespace HoverColors.Systems
             base.OnCreate();
             m_AreaBuffer = World.GetOrCreateSystemManaged<AreaBufferSystem>();
             m_CitySystem = World.GetOrCreateSystemManaged<CitySystem>();
+            m_SavedVisibility = World.GetOrCreateSystemManaged<HCDistrictNameVisibilityState>();
             m_SelectedInfo = World.GetOrCreateSystemManaged<SelectedInfoUISystem>();
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             m_AreaDataField = typeof(AreaBufferSystem).GetField("m_AreaTypeData", flags);
@@ -69,6 +71,7 @@ namespace HoverColors.Systems
         {
             base.OnGameLoadingComplete(purpose, mode);
             m_CityReady = mode == GameMode.Game;
+            m_HiddenMask = m_CityReady && purpose == Purpose.LoadGame ? m_SavedVisibility.HiddenMask : 0u;
         }
 
         protected override void OnDestroy()
@@ -146,6 +149,11 @@ namespace HoverColors.Systems
                 CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictNames] Visibility bridge unavailable: {ex.Message}");
             }
 
+            // CWD owns effective name/marker state when installed. Do not replay
+            // HC's standalone preference or leave it pending for a later load.
+            if (m_CwdActive)
+                SetHiddenMask(0);
+
             if (m_CwdActive && m_CwdSetType == null)
                 CS2Shared.RiverMochi.LogUtils.Warn("[DistrictNames] City Watchdog name controls require a compatible visibility bridge (1.5.2).");
         }
@@ -166,7 +174,7 @@ namespace HoverColors.Systems
             BindCityWatchdog();
             // Standalone suppression is only valid while vanilla keeps markers off.
             return DistrictVisibilityUtils.IsNameVisible(setting.m_Mode) &&
-                (m_CwdActive || setting.m_Mode != DistrictVisibilityMode.NameOnly ||
+                (m_CwdActive || m_Failed || setting.m_Mode != DistrictVisibilityMode.NameOnly ||
                  (m_HiddenMask & DistrictVisibilityUtils.GetTypeMask(setting.m_Type)) == 0);
         }
 
@@ -201,6 +209,12 @@ namespace HoverColors.Systems
             return true;
         }
 
+        private void SetHiddenMask(uint mask)
+        {
+            m_SavedVisibility.HiddenMask = mask;
+            m_HiddenMask = m_SavedVisibility.HiddenMask;
+        }
+
         private void SetStandaloneNameVisible(DynamicBuffer<DistrictVisibilitySetting> buffer, DistrictVisibilityType type, bool visible)
         {
             DistrictVisibilitySetting setting = DistrictVisibilityUtils.GetSetting(buffer, type);
@@ -211,17 +225,17 @@ namespace HoverColors.Systems
                 // only this type's name mesh, using HC's existing name filter.
                 if (visible)
                 {
-                    m_HiddenMask &= ~bit;
+                    SetHiddenMask(m_HiddenMask & ~bit);
                     RestoreType(bit);
                 }
                 else
                 {
-                    m_HiddenMask |= bit;
+                    SetHiddenMask(m_HiddenMask | bit);
                 }
             }
             else
             {
-                m_HiddenMask &= ~bit;
+                SetHiddenMask(m_HiddenMask & ~bit);
                 RestoreType(bit);
                 DistrictVisibilityMode mode = visible ? DistrictVisibilityMode.NameAndMarker : DistrictVisibilityMode.MarkerOnly;
                 if (setting.m_Mode != mode)
@@ -242,14 +256,18 @@ namespace HoverColors.Systems
 
             DistrictVisibilityType type = DistrictVisibilityUtils.GetVisibilityType(EntityManager.HasComponent<LeisureDistrict>(selected));
             uint bit = DistrictVisibilityUtils.GetTypeMask(type);
-            m_HiddenMask &= ~bit;
+            SetHiddenMask(m_HiddenMask & ~bit);
             RestoreType(bit);
         }
 
         protected override void OnUpdate()
         {
             // No city reads or rendering work on the normal native/CWD path.
-            if (!m_CityReady || m_CwdActive || m_HiddenMask == 0 || m_Failed) return;
+            if (!m_CityReady || m_HiddenMask == 0 || m_Failed) return;
+            // A restored standalone mask must work before the player opens HC.
+            // Resolve optional CWD first so we never suppress its name meshes.
+            BindCityWatchdog();
+            if (m_CwdActive || m_Failed || m_HiddenMask == 0) return;
             Entity city = m_CitySystem.City;
             if (city == Entity.Null || !EntityManager.Exists(city) || !EntityManager.HasBuffer<DistrictVisibilitySetting>(city)) return;
 
@@ -271,7 +289,7 @@ namespace HoverColors.Systems
                     DistrictVisibilityType type = DistrictVisibilityUtils.GetVisibilityType(i == 1);
                     if (DistrictVisibilityUtils.GetSetting(buffer, type).m_Mode != DistrictVisibilityMode.NameOnly)
                     {
-                        m_HiddenMask &= ~bit;
+                        SetHiddenMask(m_HiddenMask & ~bit);
                         RestoreType(bit);
                         continue;
                     }
@@ -285,7 +303,7 @@ namespace HoverColors.Systems
             catch (Exception ex)
             {
                 m_Failed = true;
-                m_HiddenMask = 0;
+                SetHiddenMask(0);
                 RestoreVanilla();
                 CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictNames] Name visibility unavailable: {ex.Message}");
             }
