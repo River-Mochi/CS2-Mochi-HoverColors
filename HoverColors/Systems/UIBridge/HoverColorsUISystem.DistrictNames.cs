@@ -173,27 +173,16 @@ namespace HoverColors.UI
 
         private void ToggleDistrictNames(int type)
         {
-            if (AreDistrictsLocked() || !m_NameVisibility.Available ||
+            if (AreDistrictsLocked() ||
                 !TryGetDistrictVisibility(out DynamicBuffer<Game.City.DistrictVisibilitySetting> buffer, false)) return;
             Game.Areas.DistrictVisibilityType selected = VisibilityType(type);
             if (selected == Game.Areas.DistrictVisibilityType.LeisureDistrict && !m_DistrictNames.CanToggleParkOverlay()) return;
             Game.City.DistrictVisibilitySetting setting = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, selected);
-            bool show = m_NameVisibility.NamesHidden || !Game.Areas.DistrictVisibilityUtils.IsNameVisible(setting.m_Mode);
-            if (!m_NameVisibility.SetNamesHidden(!show)) return;
-
-            // Name hiding is global (matches CWD); native marker choices stay intact.
-            if (show && TryGetDistrictVisibility(out buffer, false))
-            {
-                Game.City.DistrictVisibilitySetting city = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.CityDistrict);
-                SetNativeNamesVisible(ref city);
-                Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, city);
-                if (m_DistrictNames.CanToggleParkOverlay())
-                {
-                    Game.City.DistrictVisibilitySetting park = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.LeisureDistrict);
-                    SetNativeNamesVisible(ref park);
-                    Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, park);
-                }
-            }
+            bool show = !Game.Areas.DistrictVisibilityUtils.IsNameVisible(setting.m_Mode);
+            setting.m_Type = selected;
+            if (show) SetNativeNamesVisible(ref setting);
+            else setting.m_Mode = Game.Areas.DistrictVisibilityMode.MarkerOnly;
+            Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, setting);
             SyncDistrictVisibility();
         }
 
@@ -212,23 +201,19 @@ namespace HoverColors.UI
 
         private void ToggleDistrictOverlay()
         {
-            if (AreDistrictsLocked() || !m_NameVisibility.Available ||
+            if (AreDistrictsLocked() ||
                 !TryGetDistrictVisibility(out DynamicBuffer<Game.City.DistrictVisibilitySetting> buffer, false)) return;
             Game.City.DistrictVisibilitySetting city = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.CityDistrict);
             Game.City.DistrictVisibilitySetting park = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.LeisureDistrict);
             bool canTogglePark = m_DistrictNames.CanToggleParkOverlay();
-            bool namesHidden = m_NameVisibility.NamesHidden;
-            bool allVisible = !namesHidden
-                && m_AreaToolOverlays.IsDistrictAreaVisible(Game.Areas.DistrictVisibilityType.CityDistrict, city.m_AreaVisible)
+            bool allVisible = m_AreaToolOverlays.IsDistrictAreaVisible(Game.Areas.DistrictVisibilityType.CityDistrict, city.m_AreaVisible)
                 && Game.Areas.DistrictVisibilityUtils.IsNameVisible(city.m_Mode)
                 && (!canTogglePark || (m_AreaToolOverlays.IsDistrictAreaVisible(Game.Areas.DistrictVisibilityType.LeisureDistrict, park.m_AreaVisible)
                     && Game.Areas.DistrictVisibilityUtils.IsNameVisible(park.m_Mode)));
             bool show = !allVisible; // Mixed state -> show everything; fully on -> hide everything.
-            if (!m_NameVisibility.SetNamesHidden(!show) || !TryGetDistrictVisibility(out buffer, false)) return;
-            city = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.CityDistrict);
-            park = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.LeisureDistrict);
             city.m_AreaVisible = show;
             if (show) SetNativeNamesVisible(ref city);
+            else city.m_Mode = Game.Areas.DistrictVisibilityMode.MarkerOnly;
             Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, city);
             m_AreaToolOverlays.RecordDistrictVisibility(Game.Areas.DistrictVisibilityType.CityDistrict, show);
             if (canTogglePark)
@@ -236,6 +221,7 @@ namespace HoverColors.UI
                 park.m_Type = Game.Areas.DistrictVisibilityType.LeisureDistrict;
                 park.m_AreaVisible = show;
                 if (show) SetNativeNamesVisible(ref park);
+                else park.m_Mode = Game.Areas.DistrictVisibilityMode.MarkerOnly;
                 Game.Areas.DistrictVisibilityUtils.SetSetting(buffer, park);
                 m_AreaToolOverlays.RecordDistrictVisibility(Game.Areas.DistrictVisibilityType.LeisureDistrict, show);
             }
@@ -259,12 +245,11 @@ namespace HoverColors.UI
             bool canTogglePark = false;
             if (TryGetDistrictVisibility(out DynamicBuffer<Game.City.DistrictVisibilitySetting> buffer, true))
             {
-                bool hidden = m_NameVisibility.NamesHidden;
                 canTogglePark = m_DistrictNames.CanToggleParkOverlay();
                 Game.City.DistrictVisibilitySetting city = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.CityDistrict);
                 Game.City.DistrictVisibilitySetting park = Game.Areas.DistrictVisibilityUtils.GetSetting(buffer, Game.Areas.DistrictVisibilityType.LeisureDistrict);
-                cityNames = !hidden && Game.Areas.DistrictVisibilityUtils.IsNameVisible(city.m_Mode);
-                parkNames = canTogglePark && !hidden && Game.Areas.DistrictVisibilityUtils.IsNameVisible(park.m_Mode);
+                cityNames = Game.Areas.DistrictVisibilityUtils.IsNameVisible(city.m_Mode);
+                parkNames = canTogglePark && Game.Areas.DistrictVisibilityUtils.IsNameVisible(park.m_Mode);
                 cityAreas = m_AreaToolOverlays.IsDistrictAreaVisible(Game.Areas.DistrictVisibilityType.CityDistrict, city.m_AreaVisible);
                 parkAreas = canTogglePark && m_AreaToolOverlays.IsDistrictAreaVisible(Game.Areas.DistrictVisibilityType.LeisureDistrict, park.m_AreaVisible);
             }
@@ -277,7 +262,7 @@ namespace HoverColors.UI
             UpdateIfChanged(m_ParkDistrictNamesVisible, parkNames);
             UpdateIfChanged(m_CityDistrictAreasVisible, cityAreas);
             UpdateIfChanged(m_ParkDistrictAreasVisible, parkAreas);
-            UpdateIfChanged(m_NameVisibilityAvailable, m_NameVisibility.Available);
+            UpdateIfChanged(m_NameVisibilityAvailable, !AreDistrictsLocked());
         }
 
         private UnityEngine.Color CurrentDistrictColor()
