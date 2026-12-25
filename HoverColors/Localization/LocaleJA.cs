@@ -51,21 +51,26 @@ namespace HoverColors
                 // Tool color behavior
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ ブルドーザー + 道路" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
-                    "ブルドーザーや道路ツール使用中の一時的なアウトライン色を調整します。\n" +
+                    "解体や道路・歩道の建設時のアウトライン色を設定します。\n" +
                     "\n" +
-                    "**1. 推奨** 解体では警告色（黄）を使用。道路/歩道ツールでは、新しいプレビューとツール下の既存区間のバニラ青をやわらげます。既存道路に通常どおりマウスを重ねた場合は、選んだアウトライン色のままです。新しい道路の面全体の塗りつぶしは「ガイド」のプレビュー色に従います。\n" +
-                    "**2. バニラのツール色** ブルドーザー/道路ツール中は通常のバニラ青に戻します。\n" +
-                    "**3. カスタム色を維持** 選んだ色をすべてで使います。\n" +
+                    "**1. 推奨**\n" +
+                    "解体は黄色、道路・歩道の建設は淡い青。通常の道路ホバーではカスタム色を維持します。\n" +
                     "\n" +
-                    "解体中にカスタム色が見づらい場合に便利です。\n" +
-                    "道路の接地範囲ガイドも「ガイド」のプレビュー色に従います。\n" +
-                    "カラーピッカーに保存した色は上書きしません。"
+                    "**2. バニラのツール色**\n" +
+                    "ゲーム標準の青を使います。\n" +
+                    "\n" +
+                    "**3. カスタム色を維持**\n" +
+                    "常にカスタムのアウトライン色を使います。\n" +
+                    "\n" +
+                    "道路プレビューの塗りはガイド線のプレビュー色に従います。\n" +
+                    "\n" +
+                    "保存した色はそのままです。"
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. 推奨" },
                 { m_Settings.GetToolColorModeLocaleID("Vanilla"), "2. バニラのツール色" },
                 { m_Settings.GetToolColorModeLocaleID("Custom"), "3. カスタム色を維持" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ 重なりオブジェクトのアウトラインを有効化" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ 重なり警告色" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<有効推奨>\n" +
                     "重なりで配置できない時、ゲーム標準のサーモンレッドアウトラインを表示します。\n" +
@@ -74,30 +79,29 @@ namespace HoverColors
                     "すべてのブルドーザー + 道路モードで動作し、保存色は上書きしません。"
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ NetLanesでカスタム色を許可" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ フェンス・マーキングのカスタム色 (NetLanes)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
                     "<有効推奨>\n" +
-                    "フェンス、生け垣、マーキングなどのNetLane詳細で、保存したHC色/透明度を使います。\n" +
                     "\n" +
-                    "- 通常の道路はブルドーザー + 道路設定に従います。\n" +
-                    "- バニラ青を使いたい場合は無効にします。\n" +
-                    "- 重なりエラー色が有効なら、そちらが優先されます（バニラ = サーモンレッド）。"
+                    "フェンス、生け垣、マーキングなどの配置時にカスタムのアウトライン色と不透明度を使います。\n" +
+                    "\n" +
+                    "- 通常の道路は「ブルドーザー + 道路」設定に従います。\n" +
+                    "- 無効にするとバニラの青になります。\n" +
+                    "- 重なり警告色が有効なら優先されます。"
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ ダークまたはガラスパネルを選択" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ パネルスタイル" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
-                    "**ダーク (バニラ)** はゲーム標準パネルを使います。\n" +
-                    "- Legacy UI / Modern UI に自動で合います。\n" +
-                    "- ゲームのUI不透明度設定に従います。\n" +
+                    "**ダーク (バニラ)**\n" +
+                    "- Legacy UI / Modern UI に対応。\n" +
+                    "- ゲームのUI不透明度に従います。\n" +
                     "\n" +
-                    "**ガラス (カスタム)** はHover Colorsの明るいガラス調パネルです。\n" +
-                    "- 100%でも街が少し透けます。\n" +
-                    "- パネル不透明度スライダーを追加します。\n" +
+                    "**ガラス (カスタム)**\n" +
+                    "- 明るめの半透明背景。\n" +
+                    "- 下のスライダーで不透明度を調整。\n" +
                     "\n" +
-                    "両方試して好みの方をどうぞ。このModパネルの背景だけが変わります。\n" +
-                    "\n" +
-                    "ヒント: ゲームはパネルの背後をぼかします。UI透明度を0%にするとぼかしがOFF、1%以上ならONのままです。"
+                    "Hover Colorsのパネルのみに適用。"
                 },
                 { m_Settings.GetPanelStyleLocaleID("Dark"), "ダーク (バニラ)" },
                 { m_Settings.GetPanelStyleLocaleID("Glass"), "ガラス (カスタム)" },
@@ -125,10 +129,13 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ ツールチップ表示（推奨）" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)),
-                    "ほとんどのプレイヤーは<ONのまま>がおすすめです。\n" +
-                    "Hover Colorsのボタンにカーソルを合わせると短い説明を表示します。\n" +
-                    "OFFにした場合は、タイトルバーのInfo (i)かこの設定で再びONにできます。\n" +
-                    "OFFにできるのはこのオプション画面だけです。"
+                    "<オン推奨>\n" +
+                    "\n" +
+                    "ボタンにカーソルを合わせると説明を表示。\n" +
+                    "\n" +
+                    "オフにした場合はタイトルバーの (i) で再表示。\n" +
+                    "\n" +
+                    "オフにできるのはこのオプション画面のみ。"
                 },
 
                 // Reset buttons
@@ -168,12 +175,12 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kTogglePanelActionName), "Hover Colorsパネルを切替" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "クイック目アイコン On/Off" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "ホバーハイライトの表示切替" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)),
-                    "目アイコン用の任意ショートカット：ハイライト + 塗りをすぐにOff/On。\n" +
-                    "キー競合を避けるため初期状態では未設定です。"
+                    "タイトルバーの目アイコン用の任意ショートカット：ハイライトと塗りを即座に切替。\n" +
+                    "初期設定なし。好きなキーを割り当ててください。"
                 },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "クイック目アイコン On/Off" },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "目アイコン：ハイライト切替" },
 
 
 

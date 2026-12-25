@@ -51,21 +51,26 @@ namespace HoverColors
                 // Tool color behavior
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ เครื่องมือรื้อถอน + ถนน" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
-                    "ควบคุมสีเส้นขอบชั่วคราวเมื่อใช้ เครื่องมือรื้อถอน หรือเครื่องมือถนน\n" +
+                    "กำหนดสีเส้นขอบตอนรื้อถอนหรือสร้างถนนและทางเดิน\n" +
                     "\n" +
-                    "**1. แนะนำ** ใช้สีเตือนเหลืองตอนรื้อ เมื่อใช้เครื่องมือถนน/ทางเดิน จะลดความสดของสีน้ำเงิน vanilla ในพรีวิวใหม่และช่วงถนนใต้เครื่องมือ การชี้ถนนเดิมตามปกติยังใช้สีเส้นขอบของคุณ ส่วนสีเติมพื้นที่ถนนใหม่ทั้งหมดใช้สีพรีวิวจาก เส้นช่วย\n" +
-                    "**2. สีเครื่องมือ vanilla** คืนสีน้ำเงิน vanilla ปกติเมื่อใช้ เครื่องมือรื้อถอน หรือถนน\n" +
-                    "**3. ใช้สีของฉัน** ใช้สีที่คุณเลือกทุกที่\n" +
+                    "**1. แนะนำ**\n" +
+                    "รื้อถอนใช้สีเหลือง สร้างถนนและทางเดินใช้สีน้ำเงินอ่อนลง ชี้เมาส์บนถนนตามปกติยังใช้สีเส้นขอบที่ตั้งไว้\n" +
                     "\n" +
-                    "เหมาะเมื่อสีของคุณมองยากตอนรื้อ\n" +
-                    "ไกด์พื้นที่ถนนแยกก็ใช้สีพรีวิวจาก เส้นช่วย เช่นกัน\n" +
-                    "ไม่เขียนทับสีที่บันทึกไว้ในตัวเลือกสี"
+                    "**2. สีเครื่องมือ vanilla**\n" +
+                    "ใช้สีน้ำเงินปกติของเกม\n" +
+                    "\n" +
+                    "**3. ใช้สีของฉัน**\n" +
+                    "ใช้สีเส้นขอบที่เลือกไว้ทุกกรณี\n" +
+                    "\n" +
+                    "สีพื้นตัวอย่างถนนใช้สีตัวอย่างในเส้นช่วย\n" +
+                    "\n" +
+                    "สีที่บันทึกไว้จะไม่เปลี่ยน"
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. แนะนำ" },
                 { m_Settings.GetToolColorModeLocaleID("Vanilla"), "2. สีเครื่องมือ vanilla" },
                 { m_Settings.GetToolColorModeLocaleID("Custom"), "3. ใช้สีของฉัน" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ เปิดเส้นขอบของวัตถุที่ซ้อนทับ" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ สีเตือนเมื่อวัตถุซ้อนทับ" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<แนะนำให้เปิด>\n" +
                     "แสดงเส้นขอบแดงแซลมอน vanilla เมื่อวางวัตถุหรือเน็ตเวิร์กไม่ได้เพราะซ้อนทับ\n" +
@@ -74,30 +79,29 @@ namespace HoverColors
                     "ใช้ได้กับทุกโหมด เครื่องมือรื้อถอน + ถนน และไม่เขียนทับสีที่บันทึกไว้"
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ อนุญาตสีเองสำหรับ NetLanes" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ สีรั้ว/เครื่องหมายแบบกำหนดเอง (NetLanes)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
                     "<แนะนำให้เปิด>\n" +
-                    "ใช้สี/ความโปร่งใส HC ที่บันทึกไว้กับรายละเอียด NetLane เช่น รั้ว พุ่มไม้ และเส้นมาร์ก\n" +
                     "\n" +
-                    "- ถนนปกติยังใช้ค่า เครื่องมือรื้อถอน + ถนน\n" +
-                    "- ปิดถ้าต้องการสีน้ำเงิน vanilla ของเกม\n" +
-                    "- สีข้อผิดพลาดการซ้อนทับยังมาก่อนเสมอ (vanilla = แดงแซลมอน)"
+                    "ใช้สีและความทึบของเส้นขอบที่ตั้งไว้เมื่อวางรั้ว แนวพุ่มไม้ เครื่องหมาย ฯลฯ\n" +
+                    "\n" +
+                    "- ถนนปกติใช้การตั้งค่าเครื่องมือรื้อถอน + ถนน\n" +
+                    "- ปิดเพื่อใช้สีน้ำเงินเดิมของเกม\n" +
+                    "- สีเตือนการซ้อนทับมีผลก่อนเมื่อเปิดไว้"
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ เลือกแผงแบบมืดหรือกระจก" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ รูปแบบแผง" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
-                    "**มืด (แบบเกม)** ใช้แผงของเกมโดยตรง\n" +
-                    "- เข้ากับ Legacy UI หรือ Modern UI อัตโนมัติ\n" +
-                    "- ใช้ค่าความทึบของ Interface ในเกม\n" +
+                    "**มืด (แบบเกม)**\n" +
+                    "- เข้ากับ Legacy UI หรือ Modern UI\n" +
+                    "- ใช้ค่าความทึบของ UI ในเกม\n" +
                     "\n" +
-                    "**กระจก (กำหนดเอง)** ใช้แผงกระจกสีอ่อนของ Hover Colors\n" +
-                    "- แม้ 100% ก็ยังเห็นเมืองด้านหลังเล็กน้อย\n" +
-                    "- เพิ่มสไลเดอร์ความทึบของแผง\n" +
+                    "**กระจก (กำหนดเอง)**\n" +
+                    "- พื้นหลังสว่างและโปร่งใสเล็กน้อย\n" +
+                    "- ปรับความทึบด้วยสไลเดอร์ด้านล่าง\n" +
                     "\n" +
-                    "ลองทั้งสองแบบแล้วเลือกที่ชอบ! เปลี่ยนเฉพาะพื้นหลังของแผงม็อดนี้\n" +
-                    "\n" +
-                    "เคล็ดลับ: เกมจะเบลอภาพหลังแผง ตั้งค่าความโปร่งใส Interface เป็น 0% จะปิดเบลอ ส่วน 1% ขึ้นไปจะยังเปิดอยู่"
+                    "มีผลเฉพาะแผง Hover Colors"
                 },
                 { m_Settings.GetPanelStyleLocaleID("Dark"), "มืด (แบบเกม)" },
                 { m_Settings.GetPanelStyleLocaleID("Glass"), "กระจก (กำหนดเอง)" },
@@ -125,10 +129,13 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ แสดงทูลทิป (แนะนำ)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)),
-                    "ผู้เล่นส่วนใหญ่ควร<เปิดไว้>\n" +
-                    "แสดงคำอธิบายสั้น ๆ เมื่อชี้เมาส์ที่ปุ่ม Hover Colors\n" +
-                    "ถ้าปิด ให้คลิก Info (i) บนแถบหัวเรื่องหรือเปิดตัวเลือกนี้อีกครั้ง\n" +
-                    "ทูลทิปจะปิดได้เฉพาะในเมนู Options นี้"
+                    "<ควรเปิดไว้>\n" +
+                    "\n" +
+                    "แสดงคำช่วยเหลือเมื่อชี้เมาส์ที่ปุ่ม\n" +
+                    "\n" +
+                    "หากปิด ให้คลิก (i) บนแถบชื่อเพื่อเปิดอีกครั้ง\n" +
+                    "\n" +
+                    "ปิดได้เฉพาะในเมนูตัวเลือกนี้"
                 },
 
                 // Reset buttons
@@ -168,12 +175,12 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kTogglePanelActionName), "สลับแผง Hover Colors" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "ตาด่วน เปิด/ปิด" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "แสดง/ซ่อนไฮไลต์เมื่อชี้เมาส์" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)),
-                    "ปุ่มลัดเสริมสำหรับปุ่มรูปตา: เปิด/ปิด Highlight + Fill ทันที\n" +
-                    "ไม่ได้กำหนดปุ่มไว้เพื่อเลี่ยงปุ่มชนกัน"
+                    "ปุ่มลัดเสริมของไอคอนรูปตาบนแถบชื่อ: เปิด/ปิดไฮไลต์และสีพื้นทันที\n" +
+                    "ค่าเริ่มต้นไม่กำหนดปุ่ม เลือกเองได้"
                 },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "ตาด่วน เปิด/ปิด" },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "รูปตา: สลับไฮไลต์" },
 
 
 

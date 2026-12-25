@@ -51,21 +51,26 @@ namespace HoverColors
                 // Tool color behavior
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ Bulldozer + yollar" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
-                    "Bulldozer veya yol araçları aktifken geçici dış çizgi renklerini kontrol eder.\n" +
+                    "Yıkım veya yol ve patika yapımında dış çizgi renkleri.\n" +
                     "\n" +
-                    "**1. Önerilen** yıkımda sarı Uyarı rengini kullanır. Yol/patika aracı açıkken yeni önizlemelerde ve araç altındaki segmentlerde vanilla maviyi yumuşatır. Fareyi mevcut yolların üzerine normal şekilde getirdiğinde yine kendi Dış Çizgi rengin kullanılır. Yeni yolun tüm yüzeyinin dolgu rengi Kılavuzlar önizleme rengini izler.\n" +
-                    "**2. Vanilla araç renkleri** bulldozer veya yol araçlarında normal vanilla maviyi geri getirir.\n" +
-                    "**3. Özel rengimi koru** seçtiğin rengi her yerde kullanır.\n" +
+                    "**1. Önerilen**\n" +
+                    "Yıkımda sarı, yol ve patika yapımında daha yumuşak mavi. Yolların üzerine normal şekilde geldiğinde özel dış çizgi rengin korunur.\n" +
                     "\n" +
-                    "Rengin yıkım sırasında zor görünüyorsa işe yarar.\n" +
-                    "Ayrı yol izi kılavuzu da Kılavuzlar önizleme rengini izler.\n" +
-                    "Renk seçicide kayıtlı özel rengin değiştirilmez."
+                    "**2. Vanilla araç renkleri**\n" +
+                    "Oyunun normal mavisini kullanır.\n" +
+                    "\n" +
+                    "**3. Özel rengimi koru**\n" +
+                    "Her yerde seçtiğin dış çizgi rengini kullanır.\n" +
+                    "\n" +
+                    "Yol önizleme dolgusu Kılavuzlar önizleme rengini izler.\n" +
+                    "\n" +
+                    "Kayıtlı rengin korunur."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Önerilen" },
                 { m_Settings.GetToolColorModeLocaleID("Vanilla"), "2. Vanilla araç renkleri" },
                 { m_Settings.GetToolColorModeLocaleID("Custom"), "3. Özel rengimi koru" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Çakışan öğe dış çizgisini etkinleştir" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Çakışma uyarı rengi" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<Etkinleştirilmesi önerilir>\n" +
                     "Nesne veya ağ yerleşimi çakışma yüzünden engellenince vanilla somon kırmızı dış çizgiyi gösterir.\n" +
@@ -74,30 +79,29 @@ namespace HoverColors
                     "Tüm Bulldozer + yollar modlarında çalışır ve kayıtlı rengini değiştirmez."
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ NetLanes için özel renklere izin ver" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Çit/işaretleme için özel renkler (NetLanes)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
-                    "<Etkinleştirilmesi önerilir>\n" +
-                    "Çit, çalı, işaretleme gibi NetLane detaylarında kayıtlı HC renk/şeffaflığını kullanır.\n" +
+                    "<Açılması önerilir>\n" +
                     "\n" +
-                    "- Normal yollar Bulldozer + yollar ayarını izlemeye devam eder.\n" +
-                    "- Bu araçlarda vanilla mavi istiyorsan kapat.\n" +
-                    "- Çakışma hata rengi yine önceliklidir (vanilla = somon kırmızı)."
+                    "Çit, çalı çiti, işaretleme vb. yerleştirirken özel dış çizgi rengini ve opaklığını kullanır.\n" +
+                    "\n" +
+                    "- Normal yollar Bulldozer + yollar ayarını izler.\n" +
+                    "- Vanilla mavi için kapat.\n" +
+                    "- Çakışma uyarı rengi açıksa önceliklidir."
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Koyu veya cam panel seç" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Panel stili" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
-                    "**Koyu (Vanilla)** oyunun kendi panelini kullanır.\n" +
-                    "- Legacy UI veya Modern UI görünümüne otomatik uyar.\n" +
-                    "- Oyunun Arayüz Opaklığı ayarını izler.\n" +
+                    "**Koyu (Vanilla)**\n" +
+                    "- Legacy UI veya Modern UI ile uyumludur.\n" +
+                    "- Oyunun arayüz opaklığı ayarını izler.\n" +
                     "\n" +
-                    "**Cam (Özel)** daha açık Hover Colors cam panelini kullanır.\n" +
-                    "- %100’de bile şehir biraz görünür.\n" +
-                    "- Panel opaklığı kaydırıcısı ekler.\n" +
+                    "**Cam (Özel)**\n" +
+                    "- Daha açık, hafif şeffaf arka plan.\n" +
+                    "- Aşağıdaki kaydırıcıyla opaklığı ayarla.\n" +
                     "\n" +
-                    "İkisini de dene! Yalnızca bu mod panelinin arka planı değişir.\n" +
-                    "\n" +
-                    "İpucu: oyun panellerin arkasını bulanıklaştırır. Arayüz Şeffaflığı %0 ise bulanıklık kapanır; %1 veya üstünde kalır."
+                    "Yalnızca Hover Colors panelini etkiler."
                 },
                 { m_Settings.GetPanelStyleLocaleID("Dark"), "Koyu (Vanilla)" },
                 { m_Settings.GetPanelStyleLocaleID("Glass"), "Cam (Özel)" },
@@ -125,10 +129,13 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ İpuçlarını göster (önerilen)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)),
-                    "Çoğu oyuncu için <açık bırakmak> önerilir.\n" +
-                    "Hover Colors düğmelerinin üstüne gelince kısa yardım gösterir.\n" +
-                    "Kapattıysan başlık çubuğundaki Info (i) veya bu seçenekle tekrar açabilirsin.\n" +
-                    "İpuçları yalnızca bu Seçenekler menüsünden kapatılabilir."
+                    "<Açık bırak>\n" +
+                    "\n" +
+                    "Düğmelerin üstüne gelince yardım gösterir.\n" +
+                    "\n" +
+                    "Kapalıysa başlık çubuğundaki (i) ile tekrar aç.\n" +
+                    "\n" +
+                    "Yalnızca burada, Seçenekler menüsünde kapatılabilir."
                 },
 
                 // Reset buttons
@@ -168,12 +175,12 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kTogglePanelActionName), "Hover Colors panelini aç/kapat" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Hızlı göz Aç/Kapat" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Fareyle vurgulamayı göster/gizle" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)),
-                    "Göz düğmesi için isteğe bağlı kısayol: Vurgu + Dolguyu anında Aç/Kapat.\n" +
-                    "Tuş çakışmalarını önlemek için varsayılan olarak atanmamıştır."
+                    "Başlık çubuğundaki göz düğmesi için isteğe bağlı kısayol: vurgu ve dolguyu anında aç/kapat.\n" +
+                    "Varsayılan olarak atanmamış; istediğin tuşu seç."
                 },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Hızlı göz Aç/Kapat" },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Göz: vurgulamayı aç/kapat" },
 
 
 

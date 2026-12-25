@@ -51,21 +51,26 @@ namespace HoverColors
                 // Tool color behavior
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ Bulldozer + estradas" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
-                    "Controla as cores temporárias do contorno com o bulldozer ou ferramentas de estrada.\n" +
+                    "Cores do contorno ao demolir ou construir estradas e caminhos.\n" +
                     "\n" +
-                    "**1. Recomendado** usa o amarelo de aviso para demolição. Com uma ferramenta de estrada/caminho, suaviza o azul vanilla nas novas pré-visualizações e nos segmentos sob a ferramenta. Ao passar normalmente sobre uma estrada existente, continua a usar a tua cor de Contorno. O preenchimento de toda a área de uma estrada nova segue a cor de pré-visualização das Guias.\n" +
-                    "**2. Cores vanilla** repõe o azul vanilla normal com bulldozer ou estradas.\n" +
-                    "**3. Manter a minha cor** usa a tua cor em todo o lado.\n" +
+                    "**1. Recomendado**\n" +
+                    "Amarelo na demolição; azul mais suave na construção de estradas e caminhos. Ao passar normalmente o rato sobre uma estrada, mantém a tua cor de contorno.\n" +
                     "\n" +
-                    "Útil se a tua cor for difícil de ver ao demolir.\n" +
-                    "A guia separada da área da estrada também segue a cor de pré-visualização das Guias.\n" +
-                    "Não altera a cor guardada no seletor."
+                    "**2. Cores vanilla**\n" +
+                    "Usa o azul normal do jogo.\n" +
+                    "\n" +
+                    "**3. Manter a minha cor**\n" +
+                    "Usa a tua cor de contorno em tudo.\n" +
+                    "\n" +
+                    "O preenchimento da pré-visualização da estrada segue a cor de pré-visualização das Guias.\n" +
+                    "\n" +
+                    "A tua cor guardada é mantida."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Recomendado" },
                 { m_Settings.GetToolColorModeLocaleID("Vanilla"), "2. Cores vanilla" },
                 { m_Settings.GetToolColorModeLocaleID("Custom"), "3. Manter a minha cor" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Ativar contorno de itens sobrepostos" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Cor de aviso de sobreposição" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<Recomenda-se ativar>\n" +
                     "Mantém o contorno vermelho salmão vanilla quando um objeto ou rede não pode ser colocado por sobreposição.\n" +
@@ -74,30 +79,29 @@ namespace HoverColors
                     "Funciona com todos os modos Bulldozer + estradas sem substituir a cor guardada."
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Permitir cores personalizadas para NetLanes" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Cores próprias para vedações/marcações (NetLanes)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
                     "<Recomenda-se ativar>\n" +
-                    "Usa a cor/transparência HC guardada em detalhes NetLane como vedações, sebes e marcações.\n" +
                     "\n" +
-                    "- As estradas normais continuam a seguir Bulldozer + estradas.\n" +
-                    "- Desativa para usar o azul vanilla do jogo nestas ferramentas.\n" +
-                    "- A cor de erro por sobreposição continua a ter prioridade (vanilla = vermelho salmão)."
+                    "Usa a tua cor e opacidade do contorno ao colocar vedações, sebes, marcações e semelhantes.\n" +
+                    "\n" +
+                    "- Estradas normais seguem Bulldozer + estradas.\n" +
+                    "- Desativa para utilizar o azul vanilla.\n" +
+                    "- A cor de aviso de sobreposição tem prioridade se ativa."
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Escolhe painel escuro ou de vidro" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Estilo do painel" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
-                    "**Escuro (Vanilla)** usa o painel do próprio jogo.\n" +
-                    "- Adapta-se automaticamente à Legacy UI ou Modern UI.\n" +
-                    "- Segue a Opacidade da Interface do jogo.\n" +
+                    "**Escuro (Vanilla)**\n" +
+                    "- Adapta-se a Legacy UI ou Modern UI.\n" +
+                    "- Segue a opacidade da interface do jogo.\n" +
                     "\n" +
-                    "**Vidro (Personalizado)** usa o painel de vidro mais claro do Hover Colors.\n" +
-                    "- Mesmo a 100%, ainda deixa ver um pouco da cidade.\n" +
-                    "- Adiciona um cursor de opacidade do painel.\n" +
+                    "**Vidro (Personalizado)**\n" +
+                    "- Fundo mais claro, ligeiramente transparente.\n" +
+                    "- Opacidade ajustável no deslizador abaixo.\n" +
                     "\n" +
-                    "Experimenta os dois! Só muda o fundo deste painel, não a interface do jogo.\n" +
-                    "\n" +
-                    "Dica: o jogo desfoca o que fica atrás dos painéis. Transparência da Interface a 0% desliga o desfoque; 1% ou mais mantém."
+                    "Afeta apenas o painel Hover Colors."
                 },
                 { m_Settings.GetPanelStyleLocaleID("Dark"), "Escuro (Vanilla)" },
                 { m_Settings.GetPanelStyleLocaleID("Glass"), "Vidro (Personalizado)" },
@@ -125,10 +129,13 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ Mostrar dicas (recomendado)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)),
-                    "<Deixa ligado> é recomendado.\n" +
-                    "Mostra ajuda breve ao passar o rato nos botões do Hover Colors.\n" +
-                    "Se desativares, clica em Info (i) na barra de título ou volta a marcar esta opção.\n" +
-                    "As dicas só podem ser desativadas neste menu Opções."
+                    "<Mantém ativado>\n" +
+                    "\n" +
+                    "Mostra ajuda ao passar o rato sobre os botões.\n" +
+                    "\n" +
+                    "Se desativado, clica no (i) da barra de título para reativar.\n" +
+                    "\n" +
+                    "Só pode ser desativado aqui, em Opções."
                 },
 
                 // Reset buttons
@@ -168,12 +175,12 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kTogglePanelActionName), "Alternar painel Hover Colors" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Olho rápido On/Off" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Mostrar/ocultar destaque do rato" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)),
-                    "Atalho opcional para o botão Olho: liga/desliga imediatamente Destaque + Preenchimento.\n" +
-                    "Vem sem tecla atribuída para evitar conflitos."
+                    "Atalho opcional do botão Olho na barra de título: liga/desliga destaque e preenchimento de imediato.\n" +
+                    "Sem tecla atribuída por defeito; escolhe a tua."
                 },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Olho rápido On/Off" },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Olho: alternar destaque" },
 
 
 

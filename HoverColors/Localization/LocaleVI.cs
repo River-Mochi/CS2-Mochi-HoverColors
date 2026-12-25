@@ -51,21 +51,26 @@ namespace HoverColors
                 // Tool color behavior
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ Bulldozer + đường" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
-                    "Điều khiển màu viền tạm thời khi dùng bulldozer hoặc công cụ đường.\n" +
+                    "Màu viền khi phá dỡ hoặc xây đường và lối đi.\n" +
                     "\n" +
-                    "**1. Khuyên dùng** dùng màu Cảnh báo vàng khi phá dỡ. Khi dùng công cụ đường/lối đi, màu xanh vanilla trên phần xem trước mới và đoạn đường dưới công cụ sẽ dịu hơn. Rê chuột bình thường trên đường có sẵn vẫn dùng màu Viền của bạn. Màu tô toàn bộ bề mặt đường mới theo màu xem trước trong mục Đường hướng dẫn.\n" +
-                    "**2. Màu công cụ vanilla** trả lại xanh vanilla bình thường khi dùng bulldozer hoặc công cụ đường.\n" +
-                    "**3. Giữ màu của tôi** dùng màu bạn chọn ở mọi nơi.\n" +
+                    "**1. Khuyên dùng**\n" +
+                    "Vàng khi phá dỡ, xanh dịu hơn khi xây đường và lối đi. Rê chuột trên đường bình thường vẫn giữ màu viền riêng.\n" +
                     "\n" +
-                    "Hữu ích nếu màu của bạn khó nhìn khi phá dỡ.\n" +
-                    "Đường hướng dẫn phạm vi chiếm đất của đường cũng theo màu xem trước trong mục Đường hướng dẫn.\n" +
-                    "Không ghi đè màu đã lưu trong bộ chọn màu."
+                    "**2. Màu công cụ vanilla**\n" +
+                    "Dùng màu xanh mặc định của game.\n" +
+                    "\n" +
+                    "**3. Giữ màu của tôi**\n" +
+                    "Luôn dùng màu viền bạn chọn.\n" +
+                    "\n" +
+                    "Màu tô xem trước của đường theo ô màu xem trước trong Đường hướng dẫn.\n" +
+                    "\n" +
+                    "Màu đã lưu được giữ nguyên."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Khuyên dùng" },
                 { m_Settings.GetToolColorModeLocaleID("Vanilla"), "2. Màu công cụ vanilla" },
                 { m_Settings.GetToolColorModeLocaleID("Custom"), "3. Giữ màu của tôi" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Bật viền vật thể bị chồng lấn" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Màu cảnh báo chồng lấn" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<Nên bật>\n" +
                     "Giữ viền đỏ cá hồi vanilla khi không thể đặt vật thể hoặc mạng vì chồng lấn.\n" +
@@ -74,30 +79,29 @@ namespace HoverColors
                     "Hoạt động với mọi chế độ Bulldozer + đường và không ghi đè màu đã lưu."
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Cho phép màu riêng cho NetLanes" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Màu riêng cho hàng rào/vạch kẻ (NetLanes)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
                     "<Nên bật>\n" +
-                    "Dùng màu/độ trong suốt HC đã lưu cho chi tiết NetLane như hàng rào, bụi cây, vạch kẻ.\n" +
                     "\n" +
-                    "- Đường thường vẫn theo cài đặt Bulldozer + đường.\n" +
-                    "- Tắt nếu muốn các công cụ này dùng xanh vanilla của game.\n" +
-                    "- Màu lỗi chồng lấn vẫn ưu tiên (vanilla = đỏ cá hồi)."
+                    "Dùng màu viền và độ đục đã chọn khi đặt hàng rào, hàng cây, vạch kẻ và tương tự.\n" +
+                    "\n" +
+                    "- Đường thường theo cài đặt Bulldozer + đường.\n" +
+                    "- Tắt để dùng màu xanh vanilla.\n" +
+                    "- Màu cảnh báo chồng lấn được ưu tiên nếu bật."
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Chọn bảng tối hoặc kính" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Kiểu bảng" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
-                    "**Tối (Vanilla)** dùng bảng của game.\n" +
-                    "- Tự khớp với Legacy UI hoặc Modern UI.\n" +
-                    "- Theo cài đặt Độ đục Giao diện của game.\n" +
+                    "**Tối (Vanilla)**\n" +
+                    "- Khớp với Legacy UI hoặc Modern UI.\n" +
+                    "- Theo độ đục giao diện của game.\n" +
                     "\n" +
-                    "**Kính (Tùy chỉnh)** dùng bảng kính sáng hơn của Hover Colors.\n" +
-                    "- Ngay cả 100% vẫn thấy một chút thành phố.\n" +
-                    "- Thêm thanh Độ đục bảng.\n" +
+                    "**Kính (Tùy chỉnh)**\n" +
+                    "- Nền sáng hơn, hơi trong suốt.\n" +
+                    "- Chỉnh độ đục bằng thanh trượt bên dưới.\n" +
                     "\n" +
-                    "Thử cả hai và chọn kiểu bạn thích! Chỉ nền bảng mod thay đổi, không ảnh hưởng UI game.\n" +
-                    "\n" +
-                    "Mẹo: game làm mờ phía sau các bảng. Độ trong suốt Giao diện 0% sẽ tắt hiệu ứng mờ; 1% trở lên sẽ giữ nó."
+                    "Chỉ ảnh hưởng bảng Hover Colors."
                 },
                 { m_Settings.GetPanelStyleLocaleID("Dark"), "Tối (Vanilla)" },
                 { m_Settings.GetPanelStyleLocaleID("Glass"), "Kính (Tùy chỉnh)" },
@@ -125,10 +129,13 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ Hiện mẹo (khuyên dùng)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)),
-                    "Đa số người chơi nên <để bật>.\n" +
-                    "Hiện trợ giúp ngắn khi rê chuột lên nút Hover Colors.\n" +
-                    "Nếu tắt, bấm Info (i) trên thanh tiêu đề hoặc bật lại tùy chọn này.\n" +
-                    "Mẹo chỉ có thể tắt trong menu Tùy chọn này."
+                    "<Nên để bật>\n" +
+                    "\n" +
+                    "Hiện trợ giúp khi rê chuột lên nút.\n" +
+                    "\n" +
+                    "Nếu tắt, bấm (i) trên thanh tiêu đề để bật lại.\n" +
+                    "\n" +
+                    "Chỉ tắt được tại đây trong Tùy chọn."
                 },
 
                 // Reset buttons
@@ -168,12 +175,12 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kTogglePanelActionName), "Bật/tắt bảng Hover Colors" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Mắt nhanh Bật/Tắt" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Hiện/ẩn tô sáng khi rê chuột" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)),
-                    "Phím tắt tùy chọn cho nút Mắt: bật/tắt ngay Highlight + Fill.\n" +
-                    "Mặc định chưa gán phím để tránh xung đột."
+                    "Phím tắt tùy chọn cho nút mắt trên thanh tiêu đề: bật/tắt tô sáng và màu tô ngay lập tức.\n" +
+                    "Mặc định chưa gán phím; tùy chọn phím bạn thích."
                 },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Mắt nhanh Bật/Tắt" },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Nút mắt: bật/tắt tô sáng" },
 
 
 

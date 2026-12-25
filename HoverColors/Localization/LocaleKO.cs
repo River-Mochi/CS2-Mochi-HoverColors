@@ -51,21 +51,26 @@ namespace HoverColors
                 // Tool color behavior
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ 불도저 + 도로" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
-                    "불도저나 도로 도구를 사용할 때 임시 외곽선 색을 조절합니다.\n" +
+                    "철거 또는 도로·보행로 건설 시 외곽선 색을 설정합니다.\n" +
                     "\n" +
-                    "**1. 추천** 철거에는 노란 경고색을 사용합니다. 도로/보행로 도구 사용 중에는 새 미리보기와 도구 아래 기존 구간의 바닐라 파랑을 부드럽게 합니다. 기존 도로에 평소처럼 마우스를 올리면 내 외곽선 색을 계속 사용합니다. 새 도로 전체 영역의 채우기 색상은 가이드 미리보기 색을 따릅니다.\n" +
-                    "**2. 바닐라 도구 색** 불도저/도로 도구 사용 중 기본 바닐라 파랑으로 돌아갑니다.\n" +
-                    "**3. 내 색 유지** 선택한 색을 모든 곳에 사용합니다.\n" +
+                    "**1. 추천**\n" +
+                    "철거는 노란색, 도로·보행로 건설은 부드러운 파란색. 일반 도로에 마우스를 올리면 사용자 지정 외곽선 색을 유지합니다.\n" +
                     "\n" +
-                    "철거 중 내 색이 잘 안 보일 때 유용합니다.\n" +
-                    "별도 도로 영역 가이드도 가이드 미리보기 색을 따릅니다.\n" +
-                    "색상 선택기에 저장한 색은 덮어쓰지 않습니다."
+                    "**2. 바닐라 도구 색**\n" +
+                    "게임 기본 파란색을 사용합니다.\n" +
+                    "\n" +
+                    "**3. 내 색 유지**\n" +
+                    "항상 사용자 지정 외곽선 색을 사용합니다.\n" +
+                    "\n" +
+                    "도로 미리보기 채움은 안내선의 미리보기 색을 따릅니다.\n" +
+                    "\n" +
+                    "저장한 색은 유지됩니다."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. 추천" },
                 { m_Settings.GetToolColorModeLocaleID("Vanilla"), "2. 바닐라 도구 색" },
                 { m_Settings.GetToolColorModeLocaleID("Custom"), "3. 내 색 유지" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ 겹친 항목 외곽선 켜기" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ 겹침 경고 색" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<켜기 추천>\n" +
                     "겹침 때문에 오브젝트/네트워크를 배치할 수 없을 때 게임 기본 연분홍빛 빨간색 외곽선을 표시합니다.\n" +
@@ -74,30 +79,29 @@ namespace HoverColors
                     "모든 불도저 + 도로 모드에서 작동하며 저장한 색을 덮어쓰지 않습니다."
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ NetLanes에 사용자 색 허용" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ 울타리·표시 사용자 지정 색 (NetLanes)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
-                    "<켜기 추천>\n" +
-                    "울타리, 생울타리, 표시 등 NetLane 디테일에 저장한 HC 색/투명도를 사용합니다.\n" +
+                    "<켜기 권장>\n" +
                     "\n" +
-                    "- 일반 도로는 불도저 + 도로 설정을 계속 따릅니다.\n" +
-                    "- 바닐라 파랑을 쓰려면 끄세요.\n" +
-                    "- 겹침 오류색이 켜져 있으면 항상 우선합니다(바닐라 = 연어색)."
+                    "울타리, 생울타리, 노면 표시 등을 배치할 때 지정한 외곽선 색과 불투명도를 사용합니다.\n" +
+                    "\n" +
+                    "- 일반 도로는 불도저 + 도로 설정을 따릅니다.\n" +
+                    "- 끄면 바닐라 파란색을 사용합니다.\n" +
+                    "- 겹침 경고 색이 켜져 있으면 우선 적용됩니다."
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ 다크 또는 글래스 패널 선택" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ 패널 스타일" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
-                    "**어두움 (바닐라)** 은 게임 기본 패널을 사용합니다.\n" +
-                    "- Legacy UI / Modern UI에 자동으로 맞습니다.\n" +
-                    "- 게임의 인터페이스 불투명도 설정을 따릅니다.\n" +
+                    "**어두움 (바닐라)**\n" +
+                    "- Legacy UI 또는 Modern UI에 맞춥니다.\n" +
+                    "- 게임 UI 불투명도 설정을 따릅니다.\n" +
                     "\n" +
-                    "**유리 (사용자 지정)** 는 더 밝은 Hover Colors 유리 패널입니다.\n" +
-                    "- 100%에서도 도시가 조금 비칩니다.\n" +
-                    "- 패널 불투명도 슬라이더를 추가합니다.\n" +
+                    "**유리 (사용자 지정)**\n" +
+                    "- 밝고 약간 투명한 배경.\n" +
+                    "- 아래 슬라이더로 불투명도 조절.\n" +
                     "\n" +
-                    "둘 다 써 보고 마음에 드는 쪽을 고르세요. 이 모드 패널 배경만 바뀝니다.\n" +
-                    "\n" +
-                    "팁: 게임은 패널 뒤를 흐리게 합니다. 인터페이스 투명도 0%면 흐림 효과가 꺼지고, 1% 이상이면 유지됩니다."
+                    "Hover Colors 패널에만 적용됩니다."
                 },
                 { m_Settings.GetPanelStyleLocaleID("Dark"), "어두움 (바닐라)" },
                 { m_Settings.GetPanelStyleLocaleID("Glass"), "유리 (사용자 지정)" },
@@ -125,10 +129,13 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ 툴팁 표시 (추천)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)),
-                    "대부분의 플레이어는 <켜두는 것>을 추천합니다.\n" +
-                    "Hover Colors 버튼에 마우스를 올리면 짧은 도움말을 표시합니다.\n" +
-                    "끄면 제목 표시줄의 Info (i) 또는 이 옵션으로 다시 켤 수 있습니다.\n" +
-                    "툴팁은 이 옵션 메뉴에서만 끌 수 있습니다."
+                    "<켜 두세요>\n" +
+                    "\n" +
+                    "패널 버튼에 마우스를 올리면 도움말 표시.\n" +
+                    "\n" +
+                    "꺼졌다면 제목 표시줄의 (i)로 다시 켜기.\n" +
+                    "\n" +
+                    "끄기는 여기 옵션에서만 가능합니다."
                 },
 
                 // Reset buttons
@@ -168,12 +175,12 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kTogglePanelActionName), "Hover Colors 패널 전환" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "빠른 눈 아이콘 On/Off" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "마우스 오버 강조 표시/숨기기" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)),
-                    "눈 아이콘용 선택 단축키: 강조 + 채움 색을 즉시 Off/On.\n" +
-                    "키 충돌 방지를 위해 기본 미지정입니다."
+                    "제목 표시줄 눈 아이콘의 선택 단축키: 강조와 채움을 즉시 켜기/끄기.\n" +
+                    "기본 미지정, 원하는 키를 설정하세요."
                 },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "빠른 눈 아이콘 On/Off" },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "눈 아이콘: 강조 표시 전환" },
 
 
 

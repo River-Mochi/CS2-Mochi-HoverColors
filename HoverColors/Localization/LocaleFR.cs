@@ -51,21 +51,26 @@ namespace HoverColors
                 // Tool color behavior
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ Bulldozer + routes" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
-                    "Contrôle les couleurs temporaires du contour avec le bulldozer ou les outils route.\n" +
+                    "Couleurs du contour en démolition ou en construction de routes et chemins.\n" +
                     "\n" +
-                    "**1. Recommandé** utilise le jaune d’avertissement pour démolir. Avec un outil route/chemin, il adoucit le bleu vanilla sur les nouveaux aperçus et les segments sous l’outil. Le survol normal des routes existantes garde votre couleur de contour. Le grand remplissage des nouvelles routes suit la couleur d’aperçu des Guides.\n" +
-                    "**2. Couleurs vanilla** restaure le bleu vanilla normal avec le bulldozer ou les outils route.\n" +
-                    "**3. Garder ma couleur** utilise votre couleur partout.\n" +
+                    "**1. Recommandé**\n" +
+                    "Jaune en démolition ; bleu plus doux en construction de routes et chemins. Le survol normal des routes garde votre couleur de contour.\n" +
                     "\n" +
-                    "Utile si votre couleur est difficile à voir pendant la démolition.\n" +
-                    "Le guide séparé de l’emprise de la route suit aussi la couleur d’aperçu des Guides.\n" +
-                    "Votre couleur sauvegardée dans le sélecteur n’est jamais écrasée."
+                    "**2. Couleurs vanilla**\n" +
+                    "Utilise le bleu normal du jeu.\n" +
+                    "\n" +
+                    "**3. Garder ma couleur**\n" +
+                    "Utilise votre couleur de contour partout.\n" +
+                    "\n" +
+                    "Le remplissage de l’aperçu des routes suit la couleur d’aperçu des Repères.\n" +
+                    "\n" +
+                    "Votre couleur sauvegardée est conservée."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Recommandé" },
                 { m_Settings.GetToolColorModeLocaleID("Vanilla"), "2. Couleurs vanilla" },
                 { m_Settings.GetToolColorModeLocaleID("Custom"), "3. Garder ma couleur" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Activer le contour des objets en chevauchement" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Couleur d’alerte de chevauchement" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<Activation recommandée>\n" +
                     "Garde le contour rouge saumon vanilla quand un objet ou réseau ne peut pas être placé à cause d’un chevauchement.\n" +
@@ -74,30 +79,29 @@ namespace HoverColors
                     "Fonctionne avec tous les modes Bulldozer + routes sans écraser votre couleur sauvegardée."
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Autoriser les couleurs perso pour NetLanes" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Couleurs perso des clôtures/marquages (NetLanes)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
                     "<Activation recommandée>\n" +
-                    "Utilise votre couleur/transparence HC pour les détails NetLane : clôtures, haies, marquages, etc.\n" +
                     "\n" +
-                    "- Les routes normales suivent toujours le réglage Bulldozer + routes.\n" +
-                    "- Désactivez pour utiliser le bleu vanilla du jeu sur ces outils.\n" +
-                    "- La couleur d’erreur de chevauchement reste prioritaire (vanilla = rouge saumon)."
+                    "Utilise votre couleur de contour et son opacité pour poser clôtures, haies, marquages, etc.\n" +
+                    "\n" +
+                    "- Les routes normales suivent Bulldozer + routes.\n" +
+                    "- Désactivez pour utiliser le bleu vanilla.\n" +
+                    "- La couleur d’alerte de chevauchement est prioritaire si activée."
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Choisir panneau sombre ou vitré" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Style du panneau" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
-                    "**Sombre (Vanilla)** utilise le panneau du jeu.\n" +
-                    "- S’adapte automatiquement à Legacy UI ou Modern UI.\n" +
+                    "**Sombre (Vanilla)**\n" +
+                    "- S’adapte à Legacy UI ou Modern UI.\n" +
                     "- Suit l’opacité de l’interface du jeu.\n" +
                     "\n" +
-                    "**Verre (Personnalisé)** utilise le panneau vitré plus clair de Hover Colors.\n" +
-                    "- Même à 100 %, un peu de la ville reste visible.\n" +
-                    "- Ajoute un curseur d’opacité du panneau.\n" +
+                    "**Verre (Personnalisé)**\n" +
+                    "- Fond plus clair, légèrement transparent.\n" +
+                    "- Opacité réglable avec le curseur ci-dessous.\n" +
                     "\n" +
-                    "Essayez les deux ! Seul le fond de ce panneau change, pas l’interface du jeu.\n" +
-                    "\n" +
-                    "Astuce : le jeu floute l’arrière-plan des panneaux. Une Transparence d’interface à 0 % coupe ce flou partout ; 1 % ou plus le garde."
+                    "Affecte uniquement le panneau Hover Colors."
                 },
                 { m_Settings.GetPanelStyleLocaleID("Dark"), "Sombre (Vanilla)" },
                 { m_Settings.GetPanelStyleLocaleID("Glass"), "Verre (Personnalisé)" },
@@ -125,10 +129,13 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ Afficher les infobulles (recommandé)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)),
-                    "<Laisser activé> est recommandé.\n" +
-                    "Affiche une aide courte au survol des boutons Hover Colors.\n" +
-                    "Si vous les désactivez, cliquez sur Info (i) dans la barre de titre ou cochez à nouveau cette option.\n" +
-                    "Pour éviter les erreurs, elles ne peuvent être désactivées que dans ce menu Options."
+                    "<Laisser activé>\n" +
+                    "\n" +
+                    "Affiche une aide au survol des boutons.\n" +
+                    "\n" +
+                    "Pour les réactiver, cliquez sur (i) dans la barre de titre.\n" +
+                    "\n" +
+                    "Désactivation uniquement ici, dans Options."
                 },
 
                 // Reset buttons
@@ -168,12 +175,12 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kTogglePanelActionName), "Afficher/masquer le panneau Hover Colors" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Œil rapide On/Off" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Afficher/masquer le surlignage au survol" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)),
-                    "Raccourci optionnel du bouton Œil : active/désactive instantanément Surbrillance + Remplissage.\n" +
-                    "Non attribué par défaut pour éviter les conflits."
+                    "Raccourci optionnel du bouton Œil dans la barre de titre : surlignage et remplissage On/Off instantané.\n" +
+                    "Non attribué par défaut ; choisissez votre touche."
                 },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Œil rapide On/Off" },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Œil : afficher/masquer le surlignage" },
 
 
 

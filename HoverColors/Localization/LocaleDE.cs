@@ -51,21 +51,26 @@ namespace HoverColors
                 // Tool color behavior
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ Bulldozer + Straßen" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
-                    "Steuert temporäre Umrissfarben bei Bulldozer- oder Straßen-Tools.\n" +
+                    "Umrissfarben beim Abriss und Straßen-/Wegebau.\n" +
                     "\n" +
-                    "**1. Empfohlen** nutzt beim Abriss die Warnfarbe Gelb. Mit Straßen-/Weg-Tool wird das Vanilla-Blau an neuen Vorschauen und Segmenten unter dem Tool weicher. Normales Überfahren bestehender Straßen mit der Maus nutzt weiter deine Umrissfarbe. Die flächige Füllung neuer Straßen folgt dem Vorschau-Farbfeld der Hilfslinien.\n" +
-                    "**2. Vanilla-Toolfarben** stellt bei Bulldozer- oder Straßen-Tools das normale Vanilla-Blau wieder her.\n" +
-                    "**3. Eigene Farbe behalten** nutzt deine Farbe überall.\n" +
+                    "**1. Empfohlen**\n" +
+                    "Gelb beim Abriss, sanftere blaue Konturen beim Straßen- und Wegebau. Beim normalen Überfahren von Straßen bleibt deine eigene Umrissfarbe.\n" +
                     "\n" +
-                    "Hilfreich, wenn deine Farbe beim Abriss schlecht sichtbar ist.\n" +
-                    "Auch die separate Hilfslinie für die Straßenfläche folgt dem Vorschau-Farbfeld der Hilfslinien.\n" +
-                    "Deine gespeicherte Farbe im Farbwähler wird nicht überschrieben."
+                    "**2. Vanilla-Toolfarben**\n" +
+                    "Nutzt das normale Blau des Spiels.\n" +
+                    "\n" +
+                    "**3. Eigene Farbe behalten**\n" +
+                    "Nutzt überall deine eigene Umrissfarbe.\n" +
+                    "\n" +
+                    "Die Füllung der Straßenvorschau folgt dem Vorschau-Farbfeld der Hilfslinien.\n" +
+                    "\n" +
+                    "Deine gespeicherte Farbe bleibt erhalten."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Empfohlen" },
                 { m_Settings.GetToolColorModeLocaleID("Vanilla"), "2. Vanilla-Toolfarben" },
                 { m_Settings.GetToolColorModeLocaleID("Custom"), "3. Eigene Farbe behalten" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Umriss für überlappende Objekte aktivieren" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Warnfarbe bei Überlappung" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<Aktivierung empfohlen>\n" +
                     "Zeigt den Vanilla-lachsroten Umriss, wenn Objekt- oder Netzwerkplatzierung wegen Überlappung blockiert ist.\n" +
@@ -74,30 +79,29 @@ namespace HoverColors
                     "Funktioniert mit allen Bulldozer + Straßen-Modi und überschreibt deine gespeicherte Farbe nicht."
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Eigene Farben für NetLanes erlauben" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Eigene Farben für Zäune/Markierungen (NetLanes)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
                     "<Aktivierung empfohlen>\n" +
-                    "Nutzt deine gespeicherte HC-Farbe/Transparenz für NetLane-Details wie Zäune, Hecken und Markierungen.\n" +
                     "\n" +
-                    "- Normale Straßen folgen weiter deiner Bulldozer + Straßen-Auswahl.\n" +
-                    "- Deaktivieren, wenn diese Tools Vanilla-Blau nutzen sollen.\n" +
-                    "- Die Überlappungs-Fehlerfarbe hat weiter Vorrang (Vanilla = Lachsrot)."
+                    "Nutzt deine Umrissfarbe und Deckkraft beim Platzieren von Zäunen, Hecken, Markierungen usw.\n" +
+                    "\n" +
+                    "- Normale Straßen folgen Bulldozer + Straßen.\n" +
+                    "- Deaktivieren für Vanilla-Blau.\n" +
+                    "- Die Überlappungs-Warnfarbe hat Vorrang, wenn aktiv."
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Dunkles oder Glas-Panel wählen" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Panel-Stil" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
-                    "**Dunkel (Vanilla)** nutzt das Panel des Spiels.\n" +
-                    "- Passt automatisch zu Legacy UI oder Modern UI.\n" +
+                    "**Dunkel (Vanilla)**\n" +
+                    "- Passt zu Legacy UI oder Modern UI.\n" +
                     "- Folgt der Interface-Deckkraft des Spiels.\n" +
                     "\n" +
-                    "**Glas (Benutzerdefiniert)** nutzt das hellere Hover-Colors-Glaspanel.\n" +
-                    "- Selbst bei 100 % bleibt etwas Stadt sichtbar.\n" +
-                    "- Fügt einen Regler für die Panel-Deckkraft hinzu.\n" +
+                    "**Glas (Benutzerdefiniert)**\n" +
+                    "- Hellerer, leicht transparenter Hintergrund.\n" +
+                    "- Deckkraft per Regler unten einstellbar.\n" +
                     "\n" +
-                    "Probier beide aus! Nur der Hintergrund dieses Mod-Panels ändert sich, nicht die Spiel-UI.\n" +
-                    "\n" +
-                    "Tipp: Das Spiel verwischt den Bereich hinter Panels. Interface-Transparenz 0 % schaltet die Unschärfe überall aus; ab 1 % bleibt sie aktiv."
+                    "Betrifft nur das Hover Colors-Panel."
                 },
                 { m_Settings.GetPanelStyleLocaleID("Dark"), "Dunkel (Vanilla)" },
                 { m_Settings.GetPanelStyleLocaleID("Glass"), "Glas (Benutzerdefiniert)" },
@@ -125,10 +129,13 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ Tooltips anzeigen (empfohlen)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)),
-                    "<Eingeschaltet lassen> wird empfohlen.\n" +
-                    "Zeigt kurze Hilfe beim Überfahren von Hover-Colors-Schaltflächen.\n" +
-                    "Wenn deaktiviert, klicke auf Info (i) in der Titelleiste oder aktiviere diese Option wieder.\n" +
-                    "Tooltips können nur in diesem Optionsmenü ausgeschaltet werden."
+                    "<Eingeschaltet lassen>\n" +
+                    "\n" +
+                    "Zeigt Hilfe beim Überfahren von Buttons.\n" +
+                    "\n" +
+                    "Zum Wiedereinschalten auf (i) in der Titelleiste klicken.\n" +
+                    "\n" +
+                    "Nur hier in den Optionen abschaltbar."
                 },
 
                 // Reset buttons
@@ -168,12 +175,12 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kTogglePanelActionName), "Hover-Colors-Panel umschalten" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Schnelles Auge Ein/Aus" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Hover-Hervorhebungen ein-/ausblenden" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)),
-                    "Optionaler Hotkey fürs Auge: Hervorhebung + Füllfarbe sofort Ein/Aus.\n" +
-                    "Standardmäßig unbelegt, um Tastenkonflikte zu vermeiden."
+                    "Optionaler Hotkey fürs Auge in der Titelleiste: Hervorhebung + Füllung sofort ein/aus.\n" +
+                    "Standardmäßig unbelegt, frei wählbar."
                 },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Schnelles Auge Ein/Aus" },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Auge: Hervorhebungen umschalten" },
 
 
 

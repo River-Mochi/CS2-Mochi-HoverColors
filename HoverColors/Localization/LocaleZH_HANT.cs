@@ -51,21 +51,26 @@ namespace HoverColors
                 // Tool color behavior
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ 推土機 + 道路" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
-                    "控制推土機或道路工具啟用時的暫時輪廓顏色。\n" +
+                    "拆除或修建道路、步道時的輪廓色。\n" +
                     "\n" +
-                    "**1. 推薦** 拆除時使用黃色警告色。使用道路/步道工具時，會柔化新預覽和工具下既有路段的原版藍色。一般滑過既有道路時仍使用你的「輪廓」顏色。新道路的大面積填色跟隨「輔助線」的預覽色。\n" +
-                    "**2. 原版工具顏色** 使用推土機或道路工具時恢復正常原版藍色。\n" +
-                    "**3. 保留我的自訂色** 到處使用你選的顏色。\n" +
+                    "**1. 推薦**\n" +
+                    "拆除用黃色，修建道路和步道用柔和藍色。一般滑過道路時仍用自訂輪廓色。\n" +
                     "\n" +
-                    "如果拆除時自訂色不夠清楚，這個模式會更容易看。\n" +
-                    "獨立的道路占地輔助線也跟隨「輔助線」預覽色。\n" +
-                    "不會覆蓋顏色選擇器裡已儲存的自訂色。"
+                    "**2. 原版工具顏色**\n" +
+                    "使用遊戲原版藍色。\n" +
+                    "\n" +
+                    "**3. 保留我的自訂色**\n" +
+                    "一律使用自訂輪廓色。\n" +
+                    "\n" +
+                    "道路預覽填色跟隨輔助線的預覽色。\n" +
+                    "\n" +
+                    "保留已儲存的自訂色。"
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. 推薦" },
                 { m_Settings.GetToolColorModeLocaleID("Vanilla"), "2. 原版工具顏色" },
                 { m_Settings.GetToolColorModeLocaleID("Custom"), "3. 保留我的自訂色" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ 啟用重疊物件輪廓" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ 重疊警告色" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<建議啟用>\n" +
                     "物件或網路因重疊無法放置時，保留原版鮭紅色錯誤輪廓。\n" +
@@ -74,30 +79,29 @@ namespace HoverColors
                     "適用於所有推土機 + 道路模式，不會覆蓋已儲存的顏色。"
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ 允許 NetLanes 使用自訂色" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ 圍欄/標線自訂色 (NetLanes)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
                     "<建議啟用>\n" +
-                    "放置圍欄、樹籬、標線等 NetLane 細節時，使用已儲存的 HC 顏色/透明度。\n" +
                     "\n" +
-                    "- 一般道路仍遵循推土機 + 道路設定。\n" +
-                    "- 想讓這些工具用原版藍色時請關閉。\n" +
-                    "- 啟用重疊錯誤色時，錯誤色仍優先（原版 = 鮭紅）。"
+                    "放置圍欄、樹籬、標線等時使用自訂輪廓色和不透明度。\n" +
+                    "\n" +
+                    "- 一般道路跟隨「推土機 + 道路」設定。\n" +
+                    "- 關閉後使用原版藍色。\n" +
+                    "- 啟用重疊警告色時優先使用警告色。"
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ 選擇深色或玻璃面板" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ 面板樣式" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
-                    "**暗色（原版）**使用遊戲自己的面板。\n" +
-                    "- 自動配合 Legacy UI 或 Modern UI。\n" +
-                    "- 跟隨遊戲的介面不透明度設定。\n" +
+                    "**暗色（原版）**\n" +
+                    "- 配合經典或現代 UI。\n" +
+                    "- 跟隨遊戲介面不透明度設定。\n" +
                     "\n" +
-                    "**玻璃（自訂）**使用較亮的 Hover Colors 玻璃面板。\n" +
-                    "- 即使 100% 仍能稍微看到城市。\n" +
-                    "- 加入面板不透明度滑桿。\n" +
+                    "**玻璃（自訂）**\n" +
+                    "- 較亮的半透明背景。\n" +
+                    "- 用下方滑桿調整不透明度。\n" +
                     "\n" +
-                    "兩種都試試，選喜歡的！只改變本模組面板背景，不影響遊戲 UI。\n" +
-                    "\n" +
-                    "提示：遊戲會模糊面板後方畫面。介面透明度設為 0% 會關閉模糊；1% 或更高則保留。"
+                    "僅影響 Hover Colors 面板。"
                 },
                 { m_Settings.GetPanelStyleLocaleID("Dark"), "暗色（原版）" },
                 { m_Settings.GetPanelStyleLocaleID("Glass"), "玻璃（自訂）" },
@@ -125,10 +129,13 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ 顯示提示（推薦）" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)),
-                    "建議多數玩家<保持開啟>。\n" +
-                    "滑鼠停在 Hover Colors 按鈕上時顯示簡短說明。\n" +
-                    "如果關閉，可點標題列 Info (i) 或重新勾選此項開啟。\n" +
-                    "提示只能在此選項選單中關閉。"
+                    "<保持開啟>\n" +
+                    "\n" +
+                    "滑鼠停在按鈕上時顯示說明。\n" +
+                    "\n" +
+                    "關閉後可點標題列 (i) 重新開啟。\n" +
+                    "\n" +
+                    "只能在此選項選單關閉提示。"
                 },
 
                 // Reset buttons
@@ -168,12 +175,12 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kTogglePanelActionName), "切換 Hover Colors 面板" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "快速眼睛 開/關" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "顯示/隱藏懸停高亮" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)),
-                    "眼睛按鈕的可選快捷鍵：立即開/關 高亮 + 填充。\n" +
-                    "預設未綁定，避免快捷鍵衝突。"
+                    "標題列眼睛按鈕的選用快捷鍵：一鍵開關高亮和填色。\n" +
+                    "預設未綁定，可自行選擇按鍵。"
                 },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "快速眼睛 開/關" },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "眼睛按鈕：切換懸停高亮" },
 
 
 
