@@ -18,8 +18,6 @@ namespace HoverColors
     using Game.Modding;     // IMod
     using Game.Settings;    // ModSetting, attributes
     using Game.UI;          // Unit.kPercentage
-    // using HoverColors.Systems;
-   // using Unity.Entities;
 
     [FileLocation("ModsSettings/HoverColors/HoverColors")]
     [SettingsUITabOrder(Actions, KeyBindings, About)]
@@ -42,8 +40,8 @@ namespace HoverColors
         internal const string kAboutDedication = "kAboutDedication";
 
         // Panel style is an int dropdown rather than a bool so the two options can be named on
-        // screen. Dark is 0 and the default, which is what a new player should meet first: it is the
-        // game's own panel surface and therefore already matches whatever skin they run.
+        // screen. Dark is 0 and default, which is what a new player gets first: it is the
+        // game's own panel surface.
         internal const int kPanelStyleDark = 0;
         internal const int kPanelStyleStandard = 1;
 
