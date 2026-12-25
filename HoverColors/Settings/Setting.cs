@@ -39,9 +39,7 @@ namespace HoverColors
         internal const string kAboutLinks = "kAboutLinks";
         internal const string kAboutDedication = "kAboutDedication";
 
-        // Panel style is an int dropdown rather than a bool so the two options can be named on
-        // screen. Dark is 0 and default, which is what a new player gets first: it is the
-        // game's own panel surface.
+        // Default to the game's dark panel style.
         internal const int kPanelStyleDark = 0;
         internal const int kPanelStyleStandard = 1;
 
