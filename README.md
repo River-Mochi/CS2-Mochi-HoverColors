@@ -16,7 +16,7 @@ Bright blue highlights getting in the way? **Change, dim or hide them** so you c
 ## District controls
 
 - **District:** open color controls.
-- **Eye:** show or hide district names and areas together. The two Eye buttons in the color panel control names and areas separately. Name visibility stays in sync with CityWatchdog when installed.
+- **Eye:** show or hide all district names and areas. Districts and park districts have independent name and area controls. Name visibility syncs with [City Watchdog](https://mods.paradoxplaza.com/mods/144908/Windows).
 - **Edit:** edit district areas.
 
 ## Make it yours

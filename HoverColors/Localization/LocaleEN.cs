@@ -57,8 +57,7 @@ namespace HoverColors
                     "**2. Vanilla tool colors** restores the game's normal vanilla blue while bulldoze or road tools are active.\n" +
                     "**3. Keep my custom color** uses your chosen color everywhere.\n" +
                     "\n" +
-                    "Purpose: some users/testers find their custom color hard to see while bulldozing.\n" +
-                    "This offers options for high visibility colors during tool usage.\n" +
+                    "Useful if your custom color is hard to see while bulldozing.\n" +
                     "The separate road footprint guide follows the Guidelines preview swatch.\n" +
                     "This does not overwrite your automatically saved custom color in the color picker."
                 },
@@ -99,15 +98,17 @@ namespace HoverColors
                     "\n" +
                     "Try both and see which you prefer! This only changes the background of this mod panel and not the game's UI.\n" +
                     "\n" +
-                    "Tip: the game blurs what is behind every panel, which helps buttons and sliders stand out.\n" +
-                    "Setting the game's own Interface Transparency to 0% turns that blur off for all panels, including this one. 1% or higher keeps it."
+                    "Tip: the game blurs panel backgrounds for readability. Interface Transparency at 0% disables blur for all panels; 1% or higher keeps it."
                 },
                 { m_Settings.GetPanelStyleLocaleID("Dark"), "Dark (Vanilla)" },
                 { m_Settings.GetPanelStyleLocaleID("Glass"), "Glass (Custom)" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.LauncherLocation)), "▪ Panel button location" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.LauncherLocation)),
-                    "Choose the top right or left corner, or Universal Mod Menu only.\n\n**Universal Mod Menu** = Paradox icon at the bottom right.\nThe corner button moves immediately." },
+                    "Choose top right or left (plus Universal Mod Menu), or the menu only.\n" +
+                    "\n" +
+                    "**Universal Mod Menu** = Paradox icon at the bottom right. The corner button moves immediately."
+                },
                 { m_Settings.GetLauncherLocationLocaleID("TopLeft"), "Top left + Universal" },
                 { m_Settings.GetLauncherLocationLocaleID("TopRight"), "Top right + Universal (default)" },
                 { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Universal Mod Menu only" },
@@ -138,6 +139,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Reset to Mod Defaults" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Restore fresh-install Hover Colors settings, including shared district colors and zoom scaling ON.\n" +
+                    "HC's district and park district visibility preferences are reset.\n" +
                     "\n" +
                     "**Saved presets (Set A and Set B) are erased.**\n" +
                     "Individual district colors, names and keybindings are kept."
@@ -151,6 +153,7 @@ namespace HoverColors
                     "Surface and Extractor borders and points: 100%; Scale with zoom OFF.\n" +
                     "\n" +
                     "Individual district colors, names, tool behavior, saved presets, panel options and keybindings are kept.\n" +
+                    "District name and area visibility is kept.\n" +
                     "Use Reset All in the District panel to restore individual colors."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),

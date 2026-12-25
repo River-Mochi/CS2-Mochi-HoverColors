@@ -135,6 +135,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Ripristina valori del mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Ripristina le impostazioni iniziali di Hover Colors, inclusi i colori comuni dei distretti e il ridimensionamento con lo zoom attivo.\n" +
+                    "Ripristina anche la visibilità dei distretti e dei distretti parco in HC.\n" +
                     "\n" +
                     "**I preset salvati (gruppi A e B) vengono cancellati.**\n" +
                     "I colori individuali, i nomi dei distretti e le scorciatoie restano invariati."
@@ -151,6 +152,7 @@ namespace HoverColors
                     "Bordi e punti di superfici ed estrazione: 100%; ridimensionamento con lo zoom disattivato.\n" +
                     "\n" +
                     "Colori individuali, nomi, comportamento degli strumenti, preset, opzioni del pannello e scorciatoie restano invariati.\n" +
+                    "La visibilità di nomi e aree resta invariata.\n" +
                     "Usa Ripristina tutto nel pannello distretti per ripristinare i colori individuali."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),

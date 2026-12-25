@@ -218,7 +218,7 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
         appliedDraft.current = { name: draft.name.trim(), index: draft.index };
         if (draft.index >= 0) trigger(CHANNEL, "ApplyRandomDistrictName", row.entity, draft.index, draft.name, originalName.current);
         else trigger(CHANNEL, "RenameDistrict", row.entity, draft.name.trim(), originalName.current);
-        // Keep the editor open for immediate undo; update from the authoritative row.
+        close();
     };
     const action = (key: LocaleKey, icon: string, inactive: boolean, click: () => void) => (
         <SideTooltip tooltip={tt(l(key))} side="right">
@@ -339,6 +339,84 @@ export const DistrictNameControls = (props: ControlsProps) => {
         return [...individualRows].sort((a, b) =>
             (order.get(entityKey(a.entity)) ?? frozenOrder.length) - (order.get(entityKey(b.entity)) ?? frozenOrder.length));
     }, [individualRows, editingKey, frozenOrder]);
+    const listRef = React.useRef<HTMLDivElement>(null);
+    const scrollRef = React.useRef<HTMLDivElement>(null);
+    const renameAnchorRef = React.useRef<HTMLDivElement>(null);
+    const renameOverlayRef = React.useRef<HTMLDivElement>(null);
+    const renameScrollUpdate = React.useRef<(() => void) | null>(null);
+    const editingRow = displayRows.find(row => entityKey(row.entity) === editingKey);
+    // Keep the editor outside the scroll clipping region, anchored to the selected row.
+    React.useLayoutEffect(() => {
+        if (!editingKey) return;
+        const update = () => {
+            const list = listRef.current;
+            const anchor = renameAnchorRef.current;
+            const overlay = renameOverlayRef.current;
+            if (!list || !anchor || !overlay) return;
+            const bounds = list.getBoundingClientRect();
+            const scroll = scrollRef.current;
+            const scrollBounds = typeof scroll?.getBoundingClientRect === "function" ? scroll.getBoundingClientRect() : undefined;
+            const visibleTop = Math.max(bounds.top, scrollBounds && scrollBounds.height > 0 ? scrollBounds.top : bounds.top);
+            const visibleBottom = Math.min(bounds.bottom, scrollBounds && scrollBounds.height > 0 ? scrollBounds.bottom : bounds.bottom);
+            const row = anchor.getBoundingClientRect();
+            if (row.bottom <= visibleTop || row.top >= visibleBottom) {
+                overlay.style.visibility = "hidden";
+                return;
+            }
+
+            // A constrained flyout can itself clip the editor; respect its edges in that case.
+            const menu = props.menuRef.current;
+            const clipped = menu?.style.overflowY === "auto";
+            const menuBounds = clipped ? menu?.getBoundingClientRect() : undefined;
+            const minX = Math.max(0, menuBounds?.left ?? 0);
+            const maxX = Math.min(window.innerWidth, menuBounds?.right ?? window.innerWidth);
+            const minY = Math.max(0, menuBounds?.top ?? 0);
+            const maxY = Math.min(window.innerHeight - 4, menuBounds?.bottom ?? window.innerHeight);
+            const width = Math.min(row.width * 1.25, Math.max(0, maxX - minX));
+            const left = Math.max(minX, Math.min(row.left, maxX - width));
+            overlay.style.left = (left - bounds.left - list.clientLeft) + "px";
+            overlay.style.width = width + "px";
+            const height = overlay.getBoundingClientRect().height || row.height * 1.5;
+            // Prefer below; flip above near the bottom of the screen instead of clipping.
+            const preferredTop = row.bottom + height <= maxY || row.top - height < minY
+                ? row.bottom : row.top - height;
+            const top = Math.max(minY, Math.min(preferredTop, maxY - height));
+            overlay.style.top = (top - bounds.top - list.clientTop) + "px";
+            overlay.style.visibility = "visible";
+        };
+
+        // Native Scrollable notifications can precede Cohtml's layout update.
+        // Measure on the next two frames and once after scrolling settles, only while editing.
+        let frame = 0;
+        let settle = 0;
+        const scheduleUpdate = () => {
+            if (!frame) {
+                frame = requestAnimationFrame(() => {
+                    update();
+                    frame = requestAnimationFrame(() => { frame = 0; update(); });
+                });
+            }
+            if (settle) window.clearTimeout(settle);
+            settle = window.setTimeout(() => { settle = 0; update(); }, 80);
+        };
+        renameScrollUpdate.current = scheduleUpdate;
+        update();
+        scheduleUpdate();
+        const menu = props.menuRef.current;
+        menu?.addEventListener("scroll", scheduleUpdate, true);
+        menu?.addEventListener("wheel", scheduleUpdate, true);
+        window.addEventListener("resize", scheduleUpdate);
+        return () => {
+            renameScrollUpdate.current = null;
+            if (frame) cancelAnimationFrame(frame);
+            if (settle) window.clearTimeout(settle);
+            menu?.removeEventListener("scroll", scheduleUpdate, true);
+            menu?.removeEventListener("wheel", scheduleUpdate, true);
+            window.removeEventListener("resize", scheduleUpdate);
+        };
+    }, [editingKey, displayRows, textScale, props.menuRef]);
+    // Recheck placement when the containing panel is moved or laid out again.
+    React.useLayoutEffect(() => { renameScrollUpdate.current?.(); });
     const launchRowRef = React.useRef<HTMLDivElement>(null);
     const handledLaunch = React.useRef<DistrictLaunchRequest>();
     React.useLayoutEffect(() => {
@@ -460,7 +538,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
         </> : control;
     };
 
-    const listHeight = Math.min(218, individualRows.length * Math.max(28, 24 * textScale + 4) + (editingKey ? Math.max(40, 34 * textScale + 6) : 0));
+    const listHeight = Math.min(218, individualRows.length * Math.max(28, 24 * textScale + 4));
     React.useLayoutEffect(() => {
         props.onLayoutChanged();
     }, [listHeight, type, available, parksAvailable, !!global, !!globalArea, props.onLayoutChanged]);
@@ -501,28 +579,32 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 {stepper(l("HoverColors.UI.DistrictNames.DrawingWidth"), l("HoverColors.UI.DistrictNames.DrawingWidthTip"), drawingWidth, "DrawingWidth", true)}
             </div>
 
-            <div className={styles.districtNameList}>
+            <div ref={listRef} className={styles.districtNameList} style={{ position: "relative" }}>
                 {!available ? (
                     <div className={styles.districtNamesStatus}>{l("HoverColors.UI.DistrictNames.Unavailable")}</div>
                 ) : individualRows.length === 0 ? (
                     <div className={styles.districtNamesStatus}>{l("HoverColors.UI.DistrictNames.Empty")}</div>
                 ) : (
-                    <Scrollable vertical horizontal={false} trackVisibility="scrollable" className={styles.districtNameScroll}
-                        style={{ height: `${listHeight}rem` }}>
+                    <Scrollable ref={scrollRef} vertical horizontal={false} trackVisibility="scrollable" className={styles.districtNameScroll}
+                        onScroll={() => renameScrollUpdate.current?.()} style={{ height: `${listHeight}rem` }}>
                         {displayRows.map(item => {
                             const key = entityKey(item.entity);
                             const editing = editingKey === key;
                             return <div key={key} ref={props.launch && key === entityKey(props.launch.entity) ? launchRowRef : undefined}>
+                                <div ref={editing ? renameAnchorRef : undefined}>
                                 <DistrictNameColorRow row={item} {...props} areasAvailable={areasAvailable}
                                     editing={editing} onToggleRename={() => {
                                         if (editing) closeRename();
                                         else { setFrozenOrder(displayRows.map(row => entityKey(row.entity))); setEditingKey(key); }
                                     }} />
-                                {editing && <DistrictRenameEditor row={item} close={closeRename} tt={props.tt} />}
+                                </div>
                             </div>;
                         })}
                     </Scrollable>
                 )}
+                {editingRow && <div key={editingKey} ref={renameOverlayRef} style={{ position: "absolute", zIndex: 10, visibility: "hidden", backgroundColor: "rgb(38, 53, 65)", pointerEvents: "auto" }}>
+                    <DistrictRenameEditor row={editingRow} close={closeRename} tt={props.tt} />
+                </div>}
             </div>
         </>
     );

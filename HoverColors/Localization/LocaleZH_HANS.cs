@@ -135,6 +135,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "重置为 Mod 默认值" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "恢复 Hover Colors 初始设置，包括区域共用颜色，并开启随缩放调整大小。\n" +
+                    "同时重置 HC 地区及公园地区的显示设置。\n" +
                     "\n" +
                     "**已保存的预设（A、B 组）将被清除。**\n" +
                     "保留各区域自定义颜色、名称和快捷键。"
@@ -151,6 +152,7 @@ namespace HoverColors
                     "地表及采掘区边线、控制点：100%；关闭随缩放调整大小。\n" +
                     "\n" +
                     "保留各区域自定义颜色、名称、工具行为、预设、面板设置和快捷键。\n" +
+                    "保留地区名称和范围的显示设置。\n" +
                     "单独设置的颜色可在区域面板中全部重置。"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),

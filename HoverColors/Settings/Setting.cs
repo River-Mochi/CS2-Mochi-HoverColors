@@ -18,8 +18,6 @@ namespace HoverColors
     using Game.Modding;     // IMod
     using Game.Settings;    // ModSetting, attributes
     using Game.UI;          // Unit.kPercentage
-    // using HoverColors.Systems;
-   // using Unity.Entities;
 
     [FileLocation("ModsSettings/HoverColors/HoverColors")]
     [SettingsUITabOrder(Actions, KeyBindings, About)]
@@ -41,9 +39,7 @@ namespace HoverColors
         internal const string kAboutLinks = "kAboutLinks";
         internal const string kAboutDedication = "kAboutDedication";
 
-        // Panel style is an int dropdown rather than a bool so the two options can be named on
-        // screen. Dark is 0 and the default, which is what a new player should meet first: it is the
-        // game's own panel surface and therefore already matches whatever skin they run.
+        // Default to the game's dark panel style.
         internal const int kPanelStyleDark = 0;
         internal const int kPanelStyleStandard = 1;
 
@@ -245,8 +241,18 @@ namespace HoverColors
         [SettingsUIHidden]
         public bool DistrictNameColorEnabled { get; set; }
 
+        // Global visibility preferences, independent of city-save colors.
         [SettingsUIHidden]
         public bool HideDistrictNames { get; set; }
+
+        [SettingsUIHidden]
+        public bool HideParkDistrictNames { get; set; }
+
+        [SettingsUIHidden]
+        public bool ShowCityDistrictAreas { get; set; }
+
+        [SettingsUIHidden]
+        public bool ShowParkDistrictAreas { get; set; }
 
         [SettingsUIHidden]
         public float DistrictNameR { get; set; }

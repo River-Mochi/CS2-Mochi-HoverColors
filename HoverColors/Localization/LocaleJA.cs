@@ -135,6 +135,7 @@ namespace HoverColors
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "MOD初期設定に戻す" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Hover Colors を初期設定に戻します。地区の共通色も初期化し、ズーム連動をオンにします。\n" +
+                    "HCの地区・公園地区の表示設定も初期化します。\n" +
                     "\n" +
                     "**保存済みプリセット（セット A・B）は消去されます。**\n" +
                     "地区ごとの色、名前、キー設定は保持されます。"
@@ -151,6 +152,7 @@ namespace HoverColors
                     "サーフェス・採掘エリアの境界と制御点：100%、ズーム連動オフ。\n" +
                     "\n" +
                     "地区ごとの色、名前、ツール動作、プリセット、パネル設定、キー設定は保持されます。\n" +
+                    "地区名とエリアの表示設定は保持されます。\n" +
                     "個別色を戻すには地区パネルの一括リセットを使用してください。"
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
