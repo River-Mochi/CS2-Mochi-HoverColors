@@ -40,9 +40,7 @@ See [LICENSE](LICENSE) for the full license terms.
 
 ### Forks and Redistribution
 
-Hover Colors is actively maintained and officially distributed through **Paradox Mods**.
-
-If you want to improve the mod, please consider contributing through a PR, opening an issue, or contacting me instead of publishing a separate near-copy.
+If you want to improve the mod, please consider contributing through a PR (Pull reuqest on Github), opening an issue, or contacting me instead of publishing a separate near-copy.
 
 If you publish a fork, please clearly identify it as a fork or modified version, credit **River-Mochi / Hover Colors**, link back to this repository, and clearly explain what you changed.
 
