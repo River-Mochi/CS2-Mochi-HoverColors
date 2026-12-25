@@ -65,7 +65,7 @@ namespace HoverColors
                 { m_Settings.GetToolColorModeLocaleID("Vanilla"), "2. Vanilla tool colors" },
                 { m_Settings.GetToolColorModeLocaleID("Custom"), "3. Keep my custom color" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Enable Overlapping items outline" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Overlap warning color" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<Enabled is recommended>\n" +
                     "Keeps the game's vanilla salmon red outline visible when object or network placement is blocked by overlapping items.\n" +
@@ -74,7 +74,7 @@ namespace HoverColors
                     "Works with all Bulldozer + Roads modes and does not overwrite your saved custom color."
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Allow custom colors for NetLanes" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Custom colors for fences/markings (NetLanes)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
                     "<Enabled is recommended>\n" +
                     "Use your saved HC color/transparency while placing NetLane detail items such as fences, hedges, markings, and similar lane-based tools.\n" +
@@ -126,7 +126,7 @@ namespace HoverColors
                     "**Dark (Vanilla)** follows the game's own Interface Opacity setting instead, so this slider is hidden when it is selected."
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ Show Tooltips (recommended)" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ Show tooltips (recommended)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)),
                     "<Keep this ON> is recommended for most players.\n" +
                     "Shows short help when hovering Hover Colors buttons.\n" +
@@ -165,11 +165,11 @@ namespace HoverColors
                     "Hotkey shortcut to <open / close> the in-city Color Panel." },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kTogglePanelActionName), "Toggle Hover Colors panel" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Quick Eyeball On/Off" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Show/hide hover highlights" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)),
                     "Optional hotkey for the title-bar Eyeball button: instant Highlight + Fill color Off/On.\n" +
-                    "Ships unbound to avoid key conflicts." },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Quick Eyeball On/Off" },
+                    "Unbound by default, pick what you like." },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Eyeball, toggle all hover highlights" },
 
 
 
