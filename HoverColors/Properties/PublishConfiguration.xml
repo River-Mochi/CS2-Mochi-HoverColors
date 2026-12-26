@@ -133,8 +133,9 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <!--Screenshot, can be set multiple times-->
 <Screenshot Value="Properties/10-image-Before.jpg" />
 <Screenshot Value="Properties/15-image-After.jpg" />
-<Screenshot Value="Properties/20-image-Eyeball.jpg" />
-<Screenshot Value="Properties/21-image-Panels.jpg" />
+<Screenshot Value="Properties/16-image-Eyeball.jpg" />
+<Screenshot Value="Properties/20-image-Panels.jpg" />
+<Screenshot Value="Properties/21-image-DistrictColors.jpg" />
 <Screenshot Value="Properties/22-image-MapBorders.jpg" />
 <Screenshot Value="Properties/23-image-AreaLots.jpg" />
 <Screenshot Value="Properties/35-image-Fence.jpg" />
@@ -156,10 +157,10 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 - Added District and Park district Colors for Areas and Names, either or both, aligned with vanilla District panels.
 - Randomize colors, reset to defaults, or jump to districts from the HC list.
 - District colors are remembered as long as mod installed.
+- Adjust district fill opacity, border and drawing thickness.
 - Safe to remove HC anytime, districts return to vanilla colors.
 - Show or hide names and areas independently for districts and park districts.
 - Name visibility syncs with vanilla and City Watchdog; visibility preferences persist across cities and restarts.
-- Adjust district fill opacity, border and drawing thickness.
 - Surface and Extractor border and control-point sizes up to 300%, and optional "Scale with Zoom" (recommended ON).
 - Rename districts directly in the HC list, click the Pencil icon.
 - Improved compact controls, color pickers, panel positioning and translations.
