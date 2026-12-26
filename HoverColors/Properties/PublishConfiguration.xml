@@ -13,7 +13,13 @@ Bright blue highlights getting in the way? Want cleaner road guides, thinner col
 
 **Hover Colors lets you Dim, hide, or change highlights, guidelines, and tool overlays so you can see your city instead of the UI.**
 
-### NEW - Custom colors for every District or Park district. Randomize colors of NAMES or AREAS, rename districts, adjust fill opacity and border thickness.
+### NEW - Districts and Park districts
+
+- Customize or randomize name and area colors, fill opacity and border thickness.
+- Show or hide names and areas independently.
+- Rename districts using the pencil icon, or jump to districts from the HC list.
+- Visibility preferences are remembered across cities and game restarts.
+- Name visibility syncs with vanilla and [City Watchdog](https://mods.paradoxplaza.com/mods/144908/Windows).
 
 
 ### Highlights
@@ -96,7 +102,7 @@ English, Français, Deutsch, Español, Italiano, Polski, Português Brasil, Port
 - **辅助线：** 自定义颜色、不透明度和虚线粗细，也可单独调整角度弧线及直角标记的颜色。
 - **隐形网络：** 显示/隐藏隐形网络并调整亮度。
 - **区域工具：** 隐藏地表和专业工业采掘区的预览填充，边框及控制点可调至300%，可随镜头拉远自动增大，保持清晰可见。
-- **行政区与公园区：** 单独或统一设置区域及名称颜色，支持随机配色、重命名、填充透明度和边框粗细调整。可分别显示或隐藏名称与区域，并从原版可见性选项卡打开。配色随城市存档保存。
+- **行政区与公园区：** 单独或统一设置区域及名称颜色，支持随机配色、重命名、填充透明度和边框粗细调整。可分别显示或隐藏名称与区域，并从原版可见性选项卡打开。安装模组期间保留配色。可见性设置跨城市及游戏重启保留，名称显示状态与原版及 City Watchdog 同步。
 
 ### 地图边界
 
@@ -151,11 +157,12 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 - Added District and Park district Colors for Areas and Names, either or both, aligned with vanilla District panels.
 - Randomize colors, reset to defaults, or jump to districts from the HC list.
 - District colors are remembered as long as mod installed.
-- Safe to remove HC anytime, Districts go back to vanilla blue color.
-- New District visibility "Eyeball" button, hide or show name or areas independently.
+- Safe to remove HC anytime, districts return to vanilla colors.
+- New district visibility controls: show or hide names and areas independently for districts and park districts.
+- Name visibility syncs with vanilla and City Watchdog; visibility preferences persist across cities and restarts.
 - Adjust district fill opacity, border and drawing thickness.
 - Surface and Extractor border and control-point sizes up to 300%, and optional "Scale with Zoom" (recommended ON).
-- Rename districts directly in the HC list, just click the name on the row.
+- Rename districts directly in the HC list, click the pencil icon.
 - Improved compact controls, color pickers, panel positioning and translations.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
