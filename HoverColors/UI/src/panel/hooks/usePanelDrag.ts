@@ -9,7 +9,7 @@
 // File: UI/src/panel/hooks/usePanelDrag.ts
 // Purpose: keeps the Editor or City panel draggable and restores its saved city position.
 
-import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from "react";
 
 type PanelOffset = {
     x: number;
@@ -32,6 +32,23 @@ type PanelDragContext = "game" | "editor" | "road";
 
 type PanelPosition = { left: number; top: number };
 
+export const PANEL_EDGE_MARGIN_PX = 10;
+
+const clampLeft = (left: number, width: number) =>
+    Math.max(PANEL_EDGE_MARGIN_PX, Math.min(left, window.innerWidth - width - PANEL_EDGE_MARGIN_PX));
+const clampTop = (top: number, height: number) =>
+    Math.max(0, Math.min(top, window.innerHeight - height - PANEL_EDGE_MARGIN_PX));
+
+// A position saved on a larger display may be completely outside the new viewport.
+// Start inside it even before Cohtml has measured the panel; do not overwrite the saved position.
+const offsetFromSavedPosition = (saved: PanelPosition, origin: PanelPosition): PanelOffset => {
+    const left = saved.left >= window.innerWidth - PANEL_EDGE_MARGIN_PX
+        ? PANEL_EDGE_MARGIN_PX : Math.max(PANEL_EDGE_MARGIN_PX, saved.left);
+    const top = saved.top >= window.innerHeight - PANEL_EDGE_MARGIN_PX
+        ? 0 : Math.max(0, saved.top);
+    return { x: left - origin.left, y: top - origin.top };
+};
+
 const sessionPanelOffsets: Record<PanelDragContext, PanelOffset> = {
     game: { x: 0, y: 0 },
     editor: { x: 0, y: 0 },
@@ -46,8 +63,8 @@ export const usePanelDrag = (
     layoutRevision?: string,
 ) => {
     const [panelOffset, setPanelOffset] = useState<PanelOffset>(() => savedPosition === null
-        ? sessionPanelOffsets[context]
-        : { x: savedPosition.left - origin.left, y: savedPosition.top - origin.top });
+        ? (context === "game" ? { x: 0, y: 0 } : sessionPanelOffsets[context])
+        : offsetFromSavedPosition(savedPosition, origin));
 
     const [panelDragging, setPanelDragging] = useState(false);
 
@@ -57,14 +74,14 @@ export const usePanelDrag = (
     const panelDragRef = useRef<PanelDragState | null>(null);
 
     const hadSavedPositionRef = useRef(savedPosition !== null);
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (context === "editor" || panelDragRef.current !== null) return;
         const hadSavedPosition = hadSavedPositionRef.current;
         hadSavedPositionRef.current = savedPosition !== null;
         if (savedPosition === null && !hadSavedPosition) return;
         const restored = savedPosition === null
             ? { x: 0, y: 0 }
-            : { x: savedPosition.left - origin.left, y: savedPosition.top - origin.top };
+            : offsetFromSavedPosition(savedPosition, origin);
         sessionPanelOffsets[context] = restored;
         panelDragPendingOffsetRef.current = restored;
         setPanelOffset(restored);
@@ -73,25 +90,39 @@ export const usePanelDrag = (
     useEffect(() => {
         const clamp = () => {
             const rect = panelElementRef.current?.getBoundingClientRect();
-            if (rect === undefined || panelDragRef.current !== null) return;
-            // Oversized panels must retain their top-left controls inside the viewport.
-            const left = Math.max(0, Math.min(rect.left, window.innerWidth - rect.width));
-            const top = Math.max(0, Math.min(rect.top, window.innerHeight - rect.height));
+            if (rect === undefined || rect.width <= 0 || rect.height <= 0 || panelDragRef.current !== null) return;
+            // Keep a screen-edge gap and prioritize the header if the panel is oversized.
+            const left = clampLeft(rect.left, rect.width);
+            const top = clampTop(rect.top, rect.height);
             const x = panelDragPendingOffsetRef.current.x + left - rect.left;
             const y = panelDragPendingOffsetRef.current.y + top - rect.top;
-            if (x !== panelDragPendingOffsetRef.current.x || y !== panelDragPendingOffsetRef.current.y) {
+            if (Math.abs(x - panelDragPendingOffsetRef.current.x) >= 0.5 || Math.abs(y - panelDragPendingOffsetRef.current.y) >= 0.5) {
                 panelDragPendingOffsetRef.current = { x, y };
                 sessionPanelOffsets[context] = { x, y };
                 setPanelOffset({ x, y });
             }
         };
-        const frame = window.requestAnimationFrame(clamp);
-        const timeout = window.setTimeout(clamp, 150);
-        window.addEventListener("resize", clamp);
+        let frame: number | null = null;
+        let timeout: number | null = null;
+        const scheduleClamp = () => {
+            if (frame !== null) window.cancelAnimationFrame(frame);
+            if (timeout !== null) window.clearTimeout(timeout);
+            frame = window.requestAnimationFrame(() => {
+                frame = null;
+                clamp();
+            });
+            // Cohtml can finish changing its layout after the first frame.
+            timeout = window.setTimeout(() => {
+                timeout = null;
+                clamp();
+            }, 150);
+        };
+        scheduleClamp();
+        window.addEventListener("resize", scheduleClamp);
         return () => {
-            window.cancelAnimationFrame(frame);
-            window.clearTimeout(timeout);
-            window.removeEventListener("resize", clamp);
+            if (frame !== null) window.cancelAnimationFrame(frame);
+            if (timeout !== null) window.clearTimeout(timeout);
+            window.removeEventListener("resize", scheduleClamp);
         };
     }, [context, origin.left, origin.top, savedPosition?.left, savedPosition?.top, layoutRevision]);
 
@@ -113,8 +144,8 @@ export const usePanelDrag = (
             let nextY = dragState.originY + deltaY;
             const nextLeft = dragState.originLeft + deltaX;
             const nextTop = dragState.originTop + deltaY;
-            nextX += Math.max(0, Math.min(nextLeft, window.innerWidth - dragState.originWidth)) - nextLeft;
-            nextY += Math.max(0, Math.min(nextTop, window.innerHeight - dragState.originHeight)) - nextTop;
+            nextX += clampLeft(nextLeft, dragState.originWidth) - nextLeft;
+            nextY += clampTop(nextTop, dragState.originHeight) - nextTop;
 
             panelDragPendingOffsetRef.current = { x: nextX, y: nextY };
             if (panelDragFrameRef.current === null) {
@@ -127,7 +158,7 @@ export const usePanelDrag = (
         };
 
         const onUp = () => {
-            const moved = panelDragRef.current?.moved ?? false;
+            const dragState = panelDragRef.current;
             if (panelDragFrameRef.current !== null) {
                 window.cancelAnimationFrame(panelDragFrameRef.current);
                 panelDragFrameRef.current = null;
@@ -137,10 +168,11 @@ export const usePanelDrag = (
             setPanelDragging(false);
             sessionPanelOffsets[context] = panelDragPendingOffsetRef.current;
             setPanelOffset(panelDragPendingOffsetRef.current);
-            if (context !== "editor" && moved) {
+            if (context !== "editor" && dragState?.moved) {
+                // Save the actual viewport position, including right-anchored defaults.
                 onPositionChanged(
-                    origin.left + panelDragPendingOffsetRef.current.x,
-                    origin.top + panelDragPendingOffsetRef.current.y,
+                    dragState.originLeft + panelDragPendingOffsetRef.current.x - dragState.originX,
+                    dragState.originTop + panelDragPendingOffsetRef.current.y - dragState.originY,
                 );
             }
         };
@@ -152,7 +184,7 @@ export const usePanelDrag = (
             window.removeEventListener("mousemove", onMove);
             window.removeEventListener("mouseup", onUp);
       };
-    }, [panelDragging, context, onPositionChanged, origin.left, origin.top]);
+    }, [panelDragging, context, onPositionChanged]);
 
     useEffect(() => () => {
         if (panelDragFrameRef.current !== null) {
