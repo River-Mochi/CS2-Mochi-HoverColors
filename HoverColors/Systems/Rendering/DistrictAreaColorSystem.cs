@@ -382,11 +382,11 @@ namespace HoverColors.Systems
             EntityQuery query = (EntityQuery)m_Query.GetValue(layer)!;
             Color32[] palette =
             {
-                new(110, 231, 224, 255), new Color32(255, 183, 109, 255),
-                new(255, 159, 189, 255), new Color32(179, 219, 123, 255),
-                new(170, 194, 255, 255), new Color32(224, 174, 255, 255),
-                new(112, 204, 255, 255), new Color32(255, 223, 120, 255),
-                new Color32(255, 155, 142, 255)
+                new(110, 231, 224, 255), new(255, 183, 109, 255),
+                new(255, 159, 189, 255), new(179, 219, 123, 255),
+                new(170, 194, 255, 255), new(224, 174, 255, 255),
+                new(112, 204, 255, 255), new(255, 223, 120, 255),
+                new(255, 155, 142, 255)
             };
             for (int i = palette.Length - 1; i > 0; i--)
             {

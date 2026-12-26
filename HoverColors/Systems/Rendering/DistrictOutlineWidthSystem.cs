@@ -38,7 +38,7 @@ namespace HoverColors.Systems
         }
 
         private readonly AreaType[] m_Types = { AreaType.District, AreaType.OverlayDistrict };
-        private readonly MaterialState[] m_States = { new(), new MaterialState() };
+        private readonly MaterialState[] m_States = { new(), new() };
         private bool m_InCity;
         private bool m_Failed;
 

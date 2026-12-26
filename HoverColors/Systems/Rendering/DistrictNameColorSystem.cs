@@ -63,10 +63,10 @@ namespace HoverColors.Systems
             public bool ReportedMatch;
 #endif
             public Mesh? Mesh;
-            public readonly List<Color32> Original = new List<Color32>();
-            public readonly List<Color32> Colors = new List<Color32>();
-            public readonly List<Vector3> Anchors = new List<Vector3>();
-            public readonly Dictionary<Vector3, AnchorTarget> Targets = new Dictionary<Vector3, AnchorTarget>();
+            public readonly List<Color32> Original = new();
+            public readonly List<Color32> Colors = new();
+            public readonly List<Vector3> Anchors = new();
+            public readonly Dictionary<Vector3, AnchorTarget> Targets = new();
 
             public Layer(AreaType type) { Type = type; }
 
@@ -91,8 +91,8 @@ namespace HoverColors.Systems
 
         private readonly Layer[] m_Layers =
         {
-            new Layer(AreaType.District),
-            new Layer(AreaType.OverlayDistrict)
+            new(AreaType.District),
+            new(AreaType.OverlayDistrict)
         };
         private static readonly Comparer<Row> s_RowComparer = Comparer<Row>.Create((a, b) =>
         {
@@ -100,7 +100,7 @@ namespace HoverColors.Systems
             return order != 0 ? order : a.Entity.Index.CompareTo(b.Entity.Index);
         });
 
-        private readonly System.Random m_ColorRandom = new System.Random();
+        private readonly System.Random m_ColorRandom = new();
         private AreaBufferSystem m_AreaBuffer = null!;
         private HCDistrictCityColors m_CityColors = null!;
         private NameSystem m_NameSystem = null!;
@@ -445,11 +445,11 @@ namespace HoverColors.Systems
             if (!Available || layer == null) return;
             Color32[] palette =
             {
-                new Color32(110, 231, 224, 255), new Color32(255, 183, 109, 255),
-                new Color32(255, 159, 189, 255), new Color32(179, 219, 123, 255),
-                new Color32(170, 194, 255, 255), new Color32(224, 174, 255, 255),
-                new Color32(112, 204, 255, 255), new Color32(255, 223, 120, 255),
-                new Color32(255, 155, 142, 255)
+                new(110, 231, 224, 255), new(255, 183, 109, 255),
+                new(255, 159, 189, 255), new(179, 219, 123, 255),
+                new(170, 194, 255, 255), new(224, 174, 255, 255),
+                new(112, 204, 255, 255), new(255, 223, 120, 255),
+                new(255, 155, 142, 255)
             };
             for (int i = palette.Length - 1; i > 0; i--)
             {
@@ -616,7 +616,7 @@ namespace HoverColors.Systems
                 foreach (Entity entity in entities)
                 {
                     float3 center = AreaUtils.CalculateLabelPosition(EntityManager.GetComponentData<Geometry>(entity));
-                    Vector3 anchor = new Vector3(center.x, center.y, center.z);
+                    Vector3 anchor = new(center.x, center.y, center.z);
                     if (layer.Targets.TryGetValue(anchor, out AnchorTarget existing))
                     {
                         if (existing.Recolor)

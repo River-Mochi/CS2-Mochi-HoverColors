@@ -123,8 +123,8 @@ namespace HoverColors.Systems
             UnityEngine.Transform transform = view.transform;
             UnityEngine.Vector3 forward = transform.forward;
             UnityEngine.Vector3 origin = transform.position;
-            float3 position = new float3(origin.x, origin.y, origin.z);
-            float3 direction = new float3(forward.x, forward.y, forward.z);
+            float3 position = new(origin.x, origin.y, origin.z);
+            float3 direction = new(forward.x, forward.y, forward.z);
             // Reference sizes are in 1080p-equivalent pixels so high-resolution
             // displays do not get proportionally thinner lines.
             float projectionScale = 2f * math.tan(math.radians(view.fieldOfView) * 0.5f) / 1080f;
@@ -144,8 +144,8 @@ namespace HoverColors.Systems
         public float Scale(in OverlayRenderSystem.CurveData curve, float manual, bool point)
         {
             if (!Enabled || manual <= 0f || curve.m_Size.x <= 0.0001f) return manual;
-            float3 a = new float3(curve.m_Curve.m00, curve.m_Curve.m10, curve.m_Curve.m20);
-            float3 d = new float3(curve.m_Curve.m03, curve.m_Curve.m13, curve.m_Curve.m23);
+            float3 a = new(curve.m_Curve.m00, curve.m_Curve.m10, curve.m_Curve.m20);
+            float3 d = new(curve.m_Curve.m03, curve.m_Curve.m13, curve.m_Curve.m23);
             float depth = math.dot(Forward, (a + d) * 0.5f - Position);
             if (!math.isfinite(depth) || depth <= kNearDepth) return manual;
 
@@ -670,10 +670,10 @@ namespace HoverColors.Systems
 
                 curve.m_Matrix = matrix;
                 curve.m_InverseMatrix = inverse;
-                float2 a = new float2(curve.m_Curve.m00, curve.m_Curve.m20);
-                float2 b = new float2(curve.m_Curve.m01, curve.m_Curve.m21);
-                float2 c = new float2(curve.m_Curve.m02, curve.m_Curve.m22);
-                float2 d = new float2(curve.m_Curve.m03, curve.m_Curve.m23);
+                float2 a = new(curve.m_Curve.m00, curve.m_Curve.m20);
+                float2 b = new(curve.m_Curve.m01, curve.m_Curve.m21);
+                float2 c = new(curve.m_Curve.m02, curve.m_Curve.m22);
+                float2 d = new(curve.m_Curve.m03, curve.m_Curve.m23);
                 bounds.min.xz = math.min(bounds.min.xz, math.min(math.min(a, b), math.min(c, d)) - newExtend);
                 bounds.max.xz = math.max(bounds.max.xz, math.max(math.max(a, b), math.max(c, d)) + newExtend);
                 dirty = true;

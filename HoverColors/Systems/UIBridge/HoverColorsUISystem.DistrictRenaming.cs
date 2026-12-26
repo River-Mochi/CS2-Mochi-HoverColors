@@ -156,7 +156,7 @@ namespace HoverColors.UI
             Entity prefabEntity = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
             if (!m_DistrictToolPrefabs.TryGetPrefab<PrefabBase>(prefabEntity, out PrefabBase prefab) ||
                 !prefab.TryGet<Game.Prefabs.Localization>(out Game.Prefabs.Localization localization) ||
-                !(localization is RandomLocalization)) return false;
+                localization is not RandomLocalization) return false;
 
             if (!EntityManager.Exists(prefabEntity) || !EntityManager.HasBuffer<LocalizationCount>(prefabEntity)) return false;
             DynamicBuffer<LocalizationCount> counts = EntityManager.GetBuffer<LocalizationCount>(prefabEntity, true);
@@ -169,7 +169,7 @@ namespace HoverColors.UI
             // Bound the work to a single user request, even for incomplete name pools.
             for (int attempt = 0; attempt < 8; attempt++)
             {
-                RandomLocalizationIndex index = new RandomLocalizationIndex(random.NextInt(counts[0].m_Count));
+                RandomLocalizationIndex index = new(random.NextInt(counts[0].m_Count));
                 string id = LocalizationUtils.AppendIndex(localization.m_LocalizationID, index);
                 if (!GameManager.instance.localizationManager.activeDictionary.TryGetValue(id, out string localized) ||
                     string.IsNullOrWhiteSpace(localized) || localized == currentName) continue;
@@ -191,11 +191,11 @@ namespace HoverColors.UI
             Entity prefabEntity = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
             if (!m_DistrictToolPrefabs.TryGetPrefab<PrefabBase>(prefabEntity, out PrefabBase prefab) ||
                 !prefab.TryGet<Game.Prefabs.Localization>(out Game.Prefabs.Localization localization) ||
-                !(localization is RandomLocalization)) return;
+                localization is not RandomLocalization) return;
             if (!EntityManager.Exists(prefabEntity) || !EntityManager.HasBuffer<LocalizationCount>(prefabEntity)) return;
             DynamicBuffer<LocalizationCount> counts = EntityManager.GetBuffer<LocalizationCount>(prefabEntity, true);
             if (counts.Length != 1 || index >= counts[0].m_Count) return;
-            RandomLocalizationIndex value = new RandomLocalizationIndex(index);
+            RandomLocalizationIndex value = new(index);
             string id = LocalizationUtils.AppendIndex(localization.m_LocalizationID, value);
             if (!GameManager.instance.localizationManager.activeDictionary.TryGetValue(id, out string localized) ||
                 localized != expectedName || string.IsNullOrWhiteSpace(localized) ||

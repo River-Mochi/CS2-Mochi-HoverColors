@@ -330,7 +330,7 @@ namespace HoverColors.Systems
         // its render request. Assigning selectedSnap would save the player's road options.
         private void UpdateRoadOverlay()
         {
-            if (m_ObservedCity == Entity.Null || !(m_ToolSystem?.activeTool is NetToolSystem road))
+            if (m_ObservedCity == Entity.Null || m_ToolSystem?.activeTool is not NetToolSystem road)
             {
                 RestoreRoadOverlay();
                 return;
