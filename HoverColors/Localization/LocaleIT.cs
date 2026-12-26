@@ -141,7 +141,7 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Ripristina valori del mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Ripristina le impostazioni iniziali di Hover Colors, inclusi i colori comuni dei distretti e il ridimensionamento con lo zoom attivo.\n" +
+                    "Ripristina le impostazioni predefinite di Hover Colors, inclusi i colori comuni dei distretti e il ridimensionamento con lo zoom attivo.\n" +
                     "Ripristina anche la visibilità dei distretti e dei distretti parco in HC.\n" +
                     "\n" +
                     "**I preset salvati (gruppi A e B) vengono cancellati.**\n" +

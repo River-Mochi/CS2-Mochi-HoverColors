@@ -141,7 +141,7 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "MOD初期設定に戻す" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Hover Colors を初期設定に戻します。地区の共通色も初期化し、ズーム連動をオンにします。\n" +
+                    "Hover Colors を既定の設定に戻します。地区の共通色も初期化し、ズーム連動をオンにします。\n" +
                     "HCの地区・公園地区の表示設定も初期化します。\n" +
                     "\n" +
                     "**保存済みプリセット（セット A・B）は消去されます。**\n" +

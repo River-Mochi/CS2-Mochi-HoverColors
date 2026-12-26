@@ -54,10 +54,10 @@ namespace HoverColors
                     "Màu viền khi phá dỡ hoặc xây đường và lối đi.\n" +
                     "\n" +
                     "**1. Khuyên dùng**\n" +
-                    "Vàng khi phá dỡ, xanh dịu hơn khi xây đường và lối đi. Rê chuột trên đường bình thường vẫn giữ màu viền riêng.\n" +
+                    "Vàng khi phá dỡ, xanh dương dịu hơn khi xây đường và lối đi. Rê chuột trên đường bình thường vẫn giữ màu viền riêng.\n" +
                     "\n" +
                     "**2. Màu công cụ vanilla**\n" +
-                    "Dùng màu xanh mặc định của game.\n" +
+                    "Dùng màu xanh dương mặc định của game.\n" +
                     "\n" +
                     "**3. Giữ màu của tôi**\n" +
                     "Luôn dùng màu viền bạn chọn.\n" +
@@ -83,10 +83,10 @@ namespace HoverColors
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
                     "<Nên bật>\n" +
                     "\n" +
-                    "Dùng màu viền và độ đục đã chọn khi đặt hàng rào, hàng cây, vạch kẻ và tương tự.\n" +
+                    "Dùng màu viền và độ đục đã chọn khi đặt hàng rào, hàng rào cây, vạch kẻ và tương tự.\n" +
                     "\n" +
                     "- Đường thường theo cài đặt Bulldozer + đường.\n" +
-                    "- Tắt để dùng màu xanh vanilla.\n" +
+                    "- Tắt để dùng màu xanh dương mặc định của game.\n" +
                     "- Màu cảnh báo chồng lấn được ưu tiên nếu bật."
                 },
 
@@ -141,11 +141,11 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Đặt lại mặc định mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Khôi phục cài đặt ban đầu của Hover Colors, gồm màu chung của khu vực và bật thay đổi kích thước theo zoom.\n" +
+                    "Khôi phục cài đặt mặc định của Hover Colors, gồm màu chung của quận và bật thay đổi kích thước theo zoom.\n" +
                     "Đặt lại cả cài đặt hiển thị quận và quận công viên của HC.\n" +
                     "\n" +
                     "**Xóa các bộ màu đã lưu (nhóm A và B).**\n" +
-                    "Giữ màu riêng, tên khu vực và phím tắt."
+                    "Giữ màu riêng, tên quận và phím tắt."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Đặt lại mọi cài đặt Hover Colors?\n" +
@@ -155,12 +155,12 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Đặt lại màu vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Khôi phục màu tô sáng, đường dẫn, màu chung của khu vực, độ dày và ranh giới bản đồ mặc định của game.\n" +
+                    "Khôi phục màu tô sáng, đường dẫn, màu chung của quận, độ dày và ranh giới bản đồ mặc định của game.\n" +
                     "Viền và điểm bề mặt/khu khai thác: 100%; tắt thay đổi kích thước theo zoom.\n" +
                     "\n" +
                     "Giữ màu riêng, tên, hành vi công cụ, bộ màu đã lưu, tùy chọn bảng và phím tắt.\n" +
                     "Giữ cài đặt hiển thị tên và vùng quận.\n" +
-                    "Dùng đặt lại tất cả trong bảng khu vực để khôi phục màu riêng."
+                    "Dùng đặt lại tất cả trong bảng quận để khôi phục màu riêng."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Đặt lại các màu do mod kiểm soát về giao diện gốc của game?\n" +

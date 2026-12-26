@@ -145,7 +145,7 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Скинути до налаштувань мода" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Відновлює початкові налаштування Hover Colors, зокрема спільні кольори районів та ввімкнене масштабування із зумом.\n" +
+                    "Відновлює стандартні налаштування Hover Colors, зокрема спільні кольори районів та ввімкнене масштабування із зумом.\n" +
                     "Також скидає налаштування видимості районів і паркових районів у HC.\n" +
                     "\n" +
                     "**Збережені пресети (набори A і B) буде видалено.**\n" +

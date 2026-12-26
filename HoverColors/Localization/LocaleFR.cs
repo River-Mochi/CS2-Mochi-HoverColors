@@ -141,11 +141,11 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Réinitialiser les valeurs du mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Rétablit les réglages initiaux de Hover Colors, dont les couleurs communes des quartiers et la mise à l’échelle avec le zoom activée.\n" +
+                    "Rétablit les réglages par défaut de Hover Colors, dont les couleurs communes des districts et la mise à l’échelle avec le zoom activée.\n" +
                     "Réinitialise aussi les réglages de visibilité des districts et districts de parc de HC.\n" +
                     "\n" +
                     "**Les préréglages enregistrés (groupes A et B) sont effacés.**\n" +
-                    "Les couleurs individuelles, noms de quartiers et raccourcis sont conservés."
+                    "Les couleurs individuelles, noms de districts et raccourcis sont conservés."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Réinitialiser tous les réglages Hover Colors ?\n" +
@@ -155,12 +155,12 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Réinitialiser les couleurs vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Rétablit la surbrillance, les guides, les couleurs communes des quartiers, les épaisseurs et les limites de carte du jeu.\n" +
+                    "Rétablit la surbrillance, les guides, les couleurs communes des districts, les épaisseurs et les limites de carte du jeu.\n" +
                     "Bords et points des surfaces et zones d’extraction : 100 % ; mise à l’échelle avec le zoom désactivée.\n" +
                     "\n" +
                     "Les couleurs individuelles, noms, comportements des outils, préréglages, options du panneau et raccourcis sont conservés.\n" +
                     "La visibilité des noms et zones est conservée.\n" +
-                    "Utilisez la réinitialisation globale dans le panneau des quartiers pour restaurer les couleurs individuelles."
+                    "Utilisez la réinitialisation globale dans le panneau des districts pour restaurer les couleurs individuelles."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Remettre les couleurs contrôlées par le mod à l’apparence du jeu ?\n" +
@@ -175,12 +175,12 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kTogglePanelActionName), "Afficher/masquer le panneau Hover Colors" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Afficher/masquer le surlignage au survol" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Afficher/masquer la surbrillance au survol" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)),
-                    "Raccourci optionnel du bouton Œil dans la barre de titre : surlignage et remplissage On/Off instantané.\n" +
+                    "Raccourci optionnel du bouton Œil dans la barre de titre : surbrillance et remplissage On/Off instantané.\n" +
                     "Non attribué par défaut ; choisissez votre touche."
                 },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Œil : afficher/masquer le surlignage" },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Œil : afficher/masquer la surbrillance" },
 
 
 

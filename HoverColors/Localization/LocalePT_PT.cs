@@ -141,7 +141,7 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Repor padrões do mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Repõe as definições iniciais do Hover Colors, incluindo cores comuns dos distritos e ajuste com zoom ativado.\n" +
+                    "Repõe as definições predefinidas do Hover Colors, incluindo cores comuns dos distritos e ajuste com zoom ativado.\n" +
                     "Repõe também a visibilidade de distritos e distritos-parque do HC.\n" +
                     "\n" +
                     "**As predefinições guardadas (grupos A e B) são apagadas.**\n" +

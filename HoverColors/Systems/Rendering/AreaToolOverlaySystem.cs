@@ -234,15 +234,23 @@ namespace HoverColors.Systems
             {
                 ResetDistrictVisibility();
                 m_ObservedCity = city;
-                if (Mod.Settings != null)
+                if (Mod.Settings is HoverColorsSettings settings)
                 {
-                    visible = AreaTypeMask.None;
-                    if (Mod.Settings.ShowCityDistrictAreas) visible |= AreaTypeMask.Districts;
-                    if (Mod.Settings.ShowParkDistrictAreas) visible |= AreaTypeMask.OverlayDistricts;
-                    ApplyAreaPreference(buffer, DistrictVisibilityType.CityDistrict, Mod.Settings.ShowCityDistrictAreas);
-                    ApplyAreaPreference(buffer, DistrictVisibilityType.LeisureDistrict, Mod.Settings.ShowParkDistrictAreas);
+                    if (!settings.DistrictAreaVisibilityInitialized)
+                    {
+                        // First city: keep the native SIP settings and save them globally.
+                        SaveAreaPreferences(visible);
+                    }
+                    else
+                    {
+                        visible = AreaTypeMask.None;
+                        if (settings.ShowCityDistrictAreas) visible |= AreaTypeMask.Districts;
+                        if (settings.ShowParkDistrictAreas) visible |= AreaTypeMask.OverlayDistricts;
+                        ApplyAreaPreference(buffer, DistrictVisibilityType.CityDistrict, settings.ShowCityDistrictAreas);
+                        ApplyAreaPreference(buffer, DistrictVisibilityType.LeisureDistrict, settings.ShowParkDistrictAreas);
+                        World.GetExistingSystemManaged<Game.UI.InGame.SelectedInfoUISystem>()?.RequestUpdate();
+                    }
                     m_RoadOverrides = AreaTypeMask.Districts | AreaTypeMask.OverlayDistricts;
-                    World.GetExistingSystemManaged<Game.UI.InGame.SelectedInfoUISystem>()?.RequestUpdate();
                 }
             }
             else
@@ -271,9 +279,11 @@ namespace HoverColors.Systems
             if (settings == null) return;
             bool city = (visible & AreaTypeMask.Districts) != AreaTypeMask.None;
             bool park = (visible & AreaTypeMask.OverlayDistricts) != AreaTypeMask.None;
-            if (settings.ShowCityDistrictAreas == city && settings.ShowParkDistrictAreas == park) return;
+            if (settings.DistrictAreaVisibilityInitialized &&
+                settings.ShowCityDistrictAreas == city && settings.ShowParkDistrictAreas == park) return;
             settings.ShowCityDistrictAreas = city;
             settings.ShowParkDistrictAreas = park;
+            settings.DistrictAreaVisibilityInitialized = true;
             settings.ApplyAndSave();
         }
 

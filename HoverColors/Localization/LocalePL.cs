@@ -141,7 +141,7 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Przywróć domyślne moda" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Przywraca ustawienia początkowe Hover Colors, w tym wspólne kolory dzielnic i włączone skalowanie z zoomem.\n" +
+                    "Przywraca ustawienia domyślne Hover Colors, w tym wspólne kolory dzielnic i włączone skalowanie z zoomem.\n" +
                     "Resetuje też ustawienia widoczności dzielnic i dzielnic parkowych w HC.\n" +
                     "\n" +
                     "**Zapisane presety (zestawy A i B) zostaną usunięte.**\n" +

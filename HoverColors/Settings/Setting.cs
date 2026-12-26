@@ -242,6 +242,13 @@ namespace HoverColors
         public bool DistrictNameColorEnabled { get; set; }
 
         // Global visibility preferences, independent of city-save colors.
+        // Import native visibility once, when the first city is ready.
+        [SettingsUIHidden]
+        public bool DistrictNameVisibilityInitialized { get; set; }
+
+        [SettingsUIHidden]
+        public bool DistrictAreaVisibilityInitialized { get; set; }
+
         [SettingsUIHidden]
         public bool HideDistrictNames { get; set; }
 

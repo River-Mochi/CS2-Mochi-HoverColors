@@ -17,7 +17,7 @@ namespace HoverColors
 
     public partial class HoverColorsSettings
     {
-        // Fresh-install reset: everything SetDefaults() produces, saved presets included.
+        // Reset to mod defaults, saved presets included.
         [SettingsUIButtonGroup(kResetRow)]
         [SettingsUIButton]
         [SettingsUIConfirmation]
@@ -32,6 +32,9 @@ namespace HoverColors
                 }
 
                 SetDefaults();
+                // Reset is an explicit choice, not another first-install import.
+                DistrictNameVisibilityInitialized = true;
+                DistrictAreaVisibilityInitialized = true;
 
                 // Reset the loaded city's shared colors too, without deleting individual overrides.
                 Unity.Entities.World.DefaultGameObjectInjectionWorld?

@@ -251,23 +251,34 @@ namespace HoverColors.Systems
 
         private void RestorePreferences(DynamicBuffer<DistrictVisibilitySetting> buffer)
         {
-            if (!m_RestorePending) return;
+            HoverColorsSettings? settings = Mod.Settings;
+            if (!m_RestorePending || settings == null) return;
             m_RestorePending = false;
-            if (m_CwdActive || Mod.Settings == null) return;
-            SetStandaloneNameVisible(buffer, DistrictVisibilityType.CityDistrict, !Mod.Settings.HideDistrictNames);
-            SetStandaloneNameVisible(buffer, DistrictVisibilityType.LeisureDistrict, !Mod.Settings.HideParkDistrictNames);
+            // The first city seeds HC from native modes, after CWD has restored
+            // its effective visibility when present. Do not change markers.
+            if (!settings.DistrictNameVisibilityInitialized)
+            {
+                SavePreferences(buffer);
+                return;
+            }
+            if (m_CwdActive) return;
+            SetStandaloneNameVisible(buffer, DistrictVisibilityType.CityDistrict, !settings.HideDistrictNames);
+            SetStandaloneNameVisible(buffer, DistrictVisibilityType.LeisureDistrict, !settings.HideParkDistrictNames);
             m_SelectedInfo.RequestUpdate();
         }
 
         private void SavePreferences(DynamicBuffer<DistrictVisibilitySetting> buffer)
         {
-            if (Mod.Settings == null || m_Failed) return;
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || m_Failed) return;
             bool city = !IsNameVisible(DistrictVisibilityUtils.GetSetting(buffer, DistrictVisibilityType.CityDistrict));
             bool park = !IsNameVisible(DistrictVisibilityUtils.GetSetting(buffer, DistrictVisibilityType.LeisureDistrict));
-            if (Mod.Settings.HideDistrictNames == city && Mod.Settings.HideParkDistrictNames == park) return;
-            Mod.Settings.HideDistrictNames = city;
-            Mod.Settings.HideParkDistrictNames = park;
-            Mod.Settings.ApplyAndSave();
+            if (settings.DistrictNameVisibilityInitialized &&
+                settings.HideDistrictNames == city && settings.HideParkDistrictNames == park) return;
+            settings.HideDistrictNames = city;
+            settings.HideParkDistrictNames = park;
+            settings.DistrictNameVisibilityInitialized = true;
+            settings.ApplyAndSave();
         }
 
         private void SetHiddenMask(uint mask)

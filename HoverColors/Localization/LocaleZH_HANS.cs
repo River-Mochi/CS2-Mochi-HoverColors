@@ -141,7 +141,7 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "重置为 Mod 默认值" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "恢复 Hover Colors 初始设置，包括区域共用颜色，并开启随缩放调整大小。\n" +
+                    "恢复 Hover Colors 默认设置，包括区域共用颜色，并开启随缩放调整大小。\n" +
                     "同时重置 HC 地区及公园地区的显示设置。\n" +
                     "\n" +
                     "**已保存的预设（A、B 组）将被清除。**\n" +

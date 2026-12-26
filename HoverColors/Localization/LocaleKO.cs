@@ -141,11 +141,11 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "모드 기본값으로 초기화" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Hover Colors를 처음 설치했을 때의 설정으로 되돌립니다. 지구 공통 색상 초기화 및 줌 연동 켜짐.\n" +
+                    "Hover Colors를 기본 설정으로 되돌립니다. 구역 공통 색상 초기화 및 줌 연동 켜짐.\n" +
                     "HC의 구역 및 공원 구역 표시 설정도 초기화합니다.\n" +
                     "\n" +
                     "**저장한 프리셋(세트 A/B)은 삭제됩니다.**\n" +
-                    "지구별 색상, 이름, 단축키는 유지됩니다."
+                    "구역별 색상, 이름, 단축키는 유지됩니다."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "모든 Hover Colors 설정을 초기화할까요?\n" +
@@ -155,12 +155,12 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "색상을 바닐라로 초기화" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "강조, 안내선, 지구 공통 색상, 두께, 지도 경계를 게임 기본값으로 복원합니다.\n" +
+                    "강조, 안내선, 구역 공통 색상, 두께, 지도 경계를 게임 기본값으로 복원합니다.\n" +
                     "표면 및 채굴 구역의 경계와 점: 100%, 줌 연동 꺼짐.\n" +
                     "\n" +
-                    "지구별 색상, 이름, 도구 동작, 프리셋, 패널 옵션, 단축키는 유지됩니다.\n" +
+                    "구역별 색상, 이름, 도구 동작, 프리셋, 패널 옵션, 단축키는 유지됩니다.\n" +
                     "구역 이름 및 영역 표시 설정은 유지됩니다.\n" +
-                    "개별 색상은 지구 패널의 전체 초기화로 복원하세요."
+                    "개별 색상은 구역 패널의 전체 초기화로 복원하세요."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "이 모드가 바꾸는 색상을 게임 기본 모습으로 되돌릴까요?\n" +

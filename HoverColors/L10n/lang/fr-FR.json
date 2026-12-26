@@ -117,7 +117,7 @@
   "HoverColors.UI.DistrictNames.MixedVisibility": "Mixte : barre jaune = certains noms ou zones sont masqués.",
   "HoverColors.UI.DistrictNames.ShowAreasAfterEdit": "Œil rouge = masqué. Les outils actifs peuvent afficher les zones.",
   "HoverColors.UI.DistrictNames.OpenTool": "Modifier les zones de district",
-  "HoverColors.UI.DistrictNames.CloseTool": "Fermer l’outil de modification des quartiers",
+  "HoverColors.UI.DistrictNames.CloseTool": "Fermer l’outil de modification des districts",
   "HoverColors.UI.DistrictNames.ShowNames": "Afficher les noms",
   "HoverColors.UI.DistrictNames.HideNames": "Masquer les noms",
   "HoverColors.UI.DistrictNames.ShowAreas": "Afficher les zones",

@@ -141,7 +141,7 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Mod varsayılanlarına sıfırla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Hover Colors ilk kurulum ayarlarına döner; ortak bölge renkleri sıfırlanır ve yakınlaştırmaya göre ölçekleme açılır.\n" +
+                    "Hover Colors varsayılan ayarlarına döner; ortak bölge renkleri sıfırlanır ve yakınlaştırmaya göre ölçekleme açılır.\n" +
                     "HC bölge ve park bölgesi görünürlük ayarlarını da sıfırlar.\n" +
                     "\n" +
                     "**Kaydedilen ön ayarlar (A ve B setleri) silinir.**\n" +
