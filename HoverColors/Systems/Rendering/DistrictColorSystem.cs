@@ -181,7 +181,7 @@ namespace HoverColors.Systems
             {
                 m_CaptureLogged = true;
 #if DEBUG
-                LogUtils.Info(() => $"{Mod.ModTag} Captured vanilla District fill color: " +
+                CS2Shared.RiverMochi.LogUtils.Info(() => $"{Mod.ModTag} Captured vanilla District fill color: " +
                     $"RGBA=({CapturedDistrictFillColor.r:F3}, {CapturedDistrictFillColor.g:F3}, " +
                     $"{CapturedDistrictFillColor.b:F3}, {CapturedDistrictFillColor.a:F3}); edge " +
                     $"RGBA=({CapturedDistrictEdgeColor.r:F3}, {CapturedDistrictEdgeColor.g:F3}, " +

@@ -119,7 +119,7 @@ namespace HoverColors.Systems
                 m_DefaultsCaptured = true;
                 m_LastEntity = entity;
 #if DEBUG
-                LogUtils.Info(() => $"{Mod.ModTag} Captured vanilla guideline defaults: " +
+                CS2Shared.RiverMochi.LogUtils.Info(() => $"{Mod.ModTag} Captured vanilla guideline defaults: " +
                     $"VeryLow={FormatColor(m_DefVeryLow)} Low={FormatColor(m_DefLow)} " +
                     $"Medium={FormatColor(m_DefMedium)} High={FormatColor(m_DefHigh)} " +
                     $"Positive={FormatColor(m_DefPositive)}");
