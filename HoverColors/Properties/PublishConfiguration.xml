@@ -156,7 +156,7 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <ChangeLog>
 - Fix rename tooltips covering the Apply checkmark.
 - Fix tooltips remaining visible after pressing or closing controls.
-- Improve hidden-eye icon colors, consistent with Civil Engineer.
+- Improve hidden-eye icon colors, same as Civil Engineer.
 
 Recent 2.0.0 highlights:
 - Added District and Park district Colors for Areas and Names, either or both, aligned with vanilla District panels.
