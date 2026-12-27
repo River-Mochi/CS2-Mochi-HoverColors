@@ -163,7 +163,7 @@ const DistrictNameColorRow = ({ row, editing, onToggleRename, ...props }: Contro
                 unavailable={!props.areasAvailable} />
             <DistrictPicker {...props} color={row.color} change={changeName} name={row.name}
                 label={row.name + " · " + l("HoverColors.UI.DistrictNames.EditColor")} />
-            <SideTooltip tooltip={props.tt(l("HoverColors.UI.DistrictNames.Rename"))} side="right">
+            <SideTooltip tooltip={editing ? undefined : props.tt(l("HoverColors.UI.DistrictNames.Rename"))} side="right" hideOnClick>
                 <button type="button" aria-label={l("HoverColors.UI.DistrictNames.Rename")} aria-pressed={editing}
                     className={`${styles.districtIconAction} ${styles.districtPencil} ${editing ? styles.districtPencilActive : ""}`} onClick={onToggleRename}>
                     <img src={renameIcon} alt="" />
@@ -184,6 +184,7 @@ const DistrictNameColorRow = ({ row, editing, onToggleRename, ...props }: Contro
 
 const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close: () => void; tt: TooltipFn }) => {
     const l = usePanelLocalization();
+    const editorRef = React.useRef<HTMLDivElement>(null);
     const preview = useValue(renamePreview$);
     const [draft, setDraft] = React.useState<RenameDraft>({ name: row.name, index: -1 });
     const [history, setHistory] = React.useState<RenameDraft[]>([]);
@@ -221,13 +222,13 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
         close();
     };
     const action = (key: LocaleKey, icon: string, inactive: boolean, click: () => void) => (
-        <SideTooltip tooltip={tt(l(key))} side="right">
+        <SideTooltip tooltip={tt(l(key))} side="left" avoidRef={editorRef} hideOnClick>
             <button type="button" aria-label={l(key)} aria-disabled={inactive}
                 className={`${styles.districtIconAction} ${styles.districtRenameAction} ${inactive ? styles.districtIconInactive : ""}`}
                 onClick={inactive ? undefined : click}><img src={icon} alt="" /></button>
         </SideTooltip>
     );
-    return <div className={styles.districtRenameRow}>
+    return <div ref={editorRef} className={styles.districtRenameRow}>
         <input type="text" className={styles.districtRenameInput} value={draft.name} maxLength={maxDistrictNameLength}
             aria-label={l("HoverColors.UI.DistrictNames.Rename")}
             onChange={event => {

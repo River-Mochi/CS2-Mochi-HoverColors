@@ -41,7 +41,7 @@ export type SideTooltipSide = "left" | "right" | "above" | "below";
 // sitting flush with the panel's left edge, so existing tooltips are unaffected.
 export type SideTooltipAlign = "start" | "center";
 
-type ShowFn = (side: SideTooltipSide, content: ReactNode, controlRect: DOMRect, align: SideTooltipAlign) => void;
+type ShowFn = (side: SideTooltipSide, content: ReactNode, controlRect: DOMRect, align: SideTooltipAlign, avoid?: DOMRect) => void;
 
 const SideTooltipContext = createContext<{ show: ShowFn; hide: () => void }>({
     show: () => {},
@@ -89,13 +89,21 @@ export const SideTooltipProvider = ({ anchorRef, panelRef, disabled = false, pan
         }
     }, [disabled]);
 
-    const show: ShowFn = (side, content, control, align) => {
+    const show: ShowFn = (side, content, control, align, avoid) => {
         if (disabled) {
             return;
         }
 
         const anchor = anchorRef.current?.getBoundingClientRect();
-        const panel = panelRef.current?.getBoundingClientRect() ?? anchor;
+        const basePanel = panelRef.current?.getBoundingClientRect() ?? anchor;
+        const panel = basePanel && avoid ? {
+            left: Math.min(basePanel.left, avoid.left),
+            right: Math.max(basePanel.right, avoid.right),
+            top: Math.min(basePanel.top, avoid.top),
+            bottom: Math.max(basePanel.bottom, avoid.bottom),
+            width: Math.max(basePanel.right, avoid.right) - Math.min(basePanel.left, avoid.left),
+            height: Math.max(basePanel.bottom, avoid.bottom) - Math.min(basePanel.top, avoid.top),
+        } : basePanel;
         if (content == null || anchor == null || panel == null) {
             return;
         }
@@ -205,22 +213,28 @@ type SideTooltipProps = {
     tooltip?: ReactNode;
     side: SideTooltipSide;
     align?: SideTooltipAlign;
+    avoidRef?: RefObject<HTMLElement | null>;
+    hideOnClick?: boolean;
     children: React.ReactElement;
 };
 
 // Drop-in replacement for the vanilla <Tooltip>: wraps one child, adds hover handlers that drive the
 // shared tooltip layer. Uses cloneElement so it adds no extra DOM and never disturbs flex layout.
-export const SideTooltip = ({ tooltip, side, align = "start", children }: SideTooltipProps) => {
+export const SideTooltip = ({ tooltip, side, align = "start", avoidRef, hideOnClick = false, children }: SideTooltipProps) => {
     const { show, hide } = useContext(SideTooltipContext);
     const child = React.Children.only(children) as React.ReactElement<any>;
 
     return React.cloneElement(child, {
         onMouseEnter: (e: React.MouseEvent) => {
             if (tooltip != null) {
-                show(side, tooltip, (e.currentTarget as HTMLElement).getBoundingClientRect(), align);
+                show(side, tooltip, (e.currentTarget as HTMLElement).getBoundingClientRect(), align, avoidRef?.current?.getBoundingClientRect());
             }
             child.props.onMouseEnter?.(e);
         },
+        ...(hideOnClick ? { onClick: (e: React.MouseEvent) => {
+            hide();
+            child.props.onClick?.(e);
+        } } : {}),
         onMouseLeave: (e: React.MouseEvent) => {
             hide();
             child.props.onMouseLeave?.(e);
