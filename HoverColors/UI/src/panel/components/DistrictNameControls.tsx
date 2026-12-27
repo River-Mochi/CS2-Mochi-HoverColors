@@ -222,7 +222,7 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
         close();
     };
     const action = (key: LocaleKey, icon: string, inactive: boolean, click: () => void) => (
-        <SideTooltip tooltip={tt(l(key))} side="left" avoidRef={editorRef} hideOnClick>
+        <SideTooltip tooltip={tt(l(key))} side="below" avoidRef={editorRef} hideOnClick>
             <button type="button" aria-label={l(key)} aria-disabled={inactive}
                 className={`${styles.districtIconAction} ${styles.districtRenameAction} ${inactive ? styles.districtIconInactive : ""}`}
                 onClick={inactive ? undefined : click}><img src={icon} alt="" /></button>

@@ -138,7 +138,8 @@ export const SideTooltipProvider = ({ anchorRef, panelRef, disabled = false, pan
         const fitsLeft = panel.left - GAP_PX - maxWidth >= EDGE_PX;
         const fitsRight = panel.right + GAP_PX + maxWidth <= window.innerWidth - EDGE_PX;
         const fitsAbove = panel.top - GAP_PX >= room + EDGE_PX;
-        if (placed === "below" && window.innerHeight - panel.bottom - GAP_PX < room + EDGE_PX) {
+        const belowBottom = avoid?.bottom ?? panel.bottom;
+        if (placed === "below" && window.innerHeight - belowBottom - GAP_PX < room + EDGE_PX) {
             placed = fitsLeft ? "left" : fitsRight ? "right" : fitsAbove ? "above" : "below";
         }
         if (placed === "right" && !fitsRight && fitsLeft) placed = "left";
@@ -156,7 +157,9 @@ export const SideTooltipProvider = ({ anchorRef, panelRef, disabled = false, pan
         } else if (placed === "above") {
             setTip({ content, left: alignedLeft, top: panelTop - GAP_PX, transform: `${alignX}translateY(-100%)`, maxWidth });
         } else {
-            setTip({ content, left: alignedLeft, top: panelTop + panel.height + GAP_PX, transform: alignX.trim() || "none", maxWidth });
+            // Rename actions can hang below their editor rather than the entire panel.
+            const belowLeft = avoid ? Math.max(EDGE_PX, Math.min(control.left + control.width / 2 - maxWidth / 2, window.innerWidth - EDGE_PX - maxWidth)) - anchor.left : alignedLeft;
+            setTip({ content, left: belowLeft, top: belowBottom - anchor.top + GAP_PX, transform: avoid ? "none" : alignX.trim() || "none", maxWidth });
         }
     };
 
