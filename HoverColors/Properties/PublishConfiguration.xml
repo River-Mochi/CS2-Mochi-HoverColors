@@ -154,6 +154,9 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
+- Fix tooltip overlapping Apply checkmark.
+- Improve eyeball icon colors.
+- RECENT:
 - Added District and Park district Colors for Areas and Names, either or both, aligned with vanilla District panels.
 - Randomize colors, reset to defaults, or jump to districts from the HC list.
 - District colors are remembered as long as mod installed.
