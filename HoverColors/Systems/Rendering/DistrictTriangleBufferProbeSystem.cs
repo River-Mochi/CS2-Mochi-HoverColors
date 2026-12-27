@@ -149,12 +149,12 @@ namespace HoverColors.Systems
                     ?? throw new InvalidOperationException("Missing list reader.");
                 m_ReadBuffer = (Func<object, NativeArray<ProbeTriangle>>)reader.MakeGenericMethod(nativeTriangle)
                     .CreateDelegate(typeof(Func<object, NativeArray<ProbeTriangle>>));
-                Mod.s_Log.Info($"[DistrictTriangles] Native triangle layout verified: {Marshal.SizeOf(nativeTriangle)} bytes.");
+                CS2Shared.RiverMochi.LogUtils.Info($"[DistrictTriangles] Native triangle layout verified: {Marshal.SizeOf(nativeTriangle)} bytes.");
             }
             catch (Exception ex)
             {
                 m_Failed = true;
-                Mod.s_Log.Warn($"[DistrictTriangles] Probe disabled: {ex}");
+                CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictTriangles] Probe disabled: {ex}");
             }
         }
 
@@ -205,7 +205,7 @@ namespace HoverColors.Systems
                     EntityQuery query = (EntityQuery)m_Query.GetValue(layer)!;
                     if (query.IsEmptyIgnoreFilter)
                     {
-                        Mod.s_Log.Info($"[DistrictTriangles] {type}: no areas.");
+                        CS2Shared.RiverMochi.LogUtils.Info($"[DistrictTriangles] {type}: no areas.");
                         m_Captured[i] = true;
                     }
                     else if (!(bool)m_DataDirty.GetValue(layer)! && (bool)m_Dirty.GetValue(layer)!)
@@ -229,7 +229,7 @@ namespace HoverColors.Systems
 
                     if (!m_Captured[i] && UnityEngine.Time.realtimeSinceStartup >= m_Deadline)
                     {
-                        Mod.s_Log.Info($"[DistrictTriangles] {type}: no freshly rebuilt CPU buffer observed within 5 seconds " +
+                        CS2Shared.RiverMochi.LogUtils.Info($"[DistrictTriangles] {type}: no freshly rebuilt CPU buffer observed within 5 seconds " +
                             "(overlay hidden, or the rebuild was skipped).");
                         m_Captured[i] = true;
                     }
@@ -241,7 +241,7 @@ namespace HoverColors.Systems
             {
                 m_Failed = true;
                 m_Owners.Clear();
-                Mod.s_Log.Warn($"[DistrictTriangles] Probe disabled: {ex}");
+                CS2Shared.RiverMochi.LogUtils.Warn($"[DistrictTriangles] Probe disabled: {ex}");
             }
         }
 
@@ -296,7 +296,7 @@ namespace HoverColors.Systems
                 else if (!owner.Editable) excluded++;
                 else editableHits++;
             }
-            Mod.s_Log.Info($"[DistrictTriangles] {type}: areas={editableAreas}, ECS={ecsTriangles}, native={triangles.Length}, " +
+            CS2Shared.RiverMochi.LogUtils.Info($"[DistrictTriangles] {type}: areas={editableAreas}, ECS={ecsTriangles}, native={triangles.Length}, " +
                 $"editableMatches={editableHits}, excluded={excluded}, ambiguous={ambiguous}, unmatched={unmatched}, highlighted={highlighted}.");
             m_Owners.Clear();
         }
@@ -381,7 +381,7 @@ namespace HoverColors.Systems
             }
 
             bool exact = mismatches == 0 && overrun == 0 && index == triangles.Length;
-            Mod.s_Log.Info($"[DistrictTriangles] {type} range map: {(exact ? "EXACT" : "MISMATCH")} " +
+            CS2Shared.RiverMochi.LogUtils.Info($"[DistrictTriangles] {type} range map: {(exact ? "EXACT" : "MISMATCH")} " +
                 $"expected={index}, native={triangles.Length}, areas={areas}, temp={tempAreas}, skipped={skipped}, " +
                 $"mismatches={mismatches}, overrun={overrun}, highlighted={highlighted}" +
                 (firstMismatch >= 0 ? $", firstMismatchIndex={firstMismatch}, firstMismatchEntity={firstMismatchEntity.Index}" : string.Empty) + ".");

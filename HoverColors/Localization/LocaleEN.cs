@@ -51,22 +51,26 @@ namespace HoverColors
                 // Tool color behavior
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ Bulldozer + Roads" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
-                    "Controls temporary outline colors while bulldozer or road tools are active.\n" +
+                    "Controls outline colors while bulldozing or using road and path tools.\n" +
                     "\n" +
-                    "**1. Recommended** uses the game's Warning color (yellow) for bulldoze. With a road or path tool active, it softens vanilla-blue highlight edges on new previews and existing segments under that tool. Ordinary existing-road hover still uses your Outline color. The broad new-road fill is controlled by the Guidelines preview swatch.\n" +
-                    "**2. Vanilla tool colors** restores the game's normal vanilla blue while bulldoze or road tools are active.\n" +
-                    "**3. Keep my custom color** uses your chosen color everywhere.\n" +
+                    "**1. Recommended**\n" +
+                    "Yellow for bulldozing; softer blue edges when building roads and paths. Ordinary road hover keeps your custom Outline color.\n" +
                     "\n" +
-                    "Purpose: some users/testers find their custom color hard to see while bulldozing.\n" +
-                    "This offers options for high visibility colors during tool usage.\n" +
-                    "The separate road footprint guide follows the Guidelines preview swatch.\n" +
-                    "This does not overwrite your automatically saved custom color in the color picker."
+                    "**2. Vanilla tool colors**\n" +
+                    "Uses the game's normal blue.\n" +
+                    "\n" +
+                    "**3. Keep my custom color**\n" +
+                    "Uses your chosen outline color everywhere.\n" +
+                    "\n" +
+                    "Road preview fill follows the Guidelines preview swatch.\n" +
+                    "\n" +
+                    "Your saved custom color is kept."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Recommended" },
                 { m_Settings.GetToolColorModeLocaleID("Vanilla"), "2. Vanilla tool colors" },
                 { m_Settings.GetToolColorModeLocaleID("Custom"), "3. Keep my custom color" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Enable Overlapping items outline" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Overlap warning color" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<Enabled is recommended>\n" +
                     "Keeps the game's vanilla salmon red outline visible when object or network placement is blocked by overlapping items.\n" +
@@ -75,39 +79,40 @@ namespace HoverColors
                     "Works with all Bulldozer + Roads modes and does not overwrite your saved custom color."
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Allow custom colors for NetLanes" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Custom colors for fences/markings (NetLanes)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
                     "<Enabled is recommended>\n" +
-                    "Use your saved HC color/transparency while placing NetLane detail items such as fences, hedges, markings, and similar lane-based tools.\n" +
                     "\n" +
-                    "- Normal roads still follow the Bulldozer + Roads setting you picked from the drop-down list.\n" +
-                    "- Disable this if you want those tools to use the game's vanilla blue outline color instead.\n" +
-                    "- Overlapping error color still wins when enabled (vanilla error color = salmon red)."
+                    "Use your custom outline color and opacity when placing fences, hedges, markings and similar items.\n" +
+                    "\n" +
+                    "- Normal roads follow the Bulldozer + Roads setting.\n" +
+                    "- Disable to use vanilla blue instead.\n" +
+                    "- Overlap warning color takes priority when enabled."
                 },
 
                 // Panel style
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Pick dark or glass panel" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Panel style" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
-                    "**Dark (Vanilla)** uses the game's own panel surface.\n" +
-                    "- Matches your Legacy or Modern UI skin automatically.\n" +
-                    "- Follows the game's own Interface Opacity setting.\n" +
+                    "**Dark (Vanilla)**\n" +
+                    "- Matches your Legacy or Modern UI skin.\n" +
+                    "- Follows the game's Interface Opacity setting.\n" +
                     "\n" +
-                    "**Glass (Custom)** uses the lighter Hover Colors glass surface.\n" +
-                    "- Keeps a trace of the city showing even at 100%.\n" +
-                    "- Adds a Panel opacity slider below.\n" +
+                    "**Glass (Custom)**\n" +
+                    "- Lighter, slightly transparent background.\n" +
+                    "- Adjustable opacity using the slider below.\n" +
                     "\n" +
-                    "Try both and see which you prefer! This only changes the background of this mod panel and not the game's UI.\n" +
-                    "\n" +
-                    "Tip: the game blurs what is behind every panel, which helps buttons and sliders stand out.\n" +
-                    "Setting the game's own Interface Transparency to 0% turns that blur off for all panels, including this one. 1% or higher keeps it."
+                    "Only affects the Hover Colors panel."
                 },
                 { m_Settings.GetPanelStyleLocaleID("Dark"), "Dark (Vanilla)" },
                 { m_Settings.GetPanelStyleLocaleID("Glass"), "Glass (Custom)" },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.LauncherLocation)), "▪ Panel button location" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.LauncherLocation)),
-                    "Choose the top right or left corner, or Universal Mod Menu only.\n\n**Universal Mod Menu** = Paradox icon at the bottom right.\nThe corner button moves immediately." },
+                    "Choose top right or left (plus Universal Mod Menu), or the menu only.\n" +
+                    "\n" +
+                    "**Universal Mod Menu** = Paradox icon at the bottom right. The corner button moves immediately."
+                },
                 { m_Settings.GetLauncherLocationLocaleID("TopLeft"), "Top left + Universal" },
                 { m_Settings.GetLauncherLocationLocaleID("TopRight"), "Top right + Universal (default)" },
                 { m_Settings.GetLauncherLocationLocaleID("UniversalMenu"), "Universal Mod Menu only" },
@@ -125,37 +130,38 @@ namespace HoverColors
                     "**Dark (Vanilla)** follows the game's own Interface Opacity setting instead, so this slider is hidden when it is selected."
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ Show Tooltips (recommended)" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ Show tooltips (recommended)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)),
-                    "<Keep this ON> is recommended for most players.\n" +
-                    "Shows short help when hovering Hover Colors buttons.\n" +
-                    "If disabled, click the title-bar Info (i) button to turn them back on. Or this checkbox at any time for tooltips on.\n" +
-                    "To prevent mishaps: tooltips can only be disabled inside this Options menu."
+                    "<Keep this ON>\n" +
+                    "\n" +
+                    "Shows help when hovering over panel buttons.\n" +
+                    "\n" +
+                    "If disabled, click the title-bar (i) button to turn tooltips back on.\n" +
+                    "\n" +
+                    "Tooltips can only be disabled here in Options."
                 },
 
 
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Reset to Mod Defaults" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Puts every Hover Colors setting back to a fresh install: colors, outline thickness, tool color behavior, guidelines, panel options and tooltips.\n" +
+                    "Restore Hover Colors defaults, including shared district colors and zoom scaling ON.\n" +
+                    "HC's district and park district visibility preferences are reset.\n" +
                     "\n" +
-                    "**This also wipes your saved presets (Set A and Set B).**\n" +
-                    "\n" +
-                    "Keybindings are not affected.\n" +
-                    "This is like installing Hover Colors for the first time."
+                    "**Saved presets (Set A and Set B) are erased.**\n" +
+                    "Individual district colors, names and keybindings are kept."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Reset every Hover Colors setting to a fresh install?\n\nYour saved presets (Set A and Set B) will be erased." },
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Reset Colors to Vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Hands the game its own look back: outline, owner highlight, fill, outline thickness, guidelines and districts.\n" +
-                    "Surface and Extractor borders and control points return to 100%; Scale with zoom is turned off.\n" +
+                    "Restore game-default highlights, guidelines, shared district colors, widths and map borders.\n" +
+                    "Surface and Extractor borders and points: 100%; Scale with zoom OFF.\n" +
                     "\n" +
-                    "Everything else stays as you set it - Bulldozer/Roads behavior, tool preview areas, saved presets, panel options and keybindings.\n" +
-                    "\n" +
-                    "Note: this mod can be removed without any reset. Highlights go back to game defaults on their own.\n"+
-                    "This is just a Quick Reset button to game color defaults."
+                    "Individual district colors, names, tool behavior, saved presets, panel options and keybindings are kept.\n" +
+                    "District name and area visibility is kept.\n" +
+                    "Use Reset All in the District panel to restore individual colors."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Reset the colors this mod controls back to the game's own look?\n\nPresets, tool behavior and panel options are kept." },
@@ -166,11 +172,11 @@ namespace HoverColors
                     "Hotkey shortcut to <open / close> the in-city Color Panel." },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kTogglePanelActionName), "Toggle Hover Colors panel" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Quick Eyeball On/Off" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Show/hide hover highlights" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)),
                     "Optional hotkey for the title-bar Eyeball button: instant Highlight + Fill color Off/On.\n" +
-                    "Ships unbound to avoid key conflicts." },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Quick Eyeball On/Off" },
+                    "Unbound by default, pick what you like." },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Eyeball, toggle all hover highlights" },
 
 
 

@@ -14,7 +14,6 @@
 
 import { trigger, useValue } from "cs2/api";
 import { ModRegistrar } from "cs2/modding";
-import { useEffect } from "react";
 import { MochiColorPickerPanel } from "./MochiColorPickerPanel";
 import { CHANNEL, launcherLocation$, panelOpen$ } from "./panel/bindings/MochiPanelBindings";
 import { VanillaComponentResolver } from "./utils/vanilla/VanillaComponentResolver";
@@ -22,15 +21,6 @@ import "./MochiColorPickerPanel.global.scss";
 
 import ModIconButton from "./entry/ModIconButton";
 import { registerDistrictVisibilityLauncher } from "./entry/DistrictVisibilityLauncher";
-
-const reportUIStatus = (detail: string) => {
-  try {
-    trigger(CHANNEL, "ReportUIStatus", detail);
-  } catch {
-    // If the C# bridge is unavailable, leave evidence in UI.log instead.
-    console.log(`[HoverColors] UI: ${detail}`);
-  }
-};
 
 const reportUIFailure = (host: string, error: unknown) => {
   const detail = `${host}: ${String(error)}`;
@@ -47,34 +37,13 @@ const reportUIFailure = (host: string, error: unknown) => {
 const GamePanelEntry = () => {
   const isOpen = useValue(panelOpen$);
 
-  useEffect(() => {
-    reportUIStatus("mounted:Game");
-  }, []);
-
-  // This only commits if the panel tree successfully renders.
-  useEffect(() => {
-    if (isOpen) {
-      reportUIStatus("panel-open:Game");
-    }
-  }, [isOpen]);
-
   return isOpen ? <MochiColorPickerPanel /> : null;
 };
 
 const EditorPanelEntry = () => {
   const isOpen = useValue(panelOpen$);
 
-  useEffect(() => {
-    reportUIStatus("mounted:Editor");
-  }, []);
-
   // Editor has no GTL/GTR/UMM launcher, so the hotkey is the access path here.
-  useEffect(() => {
-    if (isOpen) {
-      reportUIStatus("panel-open:Editor");
-    }
-  }, [isOpen]);
-
   return isOpen ? <MochiColorPickerPanel editorMode /> : null;
 };
 
@@ -86,22 +55,6 @@ const LauncherAt = ({ location }: { location: number }) => {
     requestedLocation === 1 || requestedLocation === 2
       ? requestedLocation
       : 0;
-
-  const hostName =
-    location === 1
-      ? "GameTopRight"
-      : "GameTopLeft";
-
-  useEffect(() => {
-    reportUIStatus(`mounted:${hostName}`);
-  }, [hostName]);
-
-  // If this appears in HoverColors.log, React successfully committed the selected launcher.
-  useEffect(() => {
-    if (selectedLocation === location) {
-      reportUIStatus(`launcher-visible:${hostName}`);
-    }
-  }, [hostName, location, selectedLocation]);
 
   return selectedLocation === location
     ? <ModIconButton location={location} />
@@ -115,21 +68,15 @@ const TopRightLauncher = () => <LauncherAt location={1} />;
 // Universal is intentionally always registered. When GTL/GTR is selected it is
 // a second tidy-menu access point; when Universal-only is selected it is the only icon.
 const UniversalMenuLauncher = () => {
-  useEffect(() => {
-    // UMM contents may not mount until the player actually opens the Universal Mod Menu.
-    reportUIStatus("launcher-visible:UniversalModMenu");
-  }, []);
 
   return <ModIconButton location={2} />;
 };
 
 const register: ModRegistrar = (moduleRegistry) => {
-  reportUIStatus("registrar-start");
 
   // Resolver failure should not stop the simple launcher buttons from registering.
   try {
     VanillaComponentResolver.setRegistry(moduleRegistry);
-    reportUIStatus("resolver-ready");
   } catch (error) {
     reportUIFailure("VanillaComponentResolver", error);
   }
@@ -138,47 +85,40 @@ const register: ModRegistrar = (moduleRegistry) => {
   // Game or Editor, because the hotkey panel must still work.
   try {
     moduleRegistry.append("Game", GamePanelEntry);
-    reportUIStatus("registered:Game");
   } catch (error) {
     reportUIFailure("Game", error);
   }
 
   try {
     moduleRegistry.append("Editor", EditorPanelEntry);
-    reportUIStatus("registered:Editor");
   } catch (error) {
     reportUIFailure("Editor", error);
   }
 
   try {
     moduleRegistry.append("GameTopLeft", TopLeftLauncher);
-    reportUIStatus("registered:GameTopLeft");
   } catch (error) {
     reportUIFailure("GameTopLeft", error);
   }
 
   try {
     moduleRegistry.append("GameTopRight", TopRightLauncher);
-    reportUIStatus("registered:GameTopRight");
   } catch (error) {
     reportUIFailure("GameTopRight", error);
   }
 
   try {
     moduleRegistry.append("UniversalModMenu", UniversalMenuLauncher);
-    reportUIStatus("registered:UniversalModMenu");
   } catch (error) {
     reportUIFailure("UniversalModMenu", error);
   }
 
   try {
     registerDistrictVisibilityLauncher(moduleRegistry);
-    reportUIStatus("registered:DistrictVisibilityLauncher");
   } catch (error) {
     reportUIFailure("DistrictVisibilityLauncher", error);
   }
 
-  reportUIStatus("registrar-complete");
 };
 
 export default register;

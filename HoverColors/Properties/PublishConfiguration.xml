@@ -13,6 +13,14 @@ Bright blue highlights getting in the way? Want cleaner road guides, thinner col
 
 **Hover Colors lets you Dim, hide, or change highlights, guidelines, and tool overlays so you can see your city instead of the UI.**
 
+### NEW - Districts and Park districts
+
+- Customize or randomize name and area colors, fill opacity and border thickness.
+- Show or hide names and areas independently.
+- Rename districts using the pencil icon, or jump to districts from the HC list.
+- Visibility preferences are remembered across cities and game restarts.
+- Name visibility syncs with vanilla and [City Watchdog](https://mods.paradoxplaza.com/mods/144908/Windows).
+
 ### Highlights
 
 - Change highlight color, transparency, fill, and outline thickness.
@@ -26,9 +34,8 @@ Bright blue highlights getting in the way? Want cleaner road guides, thinner col
 - Change guideline colors, opacity, and line thickness.
 - Customize angle arc colors, including area tools.
 - Show/hide invisible networks and adjust brightness.
-- Adjust Surface and Extractor border thickness and control point size up to 300%, with optional zoom scaling to keep them visible at a distance.
+- Adjust Surface and Extractor border thickness and control point size up to 300%. Optional zoom scaling to keep them visible at a distance.
 - Hide Surface and Specialized Industry preview fills.
-- Customize District and Park district area and name colors, individually or together. Randomize colors, rename districts, adjust fill opacity and border thickness. Toggle names and areas independently. Colors are saved with your city. Open district colors from the vanilla Visibility tab.
 
 ### Map Borders
 
@@ -94,7 +101,7 @@ English, Français, Deutsch, Español, Italiano, Polski, Português Brasil, Port
 - **辅助线：** 自定义颜色、不透明度和虚线粗细，也可单独调整角度弧线及直角标记的颜色。
 - **隐形网络：** 显示/隐藏隐形网络并调整亮度。
 - **区域工具：** 隐藏地表和专业工业采掘区的预览填充，边框及控制点可调至300%，可随镜头拉远自动增大，保持清晰可见。
-- **行政区与公园区：** 单独或统一设置区域及名称颜色，支持随机配色、重命名、填充透明度和边框粗细调整。可分别显示或隐藏名称与区域，并从原版可见性选项卡打开。配色随城市存档保存。
+- **行政区与公园区：** 单独或统一设置区域及名称颜色，支持随机配色、重命名、填充透明度和边框粗细调整。可分别显示或隐藏名称与区域，并从原版可见性选项卡打开。安装模组期间保留配色。显示设置跨城市、重启游戏均有效，名称显示与原版及 City Watchdog 同步。
 
 ### 地图边界
 
@@ -118,7 +125,7 @@ English, Français, Deutsch, Español, Italiano, Polski, Português Brasil, Port
 如果喜欢这个免费模组，欢迎点个赞 👍！无需捐赠。
 
 
-tags: hover colors, remove blue, disable hover, highlight color, outline thickness, fill color, guidelines, districts, surface tool, transparent overlays, industry surfaces
+tags: remove blue, disable hover, highlight color, fill color, surface tool, transparent overlays, industry surfaces
 </LongDescription>
 
 <!--Thumbnail-->
@@ -126,8 +133,9 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <!--Screenshot, can be set multiple times-->
 <Screenshot Value="Properties/10-image-Before.jpg" />
 <Screenshot Value="Properties/15-image-After.jpg" />
-<Screenshot Value="Properties/20-image-Eyeball.jpg" />
-<Screenshot Value="Properties/21-image-Panels.jpg" />
+<Screenshot Value="Properties/16-image-Eyeball.jpg" />
+<Screenshot Value="Properties/20-image-Panels.jpg" />
+<Screenshot Value="Properties/21-image-DistrictColors.jpg" />
 <Screenshot Value="Properties/22-image-MapBorders.jpg" />
 <Screenshot Value="Properties/23-image-AreaLots.jpg" />
 <Screenshot Value="Properties/35-image-Fence.jpg" />
@@ -137,7 +145,7 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <!--Link to the forum post where the mod can be discussed-->
 <ForumLink Value="https://forum.paradoxplaza.com/forum/threads/mochis-hover-colors.1925898/" />
 <!--Version of the mod-->
-<ModVersion Value="1.7.0" />
+<ModVersion Value="2.0.1" />
 <!--Recommended version of the base game to use the mod-->
 <GameVersion Value="1.7.*" />
 <!--Dependency for the mod, can be set multiple times-->
@@ -146,14 +154,18 @@ tags: hover colors, remove blue, disable hover, highlight color, outline thickne
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- Customize District and Park district area and name colors, individually or together.
-- Randomize colors, reset to defaults, or jump to districts from the list.
-- District colors are saved with each city.
-- Separate district color, visibility and editing buttons; toggle district names and areas independently.
-- Adjust district fill opacity, border and drawing thickness.
-- Surface and Extractor border and control-point sizes up to 300%, with optional zoom scaling.
-- Rename districts directly in the list, or open district colors from the vanilla Visibility tab.
-- Improved compact controls, color pickers, panel positioning and translations.
+- Fix rename tooltips covering the Apply checkmark.
+- Fix tooltips remaining visible after pressing or closing controls.
+- Improve hidden-eye icon colors, same as Civil Engineer.
+
+**Recent 2.0.0 highlights:**
+
+- Customize or randomize District and Park district colors, opacity and border thickness.
+- Rename districts and independently show or hide names and areas.
+- District colors are remembered as long as mod installed.
+- Name visibility syncs with vanilla and City Watchdog.
+- Surface and Extractor thickness up to 300%, with optional zoom scaling.
+- Improved UI, panel positioning and translations.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />

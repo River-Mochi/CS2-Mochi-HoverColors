@@ -42,7 +42,9 @@ namespace HoverColors.Systems
             // Force the color path to rewrite once the replacement material has been captured.
             m_Applied = false;
 
+#if DEBUG
             LogUtils.Info(() => $"{Mod.ModTag} Outline material was destroyed; re-acquiring and re-capturing vanilla values.");
+#endif
         }
 
         private void TryCaptureVanillaDefaults()
@@ -93,7 +95,9 @@ namespace HoverColors.Systems
                 {
                     CapturedOutlineWidth = m_OutlineMaterial.GetFloat(s_OutlineWidthProperty);
                     m_OutlineWidthCaptured = true;
+#if DEBUG
                     LogUtils.Info(() => $"{Mod.ModTag} Captured vanilla outline width: {CapturedOutlineWidth:F3}");
+#endif
                 }
                 else
                 {
@@ -114,6 +118,7 @@ namespace HoverColors.Systems
             if (!m_CaptureLogged && HasCapturedVanillaDefaults)
             {
                 m_CaptureLogged = true;
+#if DEBUG
                 LogUtils.Info(() =>
                     $"{Mod.ModTag} Captured vanilla render colors:\n" +
                     $"  Hovered RGBA = {FormatColor(CapturedHoveredColor)}\n" +
@@ -122,6 +127,7 @@ namespace HoverColors.Systems
                     $"  Error   RGBA = {FormatColor(CapturedErrorColor)}\n" +
                     $"  Outer   RGBA = {FormatColor(CapturedOuterColor)}\n" +
                     $"  Inner   RGBA = {FormatColor(CapturedInnerColor)}");
+#endif
             }
         }
 
@@ -325,7 +331,9 @@ namespace HoverColors.Systems
                     {
                         m_OutlineMaterial = pass.m_FullscreenOutline;
                         m_OutlineMaterialResolved = true;
+#if DEBUG
                         LogUtils.Info(() => $"{Mod.ModTag} OutlinesWorldUIPass material cached");
+#endif
                         return true;
                     }
                 }

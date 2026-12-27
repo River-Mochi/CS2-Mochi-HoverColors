@@ -24,7 +24,7 @@ namespace HoverColors.Systems
         private bool m_InCity;
 
         internal static float Normalize(float value) =>
-            float.IsNaN(value) || float.IsInfinity(value) || value <= 0f ? 1f : Mathf.Clamp(value, 0.2f, 3f);
+            float.IsNaN(value) || float.IsInfinity(value) || value <= 0f ? 1f : Mathf.Clamp(value, 0.2f, 2f);
 
         protected override void OnCreate()
         {

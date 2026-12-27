@@ -50,8 +50,8 @@ namespace HoverColors
             SurfaceControlPointScale = 1f;
             ExtractorBorderThicknessScale = kMaxOverlayThicknessScale;
             ExtractorControlPointScale = 1f;
-            SurfaceScaleWithZoom = false;
-            ExtractorScaleWithZoom = false;
+            SurfaceScaleWithZoom = true;
+            ExtractorScaleWithZoom = true;
             GuidelineDashedThicknessScale = 0.7f;
             RoadAngleTooltipsHidden = false;
             AngleArcR = kDefaultAngleArcR;
@@ -69,6 +69,9 @@ namespace HoverColors
             DistrictA = 64f / 255f;
             DistrictNameColorEnabled = false;
             HideDistrictNames = false;
+            HideParkDistrictNames = false;
+            ShowCityDistrictAreas = false;
+            ShowParkDistrictAreas = false;
             ParkAreaColorEnabled = false;
             ParkNameColorEnabled = false;
             DistrictBorderWidthScale = 1f;

@@ -12,10 +12,10 @@ namespace HoverColors
 {
     using System;
 
-    // Public integration contract for Civil Engineer (CEN). No CEN assembly reference.
-    // CEN is the sole construction tooltip processor; HC forwards controls only.
+    // Public integration contract for Civil Engineer (CIV). No CIV assembly reference.
+    // CIV is the sole construction tooltip processor; HC forwards controls only.
     // The legacy openSettings callback name is retained for bridge compatibility.
-    // CEN uses that callback to toggle its Network Stats panel.
+    // CIV uses that callback to toggle its Network Stats panel.
     public static class RoadEngineerBridge
     {
         private static Func<bool>? s_ClutterEnabled;

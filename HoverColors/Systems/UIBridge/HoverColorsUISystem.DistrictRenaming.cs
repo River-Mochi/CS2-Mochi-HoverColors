@@ -8,7 +8,7 @@
 
 namespace HoverColors.UI
 {
-    using Colossal.Entities;
+    using System.Collections.Generic;
     using Colossal.UI.Binding;
     using Game;
     using Game.Areas;
@@ -25,12 +25,67 @@ namespace HoverColors.UI
     {
         // Vanilla EllipsisTextInput: 64 (index.js, 1.7.0f1).
         private const int kMaxDistrictNameLength = 64;
+        private const int kAppliedNameHistoryLimit = 4;
 
         private RawValueBinding m_DistrictRenamePreview = null!;
         private Entity m_PreviewEntity;
         private int m_PreviewRequest;
         private int m_PreviewIndex = -1;
         private string m_PreviewName = string.Empty;
+
+        // Session-only history: retain the native random index and custom name.
+        private readonly Dictionary<Entity, List<(string? customName, int index, string expectedName)>> m_DistrictRenameHistory = new();
+
+        private bool CanUndoDistrictName(Entity entity, string current) =>
+            m_DistrictRenameHistory.TryGetValue(entity, out List<(string? customName, int index, string expectedName)> history) &&
+            history.Count > 0 && history[history.Count - 1].expectedName == current;
+
+        private void ClearDistrictRenameHistory()
+        {
+            m_DistrictRenameHistory.Clear();
+        }
+
+        private void RememberDistrictName(Entity entity, NameSystem names, string current, string next)
+        {
+            if (!m_DistrictRenameHistory.TryGetValue(entity, out List<(string? customName, int index, string expectedName)> history))
+            {
+                history = new();
+                m_DistrictRenameHistory.Add(entity, history);
+            }
+            if (history.Count > 0 && history[history.Count - 1].expectedName != current) history.Clear();
+            int index = -1;
+            if (EntityManager.HasBuffer<RandomLocalizationIndex>(entity))
+            {
+                DynamicBuffer<RandomLocalizationIndex> indices = EntityManager.GetBuffer<RandomLocalizationIndex>(entity, true);
+                if (indices.Length == 1) index = indices[0].m_Index;
+            }
+            names.TryGetCustomName(entity, out string customName);
+            if (history.Count >= kAppliedNameHistoryLimit) history.RemoveAt(0);
+            history.Add((customName, index, next));
+        }
+
+        private void UndoDistrictName(Entity entity, string expectedName)
+        {
+            if (!CanRenameDistrict(entity)) return;
+            NameSystem names = World.GetOrCreateSystemManaged<NameSystem>();
+            if (names.GetRenderedLabelName(entity) != expectedName || !CanUndoDistrictName(entity, expectedName)) return;
+            List<(string? customName, int index, string expectedName)> history = m_DistrictRenameHistory[entity];
+            string? customName = history[history.Count - 1].customName;
+            int index = history[history.Count - 1].index;
+            if (index >= 0)
+            {
+                if (!EntityManager.HasBuffer<RandomLocalizationIndex>(entity)) return;
+                DynamicBuffer<RandomLocalizationIndex> indices = EntityManager.GetBuffer<RandomLocalizationIndex>(entity);
+                if (indices.Length != 1) return;
+                indices[0] = new RandomLocalizationIndex(index);
+                World.GetOrCreateSystemManaged<EndFrameBarrier>().CreateCommandBuffer().AddComponent<BatchesUpdated>(entity);
+            }
+            history.RemoveAt(history.Count - 1);
+            if (history.Count == 0) m_DistrictRenameHistory.Remove(entity);
+            names.SetCustomName(entity, customName);
+            World.GetExistingSystemManaged<Game.UI.InGame.SelectedInfoUISystem>()?.RequestUpdate();
+            RefreshDistrictNameRows(true);
+        }
 
         private void RegisterDistrictRenameBindings()
         {
@@ -46,6 +101,13 @@ namespace HoverColors.UI
             AddBinding(m_DistrictRenamePreview);
             AddBinding(new TriggerBinding<Entity, int>(Mod.ModId, "PreviewDistrictName", PreviewDistrictName));
             AddBinding(new TriggerBinding<Entity, string, string>(Mod.ModId, "RenameDistrict", RenameDistrict));
+            AddBinding(new TriggerBinding<Entity, string>(Mod.ModId, "UndoDistrictName", UndoDistrictName));
+            AddBinding(new TriggerBinding(Mod.ModId, "ClearDistrictRenameHistory", () =>
+            {
+                ClearDistrictRenameHistory();
+                ClearDistrictRenamePreview();
+                RefreshDistrictNameRows(true);
+            }));
             AddBinding(new TriggerBinding<Entity, int, string, string>(Mod.ModId, "ApplyRandomDistrictName", ApplyRandomDistrictName));
         }
 
@@ -94,7 +156,7 @@ namespace HoverColors.UI
             Entity prefabEntity = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
             if (!m_DistrictToolPrefabs.TryGetPrefab<PrefabBase>(prefabEntity, out PrefabBase prefab) ||
                 !prefab.TryGet<Game.Prefabs.Localization>(out Game.Prefabs.Localization localization) ||
-                !(localization is RandomLocalization)) return false;
+                localization is not RandomLocalization) return false;
 
             if (!EntityManager.Exists(prefabEntity) || !EntityManager.HasBuffer<LocalizationCount>(prefabEntity)) return false;
             DynamicBuffer<LocalizationCount> counts = EntityManager.GetBuffer<LocalizationCount>(prefabEntity, true);
@@ -107,7 +169,7 @@ namespace HoverColors.UI
             // Bound the work to a single user request, even for incomplete name pools.
             for (int attempt = 0; attempt < 8; attempt++)
             {
-                RandomLocalizationIndex index = new RandomLocalizationIndex(random.NextInt(counts[0].m_Count));
+                RandomLocalizationIndex index = new(random.NextInt(counts[0].m_Count));
                 string id = LocalizationUtils.AppendIndex(localization.m_LocalizationID, index);
                 if (!GameManager.instance.localizationManager.activeDictionary.TryGetValue(id, out string localized) ||
                     string.IsNullOrWhiteSpace(localized) || localized == currentName) continue;
@@ -129,11 +191,11 @@ namespace HoverColors.UI
             Entity prefabEntity = EntityManager.GetComponentData<PrefabRef>(entity).m_Prefab;
             if (!m_DistrictToolPrefabs.TryGetPrefab<PrefabBase>(prefabEntity, out PrefabBase prefab) ||
                 !prefab.TryGet<Game.Prefabs.Localization>(out Game.Prefabs.Localization localization) ||
-                !(localization is RandomLocalization)) return;
+                localization is not RandomLocalization) return;
             if (!EntityManager.Exists(prefabEntity) || !EntityManager.HasBuffer<LocalizationCount>(prefabEntity)) return;
             DynamicBuffer<LocalizationCount> counts = EntityManager.GetBuffer<LocalizationCount>(prefabEntity, true);
             if (counts.Length != 1 || index >= counts[0].m_Count) return;
-            RandomLocalizationIndex value = new RandomLocalizationIndex(index);
+            RandomLocalizationIndex value = new(index);
             string id = LocalizationUtils.AppendIndex(localization.m_LocalizationID, value);
             if (!GameManager.instance.localizationManager.activeDictionary.TryGetValue(id, out string localized) ||
                 localized != expectedName || string.IsNullOrWhiteSpace(localized) ||
@@ -141,6 +203,9 @@ namespace HoverColors.UI
 
             DynamicBuffer<RandomLocalizationIndex> indices = EntityManager.GetBuffer<RandomLocalizationIndex>(entity);
             if (indices.Length != 1) return;
+            RememberDistrictName(entity, names, originalName, localized);
+            // RememberDistrictName only reads components, but reacquire the write handle.
+            indices = EntityManager.GetBuffer<RandomLocalizationIndex>(entity);
             indices[0] = value;
             names.SetCustomName(entity, null);
             World.GetOrCreateSystemManaged<EndFrameBarrier>().CreateCommandBuffer().AddComponent<BatchesUpdated>(entity);
@@ -158,6 +223,7 @@ namespace HoverColors.UI
             string current = names.GetRenderedLabelName(entity);
             if (current != originalName || current == trimmed) return;
 
+            RememberDistrictName(entity, names, current, trimmed);
             names.SetCustomName(entity, trimmed);
             World.GetExistingSystemManaged<Game.UI.InGame.SelectedInfoUISystem>()?.RequestUpdate();
             RefreshDistrictNameRows(true);

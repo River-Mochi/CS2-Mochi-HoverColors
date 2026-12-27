@@ -128,12 +128,15 @@ namespace HoverColors.UI
 
             // If this appears but no frontend "registrar-start" follows, the C# bridge
             // loaded successfully and failure is on the UI/TypeScript side.
+#if DEBUG
             int launcherLocation = HoverColorsSettings.NormalizeLauncherLocation(
                 Mod.Settings?.LauncherLocation ?? HoverColorsSettings.kLauncherTopLeft);
+
 
             LogUtils.Info(
                 $"{Mod.ModTag} UI bridge ready: launcher=" +
                 $"{HoverColorsSettings.GetLauncherLocationName(launcherLocation)} ({launcherLocation})");
+#endif
         }
 
         protected override void OnUpdate()
@@ -152,15 +155,15 @@ namespace HoverColors.UI
             {
                 TogglePanel();
 
+#if DEBUG
                 int launcherLocation = HoverColorsSettings.NormalizeLauncherLocation(
                     Mod.Settings?.LauncherLocation ?? HoverColorsSettings.kLauncherTopLeft);
 
-                // Release diagnostic: proves the backend received the panel hotkey even
-                // if a broken frontend and player sees no main icon onscreen.
+
                 LogUtils.Info(
                     $"{Mod.ModTag} Panel hotkey: open={s_PanelOpen}, launcher=" +
                     $"{HoverColorsSettings.GetLauncherLocationName(launcherLocation)} ({launcherLocation})");
-
+#endif
                 SyncValueBindings();
             }
 
@@ -408,8 +411,9 @@ namespace HoverColors.UI
             s_PanelOpen = open;
 
             // This path comes from a UI launcher button and not the keyboard action.
+#if DEBUG
             LogUtils.Info($"{Mod.ModTag} Panel UI trigger: open={s_PanelOpen}");
-
+#endif
             UpdateIfChanged(m_PanelOpenBinding, s_PanelOpen);
         }
 
@@ -491,9 +495,11 @@ namespace HoverColors.UI
 
             UpdateIfChanged(m_LauncherLocationBinding, normalized);
 
+#if DEBUG
             LogUtils.Info(
                 $"{Mod.ModTag} Launcher location changed: " +
                 $"{HoverColorsSettings.GetLauncherLocationName(normalized)} ({normalized})");
+#endif
         }
 
     }

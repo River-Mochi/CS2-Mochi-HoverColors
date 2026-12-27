@@ -16,14 +16,14 @@ Bright blue highlights getting in the way? **Change, dim or hide them** so you c
 ## District controls
 
 - **District:** open color controls.
-- **Eye:** show or hide district names and areas together. The two Eye buttons in the color panel control names and areas separately. Name visibility stays in sync with CityWatchdog when installed.
+- **Eye:** show or hide all district names and areas. Districts and park districts have independent name and area controls. Name visibility syncs with [City Watchdog](https://mods.paradoxplaza.com/mods/144908/Windows).
 - **Edit:** edit district areas.
 
 ## Make it yours
 
 Drag or collapse the panel, choose Glass or Dark style, and customize hotkeys in Options. Hover over controls for quick help.
 
-HC works on its own and alongside Recolor. With [Civil Engineer (CEN)](https://github.com/River-Mochi/CS2-CivilEngineer) installed, the protractor button opens its Network Stats panel.
+HC works on its own and alongside Recolor. With [Civil Engineer (CIV)](https://github.com/River-Mochi/CS2-CivilEngineer) installed, the curve-radius button opens its Network Stats panel.
 
 Available in 16 languages. Thanks to StarQ for the Map Borders concept from the retired Boundary Lines Modifier mod.
 
@@ -40,9 +40,7 @@ See [LICENSE](LICENSE) for the full license terms.
 
 ### Forks and Redistribution
 
-Hover Colors is actively maintained and officially distributed through **Paradox Mods**.
-
-If you want to improve the mod, please consider contributing through a PR, opening an issue, or contacting me instead of publishing a separate near-copy.
+If you want to improve the mod, please consider contributing through a PR (Pull reuqest on Github), opening an issue, or contacting me instead of publishing a separate near-copy.
 
 If you publish a fork, please clearly identify it as a fork or modified version, credit **River-Mochi / Hover Colors**, link back to this repository, and clearly explain what you changed.
 

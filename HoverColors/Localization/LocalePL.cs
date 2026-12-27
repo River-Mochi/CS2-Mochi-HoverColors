@@ -51,21 +51,26 @@ namespace HoverColors
                 // Tool color behavior
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ Buldożer + drogi" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
-                    "Steruje tymczasowymi kolorami obrysu przy buldożerze i narzędziach dróg.\n" +
+                    "Kolory obrysu podczas wyburzania i budowy dróg oraz ścieżek.\n" +
                     "\n" +
-                    "**1. Zalecane** używa żółtego koloru ostrzeżenia przy burzeniu. Przy narzędziu drogi/ścieżki łagodzi błękit vanilla na nowych podglądach i segmentach pod narzędziem. Zwykłe wskazanie istniejącej drogi nadal używa twojego koloru obrysu. Wypełnienie całej powierzchni nowej drogi korzysta z koloru podglądu Prowadnic.\n" +
-                    "**2. Kolory vanilla** przywraca normalny błękit vanilla przy buldożerze i drogach.\n" +
-                    "**3. Zachowaj mój kolor** używa wybranego koloru wszędzie.\n" +
+                    "**1. Zalecane**\n" +
+                    "Żółty przy wyburzaniu, łagodniejszy niebieski przy budowie dróg i ścieżek. Zwykłe najechanie na drogę zachowuje własny kolor obrysu.\n" +
                     "\n" +
-                    "Przydatne, gdy twój kolor jest słabo widoczny podczas burzenia.\n" +
-                    "Osobna prowadnica obrysu drogi też korzysta z koloru podglądu Prowadnic.\n" +
-                    "Nie nadpisuje koloru zapisanego w próbniku."
+                    "**2. Kolory vanilla**\n" +
+                    "Używa standardowego niebieskiego koloru gry.\n" +
+                    "\n" +
+                    "**3. Zachowaj mój kolor**\n" +
+                    "Wszędzie używa wybranego koloru obrysu.\n" +
+                    "\n" +
+                    "Wypełnienie podglądu drogi korzysta z koloru podglądu w Prowadnicach.\n" +
+                    "\n" +
+                    "Zapisany kolor zostaje zachowany."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Zalecane" },
                 { m_Settings.GetToolColorModeLocaleID("Vanilla"), "2. Kolory vanilla" },
                 { m_Settings.GetToolColorModeLocaleID("Custom"), "3. Zachowaj mój kolor" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Włącz obrys nakładających się elementów" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Kolor ostrzeżenia o kolizji" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<Włączenie zalecane>\n" +
                     "Pokazuje łososiowy obrys vanilla, gdy obiektu lub sieci nie można postawić przez nakładanie.\n" +
@@ -74,30 +79,29 @@ namespace HoverColors
                     "Działa ze wszystkimi trybami Buldożer + drogi i nie nadpisuje zapisanego koloru."
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Pozwól na własne kolory dla NetLanes" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Własne kolory ogrodzeń/oznakowania (NetLanes)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
-                    "<Włączenie zalecane>\n" +
-                    "Używa zapisanego koloru/przezroczystości HC dla detali NetLane, np. płotów, żywopłotów i oznaczeń.\n" +
+                    "<Zalecane włączenie>\n" +
                     "\n" +
-                    "- Zwykłe drogi nadal używają ustawienia Buldożer + drogi.\n" +
-                    "- Wyłącz, aby te narzędzia używały błękitu vanilla.\n" +
-                    "- Kolor błędu nakładania nadal ma pierwszeństwo (vanilla = łososiowy)."
+                    "Używa twojego koloru i krycia obrysu przy stawianiu ogrodzeń, żywopłotów, oznakowania itp.\n" +
+                    "\n" +
+                    "- Zwykłe drogi korzystają z ustawienia Buldożer + drogi.\n" +
+                    "- Wyłącz, aby używać niebieskiego koloru gry.\n" +
+                    "- Kolor ostrzeżenia o kolizji ma pierwszeństwo, jeśli jest włączony."
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Wybierz ciemny lub szklany panel" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Styl panelu" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
-                    "**Ciemny (Vanilla)** używa panelu z gry.\n" +
-                    "- Automatycznie pasuje do Legacy UI lub Modern UI.\n" +
-                    "- Korzysta z ustawienia krycia interfejsu gry.\n" +
+                    "**Ciemny (Vanilla)**\n" +
+                    "- Pasuje do Legacy UI lub Modern UI.\n" +
+                    "- Korzysta z ustawień krycia interfejsu gry.\n" +
                     "\n" +
-                    "**Szkło (Własny)** używa jaśniejszego szklanego panelu Hover Colors.\n" +
-                    "- Nawet przy 100% trochę miasta prześwituje.\n" +
-                    "- Dodaje suwak krycia panelu.\n" +
+                    "**Szkło (Własny)**\n" +
+                    "- Jaśniejsze, lekko przezroczyste tło.\n" +
+                    "- Krycie regulowane suwakiem poniżej.\n" +
                     "\n" +
-                    "Wypróbuj oba! Zmienia się tylko tło tego panelu moda, nie interfejs gry.\n" +
-                    "\n" +
-                    "Wskazówka: gra rozmywa obraz za panelami. Przezroczystość interfejsu 0% wyłącza rozmycie; 1% lub więcej je zachowuje."
+                    "Dotyczy tylko panelu Hover Colors."
                 },
                 { m_Settings.GetPanelStyleLocaleID("Dark"), "Ciemny (Vanilla)" },
                 { m_Settings.GetPanelStyleLocaleID("Glass"), "Szkło (Własny)" },
@@ -125,21 +129,23 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ Pokaż dymki (zalecane)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)),
-                    "Dla większości graczy zalecamy <zostawić włączone>.\n" +
-                    "Pokazuje krótką pomoc po najechaniu na przyciski Hover Colors.\n" +
-                    "Po wyłączeniu kliknij Info (i) na pasku tytułu albo włącz tę opcję ponownie.\n" +
-                    "Dymki można wyłączyć tylko w tym menu Opcje."
+                    "<Zostaw włączone>\n" +
+                    "\n" +
+                    "Pokazuje pomoc po najechaniu na przyciski.\n" +
+                    "\n" +
+                    "Włącz ponownie przyciskiem (i) na pasku tytułu.\n" +
+                    "\n" +
+                    "Wyłączyć można tylko tutaj, w opcjach."
                 },
 
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Przywróć domyślne moda" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Przywraca wszystkie ustawienia Hover Colors jak po nowej instalacji: kolory, grubość obrysu, narzędzia, prowadnice, panel i dymki.\n" +
+                    "Przywraca ustawienia domyślne Hover Colors, w tym wspólne kolory dzielnic i włączone skalowanie z zoomem.\n" +
+                    "Resetuje też ustawienia widoczności dzielnic i dzielnic parkowych w HC.\n" +
                     "\n" +
-                    "**Usuwa też zapisane presety (Set A i Set B).**\n" +
-                    "\n" +
-                    "Skróty klawiszowe pozostają bez zmian.\n" +
-                    "To jak pierwsza instalacja Hover Colors."
+                    "**Zapisane presety (zestawy A i B) zostaną usunięte.**\n" +
+                    "Indywidualne kolory, nazwy dzielnic i skróty pozostają bez zmian."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "Przywrócić wszystkie ustawienia Hover Colors?\n" +
@@ -149,13 +155,12 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Przywróć kolory vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Przywraca wygląd gry: obrys, podświetlenie budynku właściciela, wypełnienie, grubość, prowadnice i dzielnice.\n" +
-                    "Obrysy i punkty powierzchni oraz wydobycia wracają do 100%; skalowanie z zoomem zostaje wyłączone.\n" +
+                    "Przywraca domyślne podświetlenia, prowadnice, wspólne kolory dzielnic, grubości i granice mapy.\n" +
+                    "Obramowania i punkty powierzchni oraz obszarów wydobycia: 100%; skalowanie z zoomem wyłączone.\n" +
                     "\n" +
-                    "Wszystko inne zostaje: Buldożer/drogi, podglądy, presety, panel i skróty.\n" +
-                    "\n" +
-                    "Mod można usunąć bez resetu; podświetlenia same wrócą do ustawień gry.\n" +
-                    "To tylko szybki reset kolorów."
+                    "Indywidualne kolory, nazwy, działanie narzędzi, presety, opcje panelu i skróty pozostają bez zmian.\n" +
+                    "Widoczność nazw i obszarów pozostaje bez zmian.\n" +
+                    "Aby przywrócić indywidualne kolory, użyj resetowania wszystkich w panelu dzielnic."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "Przywrócić kolory sterowane przez mod do wyglądu gry?\n" +
@@ -170,12 +175,12 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kTogglePanelActionName), "Przełącz panel Hover Colors" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Szybkie oko wł./wył." },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Pokaż/ukryj podświetlenie kursora" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)),
-                    "Opcjonalny skrót dla przycisku oka: natychmiast włącza/wyłącza podświetlenie + wypełnienie.\n" +
-                    "Domyślnie bez klawisza, aby uniknąć konfliktów."
+                    "Opcjonalny skrót przycisku oka na pasku tytułu: natychmiast przełącza podświetlenie i wypełnienie.\n" +
+                    "Domyślnie bez przypisania, wybierz klawisz."
                 },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Szybkie oko wł./wył." },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Oko: przełącz podświetlenie" },
 
 
 

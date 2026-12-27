@@ -51,21 +51,26 @@ namespace HoverColors
                 // Tool color behavior
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToolColorMode)), "▪ Bulldozer + carreteras" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToolColorMode)),
-                    "Controla los colores temporales del contorno con el bulldozer o las herramientas de carretera.\n" +
+                    "Colores del contorno al demoler o construir carreteras y caminos.\n" +
                     "\n" +
-                    "**1. Recomendado** usa el amarillo de aviso para demoler. Con una herramienta de carretera/camino, suaviza el azul vanilla en las nuevas vistas previas y los segmentos bajo la herramienta. Al pasar por una carretera existente normalmente, sigue usando tu color de Contorno. El relleno de toda la superficie de una carretera nueva sigue el color de vista previa de Guías.\n" +
-                    "**2. Colores vanilla** restaura el azul vanilla normal con bulldozer o carreteras.\n" +
-                    "**3. Mantener mi color** usa tu color en todo.\n" +
+                    "**1. Recomendado**\n" +
+                    "Amarillo al demoler; azul más suave al construir carreteras y caminos. Al pasar el ratón por una carretera normalmente, se mantiene tu color de contorno.\n" +
                     "\n" +
-                    "Útil si cuesta distinguir tu color al demoler.\n" +
-                    "La guía separada de la huella de la carretera también sigue el color de vista previa de Guías.\n" +
-                    "No cambia el color personalizado guardado en el selector."
+                    "**2. Colores vanilla**\n" +
+                    "Usa el azul normal del juego.\n" +
+                    "\n" +
+                    "**3. Mantener mi color**\n" +
+                    "Usa tu color de contorno en todo.\n" +
+                    "\n" +
+                    "El relleno de la vista previa de carreteras sigue el color de vista previa de Guías.\n" +
+                    "\n" +
+                    "Tu color guardado se conserva."
                 },
                 { m_Settings.GetToolColorModeLocaleID("Recommended"), "1. Recomendado" },
                 { m_Settings.GetToolColorModeLocaleID("Vanilla"), "2. Colores vanilla" },
                 { m_Settings.GetToolColorModeLocaleID("Custom"), "3. Mantener mi color" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Activar contorno de objetos superpuestos" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)), "▪ Color de aviso por solapamiento" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseOverlapWarningColor)),
                     "<Se recomienda activar>\n" +
                     "Mantiene el contorno rojo salmón vanilla cuando no se puede colocar un objeto o red por solape.\n" +
@@ -74,30 +79,29 @@ namespace HoverColors
                     "Funciona con todos los modos Bulldozer + carreteras y no sobrescribe tu color guardado."
                 },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Permitir colores propios para NetLanes" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)), "▪ Colores propios para vallas/marcas (NetLanes)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.UseCustomColorsForNetLanes)),
                     "<Se recomienda activar>\n" +
-                    "Usa tu color/transparencia HC guardado al colocar detalles NetLane: vallas, setos, marcas, etc.\n" +
                     "\n" +
-                    "- Las carreteras normales siguen el ajuste Bulldozer + carreteras.\n" +
-                    "- Desactívalo para usar el azul vanilla del juego en esas herramientas.\n" +
-                    "- El color de error por solape sigue teniendo prioridad (vanilla = rojo salmón)."
+                    "Usa tu color de contorno y opacidad al colocar vallas, setos, marcas y similares.\n" +
+                    "\n" +
+                    "- Las carreteras normales siguen Bulldozer + carreteras.\n" +
+                    "- Desactívalo para usar el azul vanilla.\n" +
+                    "- El color de aviso por solapamiento tiene prioridad si está activado."
                 },
 
                 // Panel style
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Elige panel oscuro o de cristal" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelStyle)), "▪ Estilo del panel" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelStyle)),
-                    "**Oscuro (Vanilla)** usa el panel del propio juego.\n" +
+                    "**Oscuro (Vanilla)**\n" +
                     "- Se adapta a Legacy UI o Modern UI.\n" +
-                    "- Sigue la Opacidad de interfaz del juego.\n" +
+                    "- Sigue la opacidad de interfaz del juego.\n" +
                     "\n" +
-                    "**Cristal (Personalizado)** usa el panel de cristal más claro de Hover Colors.\n" +
-                    "- Incluso al 100 % deja ver un poco la ciudad.\n" +
-                    "- Añade un deslizador de opacidad del panel.\n" +
+                    "**Cristal (Personalizado)**\n" +
+                    "- Fondo más claro y algo transparente.\n" +
+                    "- Ajusta la opacidad con el deslizador inferior.\n" +
                     "\n" +
-                    "¡Prueba ambos! Solo cambia el fondo de este panel, no la interfaz del juego.\n" +
-                    "\n" +
-                    "Consejo: el juego desenfoca lo que hay detrás de los paneles. Transparencia de interfaz al 0 % desactiva ese desenfoque; 1 % o más lo mantiene."
+                    "Solo afecta al panel de Hover Colors."
                 },
                 { m_Settings.GetPanelStyleLocaleID("Dark"), "Oscuro (Vanilla)" },
                 { m_Settings.GetPanelStyleLocaleID("Glass"), "Cristal (Personalizado)" },
@@ -125,21 +129,23 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)), "▪ Mostrar ayudas (recomendado)" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.PanelTooltipsEnabled)),
-                    "<Déjalo activado> es lo recomendado.\n" +
-                    "Muestra ayuda breve al pasar por los botones de Hover Colors.\n" +
-                    "Si lo desactivas, pulsa Info (i) en la barra de título o vuelve a marcar esta opción.\n" +
-                    "Para evitar accidentes, solo se puede desactivar desde este menú de Opciones."
+                    "<Déjalo activado>\n" +
+                    "\n" +
+                    "Muestra ayuda al pasar el ratón por los botones.\n" +
+                    "\n" +
+                    "Si lo desactivas, pulsa (i) en la barra de título para reactivarlo.\n" +
+                    "\n" +
+                    "Solo se puede desactivar aquí, en Opciones."
                 },
 
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Restablecer valores del mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Devuelve todos los ajustes de Hover Colors a una instalación nueva: colores, grosor del contorno, herramientas, guías, panel y ayudas.\n" +
+                    "Restaura los ajustes predeterminados de Hover Colors, incluidos los colores comunes de distritos y el escalado con zoom activado.\n" +
+                    "También restablece la visibilidad de distritos y distritos parque de HC.\n" +
                     "\n" +
-                    "**También borra tus presets guardados (Set A y Set B).**\n" +
-                    "\n" +
-                    "Los atajos no cambian.\n" +
-                    "Es como instalar Hover Colors por primera vez."
+                    "**Se borran los ajustes guardados (grupos A y B).**\n" +
+                    "Se conservan los colores individuales, nombres de distritos y atajos."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
                     "¿Restablecer todos los ajustes de Hover Colors?\n" +
@@ -149,13 +155,12 @@ namespace HoverColors
 
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)), "Restablecer colores vanilla" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
-                    "Devuelve al juego su aspecto original: contorno, resaltado del propietario, relleno, grosor, guías y distritos.\n" +
-                    "Los bordes y puntos de superficies y extracción vuelven al 100%; se desactiva el escalado con el zoom.\n" +
+                    "Restaura los resaltados, guías, colores comunes de distritos, grosores y límites del mapa del juego.\n" +
+                    "Bordes y puntos de superficies y extracción: 100 %; escalado con zoom desactivado.\n" +
                     "\n" +
-                    "Todo lo demás queda igual: Bulldozer/carreteras, vistas previas, presets, panel y atajos.\n" +
-                    "\n" +
-                    "Puedes quitar el mod sin restablecer nada; los resaltados vuelven solos a los valores del juego.\n" +
-                    "Este botón solo hace un restablecimiento rápido de colores."
+                    "Se conservan los colores individuales, nombres, comportamiento de herramientas, ajustes guardados, opciones del panel y atajos.\n" +
+                    "Se conserva la visibilidad de nombres y áreas.\n" +
+                    "Usa Restablecer todo en el panel de distritos para restaurar los colores individuales."
                 },
                 { m_Settings.GetOptionWarningLocaleID(nameof(HoverColorsSettings.ResetColorsToVanilla)),
                     "¿Restablecer los colores que controla el mod al aspecto del juego?\n" +
@@ -170,12 +175,12 @@ namespace HoverColors
                 },
                 { m_Settings.GetBindingKeyLocaleID(Mod.kTogglePanelActionName), "Alternar panel Hover Colors" },
 
-                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Ojo rápido On/Off" },
+                { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)), "Mostrar/ocultar resaltado al pasar el ratón" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ToggleHoverHighlightsBinding)),
-                    "Atajo opcional para el botón Ojo: activa/desactiva al instante Resaltado + Relleno.\n" +
-                    "Viene sin tecla asignada para evitar conflictos."
+                    "Atajo opcional del botón Ojo de la barra de título: activa/desactiva resaltado y relleno al instante.\n" +
+                    "Sin asignar por defecto; elige tu tecla."
                 },
-                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Ojo rápido On/Off" },
+                { m_Settings.GetBindingKeyLocaleID(Mod.kToggleHighlightsActionName), "Ojo: mostrar/ocultar resaltado" },
 
 
 

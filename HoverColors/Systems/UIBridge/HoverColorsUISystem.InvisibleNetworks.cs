@@ -42,7 +42,7 @@ namespace HoverColors.UI
 
         private void UpdateInvisibleNetworkHotkey()
         {
-            if (!m_MarkerToolSystem.actionMode.IsGame()) return;
+            if (!m_MarkerToolSystem.actionMode.IsGameOrEditor()) return;
             m_ToggleInvisibleNetworksAction = EnsureActionEnabled(m_ToggleInvisibleNetworksAction, Mod.kToggleInvisibleNetworksActionName);
             if (m_ToggleInvisibleNetworksAction?.WasReleasedThisFrame() == true) ToggleInvisibleNetworkVisibility();
         }
@@ -74,7 +74,7 @@ namespace HoverColors.UI
         private void SetInvisibleNetworkIntensity(int value)
         {
             HoverColorsSettings? settings = Mod.Settings;
-            if (settings == null || !m_MarkerToolSystem.actionMode.IsGame()) return;
+            if (settings == null || !m_MarkerToolSystem.actionMode.IsGameOrEditor()) return;
             int intensity = NativeMarkerIntensitySystem.NormalizeIntensity(value);
             if (settings.InvisibleNetworkIntensityPercent != intensity)
             {
@@ -87,7 +87,7 @@ namespace HoverColors.UI
         private void ToggleInvisibleNetworkVisibility()
         {
             HoverColorsSettings? settings = Mod.Settings;
-            if (settings == null || !m_MarkerToolSystem.actionMode.IsGame())
+            if (settings == null || !m_MarkerToolSystem.actionMode.IsGameOrEditor())
             {
                 return;
             }

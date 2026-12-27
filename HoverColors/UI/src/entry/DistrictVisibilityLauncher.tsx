@@ -8,11 +8,12 @@
 
 import React from "react";
 import { trigger, bindValue, useValue } from "cs2/api";
-import { Button, PanelSection, PanelSectionRow } from "cs2/ui";
+import { Button, PanelSection } from "cs2/ui";
 import { ModuleRegistry } from "cs2/modding";
 import { Entity } from "cs2/bindings";
 import { usePanelLocalization } from "../localization";
 import { CHANNEL, districtsLocked$ } from "../panel/bindings/MochiPanelBindings";
+import styles from "./DistrictVisibilityLauncher.module.scss";
 
 export interface DistrictLaunchRequest {
     park: boolean;
@@ -37,7 +38,7 @@ const Launcher = ({ park }: { park: boolean }) => {
     const entity = useValue(selectedEntity$);
     const locked = useValue(districtsLocked$);
     if (locked || !entity || !entity.index) return null;
-    // Public CS2 UI exports are PanelSection/PanelSectionRow, not their internal names.
+    // PanelSection is a public CS2 UI export.
     // If a future game version removes them, leave its entire Visibility tab intact.
     if (!Button) return null;
     const open = () => {
@@ -49,18 +50,13 @@ const Launcher = ({ park }: { park: boolean }) => {
     };
     const label = l("HoverColors.UI.DistrictNames.OpenColors");
     const icon = "Media/Game/Icons/NewUI/Palette_Button.svg";
-    const arrow = <img src="Media/Glyphs/ThickStrokeArrowRight.svg" alt="" style={{ width: "14rem", height: "14rem" }} />;
-    if (!PanelSection || !PanelSectionRow) {
-        return <Button variant="flat" style={{ width: "100%" }} onSelect={open}>
-            <img src={icon} alt="" style={{ width: "18rem", height: "18rem", marginRight: "6rem" }} />
-            <span>{label}</span>{arrow}
-        </Button>;
-    }
-    return <PanelSection>
-        <Button variant="flat" style={{ width: "100%" }} onSelect={open}>
-            <PanelSectionRow disableFocus icon={icon} left={label} right={arrow} />
-        </Button>
-    </PanelSection>;
+    const button = <Button variant="flat" className={styles.launcher} onSelect={open}>
+        <img src={icon} alt="" className={styles.icon} />
+        <span className={styles.label}>{label}</span>
+        <img src="Media/Glyphs/ThickStrokeArrowRight.svg" alt="" className={styles.arrow} />
+    </Button>;
+    if (!PanelSection) return button;
+    return <PanelSection>{button}</PanelSection>;
 };
 
 // A render failure in an optional mod launcher must never unmount the game UI.

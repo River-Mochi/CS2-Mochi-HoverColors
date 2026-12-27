@@ -12,7 +12,6 @@
 
 namespace HoverColors.Systems
 {
-    using CS2Shared.RiverMochi;
     using Game;
     using Game.Prefabs;
     using Game.Rendering;
@@ -99,8 +98,10 @@ namespace HoverColors.Systems
                 CapturedTilingLength = prefab.m_TilingLength;
                 CapturedTileColor = prefab.m_CityBorderColor;
                 CapturedMapColor = prefab.m_MapBorderColor;
-                LogUtils.Info(() => $"{Mod.ModTag} Map borders captured: width={CapturedWidth:F1}, " +
+#if DEBUG
+                CS2Shared.RiverMochi.LogUtils.Info(() => $"{Mod.ModTag} Map borders captured: width={CapturedWidth:F1}, " +
                     $"spacing={CapturedTilingLength:F1}, tile={CapturedTileColor}, map={CapturedMapColor}");
+#endif
             }
 
             Color tile = GetTileColor(settings);

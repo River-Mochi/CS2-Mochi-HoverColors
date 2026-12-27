@@ -10,6 +10,7 @@ import React from "react";
 import renameIcon from "../../../images/district-rename.svg";
 import undoNameIcon from "../../../images/district-rename-undo.svg";
 import applyNameIcon from "../../../images/district-rename-apply.svg";
+import randomNameIcon from "../../../images/district-rename-random.svg";
 import { useRepeatStep } from "../hooks/useRepeatStep";
 import { bindValue, trigger, useValue } from "cs2/api";
 import { Color, Entity } from "cs2/bindings";
@@ -31,6 +32,7 @@ interface DistrictNameRow {
     entity: Entity;
     type: number;
     name: string;
+    canUndoName: boolean;
     color: Color;
     custom: boolean;
     global: boolean;
@@ -78,6 +80,7 @@ interface Props {
 interface ControlsProps extends Props {
     launch?: DistrictLaunchRequest;
     districtEditActive: boolean;
+    menuRef: React.RefObject<HTMLDivElement>;
     onGlobalAreaChange: (color: Color) => void;
     onGlobalAreaReset: () => void;
     onClose: () => void;
@@ -96,7 +99,7 @@ export const randomDistrictColor = (current: Color): Color => {
 };
 
 export const DistrictIconAction = ({ label, icon, onClick, inactive = false, compact = false, tt }: {
-    label: string; icon: "reset" | "marker" | "random" | "close"; onClick: () => void; inactive?: boolean; compact?: boolean; tt: TooltipFn;
+    label: string; icon: "reset" | "marker" | "random" | "close" | "apply"; onClick: () => void; inactive?: boolean; compact?: boolean; tt: TooltipFn;
 }) => (
     <SideTooltip tooltip={tt(label)} side="right">
         <button type="button" aria-label={label} aria-disabled={inactive}
@@ -108,7 +111,7 @@ export const DistrictIconAction = ({ label, icon, onClick, inactive = false, com
                         if (event.currentTarget.getAttribute("src") !== markerFallbackIcon)
                             event.currentTarget.src = markerFallbackIcon;
                     }} />
-            ) : <img src={icon === "close" ? "Media/Glyphs/Close.svg" : icon === "reset" ? resetIcon : randomIcon} alt="" />}
+            ) : <img src={icon === "close" ? "Media/Glyphs/Close.svg" : icon === "reset" ? resetIcon : icon === "apply" ? applyNameIcon : randomIcon} alt="" />}
         </button>
     </SideTooltip>
 );
@@ -160,10 +163,9 @@ const DistrictNameColorRow = ({ row, editing, onToggleRename, ...props }: Contro
                 unavailable={!props.areasAvailable} />
             <DistrictPicker {...props} color={row.color} change={changeName} name={row.name}
                 label={row.name + " · " + l("HoverColors.UI.DistrictNames.EditColor")} />
-            <SideTooltip tooltip={props.tt(l("HoverColors.UI.DistrictNames.Rename"))} side="right">
+            <SideTooltip tooltip={editing ? undefined : props.tt(l("HoverColors.UI.DistrictNames.Rename"))} side="right" hideOnClick>
                 <button type="button" aria-label={l("HoverColors.UI.DistrictNames.Rename")} aria-pressed={editing}
-                    className={styles.districtIconAction} onClick={onToggleRename}
-                    style={{ backgroundColor: editing ? "rgba(65, 150, 220, 0.35)" : undefined }}>
+                    className={`${styles.districtIconAction} ${styles.districtPencil} ${editing ? styles.districtPencilActive : ""}`} onClick={onToggleRename}>
                     <img src={renameIcon} alt="" />
                 </button>
             </SideTooltip>
@@ -182,39 +184,51 @@ const DistrictNameColorRow = ({ row, editing, onToggleRename, ...props }: Contro
 
 const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close: () => void; tt: TooltipFn }) => {
     const l = usePanelLocalization();
+    const editorRef = React.useRef<HTMLDivElement>(null);
     const preview = useValue(renamePreview$);
     const [draft, setDraft] = React.useState<RenameDraft>({ name: row.name, index: -1 });
     const [history, setHistory] = React.useState<RenameDraft[]>([]);
     const [pending, setPending] = React.useState(0);
     const [failed, setFailed] = React.useState(false);
     const originalName = React.useRef(row.name);
+    const appliedDraft = React.useRef<RenameDraft | null>(null);
     React.useEffect(() => {
-        if (row.name !== originalName.current) close();
-    }, [row.name, close]);
+        if (row.name === originalName.current) return;
+        originalName.current = row.name;
+        const applied = appliedDraft.current;
+        appliedDraft.current = null;
+        setDraft(applied?.name === row.name ? applied : { name: row.name, index: -1 });
+        // Keep three alternatives plus the applied draft while deciding.
+        // One ordinary rename uses the native applied-name undo stack instead.
+        setHistory(old => applied?.name === row.name && old.length > 1 ? old : []);
+        setPending(0);
+        setFailed(false);
+    }, [row.name]);
     React.useEffect(() => {
         if (!pending || !preview || preview.request !== pending || entityKey(preview.entity) !== entityKey(row.entity)) return;
         setPending(0);
         if (preview.index < 0 || !preview.name) { setFailed(true); return; }
         if (preview.name === draft.name) { setFailed(true); return; }
-        setHistory(old => [...old, draft].slice(-3));
+        setHistory(old => [...old.filter(item => item.name !== draft.name && item.name !== preview.name), draft].slice(-3));
         setDraft({ name: preview.name, index: preview.index });
     }, [preview, pending, row.entity, draft]);
     const canApply = !pending && !!draft.name.trim() && draft.name.trim() !== row.name &&
         (draft.index >= 0 || draft.name.trim().length <= maxDistrictNameLength);
     const apply = () => {
         if (!canApply) return;
+        appliedDraft.current = { name: draft.name.trim(), index: draft.index };
         if (draft.index >= 0) trigger(CHANNEL, "ApplyRandomDistrictName", row.entity, draft.index, draft.name, originalName.current);
         else trigger(CHANNEL, "RenameDistrict", row.entity, draft.name.trim(), originalName.current);
-        // Close only when the authoritative district row reports a changed name.
+        close();
     };
     const action = (key: LocaleKey, icon: string, inactive: boolean, click: () => void) => (
-        <SideTooltip tooltip={tt(l(key))} side="right">
+        <SideTooltip tooltip={tt(l(key))} side="below" avoidRef={editorRef} hideOnClick>
             <button type="button" aria-label={l(key)} aria-disabled={inactive}
-                className={`${styles.districtIconAction} ${inactive ? styles.districtIconInactive : ""}`}
+                className={`${styles.districtIconAction} ${styles.districtRenameAction} ${inactive ? styles.districtIconInactive : ""}`}
                 onClick={inactive ? undefined : click}><img src={icon} alt="" /></button>
         </SideTooltip>
     );
-    return <div className={styles.districtRenameRow}>
+    return <div ref={editorRef} className={styles.districtRenameRow}>
         <input type="text" className={styles.districtRenameInput} value={draft.name} maxLength={maxDistrictNameLength}
             aria-label={l("HoverColors.UI.DistrictNames.Rename")}
             onChange={event => {
@@ -222,6 +236,8 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
                 let name = event.target.value.slice(0, maxDistrictNameLength);
                 // Never leave half of a UTF-16 surrogate pair after a pasted name is capped.
                 if (/[\uD800-\uDBFF]$/.test(name)) name = name.slice(0, -1);
+                // Remember a draft once per typing session, not once per keystroke.
+                if (draft.index >= 0 || draft.name === row.name) setHistory(old => [...old.filter(item => item.name !== draft.name), draft].slice(-3));
                 setDraft({ name, index: -1 });
             }}
             onKeyUp={event => event.stopPropagation()}
@@ -233,13 +249,23 @@ const DistrictRenameEditor = ({ row, close, tt }: { row: DistrictNameRow; close:
                     if (event.key === "Enter") apply(); else close();
                 }
             }} />
-        {action(failed ? "HoverColors.UI.DistrictNames.RandomNameUnavailable" : "HoverColors.UI.DistrictNames.PreviewRandomName", "Media/Glyphs/RandomizeParkDistrict.svg", !!pending, () => {
+        {action(failed ? "HoverColors.UI.DistrictNames.RandomNameUnavailable" : "HoverColors.UI.DistrictNames.PreviewRandomName", randomNameIcon, !!pending, () => {
             const request = ++nextRenameRequest;
             setPending(request); setFailed(false);
             trigger(CHANNEL, "PreviewDistrictName", row.entity, request);
         })}
-        {action("HoverColors.UI.DistrictNames.UndoName", undoNameIcon, !!pending || history.length === 0, () => {
-            setDraft(history[history.length - 1]); setHistory(old => old.slice(0, -1)); setFailed(false);
+        {action(history.length ? "HoverColors.UI.DistrictNames.CycleNames" : "HoverColors.UI.DistrictNames.UndoName", undoNameIcon, !!pending || (!history.length && draft.name === row.name && !row.canUndoName), () => {
+            if (history.length) {
+                // Cycle recent previews instead of consuming them. Apply still commits explicitly.
+                setDraft(history[history.length - 1]);
+                setHistory(old => [draft, ...old.slice(0, -1)].filter((item, i, list) =>
+                    item.name !== history[history.length - 1].name && list.findIndex(other => other.name === item.name) === i).slice(-3));
+            } else if (draft.name !== row.name) {
+                setDraft({ name: row.name, index: -1 });
+            } else {
+                trigger(CHANNEL, "UndoDistrictName", row.entity, row.name);
+            }
+            setFailed(false);
         })}
         {action("HoverColors.UI.DistrictNames.ApplyName", applyNameIcon, !canApply, apply)}
     </div>;
@@ -279,7 +305,10 @@ export const DistrictNameControls = (props: ControlsProps) => {
     React.useEffect(() => {
         if (props.launch) setParks(props.launch.park);
     }, [props.launch]);
-    React.useEffect(() => { trigger(CHANNEL, "RefreshDistrictNameRows"); }, []);
+    React.useEffect(() => {
+        trigger(CHANNEL, "RefreshDistrictNameRows");
+        return () => { trigger(CHANNEL, "ClearDistrictRenameHistory"); };
+    }, []);
     // Preserve a requested park tab while its availability bindings initialize.
     // The effective type below still prevents access to unavailable parks.
     React.useEffect(() => {
@@ -295,6 +324,14 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const closeRename = React.useCallback(() => { setEditingKey(null); setFrozenOrder([]); }, []);
     React.useEffect(() => { if (props.launch) closeRename(); }, [props.launch, closeRename]);
     React.useEffect(() => {
+        if (!editingKey) return;
+        const closeOutside = (event: MouseEvent) => {
+            if (!props.menuRef.current?.contains(event.target as Node)) closeRename();
+        };
+        document.addEventListener("mousedown", closeOutside);
+        return () => document.removeEventListener("mousedown", closeOutside);
+    }, [editingKey, closeRename, props.menuRef]);
+    React.useEffect(() => {
         if (editingKey && (!available || districtsLocked || !individualRows.some(row => entityKey(row.entity) === editingKey))) closeRename();
     }, [individualRows, editingKey, available, districtsLocked]);
     const displayRows = React.useMemo(() => {
@@ -303,6 +340,84 @@ export const DistrictNameControls = (props: ControlsProps) => {
         return [...individualRows].sort((a, b) =>
             (order.get(entityKey(a.entity)) ?? frozenOrder.length) - (order.get(entityKey(b.entity)) ?? frozenOrder.length));
     }, [individualRows, editingKey, frozenOrder]);
+    const listRef = React.useRef<HTMLDivElement>(null);
+    const scrollRef = React.useRef<HTMLDivElement>(null);
+    const renameAnchorRef = React.useRef<HTMLDivElement>(null);
+    const renameOverlayRef = React.useRef<HTMLDivElement>(null);
+    const renameScrollUpdate = React.useRef<(() => void) | null>(null);
+    const editingRow = displayRows.find(row => entityKey(row.entity) === editingKey);
+    // Keep the editor outside the scroll clipping region, anchored to the selected row.
+    React.useLayoutEffect(() => {
+        if (!editingKey) return;
+        const update = () => {
+            const list = listRef.current;
+            const anchor = renameAnchorRef.current;
+            const overlay = renameOverlayRef.current;
+            if (!list || !anchor || !overlay) return;
+            const bounds = list.getBoundingClientRect();
+            const scroll = scrollRef.current;
+            const scrollBounds = typeof scroll?.getBoundingClientRect === "function" ? scroll.getBoundingClientRect() : undefined;
+            const visibleTop = Math.max(bounds.top, scrollBounds && scrollBounds.height > 0 ? scrollBounds.top : bounds.top);
+            const visibleBottom = Math.min(bounds.bottom, scrollBounds && scrollBounds.height > 0 ? scrollBounds.bottom : bounds.bottom);
+            const row = anchor.getBoundingClientRect();
+            if (row.bottom <= visibleTop || row.top >= visibleBottom) {
+                overlay.style.visibility = "hidden";
+                return;
+            }
+
+            // A constrained flyout can itself clip the editor; respect its edges in that case.
+            const menu = props.menuRef.current;
+            const clipped = menu?.style.overflowY === "auto";
+            const menuBounds = clipped ? menu?.getBoundingClientRect() : undefined;
+            const minX = Math.max(0, menuBounds?.left ?? 0);
+            const maxX = Math.min(window.innerWidth, menuBounds?.right ?? window.innerWidth);
+            const minY = Math.max(0, menuBounds?.top ?? 0);
+            const maxY = Math.min(window.innerHeight - 4, menuBounds?.bottom ?? window.innerHeight);
+            const width = Math.min(row.width * 1.25, Math.max(0, maxX - minX));
+            const left = Math.max(minX, Math.min(row.left, maxX - width));
+            overlay.style.left = (left - bounds.left - list.clientLeft) + "px";
+            overlay.style.width = width + "px";
+            const height = overlay.getBoundingClientRect().height || row.height * 1.5;
+            // Prefer below; flip above near the bottom of the screen instead of clipping.
+            const preferredTop = row.bottom + height <= maxY || row.top - height < minY
+                ? row.bottom : row.top - height;
+            const top = Math.max(minY, Math.min(preferredTop, maxY - height));
+            overlay.style.top = (top - bounds.top - list.clientTop) + "px";
+            overlay.style.visibility = "visible";
+        };
+
+        // Native Scrollable notifications can precede Cohtml's layout update.
+        // Measure on the next two frames and once after scrolling settles, only while editing.
+        let frame = 0;
+        let settle = 0;
+        const scheduleUpdate = () => {
+            if (!frame) {
+                frame = requestAnimationFrame(() => {
+                    update();
+                    frame = requestAnimationFrame(() => { frame = 0; update(); });
+                });
+            }
+            if (settle) window.clearTimeout(settle);
+            settle = window.setTimeout(() => { settle = 0; update(); }, 80);
+        };
+        renameScrollUpdate.current = scheduleUpdate;
+        update();
+        scheduleUpdate();
+        const menu = props.menuRef.current;
+        menu?.addEventListener("scroll", scheduleUpdate, true);
+        menu?.addEventListener("wheel", scheduleUpdate, true);
+        window.addEventListener("resize", scheduleUpdate);
+        return () => {
+            renameScrollUpdate.current = null;
+            if (frame) cancelAnimationFrame(frame);
+            if (settle) window.clearTimeout(settle);
+            menu?.removeEventListener("scroll", scheduleUpdate, true);
+            menu?.removeEventListener("wheel", scheduleUpdate, true);
+            window.removeEventListener("resize", scheduleUpdate);
+        };
+    }, [editingKey, displayRows, textScale, props.menuRef]);
+    // Recheck placement when the containing panel is moved or laid out again.
+    React.useLayoutEffect(() => { renameScrollUpdate.current?.(); });
     const launchRowRef = React.useRef<HTMLDivElement>(null);
     const handledLaunch = React.useRef<DistrictLaunchRequest>();
     React.useLayoutEffect(() => {
@@ -333,8 +448,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
         const inactive = districtsLocked || (name && !nameVisibilityAvailable);
         const label = l(name
             ? visible ? "HoverColors.UI.DistrictNames.HideNames" : "HoverColors.UI.DistrictNames.ShowNames"
-            : visible ? "HoverColors.UI.DistrictNames.HideAreas" : props.districtEditActive
-                ? "HoverColors.UI.DistrictNames.ShowAreasAfterEdit" : "HoverColors.UI.DistrictNames.ShowAreas");
+            : visible ? "HoverColors.UI.DistrictNames.HideAreas" : "HoverColors.UI.DistrictNames.ShowAreas");
         return (
             <SideTooltip tooltip={props.tt(label)} side="right">
                 <button type="button" className={`${styles.districtIconAction} ${styles.districtVisibilityEye} ${inactive ? styles.districtIconInactive : ""}`}
@@ -355,6 +469,9 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 ? type === 5 ? "HoverColors.UI.DistrictNames.AllParks" : "HoverColors.UI.DistrictNames.AllDistricts"
                 : type === 5 ? "HoverColors.UI.DistrictNames.AllParkAreas" : "HoverColors.UI.DistrictMenu.AllDistricts")}</span>
             {visibilityEye(name)}
+            <DistrictIconAction tt={props.tt} icon="apply" label={l(name ? "HoverColors.UI.DistrictNames.ApplyAllNames" : "HoverColors.UI.DistrictNames.ApplyAllAreas")}
+                inactive={districtsLocked || (!name && !areasAvailable)}
+                onClick={() => trigger(CHANNEL, name ? "ApplyAllDistrictNameColors" : "ApplyAllDistrictAreaColors", type)} />
             <DistrictIconAction tt={props.tt} icon="random" label={l(name ? "HoverColors.UI.DistrictNames.RandomAllNames" : "HoverColors.UI.DistrictNames.RandomAllAreas")}
                 inactive={!name && !areasAvailable}
                 onClick={() => {
@@ -374,7 +491,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
         const value = Math.round(binding * 100);
         const min = width ? (kind === "DrawingWidth" ? 20 : 30) : 0;
         const stepSize = width ? 10 : 5;
-        const max = width ? 300 : 100;
+        const max = width ? (kind === "DrawingWidth" ? 200 : 300) : 100;
         const step = (delta: number) => {
             // A vanilla reset can produce a non-grid value (e.g. 99%). Preserve it
             // until a click, then step to the next clean 5% / 10% increment.
@@ -422,7 +539,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
         </> : control;
     };
 
-    const listHeight = Math.min(218, individualRows.length * Math.max(28, 24 * textScale + 4) + (editingKey ? Math.max(30, 24 * textScale + 6) : 0));
+    const listHeight = Math.min(218, individualRows.length * Math.max(28, 24 * textScale + 4));
     React.useLayoutEffect(() => {
         props.onLayoutChanged();
     }, [listHeight, type, available, parksAvailable, !!global, !!globalArea, props.onLayoutChanged]);
@@ -454,7 +571,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
             </div>
             {global && globalRow(true, global.color)}
             {globalArea && globalRow(false, globalArea)}
-            <div className={styles.districtStepperRow}>
+            <div className={`${styles.districtStepperRow} ${styles.districtGeometryDivider}`}>
                 {stepper(l("HoverColors.UI.DistrictNames.Width"), l("HoverColors.UI.DistrictNames.WidthTip"), borderWidth, "BorderWidth", true)}
                 {stepper(l("HoverColors.UI.DistrictNames.BorderOpacity"), l("HoverColors.UI.DistrictNames.BorderOpacityTip"), type === 5 && !edgeOverride ? global?.defaultEdgeOpacity ?? borderOpacity : borderOpacity, "BorderOpacity")}
                 {stepper(l("HoverColors.UI.DistrictNames.FillOpacity"), l("HoverColors.UI.DistrictNames.FillOpacityTip"), type === 5 && !fillOverride ? global ? global.defaultFillOpacity * 0.25 : fillOpacity : fillOpacity, "FillOpacity")}
@@ -462,28 +579,33 @@ export const DistrictNameControls = (props: ControlsProps) => {
             <div className={styles.districtStepperRow}>
                 {stepper(l("HoverColors.UI.DistrictNames.DrawingWidth"), l("HoverColors.UI.DistrictNames.DrawingWidthTip"), drawingWidth, "DrawingWidth", true)}
             </div>
-            <div className={styles.districtNameList}>
+
+            <div ref={listRef} className={styles.districtNameList} style={{ position: "relative" }}>
                 {!available ? (
                     <div className={styles.districtNamesStatus}>{l("HoverColors.UI.DistrictNames.Unavailable")}</div>
                 ) : individualRows.length === 0 ? (
                     <div className={styles.districtNamesStatus}>{l("HoverColors.UI.DistrictNames.Empty")}</div>
                 ) : (
-                    <Scrollable vertical horizontal={false} trackVisibility="scrollable" className={styles.districtNameScroll}
-                        style={{ height: `${listHeight}rem` }}>
+                    <Scrollable ref={scrollRef} vertical horizontal={false} trackVisibility="scrollable" className={styles.districtNameScroll}
+                        onScroll={() => renameScrollUpdate.current?.()} style={{ height: `${listHeight}rem` }}>
                         {displayRows.map(item => {
                             const key = entityKey(item.entity);
                             const editing = editingKey === key;
                             return <div key={key} ref={props.launch && key === entityKey(props.launch.entity) ? launchRowRef : undefined}>
+                                <div ref={editing ? renameAnchorRef : undefined}>
                                 <DistrictNameColorRow row={item} {...props} areasAvailable={areasAvailable}
                                     editing={editing} onToggleRename={() => {
                                         if (editing) closeRename();
                                         else { setFrozenOrder(displayRows.map(row => entityKey(row.entity))); setEditingKey(key); }
                                     }} />
-                                {editing && <DistrictRenameEditor row={item} close={closeRename} tt={props.tt} />}
+                                </div>
                             </div>;
                         })}
                     </Scrollable>
                 )}
+                {editingRow && <div key={editingKey} ref={renameOverlayRef} style={{ position: "absolute", zIndex: 10, visibility: "hidden", backgroundColor: "rgb(38, 53, 65)", pointerEvents: "auto" }}>
+                    <DistrictRenameEditor row={editingRow} close={closeRename} tt={props.tt} />
+                </div>}
             </div>
         </>
     );

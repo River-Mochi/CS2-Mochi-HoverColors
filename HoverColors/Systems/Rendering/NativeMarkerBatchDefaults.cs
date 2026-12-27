@@ -63,7 +63,7 @@ namespace HoverColors.Systems
                 for (int batch = 0; batch < groups.GetBatchCount(group); ++batch)
                 {
                     int index = groups.GetManagedBatchIndex(group, batch);
-                    if (index < 0 || !(managed.GetBatch(index) is CustomBatch custom)) continue;
+                    if (index < 0 || managed.GetBatch(index) is not CustomBatch custom) continue;
                     if (restore ? !m_Touched.Contains(custom) : !IsTarget(custom, data)) continue;
                     SurfaceAsset surface = custom.sourceSurface;
                     if (surface == null) continue;

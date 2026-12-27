@@ -33,7 +33,7 @@
 // so only those fall back (to "below"); above/below never flip, which is what keeps the title-bar
 // tooltip reliably above the panel.
 
-import React, { createContext, useContext, useState, type ReactNode, type RefObject } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 export type SideTooltipSide = "left" | "right" | "above" | "below";
 
@@ -41,9 +41,9 @@ export type SideTooltipSide = "left" | "right" | "above" | "below";
 // sitting flush with the panel's left edge, so existing tooltips are unaffected.
 export type SideTooltipAlign = "start" | "center";
 
-type ShowFn = (side: SideTooltipSide, content: ReactNode, controlRect: DOMRect, align: SideTooltipAlign) => void;
+type ShowFn = (owner: object, side: SideTooltipSide, content: ReactNode, controlRect: DOMRect, align: SideTooltipAlign, avoid?: DOMRect) => void;
 
-const SideTooltipContext = createContext<{ show: ShowFn; hide: () => void }>({
+const SideTooltipContext = createContext<{ show: ShowFn; hide: (owner: object) => void }>({
     show: () => {},
     hide: () => {},
 });
@@ -63,6 +63,7 @@ const ABOVE_MIN_ROOM_REM = 70;
 const PANEL_WIDTH_REM = 246;
 
 type TipState = {
+    owner: object;
     content: ReactNode;
     left: number;
     top: number;
@@ -89,13 +90,21 @@ export const SideTooltipProvider = ({ anchorRef, panelRef, disabled = false, pan
         }
     }, [disabled]);
 
-    const show: ShowFn = (side, content, control, align) => {
+    const show: ShowFn = (owner, side, content, control, align, avoid) => {
         if (disabled) {
             return;
         }
 
         const anchor = anchorRef.current?.getBoundingClientRect();
-        const panel = panelRef.current?.getBoundingClientRect() ?? anchor;
+        const basePanel = panelRef.current?.getBoundingClientRect() ?? anchor;
+        const panel = basePanel && avoid ? {
+            left: Math.min(basePanel.left, avoid.left),
+            right: Math.max(basePanel.right, avoid.right),
+            top: Math.min(basePanel.top, avoid.top),
+            bottom: Math.max(basePanel.bottom, avoid.bottom),
+            width: Math.max(basePanel.right, avoid.right) - Math.min(basePanel.left, avoid.left),
+            height: Math.max(basePanel.bottom, avoid.bottom) - Math.min(basePanel.top, avoid.top),
+        } : basePanel;
         if (content == null || anchor == null || panel == null) {
             return;
         }
@@ -130,7 +139,8 @@ export const SideTooltipProvider = ({ anchorRef, panelRef, disabled = false, pan
         const fitsLeft = panel.left - GAP_PX - maxWidth >= EDGE_PX;
         const fitsRight = panel.right + GAP_PX + maxWidth <= window.innerWidth - EDGE_PX;
         const fitsAbove = panel.top - GAP_PX >= room + EDGE_PX;
-        if (placed === "below" && window.innerHeight - panel.bottom - GAP_PX < room + EDGE_PX) {
+        const belowBottom = avoid?.bottom ?? panel.bottom;
+        if (placed === "below" && window.innerHeight - belowBottom - GAP_PX < room + EDGE_PX) {
             placed = fitsLeft ? "left" : fitsRight ? "right" : fitsAbove ? "above" : "below";
         }
         if (placed === "right" && !fitsRight && fitsLeft) placed = "left";
@@ -142,17 +152,20 @@ export const SideTooltipProvider = ({ anchorRef, panelRef, disabled = false, pan
         const alignX = centered ? "translateX(-50%) " : "";
 
         if (placed === "left") {
-            setTip({ content, left: panelLeft - GAP_PX, top: safeMidY, transform: "translate(-100%, -50%)", maxWidth });
+            setTip({ owner, content, left: panelLeft - GAP_PX, top: safeMidY, transform: "translate(-100%, -50%)", maxWidth });
         } else if (placed === "right") {
-            setTip({ content, left: panelLeft + panel.width + GAP_PX, top: safeMidY, transform: "translateY(-50%)", maxWidth });
+            setTip({ owner, content, left: panelLeft + panel.width + GAP_PX, top: safeMidY, transform: "translateY(-50%)", maxWidth });
         } else if (placed === "above") {
-            setTip({ content, left: alignedLeft, top: panelTop - GAP_PX, transform: `${alignX}translateY(-100%)`, maxWidth });
+            setTip({ owner, content, left: alignedLeft, top: panelTop - GAP_PX, transform: `${alignX}translateY(-100%)`, maxWidth });
         } else {
-            setTip({ content, left: alignedLeft, top: panelTop + panel.height + GAP_PX, transform: alignX.trim() || "none", maxWidth });
+            // Rename actions can hang below their editor rather than the entire panel.
+            const belowLeft = avoid ? Math.max(EDGE_PX, Math.min(control.left + control.width / 2 - maxWidth / 2, window.innerWidth - EDGE_PX - maxWidth)) - anchor.left : alignedLeft;
+            setTip({ owner, content, left: belowLeft, top: belowBottom - anchor.top + GAP_PX, transform: avoid ? "none" : alignX.trim() || "none", maxWidth });
         }
     };
 
-    const hide = () => setTip(null);
+    // Only the control that opened the tooltip may dismiss it.
+    const hide = useCallback((owner: object) => setTip(current => current?.owner === owner ? null : current), []);
 
     return (
         <SideTooltipContext.Provider value={{ show, hide }}>
@@ -205,24 +218,46 @@ type SideTooltipProps = {
     tooltip?: ReactNode;
     side: SideTooltipSide;
     align?: SideTooltipAlign;
+    avoidRef?: RefObject<HTMLElement | null>;
+    hideOnClick?: boolean;
     children: React.ReactElement;
 };
 
 // Drop-in replacement for the vanilla <Tooltip>: wraps one child, adds hover handlers that drive the
 // shared tooltip layer. Uses cloneElement so it adds no extra DOM and never disturbs flex layout.
-export const SideTooltip = ({ tooltip, side, align = "start", children }: SideTooltipProps) => {
+export const SideTooltip = ({ tooltip, side, align = "start", avoidRef, hideOnClick = false, children }: SideTooltipProps) => {
     const { show, hide } = useContext(SideTooltipContext);
     const child = React.Children.only(children) as React.ReactElement<any>;
+    const owner = useRef({}).current;
+    const childDisabled = child.props.disabled === true;
+
+    // The tooltip lives in the Provider, and a removed control never receives mouseleave.
+    useEffect(() => () => hide(owner), [hide, owner]);
+
+    // A control can also become disabled under a stationary pointer.
+    useEffect(() => {
+        if (childDisabled) {
+            hide(owner);
+        }
+    }, [childDisabled, hide, owner]);
 
     return React.cloneElement(child, {
         onMouseEnter: (e: React.MouseEvent) => {
             if (tooltip != null) {
-                show(side, tooltip, (e.currentTarget as HTMLElement).getBoundingClientRect(), align);
+                show(owner, side, tooltip, (e.currentTarget as HTMLElement).getBoundingClientRect(), align, avoidRef?.current?.getBoundingClientRect());
             }
             child.props.onMouseEnter?.(e);
         },
+        ...(hideOnClick ? { onClick: (e: React.MouseEvent) => {
+            hide(owner);
+            child.props.onClick?.(e);
+        } } : {}),
+        onMouseDown: (e: React.MouseEvent) => {
+            hide(owner);
+            child.props.onMouseDown?.(e);
+        },
         onMouseLeave: (e: React.MouseEvent) => {
-            hide();
+            hide(owner);
             child.props.onMouseLeave?.(e);
         },
     });

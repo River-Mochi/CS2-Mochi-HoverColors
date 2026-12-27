@@ -80,13 +80,15 @@ import {
     vanillaOutlineActive$,
 } from "./panel/bindings/MochiPanelBindings";
 import { MochiPanelActionBar } from "./panel/components/MochiPanelActionBar";
+import { DistrictNameControls } from "./panel/components/DistrictNameControls";
+import { useSideFlyout } from "./panel/hooks/useSideFlyout";
 import { MochiPanelControlRows } from "./panel/components/MochiPanelControlRows";
 import { DragGrip } from "./panel/components/MochiPanelPieces";
 import { normalizeColorFieldValue } from "./panel/helpers/MochiPanelColorUtils";
 import { useDistrictToolPanel } from "./panel/hooks/useDistrictToolPanel";
 import { useMochiPanelText } from "./panel/hooks/useMochiPanelText";
 import { DistrictLaunchRequest, listenForDistrictLaunch, takeDistrictLaunchRequest } from "./entry/DistrictVisibilityLauncher";
-import { usePanelDrag } from "./panel/hooks/usePanelDrag";
+import { PANEL_EDGE_MARGIN_PX, usePanelDrag } from "./panel/hooks/usePanelDrag";
 import { usePresetHold } from "./panel/hooks/usePresetHold";
 import { SideTooltip, SideTooltipProvider } from "./panel/tooltip/SideTooltip";
 import infoIconSrc from "../images/AdvisorInfoViewWhite.svg";
@@ -110,7 +112,7 @@ type MochiColorPickerPanelProps = {
     editorMode?: boolean;
 };
 
-type PanelOrigin = { left: number; top: number };
+type PanelOrigin = { left: number; top: number; right?: number };
 
 // Used when the launcher cannot be measured. The fixed corner keeps the panel visible.
 const FALLBACK_ORIGIN: PanelOrigin = { left: 16, top: 64 };
@@ -118,44 +120,33 @@ const FALLBACK_ORIGIN: PanelOrigin = { left: 16, top: 64 };
 // Gap between the launcher button and the top of the panel, matching the old margin-top: 6rem.
 const LAUNCHER_GAP_PX = 6;
 
-// The panel no longer lives inside the launcher, so it has to find out where the launcher is. This
-// is the one measurement in the panel, and it is the well-behaved case: the button has been laid out
-// since the game UI loaded, so unlike a freshly mutated tooltip its rect is settled by the time this
-// runs. A 0x0 rect still means Gameface had nothing useful to report - a hidden or not-yet-laid-out
-// element reads that way - so that answer is rejected rather than trusted, and the panel falls back
-// to a fixed corner. Read only: nothing here mutates the DOM.
-const getGamePanelOrigin = (panelWidth = 0): PanelOrigin => {
+// Anchor right-side launchers by their right edge, without needing a measured panel width.
+const getGamePanelOrigin = (): PanelOrigin => {
     if (typeof document === "undefined") {
         return FALLBACK_ORIGIN;
     }
 
+    const fromLauncher = (rect: { left: number; right: number; bottom: number; width: number; height: number } | null | undefined, location: number): PanelOrigin | null => {
+        if (!rect || rect.width <= 0 || rect.height <= 0) return null;
+        const top = Math.max(0, rect.bottom + LAUNCHER_GAP_PX);
+        if (location === 0) {
+            return { left: Math.max(PANEL_EDGE_MARGIN_PX, rect.left), top };
+        }
+        const right = Math.max(PANEL_EDGE_MARGIN_PX, window.innerWidth - rect.right);
+        return { left: window.innerWidth - right, top, right };
+    };
+
     const lastLocation = getLastLauncherLocation();
-    const preferredLauncher = lastLocation === null
-        ? null
-        : document.querySelector(`[data-hc-launcher-location='${lastLocation}']`);
-    const preferredRect = preferredLauncher?.getBoundingClientRect();
-    const recentBounds = lastLocation === null ? null : getRecentLauncherBounds(lastLocation);
-    const clickedBounds = preferredRect != null && (preferredRect.width !== 0 || preferredRect.height !== 0)
-        ? preferredRect
-        : recentBounds;
-    if (clickedBounds != null && lastLocation != null) {
-        const left = lastLocation === 0 ? clickedBounds.left : clickedBounds.right - panelWidth;
-        return { left: Math.max(0, left), top: clickedBounds.bottom + LAUNCHER_GAP_PX };
+    if (lastLocation !== null) {
+        const preferredLauncher = document.querySelector(`[data-hc-launcher-location='${lastLocation}']`);
+        const preferred = fromLauncher(preferredLauncher?.getBoundingClientRect(), lastLocation)
+            ?? fromLauncher(getRecentLauncherBounds(lastLocation), lastLocation);
+        if (preferred !== null) return preferred;
     }
 
     const launcher = document.querySelector("[data-hc-launcher='true']");
-    if (launcher == null) {
-        return FALLBACK_ORIGIN;
-    }
-
-    const rect = (launcher as HTMLElement).getBoundingClientRect();
-    if (rect.width === 0 && rect.height === 0) {
-        return FALLBACK_ORIGIN;
-    }
-
-    const location = Number((launcher as HTMLElement).getAttribute("data-hc-launcher-location"));
-    const left = location === 0 ? rect.left : rect.right - panelWidth;
-    return { left: Math.max(0, left), top: rect.bottom + LAUNCHER_GAP_PX };
+    return fromLauncher(launcher?.getBoundingClientRect(), Number(launcher?.getAttribute("data-hc-launcher-location")))
+        ?? FALLBACK_ORIGIN;
 };
 
 export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPanelProps) => {
@@ -319,10 +310,14 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
     const angleArcPickerRef = React.useRef<HTMLDivElement>(null);
     const districtPickerRef = React.useRef<HTMLDivElement>(null);
     const districtMenuRef = React.useRef<HTMLDivElement>(null);
+    const panelContentRef = React.useRef<HTMLDivElement>(null);
+    const [districtLayoutRevision, setDistrictLayoutRevision] = React.useState(0);
+    const onDistrictLayoutChanged = React.useCallback(() => setDistrictLayoutRevision(value => value + 1), []);
     const districtColorSwatchRef = React.useRef<HTMLDivElement>(null);
 
-    const [gamePanelOrigin, setGamePanelOrigin] = React.useState<PanelOrigin>(getGamePanelOrigin);
+    const [gamePanelOrigin] = React.useState<PanelOrigin>(getGamePanelOrigin);
     const savedPanelPosition = panelPositionSet ? { left: panelPositionX, top: panelPositionY } : null;
+    const anchorRight = !editorMode && savedPanelPosition === null && gamePanelOrigin.right !== undefined;
     const savePanelPosition = React.useCallback((left: number, top: number) => {
         trigger(CHANNEL, "SetPanelPosition", `${Math.round(left)},${Math.round(top)}`);
     }, []);
@@ -340,13 +335,12 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
         handlePanelDragStart,
     } = usePanelDrag(editorMode ? "editor" : "game", gamePanelOrigin, editorMode ? null : savedPanelPosition, savePanelPosition, `${interfaceTextScale}:${panelCollapsed}:${guidelinesExpanded}:${areasExpanded}`);
 
-    // Re-measured on open rather than once at module load, so the origin is right even when the
-    // launcher has shifted, the selected host changed, or the UI rescaled.
-    React.useLayoutEffect(() => {
-        if (!editorMode) {
-            setGamePanelOrigin(getGamePanelOrigin(panelElementRef.current?.getBoundingClientRect().width ?? 0));
-        }
-    }, [editorMode]);
+    // Anchor to the stationary panel content, not the moving Areas action bar.
+    const districtFlyout = useSideFlyout(!panelCollapsed && areasExpanded && districtMenuOpen,
+        panelContentRef, panelElementRef, 280, 380, true, districtMenuRef,
+        `${gamePanelOrigin.left + panelOffset.x}:${gamePanelOrigin.top + panelOffset.y}:${panelDragging}:${interfaceTextScale}:${panelCollapsed}:${guidelinesExpanded}:${areasExpanded}`,
+        districtLayoutRevision);
+
     const { areasToolOpen, openAreasToolPanel, closeAreasToolPanel } = useDistrictToolPanel(editorMode);
 
     // Keep local controls synced when C# settings change through presets, reset buttons, or game reload.
@@ -632,14 +626,15 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
             ref={panelAnchorRef}
             className={`${styles.panelAnchor} ${editorMode ? styles.panelAnchorEditor : styles.panelAnchorGame}`}
             style={{
-                left: editorMode ? undefined : `${gamePanelOrigin.left}px`,
+                left: editorMode || anchorRight ? undefined : `${gamePanelOrigin.left}px`,
+                right: anchorRight ? `${gamePanelOrigin.right}px` : undefined,
                 top: editorMode ? undefined : `${gamePanelOrigin.top}px`,
                 transform: `translate(${panelOffset.x}px, ${panelOffset.y}px)`,
             }}
         >
             <SideTooltipProvider anchorRef={panelAnchorRef} panelRef={panelElementRef} panelWidthRem={246 * interfaceTextScale} disabled={panelDragging}>
             <div ref={panelElementRef} className={panelFrameClass}>
-                <div className={panelContentClass} style={{ "--hc-panel-width": `${246 * interfaceTextScale}rem`, "--hc-value-width": `${40 * interfaceTextScale}rem`, "--hc-stepper-width": `${76 + 38 * (interfaceTextScale - 1)}rem`, "--hc-step-value-width": `${38 * interfaceTextScale}rem`, "--hc-input-height": `${24 * interfaceTextScale}rem`, "--hc-district-width": `${280 * interfaceTextScale}rem`, "--hc-map-width": `${195 * interfaceTextScale}rem` } as React.CSSProperties}>
+                <div ref={panelContentRef} className={panelContentClass} style={{ "--hc-panel-width": `${246 * interfaceTextScale}rem`, "--hc-value-width": `${40 * interfaceTextScale}rem`, "--hc-stepper-width": `${76 + 38 * (interfaceTextScale - 1)}rem`, "--hc-step-value-width": `${38 * interfaceTextScale}rem`, "--hc-input-height": `${24 * interfaceTextScale}rem`, "--hc-rename-input-height": `${34 * interfaceTextScale}rem`, "--hc-rename-font-size": `${20 * interfaceTextScale}rem`, "--hc-rename-line-height": `${32 * interfaceTextScale}rem`, "--hc-district-width": `${280 * interfaceTextScale}rem`, "--hc-map-width": `${195 * interfaceTextScale}rem` } as React.CSSProperties}>
                     <div className={styles.titleBar}>
                         <SideTooltip tooltip={ttAlways(text.tooltipInfo)} side="above">
                             <Button
@@ -841,21 +836,16 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                                 handleResetExtractorBorderThickness={handleResetExtractorBorderThickness}
                                 surfaceToolAreasSuppressed={surfaceToolAreasSuppressed}
                                 specializedIndustryAreasSuppressed={specializedIndustryAreasSuppressed}
-                                districtLaunch={districtLaunch}
                                 districtMenuOpen={districtMenuOpen}
-                                onDistrictClose={handleCloseDistrictMenu}
                                 districtAreasOpen={areasToolOpen}
                                 onToggleDistrictPreview={areasToolOpen ? closeAreasToolPanel : openAreasToolPanel}
                                 panelElementRef={panelElementRef}
-                                positionRevision={`${gamePanelOrigin.left + panelOffset.x}:${gamePanelOrigin.top + panelOffset.y}:${panelDragging}:${interfaceTextScale}:${guidelinesExpanded}:${areasExpanded}`}
-                                districtColor={districtColor}
+                                positionRevision={`${gamePanelOrigin.left + panelOffset.x}:${gamePanelOrigin.top + panelOffset.y}:${panelDragging}:${interfaceTextScale}:${panelCollapsed}:${guidelinesExpanded}:${areasExpanded}`}
                                 districtPickerDirection={districtPickerDirection}
                                 districtSwatchHovered={districtSwatchHovered}
 
                                 districtPickerRef={districtPickerRef}
-                                districtMenuRef={districtMenuRef}
                                 districtColorSwatchRef={districtColorSwatchRef}
-                                setDistrictPickerOpen={setDistrictPickerOpen}
                                 setDistrictSwatchHovered={setDistrictSwatchHovered}
 
                                 updateDistrictPickerDirection={updateDistrictPickerDirection}
@@ -864,8 +854,6 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
 
 
                                 handleDistrictClickCapture={handleOpenDistrictMenu}
-                                handleDistrictColorChange={handleDistrictColorChange}
-                                handleResetDistrict={handleResetDistrict}
                             />
 
                             <DragGrip
@@ -875,6 +863,17 @@ export const MochiColorPickerPanel = ({ editorMode = false }: MochiColorPickerPa
                                 onMouseDown={handlePanelDragStart}
                             />
                         </>
+                    )}
+                    {!panelCollapsed && areasExpanded && districtMenuOpen && (
+                        <div ref={districtMenuRef} className={styles.districtMenu} style={districtFlyout.style ?? { visibility: "hidden" }}>
+                            <SideTooltipProvider anchorRef={districtMenuRef} panelRef={districtMenuRef} panelWidthRem={280} adaptivePanelWidth preferOppositeSide>
+                                <DistrictNameControls menuRef={districtMenuRef} launch={districtLaunch} districtEditActive={areasToolOpen}
+                                    ColorField={ColorField} focusDisabled={focusDisabled} areaColor={districtColor}
+                                    onPickerOpenChange={setDistrictPickerOpen} tt={tt} onClose={handleCloseDistrictMenu}
+                                    onLayoutChanged={onDistrictLayoutChanged} onGlobalAreaChange={handleDistrictColorChange}
+                                    onGlobalAreaReset={handleResetDistrict} />
+                            </SideTooltipProvider>
+                        </div>
                     )}
                 </div>
             </div>

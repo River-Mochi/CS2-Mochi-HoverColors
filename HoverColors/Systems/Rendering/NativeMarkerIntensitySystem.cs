@@ -49,18 +49,18 @@ namespace HoverColors.Systems
             catch (Exception ex)
             {
                 Enabled = false;
-                Mod.s_Log.Warn($"[NativeMarkers] Intensity adjustment stopped for this session: {ex}");
+                CS2Shared.RiverMochi.LogUtils.Warn($"[NativeMarkers] Intensity adjustment stopped for this session: {ex}");
                 try { Restore(); }
                 catch (Exception restoreError)
                 {
-                    Mod.s_Log.Warn($"[NativeMarkers] Restoration failed; will retry at teardown: {restoreError}");
+                    CS2Shared.RiverMochi.LogUtils.Warn($"[NativeMarkers] Restoration failed; will retry at teardown: {restoreError}");
                 }
             }
         }
 
         private void UpdateIntensity()
         {
-            int intensity = m_Rendering.markersVisible && m_Tools.actionMode.IsGame()
+            int intensity = m_Rendering.markersVisible && m_Tools.actionMode.IsGameOrEditor()
                 ? NormalizeIntensity(Mod.Settings?.InvisibleNetworkIntensityPercent ?? kVanillaIntensity)
                 : kVanillaIntensity;
 

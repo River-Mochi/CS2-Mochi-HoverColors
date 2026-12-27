@@ -19,7 +19,6 @@
 namespace HoverColors.Systems
 {
     using Colossal.Serialization.Entities;
-    using CS2Shared.RiverMochi;
     using Game;
     using Game.Common;
     using Game.Prefabs;
@@ -181,7 +180,8 @@ namespace HoverColors.Systems
             if (!m_CaptureLogged && HasCapturedDistrictDefaults)
             {
                 m_CaptureLogged = true;
-                LogUtils.Info(() => $"{Mod.ModTag} Captured vanilla District fill color: " +
+#if DEBUG
+                CS2Shared.RiverMochi.LogUtils.Info(() => $"{Mod.ModTag} Captured vanilla District fill color: " +
                     $"RGBA=({CapturedDistrictFillColor.r:F3}, {CapturedDistrictFillColor.g:F3}, " +
                     $"{CapturedDistrictFillColor.b:F3}, {CapturedDistrictFillColor.a:F3}); edge " +
                     $"RGBA=({CapturedDistrictEdgeColor.r:F3}, {CapturedDistrictEdgeColor.g:F3}, " +
@@ -190,6 +190,7 @@ namespace HoverColors.Systems
                     $"{CapturedDistrictSelectionFillColor.b:F3}, {CapturedDistrictSelectionFillColor.a:F3}); selection edge " +
                     $"RGBA=({CapturedDistrictSelectionEdgeColor.r:F3}, {CapturedDistrictSelectionEdgeColor.g:F3}, " +
                     $"{CapturedDistrictSelectionEdgeColor.b:F3}, {CapturedDistrictSelectionEdgeColor.a:F3})");
+#endif
             }
         }
 

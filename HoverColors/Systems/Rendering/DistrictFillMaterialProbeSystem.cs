@@ -45,7 +45,7 @@ namespace HoverColors.Systems
             m_AreaData = typeof(AreaBufferSystem).GetField("m_AreaTypeData", flags);
             m_Material = m_AreaData?.FieldType.GetElementType()?.GetField("m_Material", flags);
             if (m_Material?.FieldType != typeof(Material))
-                Mod.s_Log.Info("[DistrictFillProbe] Native material field unavailable; no probe will run.");
+                CS2Shared.RiverMochi.LogUtils.Info("[DistrictFillProbe] Native material field unavailable; no probe will run.");
         }
 
         protected override void OnGamePreload(Purpose purpose, GameMode mode) => m_Ready = false;
@@ -82,25 +82,25 @@ namespace HoverColors.Systems
                         new HashSet<int>(), new Dictionary<int, string>());
                     DumpVector(text, material, "colossal_AreaParameters");
                     DumpVector(text, material, "colossal_EdgeFadeRange");
-                    Mod.s_Log.Info(text.ToString());
+                    CS2Shared.RiverMochi.LogUtils.Info(text.ToString());
                     m_Dumped[i] = true;
                 }
 
                 if (m_Dumped[0] && m_Dumped[1])
                 {
                     m_Ready = false;
-                    Mod.s_Log.Info("[DistrictFillProbe] Both native materials captured.");
+                    CS2Shared.RiverMochi.LogUtils.Info("[DistrictFillProbe] Both native materials captured.");
                 }
                 else if (now >= m_Deadline)
                 {
                     m_Ready = false;
-                    Mod.s_Log.Info($"[DistrictFillProbe] Timeout; District captured={m_Dumped[0]}, Park captured={m_Dumped[1]}.");
+                    CS2Shared.RiverMochi.LogUtils.Info($"[DistrictFillProbe] Timeout; District captured={m_Dumped[0]}, Park captured={m_Dumped[1]}.");
                 }
             }
             catch (Exception ex)
             {
                 m_Ready = false;
-                Mod.s_Log.Info($"[DistrictFillProbe] Stopped: {ex.Message}");
+                CS2Shared.RiverMochi.LogUtils.Info($"[DistrictFillProbe] Stopped: {ex.Message}");
             }
         }
 
