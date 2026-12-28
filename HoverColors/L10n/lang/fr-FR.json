@@ -3,6 +3,7 @@
   "HoverColors.UI.Section.Highlights": "Surbrillances",
   "HoverColors.UI.Section.Guidelines": "Repères",
   "HoverColors.UI.Section.Areas": "Zones",
+  "HoverColors.UI.Section.Appearance": "Apparence",
   "HoverColors.UI.TopLeft.Tooltip": "Ouvrir/fermer Hover Colors",
   "HoverColors.UI.Aria.ClosePanel": "Fermer le panneau",
   "HoverColors.UI.Tooltip.Info": "Survolez un bouton pour voir sa fonction.",

@@ -3,6 +3,7 @@
   "HoverColors.UI.Section.Highlights": "高亮",
   "HoverColors.UI.Section.Guidelines": "輔助線",
   "HoverColors.UI.Section.Areas": "區域",
+  "HoverColors.UI.Section.Appearance": "外觀",
   "HoverColors.UI.TopLeft.Tooltip": "開啟/關閉 Hover Colors",
   "HoverColors.UI.Aria.ClosePanel": "關閉面板",
   "HoverColors.UI.Tooltip.Info": "將滑鼠移到按鈕上即可查看說明。",

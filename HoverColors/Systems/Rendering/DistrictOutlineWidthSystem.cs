@@ -26,8 +26,8 @@ namespace HoverColors.Systems
         // Wider native edge band at a distance, without enlarging the transparent edge gap.
         private const float kZoomStart = 200f;
         private const float kZoomFull = 5000f;
-        private const float kMaxZoomFactor = 16f;
-        private const float kMaxZoomWidth = 12f;
+        private const float kMaxZoomFactor = 32f;
+        private const float kMaxZoomWidth = 24f;
         private FieldInfo? m_AreaData;
         private FieldInfo? m_Material;
         private sealed class MaterialState

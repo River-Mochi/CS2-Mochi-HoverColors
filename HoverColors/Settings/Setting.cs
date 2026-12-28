@@ -799,6 +799,9 @@ namespace HoverColors
         public bool AreasExpanded { get; set; }
 
         [SettingsUIHidden]
+        public bool DistrictAppearanceExpanded { get; set; } = true;
+
+        [SettingsUIHidden]
         public bool PanelPositionSet { get; set; }
 
         [SettingsUIHidden]

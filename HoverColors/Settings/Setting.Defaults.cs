@@ -198,6 +198,7 @@ namespace HoverColors
             PanelCollapsed = false;
             GuidelinesExpanded = true;
             AreasExpanded = true;
+            DistrictAppearanceExpanded = true;
             PanelPositionSet = false;
             PanelPositionX = 0;
             PanelPositionY = 0;

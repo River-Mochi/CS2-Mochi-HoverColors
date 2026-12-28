@@ -25,6 +25,7 @@ namespace HoverColors.UI
         private ValueBinding<bool> m_ParkDistrictScaleWithZoom = null!;
         private ValueBinding<float> m_DistrictGlowStrength = null!;
         private ValueBinding<float> m_ParkDistrictGlowStrength = null!;
+        private ValueBinding<bool> m_DistrictAppearanceExpanded = null!;
         private float m_DistrictAreaSaveDue;
 
         private void RegisterDistrictAreaControls()
@@ -44,6 +45,9 @@ namespace HoverColors.UI
             m_DistrictGlowStrength = AddValueBinding("DistrictGlowStrength", 1f);
             m_ParkDistrictGlowStrength = AddValueBinding("ParkDistrictGlowStrength", 1f);
 
+            m_DistrictAppearanceExpanded = AddValueBinding("DistrictAppearanceExpanded", Mod.Settings?.DistrictAppearanceExpanded ?? true);
+            AddBinding(new TriggerBinding<bool>(Mod.ModId, "SetDistrictAppearanceExpanded", SetDistrictAppearanceExpanded));
+
             RegisterDistrictAppearanceTriggers(false);
             RegisterDistrictAppearanceTriggers(true);
         }
@@ -60,6 +64,15 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding<bool>(Mod.ModId, "Set" + prefix + "ScaleWithZoom", enabled => SetDistrictScaleWithZoom(enabled, park)));
             AddBinding(new TriggerBinding<float>(Mod.ModId, "Set" + prefix + "GlowStrength", strength => SetDistrictGlowStrength(strength, park)));
             AddBinding(new TriggerBinding(Mod.ModId, "Reset" + prefix + "GlowStrength", () => SetDistrictGlowStrength(1f, park)));
+        }
+
+        private void SetDistrictAppearanceExpanded(bool expanded)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || settings.DistrictAppearanceExpanded == expanded) return;
+            settings.DistrictAppearanceExpanded = expanded;
+            m_DistrictAreaSaveDue = UnityEngine.Time.unscaledTime + 0.35f;
+            RefreshDistrictAreaControls();
         }
 
         private void SetDistrictScaleWithZoom(bool enabled, bool park)
@@ -157,6 +170,7 @@ namespace HoverColors.UI
             UpdateIfChanged(m_ParkDistrictScaleWithZoom, settings.ParkDistrictScaleWithZoom);
             UpdateIfChanged(m_DistrictGlowStrength, DistrictOutlineWidthSystem.NormalizeGlow(settings.DistrictGlowStrength));
             UpdateIfChanged(m_ParkDistrictGlowStrength, DistrictOutlineWidthSystem.NormalizeGlow(settings.ParkDistrictGlowStrength));
+            UpdateIfChanged(m_DistrictAppearanceExpanded, settings.DistrictAppearanceExpanded);
 
             if (m_DistrictAreaSaveDue > 0f && UnityEngine.Time.unscaledTime >= m_DistrictAreaSaveDue)
                 FlushDistrictAreaSettings();

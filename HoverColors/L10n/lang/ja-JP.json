@@ -3,6 +3,7 @@
   "HoverColors.UI.Section.Highlights": "ハイライト",
   "HoverColors.UI.Section.Guidelines": "ガイド線",
   "HoverColors.UI.Section.Areas": "エリア",
+  "HoverColors.UI.Section.Appearance": "外観",
   "HoverColors.UI.TopLeft.Tooltip": "Hover Colorsを開く/閉じる",
   "HoverColors.UI.Aria.ClosePanel": "パネルを閉じる",
   "HoverColors.UI.Tooltip.Info": "ボタンにカーソルを合わせると説明が表示されます。",

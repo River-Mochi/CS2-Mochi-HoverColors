@@ -3,6 +3,7 @@
   "HoverColors.UI.Section.Highlights": "강조 표시",
   "HoverColors.UI.Section.Guidelines": "안내선",
   "HoverColors.UI.Section.Areas": "영역",
+  "HoverColors.UI.Section.Appearance": "표시 설정",
   "HoverColors.UI.TopLeft.Tooltip": "Hover Colors 열기/닫기",
   "HoverColors.UI.Aria.ClosePanel": "패널 닫기",
   "HoverColors.UI.Tooltip.Info": "버튼에 마우스를 올리면 도움말이 표시됩니다.",
