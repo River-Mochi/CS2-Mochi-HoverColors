@@ -23,6 +23,8 @@ namespace HoverColors.UI
         private ValueBinding<float> m_ParkDistrictFillOpacity = null!;
         private ValueBinding<bool> m_DistrictScaleWithZoom = null!;
         private ValueBinding<bool> m_ParkDistrictScaleWithZoom = null!;
+        private ValueBinding<float> m_DistrictGlowStrength = null!;
+        private ValueBinding<float> m_ParkDistrictGlowStrength = null!;
         private float m_DistrictAreaSaveDue;
 
         private void RegisterDistrictAreaControls()
@@ -39,6 +41,8 @@ namespace HoverColors.UI
             m_ParkDistrictFillOpacity = AddValueBinding("ParkDistrictFillOpacity", -1f);
             m_DistrictScaleWithZoom = AddValueBinding("DistrictScaleWithZoom", false);
             m_ParkDistrictScaleWithZoom = AddValueBinding("ParkDistrictScaleWithZoom", false);
+            m_DistrictGlowStrength = AddValueBinding("DistrictGlowStrength", 1f);
+            m_ParkDistrictGlowStrength = AddValueBinding("ParkDistrictGlowStrength", 1f);
 
             RegisterDistrictAppearanceTriggers(false);
             RegisterDistrictAppearanceTriggers(true);
@@ -54,6 +58,8 @@ namespace HoverColors.UI
             AddBinding(new TriggerBinding<float>(Mod.ModId, "Set" + prefix + "FillOpacity", opacity => SetDistrictOpacity(opacity, true, false, park)));
             AddBinding(new TriggerBinding(Mod.ModId, "Reset" + prefix + "FillOpacity", () => SetDistrictOpacity(0f, true, true, park)));
             AddBinding(new TriggerBinding<bool>(Mod.ModId, "Set" + prefix + "ScaleWithZoom", enabled => SetDistrictScaleWithZoom(enabled, park)));
+            AddBinding(new TriggerBinding<float>(Mod.ModId, "Set" + prefix + "GlowStrength", strength => SetDistrictGlowStrength(strength, park)));
+            AddBinding(new TriggerBinding(Mod.ModId, "Reset" + prefix + "GlowStrength", () => SetDistrictGlowStrength(1f, park)));
         }
 
         private void SetDistrictScaleWithZoom(bool enabled, bool park)
@@ -62,6 +68,19 @@ namespace HoverColors.UI
             if (settings == null || enabled == (park ? settings.ParkDistrictScaleWithZoom : settings.DistrictScaleWithZoom)) return;
             if (park) settings.ParkDistrictScaleWithZoom = enabled;
             else settings.DistrictScaleWithZoom = enabled;
+            m_DistrictAreaSaveDue = UnityEngine.Time.unscaledTime + 0.35f;
+            RefreshDistrictAreaControls();
+        }
+
+        private void SetDistrictGlowStrength(float value, bool park)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || float.IsNaN(value) || float.IsInfinity(value)) return;
+            float strength = Mathf.Round(DistrictOutlineWidthSystem.NormalizeGlow(value) * 20f) / 20f;
+            float old = park ? settings.ParkDistrictGlowStrength : settings.DistrictGlowStrength;
+            if (Mathf.Approximately(strength, old)) return;
+            if (park) settings.ParkDistrictGlowStrength = strength;
+            else settings.DistrictGlowStrength = strength;
             m_DistrictAreaSaveDue = UnityEngine.Time.unscaledTime + 0.35f;
             RefreshDistrictAreaControls();
         }
@@ -136,6 +155,8 @@ namespace HoverColors.UI
             UpdateIfChanged(m_ParkDistrictBorderOpacity, parkEdge >= 0f ? Mathf.Clamp01(parkEdge) : -1f);
             UpdateIfChanged(m_DistrictScaleWithZoom, settings.DistrictScaleWithZoom);
             UpdateIfChanged(m_ParkDistrictScaleWithZoom, settings.ParkDistrictScaleWithZoom);
+            UpdateIfChanged(m_DistrictGlowStrength, DistrictOutlineWidthSystem.NormalizeGlow(settings.DistrictGlowStrength));
+            UpdateIfChanged(m_ParkDistrictGlowStrength, DistrictOutlineWidthSystem.NormalizeGlow(settings.ParkDistrictGlowStrength));
 
             if (m_DistrictAreaSaveDue > 0f && UnityEngine.Time.unscaledTime >= m_DistrictAreaSaveDue)
                 FlushDistrictAreaSettings();

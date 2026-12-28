@@ -91,6 +91,8 @@
   "HoverColors.UI.DistrictNames.Width": "ความหนา",
   "HoverColors.UI.DistrictNames.WidthTip": "ความหนาขอบเขต · 100% = ค่าเริ่มต้นของเกม",
   "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "เพิ่มความหนาของเส้นขอบเขตเมื่อซูมออก",
+  "HoverColors.UI.DistrictNames.GlowStrength": "แสงเรือง",
+  "HoverColors.UI.DistrictNames.GlowStrengthTip": "ความเข้มของแสงเรืองและลายเฉียง ลดลงเพื่อให้สีเติมแน่นและสม่ำเสมอขึ้น 100% = ค่าเริ่มต้นของเกม",
   "HoverColors.UI.DistrictNames.DrawingWidth": "ความหนาขณะวาด",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "ความหนาเส้นขอบขณะวาดหรือแก้ไขเขต",
   "HoverColors.UI.DistrictNames.BorderOpacity": "ความทึบ",

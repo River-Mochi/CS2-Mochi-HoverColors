@@ -62,6 +62,8 @@ const parkBorderOpacity$ = bindValue<number>(CHANNEL, "ParkDistrictBorderOpacity
 const parkFillOpacity$ = bindValue<number>(CHANNEL, "ParkDistrictFillOpacity", -1);
 const districtZoom$ = bindValue<boolean>(CHANNEL, "DistrictScaleWithZoom", false);
 const parkZoom$ = bindValue<boolean>(CHANNEL, "ParkDistrictScaleWithZoom", false);
+const districtGlow$ = bindValue<number>(CHANNEL, "DistrictGlowStrength", 1);
+const parkGlow$ = bindValue<number>(CHANNEL, "ParkDistrictGlowStrength", 1);
 
 interface RenameDraft { name: string; index: number; }
 interface RenamePreview extends RenameDraft { entity: Entity; request: number; }
@@ -306,6 +308,8 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const parkFillOpacity = useValue(parkFillOpacity$);
     const districtZoom = useValue(districtZoom$);
     const parkZoom = useValue(parkZoom$);
+    const districtGlow = useValue(districtGlow$);
+    const parkGlow = useValue(parkGlow$);
     const [descending, setDescending] = React.useState(false);
     const [parks, setParks] = React.useState(props.launch?.park ?? false);
     React.useEffect(() => {
@@ -585,16 +589,19 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 {stepper(l("HoverColors.UI.DistrictNames.BorderOpacity"), l("HoverColors.UI.DistrictNames.BorderOpacityTip"), type === 5 ? parkBorderOpacity >= 0 ? parkBorderOpacity : global?.defaultEdgeOpacity ?? 0.5 : borderOpacity, "BorderOpacity")}
                 {stepper(l("HoverColors.UI.DistrictNames.FillOpacity"), l("HoverColors.UI.DistrictNames.FillOpacityTip"), type === 5 ? parkFillOpacity >= 0 ? parkFillOpacity : (global?.defaultFillOpacity ?? 1) * 0.25 : fillOpacity, "FillOpacity")}
             </div>
-            <div className={styles.districtZoomRow}>
-                <SideTooltip tooltip={props.tt(l("HoverColors.UI.DistrictNames.ScaleWithZoomTip"))} side="right">
-                    <Button variant="icon" focusKey={props.focusDisabled} className={styles.areaZoomToggle}
-                        aria-pressed={scaleWithZoom} onSelect={() => trigger(CHANNEL, "Set" + appearancePrefix + "ScaleWithZoom", !scaleWithZoom)}>
-                        <span className={`${styles.areaZoomCheck} ${scaleWithZoom ? styles.areaZoomChecked : ""}`} aria-hidden="true">
-                            {scaleWithZoom && <span className={styles.areaZoomTick} />}
-                        </span>
-                        <span className={styles.areaZoomLabel}>{l("HoverColors.UI.Label.ScaleWithZoom")}</span>
-                    </Button>
-                </SideTooltip>
+            <div className={styles.districtStepperRow}>
+                <div className={styles.districtZoomOption}>
+                    <SideTooltip tooltip={props.tt(l("HoverColors.UI.DistrictNames.ScaleWithZoomTip"))} side="right">
+                        <Button variant="icon" focusKey={props.focusDisabled} className={styles.areaZoomToggle}
+                            aria-pressed={scaleWithZoom} onSelect={() => trigger(CHANNEL, "Set" + appearancePrefix + "ScaleWithZoom", !scaleWithZoom)}>
+                            <span className={`${styles.areaZoomCheck} ${scaleWithZoom ? styles.areaZoomChecked : ""}`} aria-hidden="true">
+                                {scaleWithZoom && <span className={styles.areaZoomTick} />}
+                            </span>
+                            <span className={styles.areaZoomLabel}>{l("HoverColors.UI.Label.ScaleWithZoom")}</span>
+                        </Button>
+                    </SideTooltip>
+                </div>
+                {stepper(l("HoverColors.UI.DistrictNames.GlowStrength"), l("HoverColors.UI.DistrictNames.GlowStrengthTip"), type === 5 ? parkGlow : districtGlow, "GlowStrength")}
             </div>
             <div className={styles.districtStepperRow}>
                 {stepper(l("HoverColors.UI.DistrictNames.DrawingWidth"), l("HoverColors.UI.DistrictNames.DrawingWidthTip"), drawingWidth, "DrawingWidth", true)}

@@ -91,6 +91,8 @@
   "HoverColors.UI.DistrictNames.Width": "太さ",
   "HoverColors.UI.DistrictNames.WidthTip": "地区境界線の太さ · 100% = ゲーム既定",
   "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "ズームアウトすると地区の境界線が太くなります。",
+  "HoverColors.UI.DistrictNames.GlowStrength": "発光",
+  "HoverColors.UI.DistrictNames.GlowStrengthTip": "発光と斜線の強さ。下げると塗りが均一で濃くなる。100% = ゲーム既定。",
   "HoverColors.UI.DistrictNames.DrawingWidth": "描画の太さ",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "地区の描画・編集時の境界線の太さ。",
   "HoverColors.UI.DistrictNames.BorderOpacity": "不透明度",

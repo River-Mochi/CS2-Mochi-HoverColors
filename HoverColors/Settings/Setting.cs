@@ -326,6 +326,12 @@ namespace HoverColors
         [SettingsUIHidden]
         public bool ParkDistrictScaleWithZoom { get; set; }
 
+        [SettingsUIHidden]
+        public float DistrictGlowStrength { get; set; } = 1f;
+
+        [SettingsUIHidden]
+        public float ParkDistrictGlowStrength { get; set; } = 1f;
+
         // -----------------------------------------------------------------------
         // Player-editable preset slots (slots 1 + 2 on the in-city panel)
         // Not decorated for Options UI. Each slot stores the same values as the

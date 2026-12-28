@@ -91,6 +91,8 @@
   "HoverColors.UI.DistrictNames.Width": "Grosor",
   "HoverColors.UI.DistrictNames.WidthTip": "Grosor del contorno · 100 % = original",
   "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "Engrosa los bordes del distrito al alejar la vista.",
+  "HoverColors.UI.DistrictNames.GlowStrength": "Brillo",
+  "HoverColors.UI.DistrictNames.GlowStrengthTip": "Intensidad del brillo y el tramado. Menos = relleno más uniforme e intenso. 100 % = original.",
   "HoverColors.UI.DistrictNames.DrawingWidth": "Grosor de trazado",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "Grosor del borde al dibujar o editar distritos.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Opacidad",

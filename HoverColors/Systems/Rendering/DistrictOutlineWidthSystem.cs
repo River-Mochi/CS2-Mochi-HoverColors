@@ -23,9 +23,11 @@ namespace HoverColors.Systems
         private AreaBufferSystem m_AreaBuffer = null!;
         private CameraUpdateSystem m_CameraSystem = null!;
 
-        // Extra compensation above the native width, within the existing 300% limit.
-        private const float kZoomStart = 500f;
+        // Wider native edge band at a distance, without enlarging the transparent edge gap.
+        private const float kZoomStart = 200f;
         private const float kZoomFull = 5000f;
+        private const float kMaxZoomFactor = 16f;
+        private const float kMaxZoomWidth = 12f;
         private FieldInfo? m_AreaData;
         private FieldInfo? m_Material;
         private sealed class MaterialState
@@ -49,6 +51,16 @@ namespace HoverColors.Systems
 
         internal static float Normalize(float value) =>
             float.IsNaN(value) || float.IsInfinity(value) || value <= 0f ? 1f : Mathf.Clamp(value, 0.3f, 3f);
+
+        internal static float NormalizeGlow(float value) =>
+            float.IsNaN(value) || float.IsInfinity(value) ? 1f : Mathf.Clamp01(value);
+
+        private static float ZoomFactor(float zoom)
+        {
+            if (float.IsNaN(zoom) || float.IsInfinity(zoom)) return 1f;
+            float t = Mathf.InverseLerp(kZoomStart, kZoomFull, zoom);
+            return 1f + Mathf.Round(t * (kMaxZoomFactor - 1f) * 4f) / 4f;
+        }
 
         protected override void OnCreate()
         {
@@ -85,19 +97,14 @@ namespace HoverColors.Systems
 
             float cityScale = Normalize(settings.DistrictBorderWidthScale);
             float parkScale = Normalize(settings.ParkDistrictBorderWidthScale);
-            if (settings.DistrictScaleWithZoom || settings.ParkDistrictScaleWithZoom)
-            {
-                float zoom = m_CameraSystem.zoom;
-                if (!float.IsNaN(zoom) && !float.IsInfinity(zoom))
-                {
-                    float t = Mathf.InverseLerp(kZoomStart, kZoomFull, zoom);
-                    // Quantize the additional factor to avoid tiny material writes during camera smoothing.
-                    float factor = 1f + Mathf.Round(t * t * (3f - 2f * t) * 40f) / 20f;
-                    if (settings.DistrictScaleWithZoom) cityScale = Normalize(cityScale * factor);
-                    if (settings.ParkDistrictScaleWithZoom) parkScale = Normalize(parkScale * factor);
-                }
-            }
-            if (cityScale == 1f && parkScale == 1f)
+            float cityGlow = NormalizeGlow(settings.DistrictGlowStrength);
+            float parkGlow = NormalizeGlow(settings.ParkDistrictGlowStrength);
+            float factor = settings.DistrictScaleWithZoom || settings.ParkDistrictScaleWithZoom
+                ? ZoomFactor(m_CameraSystem.zoom) : 1f;
+            float cityZoom = settings.DistrictScaleWithZoom ? factor : 1f;
+            float parkZoom = settings.ParkDistrictScaleWithZoom ? factor : 1f;
+            if (cityScale == 1f && parkScale == 1f && cityGlow == 1f && parkGlow == 1f &&
+                cityZoom == 1f && parkZoom == 1f)
             {
                 RestoreVanilla();
                 return;
@@ -109,8 +116,11 @@ namespace HoverColors.Systems
                 for (int i = 0; i < m_Types.Length; i++)
                 {
                     MaterialState state = m_States[i];
-                    float scale = m_Types[i] == AreaType.OverlayDistrict ? parkScale : cityScale;
-                    if (scale == 1f)
+                    bool park = m_Types[i] == AreaType.OverlayDistrict;
+                    float scale = park ? parkScale : cityScale;
+                    float zoomFactor = park ? parkZoom : cityZoom;
+                    float glow = park ? parkGlow : cityGlow;
+                    if (scale == 1f && zoomFactor == 1f && glow == 1f)
                     {
                         state.Restore();
                         continue;
@@ -125,7 +135,11 @@ namespace HoverColors.Systems
                     if (state.Material == null || !current.Equals(state.LastWritten))
                         state.Original = current;
 
-                    Vector4 target = new(state.Original.x * scale, state.Original.y * scale, state.Original.z, state.Original.w);
+                    // Width and style are independent. Preserve the signed city/park style
+                    // and height fade, and apply zoom only to the edge-colour band.
+                    float manualWidth = state.Original.y * scale;
+                    float width = Mathf.Min(manualWidth * zoomFactor, Mathf.Max(manualWidth, kMaxZoomWidth));
+                    Vector4 target = new(state.Original.x * scale, width, state.Original.z, state.Original.w * glow);
                     if (!current.Equals(target)) material.SetVector(s_AreaParameters, target);
                     state.Material = material;
                     state.LastWritten = target;

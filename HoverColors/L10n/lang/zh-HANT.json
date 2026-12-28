@@ -91,6 +91,8 @@
   "HoverColors.UI.DistrictNames.Width": "粗細",
   "HoverColors.UI.DistrictNames.WidthTip": "地區邊框粗細 · 100% = 遊戲預設",
   "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "縮小視圖時加粗區域邊界線。",
+  "HoverColors.UI.DistrictNames.GlowStrength": "發光",
+  "HoverColors.UI.DistrictNames.GlowStrengthTip": "發光和斜紋強度。越低，填色越均勻、越明顯。100% = 遊戲預設。",
   "HoverColors.UI.DistrictNames.DrawingWidth": "繪製粗細",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "繪製或編輯地區時的邊界線粗細。",
   "HoverColors.UI.DistrictNames.BorderOpacity": "不透明度",

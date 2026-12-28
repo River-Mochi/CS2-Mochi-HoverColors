@@ -99,6 +99,8 @@
   "HoverColors.UI.DistrictNames.Width": "Thickness",
   "HoverColors.UI.DistrictNames.WidthTip": "District outline thickness · 100% = game width",
   "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "Makes district borders thicker as you zoom out.",
+  "HoverColors.UI.DistrictNames.GlowStrength": "Glow",
+  "HoverColors.UI.DistrictNames.GlowStrengthTip": "Glow and hatch strength. Lower = flatter, stronger fill. 100% = game default.",
   "HoverColors.UI.DistrictNames.DrawingWidth": "Draw line thickness",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "Border thickness while drawing or editing districts.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Opacity",

@@ -358,10 +358,14 @@
     flex-shrink: 0;
 }
 
-.districtZoomRow {
-    flex-shrink: 0;
-    padding-left: 4rem;
-    padding-right: 4rem;
+.districtZoomOption {
+    flex-grow: 2;
+    flex-shrink: 1;
+    flex-basis: 4rem;
+    min-width: 0;
+    margin-left: 2rem;
+    margin-right: 2rem;
+    padding-left: 2rem;
 }
 
 .districtGeometryDivider {

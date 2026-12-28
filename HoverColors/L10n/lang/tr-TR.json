@@ -91,6 +91,8 @@
   "HoverColors.UI.DistrictNames.Width": "Kalınlık",
   "HoverColors.UI.DistrictNames.WidthTip": "Bölge sınırı kalınlığı · %100 = oyun varsayılanı",
   "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "Uzaklaştırınca bölge sınırları kalınlaşır.",
+  "HoverColors.UI.DistrictNames.GlowStrength": "Parlama",
+  "HoverColors.UI.DistrictNames.GlowStrengthTip": "Parlama ve tarama gücü. Azaltınca dolgu daha düz ve belirgin olur. %100 = oyun varsayılanı.",
   "HoverColors.UI.DistrictNames.DrawingWidth": "Çizim kalınlığı",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "Bölge çizerken veya düzenlerken sınır kalınlığı.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Opaklık",

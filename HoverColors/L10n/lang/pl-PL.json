@@ -91,6 +91,8 @@
   "HoverColors.UI.DistrictNames.Width": "Grubość",
   "HoverColors.UI.DistrictNames.WidthTip": "Grubość obrysu dzielnicy · 100% = wartość gry",
   "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "Pogrubia granice dzielnic przy oddalaniu widoku.",
+  "HoverColors.UI.DistrictNames.GlowStrength": "Poświata",
+  "HoverColors.UI.DistrictNames.GlowStrengthTip": "Siła poświaty i kreskowania. Mniej = mocniejsze, bardziej jednolite wypełnienie. 100% = wartość gry.",
   "HoverColors.UI.DistrictNames.DrawingWidth": "Grubość rysowania",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "Grubość granicy przy rysowaniu lub edycji dzielnic.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Krycie",

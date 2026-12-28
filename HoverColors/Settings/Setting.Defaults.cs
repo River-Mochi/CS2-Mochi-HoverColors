@@ -83,6 +83,8 @@ namespace HoverColors
             ParkDistrictFillOpacityOverride = -1f;
             DistrictScaleWithZoom = false;
             ParkDistrictScaleWithZoom = false;
+            DistrictGlowStrength = 1f;
+            ParkDistrictGlowStrength = 1f;
             DistrictAppearanceInitialized = false;
 
             // Map borders start exactly vanilla, independently of District overrides.

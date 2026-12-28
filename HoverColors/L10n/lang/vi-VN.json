@@ -91,6 +91,8 @@
   "HoverColors.UI.DistrictNames.Width": "Độ dày",
   "HoverColors.UI.DistrictNames.WidthTip": "Độ dày viền quận · 100% = mặc định của game",
   "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "Làm viền khu vực dày hơn khi thu nhỏ.",
+  "HoverColors.UI.DistrictNames.GlowStrength": "Phát sáng",
+  "HoverColors.UI.DistrictNames.GlowStrengthTip": "Độ sáng viền và họa tiết gạch chéo. Giảm để màu tô đều và đậm hơn. 100% = mặc định của game.",
   "HoverColors.UI.DistrictNames.DrawingWidth": "Độ dày khi vẽ",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "Độ dày ranh giới khi vẽ hoặc chỉnh sửa quận.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Độ đục",

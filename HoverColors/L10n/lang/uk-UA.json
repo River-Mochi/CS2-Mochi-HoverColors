@@ -91,6 +91,8 @@
   "HoverColors.UI.DistrictNames.Width": "Товщина",
   "HoverColors.UI.DistrictNames.WidthTip": "Товщина контуру району · 100% = стандарт гри",
   "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "Потовщує межі районів при віддаленні камери.",
+  "HoverColors.UI.DistrictNames.GlowStrength": "Сяйво",
+  "HoverColors.UI.DistrictNames.GlowStrengthTip": "Сила сяйва і штрихування. Менше = рівномірніша й насиченіша заливка. 100% = стандарт гри.",
   "HoverColors.UI.DistrictNames.DrawingWidth": "Товщина малювання",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "Товщина межі під час малювання чи редагування районів.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Непрозорість",
