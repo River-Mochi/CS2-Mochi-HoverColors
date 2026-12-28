@@ -100,6 +100,15 @@ namespace HoverColors
                 setting,
                 new HoverColorsSettings(this));
 
+            bool migrateDistrictAppearance = !setting.DistrictAppearanceInitialized;
+            if (migrateDistrictAppearance)
+            {
+                setting.ParkDistrictBorderWidthScale = setting.DistrictBorderWidthScale;
+                setting.ParkDistrictBorderOpacityOverride = setting.DistrictBorderOpacityOverride;
+                setting.ParkDistrictFillOpacityOverride = setting.DistrictFillOpacityOverride;
+                setting.DistrictAppearanceInitialized = true;
+            }
+
             setting.RegisterInOptionsUI();
             setting.RegisterKeyBindings();
 
@@ -199,6 +208,8 @@ namespace HoverColors
             world.GetOrCreateSystemManaged<HoverColorsUISystem>();
             updateSystem.UpdateAt<HoverColorsUISystem>(
                 SystemUpdatePhase.UIUpdate);
+
+            if (migrateDistrictAppearance) setting.ApplyAndSave();
         }
 
         public void OnDispose()

@@ -307,6 +307,25 @@ namespace HoverColors
         [SettingsUIHidden]
         public float DistrictFillOpacityOverride { get; set; } = -1f;
 
+        // Existing saves inherit the previously shared appearance once.
+        [SettingsUIHidden]
+        public bool DistrictAppearanceInitialized { get; set; }
+
+        [SettingsUIHidden]
+        public float ParkDistrictBorderWidthScale { get; set; } = 1f;
+
+        [SettingsUIHidden]
+        public float ParkDistrictBorderOpacityOverride { get; set; } = -1f;
+
+        [SettingsUIHidden]
+        public float ParkDistrictFillOpacityOverride { get; set; } = -1f;
+
+        [SettingsUIHidden]
+        public bool DistrictScaleWithZoom { get; set; }
+
+        [SettingsUIHidden]
+        public bool ParkDistrictScaleWithZoom { get; set; }
+
         // -----------------------------------------------------------------------
         // Player-editable preset slots (slots 1 + 2 on the in-city panel)
         // Not decorated for Options UI. Each slot stores the same values as the

@@ -90,6 +90,7 @@
   "HoverColors.UI.DistrictNames.ResetControl": "Відновити значення гри",
   "HoverColors.UI.DistrictNames.Width": "Товщина",
   "HoverColors.UI.DistrictNames.WidthTip": "Товщина контуру району · 100% = стандарт гри",
+  "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "Потовщує межі районів при віддаленні камери.",
   "HoverColors.UI.DistrictNames.DrawingWidth": "Товщина малювання",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "Товщина межі під час малювання чи редагування районів.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Непрозорість",

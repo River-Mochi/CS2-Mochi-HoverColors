@@ -90,6 +90,7 @@
   "HoverColors.UI.DistrictNames.ResetControl": "Repor valor do jogo",
   "HoverColors.UI.DistrictNames.Width": "Espessura",
   "HoverColors.UI.DistrictNames.WidthTip": "Espessura do contorno do distrito · 100% = valor do jogo",
+  "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "Engrossa os limites dos distritos ao afastar a câmara.",
   "HoverColors.UI.DistrictNames.DrawingWidth": "Espessura do traçado",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "Espessura do limite ao desenhar ou editar distritos.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Opacidade",

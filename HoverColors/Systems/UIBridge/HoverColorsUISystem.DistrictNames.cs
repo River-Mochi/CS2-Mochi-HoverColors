@@ -46,8 +46,6 @@ namespace HoverColors.UI
         private readonly List<DistrictNameColorSystem.Row> m_NameRows = new();
         private readonly List<DistrictNameColorSystem.Row> m_NameScratch = new();
         private float m_NextDistrictListRefresh;
-        private ValueBinding<bool> m_DistrictFillOverrideActive = null!;
-        private ValueBinding<bool> m_DistrictEdgeOverrideActive = null!;
 
         private void RegisterDistrictNameBindings()
         {
@@ -79,8 +77,6 @@ namespace HoverColors.UI
             m_ParkDistrictsAvailable = AddValueBinding("ParkDistrictsAvailable", false);
             m_ParkDistrictsLocked = AddValueBinding("ParkDistrictsLocked", false);
             m_IndividualDistrictAreasAvailable = AddValueBinding("IndividualDistrictAreasAvailable", false);
-            m_DistrictFillOverrideActive = AddValueBinding("DistrictFillOverrideActive", false);
-            m_DistrictEdgeOverrideActive = AddValueBinding("DistrictEdgeOverrideActive", false);
             m_DistrictNameRows = new RawValueBinding(Mod.ModId, "DistrictNameRows", WriteDistrictNameRows);
             AddBinding(m_DistrictNameRows);
             RegisterDistrictRenameBindings();
@@ -311,8 +307,6 @@ namespace HoverColors.UI
             // One enabled-bit read on the cached prefab.
             UpdateIfChanged(m_DistrictsLocked, AreDistrictsLocked());
             RefreshDistrictAreaControls();
-            UpdateIfChanged(m_DistrictFillOverrideActive, (Mod.Settings?.DistrictFillOpacityOverride ?? -1f) >= 0f);
-            UpdateIfChanged(m_DistrictEdgeOverrideActive, (Mod.Settings?.DistrictBorderOpacityOverride ?? -1f) >= 0f);
             bool available = m_DistrictNames.Available;
             UpdateIfChanged(m_DistrictNamesAvailable, available);
             UpdateIfChanged(m_IndividualDistrictAreasAvailable, m_DistrictAreas.Available);

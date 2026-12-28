@@ -35,6 +35,8 @@ namespace HoverColors
                 // Reset is an explicit choice, not another first-install import.
                 DistrictNameVisibilityInitialized = true;
                 DistrictAreaVisibilityInitialized = true;
+                DistrictAppearanceInitialized = true;
+                InvalidateDistrictAppearance();
 
                 // Reset the loaded city's shared colors too, without deleting individual overrides.
                 Unity.Entities.World.DefaultGameObjectInjectionWorld?
@@ -70,6 +72,15 @@ namespace HoverColors
 
                 ResetColorsToVanillaInternal();
             }
+        }
+
+        private static void InvalidateDistrictAppearance()
+        {
+            Game.Rendering.AreaBufferSystem? areaBuffer = Unity.Entities.World.DefaultGameObjectInjectionWorld?
+                .GetExistingSystemManaged<Game.Rendering.AreaBufferSystem>();
+            if (areaBuffer == null) return;
+            areaBuffer.SetAreaTypeDirty(Game.Areas.AreaType.District);
+            areaBuffer.SetAreaTypeDirty(Game.Areas.AreaType.OverlayDistrict);
         }
 
         private void ResetColorsToVanillaInternal()
@@ -166,6 +177,13 @@ namespace HoverColors
             DistrictDrawingWidthScale = 1f;
             DistrictBorderOpacityOverride = -1f;
             DistrictFillOpacityOverride = -1f;
+            ParkDistrictBorderWidthScale = 1f;
+            ParkDistrictBorderOpacityOverride = -1f;
+            ParkDistrictFillOpacityOverride = -1f;
+            DistrictScaleWithZoom = false;
+            ParkDistrictScaleWithZoom = false;
+            DistrictAppearanceInitialized = true;
+            InvalidateDistrictAppearance();
 
             // Restore the original tile/map border color, visibility and geometry as well.
             ResetMapBoundarySettings();

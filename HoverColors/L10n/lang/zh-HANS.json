@@ -90,6 +90,7 @@
   "HoverColors.UI.DistrictNames.ResetControl": "恢复游戏默认值",
   "HoverColors.UI.DistrictNames.Width": "粗细",
   "HoverColors.UI.DistrictNames.WidthTip": "地区边框粗细 · 100% = 游戏默认",
+  "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "缩小视图时加粗区域边界线。",
   "HoverColors.UI.DistrictNames.DrawingWidth": "绘制粗细",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "绘制或编辑地区时的边界线粗细。",
   "HoverColors.UI.DistrictNames.BorderOpacity": "不透明度",

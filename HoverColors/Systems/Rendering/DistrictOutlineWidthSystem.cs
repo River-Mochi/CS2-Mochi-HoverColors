@@ -21,6 +21,11 @@ namespace HoverColors.Systems
     {
         private static readonly int s_AreaParameters = Shader.PropertyToID("colossal_AreaParameters");
         private AreaBufferSystem m_AreaBuffer = null!;
+        private CameraUpdateSystem m_CameraSystem = null!;
+
+        // Extra compensation above the native width, within the existing 300% limit.
+        private const float kZoomStart = 500f;
+        private const float kZoomFull = 5000f;
         private FieldInfo? m_AreaData;
         private FieldInfo? m_Material;
         private sealed class MaterialState
@@ -49,6 +54,7 @@ namespace HoverColors.Systems
         {
             base.OnCreate();
             m_AreaBuffer = World.GetOrCreateSystemManaged<AreaBufferSystem>();
+            m_CameraSystem = World.GetOrCreateSystemManaged<CameraUpdateSystem>();
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             m_AreaData = typeof(AreaBufferSystem).GetField("m_AreaTypeData", flags);
             m_Material = m_AreaData?.FieldType.GetElementType()?.GetField("m_Material", flags);
@@ -70,8 +76,28 @@ namespace HoverColors.Systems
 
         protected override void OnUpdate()
         {
-            float scale = Normalize(Mod.Settings?.DistrictBorderWidthScale ?? 1f);
-            if (!m_InCity || m_Failed || scale == 1f)
+            HoverColorsSettings? settings = Mod.Settings;
+            if (!m_InCity || m_Failed || settings == null)
+            {
+                RestoreVanilla();
+                return;
+            }
+
+            float cityScale = Normalize(settings.DistrictBorderWidthScale);
+            float parkScale = Normalize(settings.ParkDistrictBorderWidthScale);
+            if (settings.DistrictScaleWithZoom || settings.ParkDistrictScaleWithZoom)
+            {
+                float zoom = m_CameraSystem.zoom;
+                if (!float.IsNaN(zoom) && !float.IsInfinity(zoom))
+                {
+                    float t = Mathf.InverseLerp(kZoomStart, kZoomFull, zoom);
+                    // Quantize the additional factor to avoid tiny material writes during camera smoothing.
+                    float factor = 1f + Mathf.Round(t * t * (3f - 2f * t) * 40f) / 20f;
+                    if (settings.DistrictScaleWithZoom) cityScale = Normalize(cityScale * factor);
+                    if (settings.ParkDistrictScaleWithZoom) parkScale = Normalize(parkScale * factor);
+                }
+            }
+            if (cityScale == 1f && parkScale == 1f)
             {
                 RestoreVanilla();
                 return;
@@ -83,6 +109,12 @@ namespace HoverColors.Systems
                 for (int i = 0; i < m_Types.Length; i++)
                 {
                     MaterialState state = m_States[i];
+                    float scale = m_Types[i] == AreaType.OverlayDistrict ? parkScale : cityScale;
+                    if (scale == 1f)
+                    {
+                        state.Restore();
+                        continue;
+                    }
                     object? layer = data?.GetValue((int)m_Types[i]);
                     Material? material = layer == null ? null : m_Material?.GetValue(layer) as Material;
                     if (material != state.Material) state.Restore();

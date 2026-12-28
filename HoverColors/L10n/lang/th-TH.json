@@ -90,6 +90,7 @@
   "HoverColors.UI.DistrictNames.ResetControl": "คืนค่าเริ่มต้นของเกม",
   "HoverColors.UI.DistrictNames.Width": "ความหนา",
   "HoverColors.UI.DistrictNames.WidthTip": "ความหนาขอบเขต · 100% = ค่าเริ่มต้นของเกม",
+  "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "เพิ่มความหนาของเส้นขอบเขตเมื่อซูมออก",
   "HoverColors.UI.DistrictNames.DrawingWidth": "ความหนาขณะวาด",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "ความหนาเส้นขอบขณะวาดหรือแก้ไขเขต",
   "HoverColors.UI.DistrictNames.BorderOpacity": "ความทึบ",

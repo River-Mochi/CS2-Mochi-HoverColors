@@ -90,6 +90,7 @@
   "HoverColors.UI.DistrictNames.ResetControl": "Ripristina valore del gioco",
   "HoverColors.UI.DistrictNames.Width": "Spessore",
   "HoverColors.UI.DistrictNames.WidthTip": "Spessore del bordo · 100% = originale",
+  "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "Aumenta lo spessore dei confini quando riduci lo zoom.",
   "HoverColors.UI.DistrictNames.DrawingWidth": "Spessore disegno",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "Spessore del bordo mentre disegni o modifichi i distretti.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Opacità",

@@ -90,6 +90,7 @@
   "HoverColors.UI.DistrictNames.ResetControl": "Rétablir la valeur du jeu",
   "HoverColors.UI.DistrictNames.Width": "Épaisseur",
   "HoverColors.UI.DistrictNames.WidthTip": "Épaisseur du contour · 100 % = valeur du jeu",
+  "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "Épaissit les contours du district en dézoomant.",
   "HoverColors.UI.DistrictNames.DrawingWidth": "Épaisseur du tracé",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "Épaisseur du contour lors du tracé ou de la modification des districts.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Opacité",

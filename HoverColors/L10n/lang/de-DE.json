@@ -90,6 +90,7 @@
   "HoverColors.UI.DistrictNames.ResetControl": "Auf Spielwert zurücksetzen",
   "HoverColors.UI.DistrictNames.Width": "Dicke",
   "HoverColors.UI.DistrictNames.WidthTip": "Dicke des Bezirksrands · 100 % = Spielstandard",
+  "HoverColors.UI.DistrictNames.ScaleWithZoomTip": "Macht Bezirksgrenzen beim Herauszoomen dicker.",
   "HoverColors.UI.DistrictNames.DrawingWidth": "Zeichenstärke",
   "HoverColors.UI.DistrictNames.DrawingWidthTip": "Randstärke beim Zeichnen oder Bearbeiten von Bezirken.",
   "HoverColors.UI.DistrictNames.BorderOpacity": "Deckkraft",
