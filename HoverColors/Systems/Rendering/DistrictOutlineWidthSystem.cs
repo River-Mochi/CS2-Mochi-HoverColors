@@ -27,7 +27,10 @@ namespace HoverColors.Systems
         private const float kZoomStart = 200f;
         private const float kZoomFull = 5000f;
         private const float kMaxZoomFactor = 32f;
-        private const float kMaxZoomWidth = 24f;
+        private const float kFarZoomStart = 2500f;
+        private const float kFarZoomFull = 10000f;
+        private const float kFarZoomBoost = 64f;
+        private const float kMaxZoomWidth = 64f;
         private FieldInfo? m_AreaData;
         private FieldInfo? m_Material;
         private sealed class MaterialState
@@ -59,7 +62,8 @@ namespace HoverColors.Systems
         {
             if (float.IsNaN(zoom) || float.IsInfinity(zoom)) return 1f;
             float t = Mathf.InverseLerp(kZoomStart, kZoomFull, zoom);
-            return 1f + Mathf.Round(t * (kMaxZoomFactor - 1f) * 4f) / 4f;
+            float far = Mathf.InverseLerp(kFarZoomStart, kFarZoomFull, zoom);
+            return 1f + Mathf.Round((t * (kMaxZoomFactor - 1f) + far * kFarZoomBoost) * 4f) / 4f;
         }
 
         protected override void OnCreate()
