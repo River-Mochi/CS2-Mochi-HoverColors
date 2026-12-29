@@ -25,7 +25,7 @@
   "HoverColors.UI.Tooltip.SurfaceBorderThickness": "地表邊框粗細。100% = 遊戲預設。",
   "HoverColors.UI.Tooltip.ResetSurfaceBorderThickness": "重設地表邊框粗細。",
   "HoverColors.UI.Label.SurfacePoints": "控制點",
-  "HoverColors.UI.Label.ScaleWithZoom": "隨縮放調整大小",
+  "HoverColors.UI.Label.ScaleWithZoom": "隨縮放調整",
   "HoverColors.UI.Tooltip.ScaleWithZoom": "拉遠時保持邊框和控制點清晰。\n近處尺寸和吸附不變。",
   "HoverColors.UI.Tooltip.SurfacePoints": "控制點大小。0% 隱藏圓點。",
   "HoverColors.UI.Tooltip.ResetSurfacePoints": "將控制點恢復為遊戲預設大小。",
