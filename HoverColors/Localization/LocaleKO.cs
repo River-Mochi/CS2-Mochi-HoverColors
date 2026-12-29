@@ -141,7 +141,7 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "모드 기본값으로 초기화" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Hover Colors를 기본 설정으로 되돌립니다. 구역 공통 색상 초기화 및 줌 연동 켜짐.\n" +
+                    "Hover Colors를 기본 설정으로 되돌리고 구역 공통 색상을 초기화합니다. 줌 연동은 표면 및 채취 구역에서 켜지고, 구역 및 공원 구역에서 꺼집니다.\n" +
                     "HC의 구역 및 공원 구역 표시 설정도 초기화합니다.\n" +
                     "\n" +
                     "**저장한 프리셋(세트 A/B)은 삭제됩니다.**\n" +

@@ -141,7 +141,7 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Auf Mod-Standard zurücksetzen" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Hover Colors auf Werkseinstellungen zurücksetzen, inklusive gemeinsamer Bezirksfarben und Zoom-Skalierung AN.\n" +
+                    "Hover Colors auf Werkseinstellungen zurücksetzen, inklusive gemeinsamer Bezirksfarben. Zoom-Skalierung für Oberflächen und Abbaugebiete AN, für Bezirke und Parkbezirke AUS.\n" +
                     "Die Sichtbarkeitseinstellungen für Bezirke und Parkbezirke in HC werden zurückgesetzt.\n" +
                     "\n" +
                     "**Gespeicherte Presets (Satz A und B) werden gelöscht.**\n" +

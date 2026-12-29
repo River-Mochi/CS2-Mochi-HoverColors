@@ -141,7 +141,7 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Réinitialiser les valeurs du mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Rétablit les réglages par défaut de Hover Colors, dont les couleurs communes des districts et la mise à l’échelle avec le zoom activée.\n" +
+                    "Rétablit les réglages par défaut de Hover Colors, dont les couleurs communes des districts. Mise à l’échelle avec le zoom activée pour les surfaces et extracteurs, désactivée pour les districts et districts de parc.\n" +
                     "Réinitialise aussi les réglages de visibilité des districts et districts de parc de HC.\n" +
                     "\n" +
                     "**Les préréglages enregistrés (groupes A et B) sont effacés.**\n" +

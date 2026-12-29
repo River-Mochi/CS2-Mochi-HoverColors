@@ -145,7 +145,7 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Reset to Mod Defaults" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Restore Hover Colors defaults, including shared district colors and zoom scaling ON.\n" +
+                    "Restore Hover Colors defaults, including shared district colors. Surface and Extractor zoom scaling ON; district and park district zoom scaling OFF.\n" +
                     "HC's district and park district visibility preferences are reset.\n" +
                     "\n" +
                     "**Saved presets (Set A and Set B) are erased.**\n" +
