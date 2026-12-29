@@ -154,18 +154,20 @@ tags: remove blue, disable hover, highlight color, fill color, surface tool, tra
 <RequiredDLC Value="" />
 <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
 <ChangeLog>
-- Fix rename tooltips covering the Apply checkmark.
-- Fix tooltips remaining visible after pressing or closing controls.
+- Fix rename tooltip covers the Apply checkmark.
+- Fix tooltips remain visible when closed.
 - Improve hidden-eye icon colors, same as Civil Engineer.
+- Added Glow control for districts, allows more uniform Fill.
+- Added Scale to zoom for districts
+- Added adjustable drawing line thickness for districts.
+- District and Park district steppers controls can now be controlled separately.
+- Collapsible district "Area style" section.
+- Improve UI and translations.
 
-**Recent 2.0.0 highlights:**
-
-- Customize or randomize District and Park district colors, opacity and border thickness.
-- Rename districts and independently show or hide names and areas.
+**Recent 2.0.0 - 2.0.1 highlights:**
+- Randomize colors for all City or Park districts, change opacity and border thickness and more.
+- Rename districts and show or hide names and areas.
 - District colors are remembered as long as mod installed.
-- Name visibility syncs with vanilla and City Watchdog.
-- Surface and Extractor thickness up to 300%, with optional zoom scaling.
-- Improved UI, panel positioning and translations.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />
