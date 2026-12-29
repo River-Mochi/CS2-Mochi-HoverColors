@@ -141,7 +141,7 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "Đặt lại mặc định mod" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "Khôi phục cài đặt mặc định của Hover Colors, gồm màu chung của quận và bật thay đổi kích thước theo zoom.\n" +
+                    "Khôi phục cài đặt mặc định của Hover Colors, gồm màu chung của quận. Bật thay đổi kích thước theo zoom cho bề mặt và khu khai thác, tắt cho quận và quận công viên.\n" +
                     "Đặt lại cả cài đặt hiển thị quận và quận công viên của HC.\n" +
                     "\n" +
                     "**Xóa các bộ màu đã lưu (nhóm A và B).**\n" +

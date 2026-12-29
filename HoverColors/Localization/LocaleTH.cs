@@ -141,7 +141,7 @@ namespace HoverColors
                 // Reset buttons
                 { m_Settings.GetOptionLabelLocaleID(nameof(HoverColorsSettings.ResetModDefaults)), "รีเซ็ตเป็นค่าเริ่มต้นของม็อด" },
                 { m_Settings.GetOptionDescLocaleID(nameof(HoverColorsSettings.ResetModDefaults)),
-                    "คืนค่าเริ่มต้นของ Hover Colors รวมถึงสีเขตร่วมและเปิดการปรับขนาดตามซูม\n" +
+                    "คืนค่าเริ่มต้นของ Hover Colors รวมถึงสีเขตร่วม เปิดการปรับขนาดตามซูมสำหรับพื้นผิวและพื้นที่สกัด แต่ปิดสำหรับเขตและเขตสวนสาธารณะ\n" +
                     "รีเซ็ตการตั้งค่าการแสดงเขตและเขตสวนสาธารณะของ HC ด้วย\n" +
                     "\n" +
                     "**ลบพรีเซ็ตที่บันทึกไว้ (ชุด A และ B)**\n" +
