@@ -81,8 +81,8 @@ namespace HoverColors
             ParkDistrictBorderWidthScale = 1f;
             ParkDistrictBorderOpacityOverride = -1f;
             ParkDistrictFillOpacityOverride = -1f;
-            DistrictScaleWithZoom = false;
-            ParkDistrictScaleWithZoom = false;
+            DistrictScaleWithZoom = true;
+            ParkDistrictScaleWithZoom = true;
             DistrictGlowStrength = 1f;
             ParkDistrictGlowStrength = 1f;
             DistrictAppearanceInitialized = false;

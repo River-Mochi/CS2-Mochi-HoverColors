@@ -106,6 +106,8 @@ namespace HoverColors
                 setting.ParkDistrictBorderWidthScale = setting.DistrictBorderWidthScale;
                 setting.ParkDistrictBorderOpacityOverride = setting.DistrictBorderOpacityOverride;
                 setting.ParkDistrictFillOpacityOverride = setting.DistrictFillOpacityOverride;
+                setting.DistrictScaleWithZoom = true;
+                setting.ParkDistrictScaleWithZoom = true;
                 setting.DistrictAppearanceInitialized = true;
             }
 
