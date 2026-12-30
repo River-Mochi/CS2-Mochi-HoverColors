@@ -73,25 +73,30 @@ namespace HoverColors
             Settings = setting;
 
             // Register localization before Options UI reads its labels.
-            LocalizationManager localizationManager =
-                GameManager.instance.localizationManager;
-
-            localizationManager.AddSource("en-US", new LocaleEN(setting));
-            localizationManager.AddSource("fr-FR", new LocaleFR(setting));
-            localizationManager.AddSource("es-ES", new LocaleES(setting));
-            localizationManager.AddSource("de-DE", new LocaleDE(setting));
-            localizationManager.AddSource("it-IT", new LocaleIT(setting));
-            localizationManager.AddSource("ja-JP", new LocaleJA(setting));
-            localizationManager.AddSource("ko-KR", new LocaleKO(setting));
-            localizationManager.AddSource("pl-PL", new LocalePL(setting));
-            localizationManager.AddSource("pt-BR", new LocalePT_BR(setting));
-            localizationManager.AddSource("pt-PT", new LocalePT_PT(setting));
-            localizationManager.AddSource("zh-HANS", new LocaleZH_HANS(setting));
-            localizationManager.AddSource("zh-HANT", new LocaleZH_HANT(setting));
-            localizationManager.AddSource("th-TH", new LocaleTH(setting));
-            localizationManager.AddSource("vi-VN", new LocaleVI(setting));
-            localizationManager.AddSource("tr-TR", new LocaleTR(setting));
-            localizationManager.AddSource("uk-UA", new LocaleUK(setting));
+            LocalizationManager? localizationManager = GameManager.instance?.localizationManager;
+            if (localizationManager == null)
+            {
+                LogUtils.Warn($"{ModTag} LocalizationManager unavailable; skipping Options localization.");
+            }
+            else
+            {
+                TryRegisterLocale(localizationManager, "en-US", () => new LocaleEN(setting));
+                TryRegisterLocale(localizationManager, "fr-FR", () => new LocaleFR(setting));
+                TryRegisterLocale(localizationManager, "es-ES", () => new LocaleES(setting));
+                TryRegisterLocale(localizationManager, "de-DE", () => new LocaleDE(setting));
+                TryRegisterLocale(localizationManager, "it-IT", () => new LocaleIT(setting));
+                TryRegisterLocale(localizationManager, "ja-JP", () => new LocaleJA(setting));
+                TryRegisterLocale(localizationManager, "ko-KR", () => new LocaleKO(setting));
+                TryRegisterLocale(localizationManager, "pl-PL", () => new LocalePL(setting));
+                TryRegisterLocale(localizationManager, "pt-BR", () => new LocalePT_BR(setting));
+                TryRegisterLocale(localizationManager, "pt-PT", () => new LocalePT_PT(setting));
+                TryRegisterLocale(localizationManager, "zh-HANS", () => new LocaleZH_HANS(setting));
+                TryRegisterLocale(localizationManager, "zh-HANT", () => new LocaleZH_HANT(setting));
+                TryRegisterLocale(localizationManager, "th-TH", () => new LocaleTH(setting));
+                TryRegisterLocale(localizationManager, "vi-VN", () => new LocaleVI(setting));
+                TryRegisterLocale(localizationManager, "tr-TR", () => new LocaleTR(setting));
+                TryRegisterLocale(localizationManager, "uk-UA", () => new LocaleUK(setting));
+            }
 
             // Vanilla LoadSettings handles malformed setting fragments and missing files.
             // City colors are deserialized separately; settings only seed cities without HC data.
@@ -212,6 +217,22 @@ namespace HoverColors
                 SystemUpdatePhase.UIUpdate);
 
             if (migrateDistrictAppearance) setting.ApplyAndSave();
+        }
+
+        // Isolate both source construction and registration for each Options language.
+        private static void TryRegisterLocale(
+            LocalizationManager localizationManager,
+            string localeId,
+            System.Func<Colossal.IDictionarySource> sourceFactory)
+        {
+            try
+            {
+                localizationManager.AddSource(localeId, sourceFactory());
+            }
+            catch (System.Exception ex)
+            {
+                LogUtils.Warn($"{ModTag} Options locale '{localeId}' registration failed: {ex.GetType().Name}: {ex.Message}", ex);
+            }
         }
 
         public void OnDispose()
