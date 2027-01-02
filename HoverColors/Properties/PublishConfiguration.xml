@@ -4,11 +4,11 @@
 <!--Name of the mod to display to players-->
 <DisplayName Value="Hover Colors Highlights" />
 <!--Short description of the mod-->
-<ShortDescription Value="Change or hide blue Highlights, Outline thickness, Fill colors, Guidelines, Map Borders, Districts and tool overlays. Customize angle arcs."/>
+<ShortDescription Value="Change or hide blue Highlights, Outline thickness, Fill colors, Guidelines, multiple Districts colors, Map Borders, and tool overlays."/>
 <!--Long description of the mod. Single line or multi line. Supports minimal markdown subset-->
 <LongDescription>
 ## Mochi's Hover Colors
-
+中文说明见下方 ↓
 Bright blue highlights getting in the way? Want cleaner road guides, thinner color borders, or less distracting tool previews?
 
 **Hover Colors lets you Dim, hide, or change highlights, guidelines, and tool overlays so you can see your city instead of the UI.**
