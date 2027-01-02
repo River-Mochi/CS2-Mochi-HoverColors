@@ -18,6 +18,14 @@ namespace HoverColors.UI
         private ValueBinding<float> m_DistrictDrawingWidth = null!;
         private ValueBinding<float> m_DistrictBorderOpacity = null!;
         private ValueBinding<float> m_DistrictFillOpacity = null!;
+        private ValueBinding<float> m_ParkDistrictBorderWidth = null!;
+        private ValueBinding<float> m_ParkDistrictBorderOpacity = null!;
+        private ValueBinding<float> m_ParkDistrictFillOpacity = null!;
+        private ValueBinding<bool> m_DistrictScaleWithZoom = null!;
+        private ValueBinding<bool> m_ParkDistrictScaleWithZoom = null!;
+        private ValueBinding<float> m_DistrictGlowStrength = null!;
+        private ValueBinding<float> m_ParkDistrictGlowStrength = null!;
+        private ValueBinding<bool> m_DistrictAppearanceExpanded = null!;
         private float m_DistrictAreaSaveDue;
 
         private void RegisterDistrictAreaControls()
@@ -29,12 +37,65 @@ namespace HoverColors.UI
             m_DistrictBorderOpacity = AddValueBinding("DistrictBorderOpacity", 0.5f);
             m_DistrictFillOpacity = AddValueBinding("DistrictFillOpacity", 0.25f);
 
-            AddBinding(new TriggerBinding<float>(Mod.ModId, "SetDistrictBorderWidth", scale => SetDistrictBorderWidth(scale)));
-            AddBinding(new TriggerBinding(Mod.ModId, "ResetDistrictBorderWidth", () => SetDistrictBorderWidth(1f)));
-            AddBinding(new TriggerBinding<float>(Mod.ModId, "SetDistrictBorderOpacity", opacity => SetDistrictOpacity(opacity, false, false)));
-            AddBinding(new TriggerBinding(Mod.ModId, "ResetDistrictBorderOpacity", () => SetDistrictOpacity(0f, false, true)));
-            AddBinding(new TriggerBinding<float>(Mod.ModId, "SetDistrictFillOpacity", opacity => SetDistrictOpacity(opacity, true, false)));
-            AddBinding(new TriggerBinding(Mod.ModId, "ResetDistrictFillOpacity", () => SetDistrictOpacity(0f, true, true)));
+            m_ParkDistrictBorderWidth = AddValueBinding("ParkDistrictBorderWidth", 1f);
+            m_ParkDistrictBorderOpacity = AddValueBinding("ParkDistrictBorderOpacity", -1f);
+            m_ParkDistrictFillOpacity = AddValueBinding("ParkDistrictFillOpacity", -1f);
+            m_DistrictScaleWithZoom = AddValueBinding("DistrictScaleWithZoom", false);
+            m_ParkDistrictScaleWithZoom = AddValueBinding("ParkDistrictScaleWithZoom", false);
+            m_DistrictGlowStrength = AddValueBinding("DistrictGlowStrength", 1f);
+            m_ParkDistrictGlowStrength = AddValueBinding("ParkDistrictGlowStrength", 1f);
+
+            m_DistrictAppearanceExpanded = AddValueBinding("DistrictAppearanceExpanded", Mod.Settings?.DistrictAppearanceExpanded ?? true);
+            AddBinding(new TriggerBinding<bool>(Mod.ModId, "SetDistrictAppearanceExpanded", SetDistrictAppearanceExpanded));
+
+            RegisterDistrictAppearanceTriggers(false);
+            RegisterDistrictAppearanceTriggers(true);
+        }
+
+        private void RegisterDistrictAppearanceTriggers(bool park)
+        {
+            string prefix = park ? "ParkDistrict" : "District";
+            AddBinding(new TriggerBinding<float>(Mod.ModId, "Set" + prefix + "BorderWidth", scale => SetDistrictBorderWidth(scale, park)));
+            AddBinding(new TriggerBinding(Mod.ModId, "Reset" + prefix + "BorderWidth", () => SetDistrictBorderWidth(1f, park)));
+            AddBinding(new TriggerBinding<float>(Mod.ModId, "Set" + prefix + "BorderOpacity", opacity => SetDistrictOpacity(opacity, false, false, park)));
+            AddBinding(new TriggerBinding(Mod.ModId, "Reset" + prefix + "BorderOpacity", () => SetDistrictOpacity(0f, false, true, park)));
+            AddBinding(new TriggerBinding<float>(Mod.ModId, "Set" + prefix + "FillOpacity", opacity => SetDistrictOpacity(opacity, true, false, park)));
+            AddBinding(new TriggerBinding(Mod.ModId, "Reset" + prefix + "FillOpacity", () => SetDistrictOpacity(0f, true, true, park)));
+            AddBinding(new TriggerBinding<bool>(Mod.ModId, "Set" + prefix + "ScaleWithZoom", enabled => SetDistrictScaleWithZoom(enabled, park)));
+            AddBinding(new TriggerBinding<float>(Mod.ModId, "Set" + prefix + "GlowStrength", strength => SetDistrictGlowStrength(strength, park)));
+            AddBinding(new TriggerBinding(Mod.ModId, "Reset" + prefix + "GlowStrength", () => SetDistrictGlowStrength(1f, park)));
+        }
+
+        private void SetDistrictAppearanceExpanded(bool expanded)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || settings.DistrictAppearanceExpanded == expanded) return;
+            settings.DistrictAppearanceExpanded = expanded;
+            m_DistrictAreaSaveDue = UnityEngine.Time.unscaledTime + 0.35f;
+            RefreshDistrictAreaControls();
+        }
+
+        private void SetDistrictScaleWithZoom(bool enabled, bool park)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || enabled == (park ? settings.ParkDistrictScaleWithZoom : settings.DistrictScaleWithZoom)) return;
+            if (park) settings.ParkDistrictScaleWithZoom = enabled;
+            else settings.DistrictScaleWithZoom = enabled;
+            m_DistrictAreaSaveDue = UnityEngine.Time.unscaledTime + 0.35f;
+            RefreshDistrictAreaControls();
+        }
+
+        private void SetDistrictGlowStrength(float value, bool park)
+        {
+            HoverColorsSettings? settings = Mod.Settings;
+            if (settings == null || float.IsNaN(value) || float.IsInfinity(value)) return;
+            float strength = Mathf.Round(DistrictOutlineWidthSystem.NormalizeGlow(value) * 20f) / 20f;
+            float old = park ? settings.ParkDistrictGlowStrength : settings.DistrictGlowStrength;
+            if (Mathf.Approximately(strength, old)) return;
+            if (park) settings.ParkDistrictGlowStrength = strength;
+            else settings.DistrictGlowStrength = strength;
+            m_DistrictAreaSaveDue = UnityEngine.Time.unscaledTime + 0.35f;
+            RefreshDistrictAreaControls();
         }
 
         private void SetDistrictDrawingWidth(float value)
@@ -48,29 +109,40 @@ namespace HoverColors.UI
             RefreshDistrictAreaControls();
         }
 
-        private void SetDistrictBorderWidth(float value)
+        private void SetDistrictBorderWidth(float value, bool park)
         {
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null || float.IsNaN(value) || float.IsInfinity(value)) return;
             float scale = Mathf.Round(DistrictOutlineWidthSystem.Normalize(value) * 10f) / 10f;
-            if (Mathf.Approximately(scale, settings.DistrictBorderWidthScale)) return;
-            settings.DistrictBorderWidthScale = scale;
+            float old = park ? settings.ParkDistrictBorderWidthScale : settings.DistrictBorderWidthScale;
+            if (Mathf.Approximately(scale, old)) return;
+            if (park) settings.ParkDistrictBorderWidthScale = scale;
+            else settings.DistrictBorderWidthScale = scale;
             m_DistrictAreaSaveDue = UnityEngine.Time.unscaledTime + 0.35f;
             RefreshDistrictAreaControls();
         }
 
-        private void SetDistrictOpacity(float value, bool fill, bool reset)
+        private void SetDistrictOpacity(float value, bool fill, bool reset, bool park)
         {
             HoverColorsSettings? settings = Mod.Settings;
             if (settings == null || float.IsNaN(value) || float.IsInfinity(value)) return;
             float opacity = reset ? -1f : Mathf.Clamp01(value) * (fill ? 4f : 1f);
-            float old = fill ? settings.DistrictFillOpacityOverride : settings.DistrictBorderOpacityOverride;
+            float old = park
+                ? (fill ? settings.ParkDistrictFillOpacityOverride : settings.ParkDistrictBorderOpacityOverride)
+                : (fill ? settings.DistrictFillOpacityOverride : settings.DistrictBorderOpacityOverride);
             if (Mathf.Approximately(old, opacity)) return;
-            if (fill) settings.DistrictFillOpacityOverride = opacity;
-            else settings.DistrictBorderOpacityOverride = opacity;
+            if (park)
+            {
+                if (fill) settings.ParkDistrictFillOpacityOverride = opacity;
+                else settings.ParkDistrictBorderOpacityOverride = opacity;
+            }
+            else
+            {
+                if (fill) settings.DistrictFillOpacityOverride = opacity;
+                else settings.DistrictBorderOpacityOverride = opacity;
+            }
             Game.Rendering.AreaBufferSystem areaBuffer = World.GetOrCreateSystemManaged<Game.Rendering.AreaBufferSystem>();
-            areaBuffer.SetAreaTypeDirty(Game.Areas.AreaType.District);
-            areaBuffer.SetAreaTypeDirty(Game.Areas.AreaType.OverlayDistrict);
+            areaBuffer.SetAreaTypeDirty(park ? Game.Areas.AreaType.OverlayDistrict : Game.Areas.AreaType.District);
             m_DistrictAreaSaveDue = UnityEngine.Time.unscaledTime + 0.35f;
             RefreshDistrictAreaControls();
         }
@@ -88,6 +160,17 @@ namespace HoverColors.UI
                 DistrictColorSystem.CapturedDistrictFillColor.a * 0.25f);
             UpdateIfChanged(m_DistrictBorderOpacity, edge >= 0f ? Mathf.Clamp01(edge) :
                 DistrictColorSystem.CapturedDistrictEdgeColor.a);
+
+            UpdateIfChanged(m_ParkDistrictBorderWidth, DistrictOutlineWidthSystem.Normalize(settings.ParkDistrictBorderWidthScale));
+            float parkFill = settings.ParkDistrictFillOpacityOverride;
+            float parkEdge = settings.ParkDistrictBorderOpacityOverride;
+            UpdateIfChanged(m_ParkDistrictFillOpacity, parkFill >= 0f ? Mathf.Clamp01(parkFill * 0.25f) : -1f);
+            UpdateIfChanged(m_ParkDistrictBorderOpacity, parkEdge >= 0f ? Mathf.Clamp01(parkEdge) : -1f);
+            UpdateIfChanged(m_DistrictScaleWithZoom, settings.DistrictScaleWithZoom);
+            UpdateIfChanged(m_ParkDistrictScaleWithZoom, settings.ParkDistrictScaleWithZoom);
+            UpdateIfChanged(m_DistrictGlowStrength, DistrictOutlineWidthSystem.NormalizeGlow(settings.DistrictGlowStrength));
+            UpdateIfChanged(m_ParkDistrictGlowStrength, DistrictOutlineWidthSystem.NormalizeGlow(settings.ParkDistrictGlowStrength));
+            UpdateIfChanged(m_DistrictAppearanceExpanded, settings.DistrictAppearanceExpanded);
 
             if (m_DistrictAreaSaveDue > 0f && UnityEngine.Time.unscaledTime >= m_DistrictAreaSaveDue)
                 FlushDistrictAreaSettings();

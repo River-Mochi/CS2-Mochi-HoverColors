@@ -195,7 +195,11 @@ namespace HoverColors.Systems
 
             foreach (AreaType type in m_Types)
             {
-                if (HasOverrides((int)type))
+                bool park = type == AreaType.OverlayDistrict;
+                HoverColorsSettings? settings = Mod.Settings;
+                float fill = park ? settings?.ParkDistrictFillOpacityOverride ?? -1f : settings?.DistrictFillOpacityOverride ?? -1f;
+                float edge = park ? settings?.ParkDistrictBorderOpacityOverride ?? -1f : settings?.DistrictBorderOpacityOverride ?? -1f;
+                if (HasOverrides((int)type) || fill >= 0f || edge >= 0f)
                 {
                     m_AreaBuffer.SetAreaTypeDirty(type);
                 }
@@ -455,10 +459,12 @@ namespace HoverColors.Systems
         {
             if (!Available || m_RenderingSystem.hideOverlay) return;
             HoverColorsSettings? settings = Mod.Settings;
-            float fill = settings?.DistrictFillOpacityOverride ?? -1f;
-            float edge = settings?.DistrictBorderOpacityOverride ?? -1f;
+            float cityFill = settings?.DistrictFillOpacityOverride ?? -1f;
+            float cityEdge = settings?.DistrictBorderOpacityOverride ?? -1f;
+            float parkFill = settings?.ParkDistrictFillOpacityOverride ?? -1f;
+            float parkEdge = settings?.ParkDistrictBorderOpacityOverride ?? -1f;
             if (m_ColorQuery.IsEmptyIgnoreFilter && !m_CityColors.IsSet(HCDistrictCityColors.Slot.ParkArea) &&
-                fill < 0f && edge < 0f) return;
+                cityFill < 0f && cityEdge < 0f && parkFill < 0f && parkEdge < 0f) return;
             try
             {
                 AreaTypeMask visible = m_AreaBuffer.infoviewAreas | m_AreaBuffer.districtVisibilityAreas;
@@ -475,6 +481,8 @@ namespace HoverColors.Systems
                 foreach (AreaType type in m_Types)
                 {
                     bool park = type == AreaType.OverlayDistrict;
+                    float fill = park ? parkFill : cityFill;
+                    float edge = park ? parkEdge : cityEdge;
                     if (((uint)visible & (1u << (int)type)) == 0) continue;
                     object layer = data.GetValue((int)type)!;
                     if ((bool)m_DataDirty.GetValue(layer)! || !(bool)m_Dirty.GetValue(layer)!) continue;

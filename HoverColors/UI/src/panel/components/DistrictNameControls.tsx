@@ -18,7 +18,8 @@ import { CHANNEL, districtsLocked$ } from "../bindings/MochiPanelBindings";
 import { DistrictLaunchRequest } from "../../entry/DistrictVisibilityLauncher";
 import { usePanelLocalization, type LocaleKey } from "../../localization";
 import { SideTooltip } from "../tooltip/SideTooltip";
-import { Scrollable } from "cs2/ui";
+import { PanelSectionToggle } from "./MochiPanelPieces";
+import { Button, Scrollable } from "cs2/ui";
 import sortAZIcon from "../../../images/sort-arrow-az.svg";
 import sortZAIcon from "../../../images/sort-arrow-za.svg";
 import resetIcon from "../../../images/intensity-reset.svg";
@@ -57,8 +58,14 @@ const borderWidth$ = bindValue<number>(CHANNEL, "DistrictBorderWidth", 1);
 const drawingWidth$ = bindValue<number>(CHANNEL, "DistrictDrawingWidth", 1);
 const borderOpacity$ = bindValue<number>(CHANNEL, "DistrictBorderOpacity", 0.5);
 const fillOpacity$ = bindValue<number>(CHANNEL, "DistrictFillOpacity", 0.25);
-const fillOverride$ = bindValue<boolean>(CHANNEL, "DistrictFillOverrideActive", false);
-const edgeOverride$ = bindValue<boolean>(CHANNEL, "DistrictEdgeOverrideActive", false);
+const parkBorderWidth$ = bindValue<number>(CHANNEL, "ParkDistrictBorderWidth", 1);
+const parkBorderOpacity$ = bindValue<number>(CHANNEL, "ParkDistrictBorderOpacity", -1);
+const parkFillOpacity$ = bindValue<number>(CHANNEL, "ParkDistrictFillOpacity", -1);
+const districtZoom$ = bindValue<boolean>(CHANNEL, "DistrictScaleWithZoom", false);
+const parkZoom$ = bindValue<boolean>(CHANNEL, "ParkDistrictScaleWithZoom", false);
+const districtGlow$ = bindValue<number>(CHANNEL, "DistrictGlowStrength", 1);
+const parkGlow$ = bindValue<number>(CHANNEL, "ParkDistrictGlowStrength", 1);
+const appearanceExpanded$ = bindValue<boolean>(CHANNEL, "DistrictAppearanceExpanded", true);
 
 interface RenameDraft { name: string; index: number; }
 interface RenamePreview extends RenameDraft { entity: Entity; request: number; }
@@ -298,8 +305,14 @@ export const DistrictNameControls = (props: ControlsProps) => {
     const drawingWidth = useValue(drawingWidth$);
     const borderOpacity = useValue(borderOpacity$);
     const fillOpacity = useValue(fillOpacity$);
-    const fillOverride = useValue(fillOverride$);
-    const edgeOverride = useValue(edgeOverride$);
+    const parkBorderWidth = useValue(parkBorderWidth$);
+    const parkBorderOpacity = useValue(parkBorderOpacity$);
+    const parkFillOpacity = useValue(parkFillOpacity$);
+    const districtZoom = useValue(districtZoom$);
+    const parkZoom = useValue(parkZoom$);
+    const districtGlow = useValue(districtGlow$);
+    const parkGlow = useValue(parkGlow$);
+    const appearanceExpanded = useValue(appearanceExpanded$);
     const [descending, setDescending] = React.useState(false);
     const [parks, setParks] = React.useState(props.launch?.park ?? false);
     React.useEffect(() => {
@@ -315,6 +328,8 @@ export const DistrictNameControls = (props: ControlsProps) => {
         if (parksLocked) setParks(false);
     }, [parksLocked]);
     const type = parks && parksAvailable && !parksLocked ? 5 : 1;
+    const appearancePrefix = type === 5 ? "ParkDistrict" : "District";
+    const scaleWithZoom = type === 5 ? parkZoom : districtZoom;
     const individualRows = React.useMemo(() => {
         const list = rows.filter(item => !item.global && item.type === type);
         return descending ? list.reverse() : list;
@@ -488,6 +503,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
     );
 
     const stepper = (label: string, tip: string, binding: number, kind: string, width = false) => {
+        const prefix = kind === "DrawingWidth" ? "District" : appearancePrefix;
         const value = Math.round(binding * 100);
         const min = width ? (kind === "DrawingWidth" ? 20 : 30) : 0;
         const stepSize = width ? 10 : 5;
@@ -498,7 +514,7 @@ export const DistrictNameControls = (props: ControlsProps) => {
             const next = delta < 0 ? (Math.ceil(value / stepSize) - 1) * stepSize : (Math.floor(value / stepSize) + 1) * stepSize;
             const clamped = Math.min(max, Math.max(min, next));
             if (clamped === value) return false;
-            trigger(CHANNEL, "SetDistrict" + kind, clamped / 100);
+            trigger(CHANNEL, "Set" + prefix + kind, clamped / 100);
             return clamped > min && clamped < max;
         };
         const stepButton = (delta: number, inactive: boolean) => (
@@ -507,17 +523,17 @@ export const DistrictNameControls = (props: ControlsProps) => {
         );
         const heading = (
             <div className={`${styles.districtStepperHeading} ${kind === "FillOpacity" ? styles.districtFillHeading : ""}`}>
-                    <SideTooltip tooltip={props.tt(tip)} side="right">
-                        <span className={styles.districtStepperLabel}>{label}</span>
-                    </SideTooltip>
-                    <DistrictIconAction compact tt={props.tt} icon="reset"
-                        label={l("HoverColors.UI.DistrictNames.ResetControl") + ": " + label}
-                        onClick={() => trigger(CHANNEL, "ResetDistrict" + kind)} />
-                </div>
+                <SideTooltip tooltip={props.tt(tip)} side="right">
+                    <span className={styles.districtStepperLabel}>{label}</span>
+                </SideTooltip>
+                <DistrictIconAction compact tt={props.tt} icon="reset"
+                    label={l("HoverColors.UI.DistrictNames.ResetControl") + ": " + label}
+                    onClick={() => trigger(CHANNEL, "Reset" + prefix + kind)} />
+            </div>
         );
-        const control = (
-            <div className={styles.districtStepper}>
-                {kind !== "DrawingWidth" && heading}
+        return (
+            <div className={`${styles.districtStepper} ${kind === "DrawingWidth" ? styles.districtDrawingStepper : ""}`}>
+                {heading}
                 <div className={styles.districtStepControl}>
                     {stepButton(-stepSize, value <= min)}
                     <div className={styles.districtStepValue}>{`${value}%`}</div>
@@ -525,24 +541,12 @@ export const DistrictNameControls = (props: ControlsProps) => {
                 </div>
             </div>
         );
-        return kind === "DrawingWidth" ? <>
-            <div className={styles.districtDrawingHeading}>
-                <SideTooltip tooltip={props.tt(sortTip)} side="right">
-                    <button type="button" className={`${styles.districtIconAction} ${styles.districtHeaderHover}`} aria-label={sortTip}
-                        onClick={editingKey ? undefined : () => setDescending(value => !value)} aria-disabled={!!editingKey}>
-                        <img src={descending ? sortZAIcon : sortAZIcon} alt="" />
-                    </button>
-                </SideTooltip>
-                {heading}
-            </div>
-            {control}
-        </> : control;
     };
 
     const listHeight = Math.min(218, individualRows.length * Math.max(28, 24 * textScale + 4));
     React.useLayoutEffect(() => {
         props.onLayoutChanged();
-    }, [listHeight, type, available, parksAvailable, !!global, !!globalArea, props.onLayoutChanged]);
+    }, [listHeight, type, available, parksAvailable, appearanceExpanded, !!global, !!globalArea, props.onLayoutChanged]);
     const sortTip = l(descending ? "HoverColors.UI.DistrictNames.SortZA" : "HoverColors.UI.DistrictNames.SortAZ");
     const districtCount = rows.filter(item => !item.global && item.type === 1).length;
     const parkCount = rows.filter(item => !item.global && item.type === 5).length;
@@ -571,13 +575,37 @@ export const DistrictNameControls = (props: ControlsProps) => {
             </div>
             {global && globalRow(true, global.color)}
             {globalArea && globalRow(false, globalArea)}
-            <div className={`${styles.districtStepperRow} ${styles.districtGeometryDivider}`}>
-                {stepper(l("HoverColors.UI.DistrictNames.Width"), l("HoverColors.UI.DistrictNames.WidthTip"), borderWidth, "BorderWidth", true)}
-                {stepper(l("HoverColors.UI.DistrictNames.BorderOpacity"), l("HoverColors.UI.DistrictNames.BorderOpacityTip"), type === 5 && !edgeOverride ? global?.defaultEdgeOpacity ?? borderOpacity : borderOpacity, "BorderOpacity")}
-                {stepper(l("HoverColors.UI.DistrictNames.FillOpacity"), l("HoverColors.UI.DistrictNames.FillOpacityTip"), type === 5 && !fillOverride ? global ? global.defaultFillOpacity * 0.25 : fillOpacity : fillOpacity, "FillOpacity")}
-            </div>
-            <div className={styles.districtStepperRow}>
-                {stepper(l("HoverColors.UI.DistrictNames.DrawingWidth"), l("HoverColors.UI.DistrictNames.DrawingWidthTip"), drawingWidth, "DrawingWidth", true)}
+            <PanelSectionToggle label={l("HoverColors.UI.Section.Appearance")} expanded={appearanceExpanded}
+                onToggle={() => trigger(CHANNEL, "SetDistrictAppearanceExpanded", !appearanceExpanded)} focusDisabled={props.focusDisabled} />
+            {appearanceExpanded && <>
+                <div key={type} className={styles.districtStepperRow}>
+                    {stepper(l("HoverColors.UI.DistrictNames.Width"), l("HoverColors.UI.DistrictNames.WidthTip"), type === 5 ? parkBorderWidth : borderWidth, "BorderWidth", true)}
+                    {stepper(l("HoverColors.UI.DistrictNames.BorderOpacity"), l("HoverColors.UI.DistrictNames.BorderOpacityTip"), type === 5 ? parkBorderOpacity >= 0 ? parkBorderOpacity : global?.defaultEdgeOpacity ?? 0.5 : borderOpacity, "BorderOpacity")}
+                    {stepper(l("HoverColors.UI.DistrictNames.FillOpacity"), l("HoverColors.UI.DistrictNames.FillOpacityTip"), type === 5 ? parkFillOpacity >= 0 ? parkFillOpacity : (global?.defaultFillOpacity ?? 1) * 0.25 : fillOpacity, "FillOpacity")}
+                </div>
+                <div className={styles.districtStepperRow}>
+                    {stepper(l("HoverColors.UI.DistrictNames.DrawingWidth"), l("HoverColors.UI.DistrictNames.DrawingWidthTip"), drawingWidth, "DrawingWidth", true)}
+                    {stepper(l("HoverColors.UI.DistrictNames.GlowStrength"), l("HoverColors.UI.DistrictNames.GlowStrengthTip"), type === 5 ? parkGlow : districtGlow, "GlowStrength")}
+                </div>
+            </>}
+            <div className={styles.districtListToolbar}>
+                <SideTooltip tooltip={props.tt(sortTip)} side="right">
+                    <button type="button" className={`${styles.districtIconAction} ${styles.districtHeaderHover}`} aria-label={sortTip}
+                        onClick={editingKey ? undefined : () => setDescending(value => !value)} aria-disabled={!!editingKey}>
+                        <img src={descending ? sortZAIcon : sortAZIcon} alt="" />
+                    </button>
+                </SideTooltip>
+                <div className={styles.districtZoomOption}>
+                    <SideTooltip tooltip={props.tt(l("HoverColors.UI.DistrictNames.ScaleWithZoomTip"))} side="right">
+                        <Button variant="icon" focusKey={props.focusDisabled} className={styles.areaZoomToggle}
+                            aria-pressed={scaleWithZoom} onSelect={() => trigger(CHANNEL, "Set" + appearancePrefix + "ScaleWithZoom", !scaleWithZoom)}>
+                            <span className={`${styles.areaZoomCheck} ${scaleWithZoom ? styles.areaZoomChecked : ""}`} aria-hidden="true">
+                                {scaleWithZoom && <span className={styles.areaZoomTick} />}
+                            </span>
+                            <span className={styles.areaZoomLabel}>{l("HoverColors.UI.Label.ScaleWithZoom")}</span>
+                        </Button>
+                    </SideTooltip>
+                </div>
             </div>
 
             <div ref={listRef} className={styles.districtNameList} style={{ position: "relative" }}>

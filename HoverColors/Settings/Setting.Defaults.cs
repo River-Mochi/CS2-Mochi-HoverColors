@@ -78,6 +78,14 @@ namespace HoverColors
             DistrictDrawingWidthScale = 1f;
             DistrictBorderOpacityOverride = -1f;
             DistrictFillOpacityOverride = -1f;
+            ParkDistrictBorderWidthScale = 1f;
+            ParkDistrictBorderOpacityOverride = -1f;
+            ParkDistrictFillOpacityOverride = -1f;
+            DistrictScaleWithZoom = true;
+            ParkDistrictScaleWithZoom = true;
+            DistrictGlowStrength = 1f;
+            ParkDistrictGlowStrength = 1f;
+            DistrictAppearanceInitialized = false;
 
             // Map borders start exactly vanilla, independently of District overrides.
             ResetMapBoundarySettings();
@@ -190,6 +198,7 @@ namespace HoverColors
             PanelCollapsed = false;
             GuidelinesExpanded = true;
             AreasExpanded = true;
+            DistrictAppearanceExpanded = true;
             PanelPositionSet = false;
             PanelPositionX = 0;
             PanelPositionY = 0;

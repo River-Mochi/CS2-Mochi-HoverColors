@@ -7,7 +7,7 @@ Bright blue highlights getting in the way? **Change, dim or hide them** so you c
 ## What you can customize
 
 - **Highlights:** change outline and fill colors, opacity and thickness. Hide highlights with one click and save four custom color presets.
-- **Districts and park districts:** customize area and name colors, randomize colors, or choose shared colors. Adjust fill opacity and border thickness. Rename or jump to districts from the list. Open district colors from the vanilla Visibility tab. Colors are saved with your city.
+- **Districts and park districts:** customize area and name colors, randomize colors, or choose shared colors. Adjust border thickness, border opacity, fill and glow independently for districts and park districts. Optional zoom scaling thickens completed district borders at a distance. Adjust drawing line thickness separately. Rename or jump to districts from the list. Open district colors from the vanilla Visibility tab. Colors are saved with your city.
 - **Guidelines:** customize spacing guides, road previews, dashed lines and angle arcs.
 - **Area tools:** hide Surface and Extractor preview fills, adjust border thickness and control point size up to 300%, with optional zoom scaling to keep borders and points visible at a distance.
 - **Invisible networks:** show or hide invisible networks and adjust brightness.
@@ -18,6 +18,8 @@ Bright blue highlights getting in the way? **Change, dim or hide them** so you c
 - **District:** open color controls.
 - **Eye:** show or hide all district names and areas. Districts and park districts have independent name and area controls. Name visibility syncs with [City Watchdog](https://mods.paradoxplaza.com/mods/144908/Windows).
 - **Edit:** edit district areas.
+
+The collapsible **Area style** section keeps appearance controls out of the way. Lower Glow for a more uniform, stronger fill. High fill opacity can make native road-edge flicker more noticeable; zoom scaling is limited by the native shader at extreme distances.
 
 ## Make it yours
 
@@ -40,7 +42,7 @@ See [LICENSE](LICENSE) for the full license terms.
 
 ### Forks and Redistribution
 
-If you want to improve the mod, please consider contributing through a PR (Pull reuqest on Github), opening an issue, or contacting me instead of publishing a separate near-copy.
+If you want to improve the mod, please consider contributing through a PR (Pull request on GitHub), opening an issue, or contacting me instead of publishing a separate near-copy.
 
 If you publish a fork, please clearly identify it as a fork or modified version, credit **River-Mochi / Hover Colors**, link back to this repository, and clearly explain what you changed.
 
