@@ -15,10 +15,11 @@ Bright blue highlights getting in the way? Want cleaner road guides, thinner col
 
 ### NEW - Districts and Park districts
 
-- Customize or randomize name and area colors, fill opacity and border thickness.
-- Show or hide names and areas independently.
+- Customize or randomize name and area colors, fill, and thickness.
+- New: lower Glow for a stronger, more uniform fill.
+- Scale borders with Zoom for better visibility at a distance.
 - Rename districts using the pencil icon, or jump to districts from the HC list.
-- Visibility preferences are remembered across cities and game restarts.
+- Separate District colors are remembered as long as the mod is installed; if removed it goes back to native colors.
 - Name visibility syncs with vanilla and [City Watchdog](https://mods.paradoxplaza.com/mods/144908/Windows).
 
 ### Highlights
@@ -167,7 +168,7 @@ tags: remove blue, disable hover, highlight color, fill color, surface tool, tra
 **Recent 2.0.0 - 2.0.1 highlights:**
 - Randomize colors for all City or Park districts, change opacity and border thickness and more.
 - Rename districts and show or hide names and areas.
-- District colors are remembered as long as mod installed.
+- District colors are remembered as long as mod installed. Returns to vanilla colors if mod is removed.
 </ChangeLog>
 <!--External link, can be set multiple times. supported types are "discord", "github", "youtube", "twitch", "x", "paypal", "patreon", "buymeacoffee", "kofi", "crowdin", "gitlab", "gofundme"-->
 <ExternalLink Type="discord" Url="https://discord.gg/gwXgvtyhjc" />
